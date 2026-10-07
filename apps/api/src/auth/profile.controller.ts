@@ -24,12 +24,16 @@ import type { ApiRequest } from "./supabase-request-authenticator.js";
 export class ProfileController {
   @Get()
   async getOwnProfile(@Req() request: ApiRequest): Promise<Profile> {
+    if (!request.authUser) {
+      throw new InternalServerErrorException("Auth context is missing.");
+    }
     const client = this.getRequestClient(request);
     const { data, error } = await client
       .from("profiles")
       .select(
         "id, display_name, avatar_url, timezone, locale, created_at, updated_at",
       )
+      .eq("id", request.authUser.id)
       .maybeSingle();
     if (error)
       throw new ServiceUnavailableException("Could not load the profile.");
@@ -46,9 +50,14 @@ export class ProfileController {
     if (!patch.success)
       throw new BadRequestException("Invalid profile update.");
 
+    if (!request.authUser) {
+      throw new InternalServerErrorException("Auth context is missing.");
+    }
+
     const { data, error } = await this.getRequestClient(request)
       .from("profiles")
       .update(patch.data)
+      .eq("id", request.authUser.id)
       .select(
         "id, display_name, avatar_url, timezone, locale, created_at, updated_at",
       )

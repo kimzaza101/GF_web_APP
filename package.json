@@ -25,6 +25,7 @@
     "typecheck": "npm run build:contracts && npm run typecheck:client && npm run typecheck:api",
     "pretest": "npm run build:contracts && npm run build:api",
     "test": "node --test scripts/contracts.test.mjs scripts/auth.test.mjs",
+    "test:live": "node --test scripts/test-live-g02.mjs",
     "health:smoke": "node scripts/health-smoke.mjs",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run health:smoke"
   },

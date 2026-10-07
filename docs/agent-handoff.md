@@ -4,14 +4,14 @@ Updated: 2026-10-07 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P02 — Auth/profile source implemented; G02 runtime gate is still blocked
+- Current phase: P02 — Auth/profile live integration passed; G02 held pending Android device smoke.
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
 - G01: PASSED; the original P01 baseline ran 3 tests. P02's later `npm run ci` run passed 11 unit/contract tests; see the P02 report.
-- Android: Capacitor shell and debug APK builds passed using the existing E: SDK. The P01 APK details are historical; the current P02 APK SHA-256 and size are in `docs/evidence/P02/report.md`. Device install/runtime was not tested.
-- Supabase local stack: NOT RUN; Docker daemon is unavailable. No hosted project was linked or modified.
-- P02 source: profile/RLS migration drafted, Angular email/password auth and callback/session flow, NestJS JWT-checked profile endpoints, client runtime config, and tests are present. The migration is not applied and no real Auth request has been tested.
-- P02 validation: `npm run ci` passed (format, lint, typecheck, client/API builds, 11 unit/contract tests, health smoke); Android `cap sync` and debug APK build passed. Device sign-in/session persistence was not tested. See `docs/evidence/P02/report.md`.
-- Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` was used read-only. No intentional writes/config changes on C:.
+- Android: Capacitor shell and debug APK builds passed using the existing E: SDK. APK SHA-256 and size are in `docs/evidence/P02/report.md`. Device install/runtime has not been run (no connected device/running emulator).
+- Supabase local stack: RUNNING with Docker on D: (`D:\DockerDesktopWSL\DockerDesktopWSL\main`); PostgreSQL 17, GoTrue Auth, and Mailpit active.
+- P02 source & live tests: profile/RLS migration applied and replayed (`supabase --workdir infra db reset`), live Auth signup/email confirmation, token verification, User A/B RLS isolation, NestJS profile endpoints, session refresh and password reset verified via `npm run test:live`.
+- P02 validation: `npm run ci` passed (format, lint, typecheck, client/API builds, 11 unit/contract tests, health smoke); `npm run test:live` passed; Android `cap sync` and debug APK build passed. See `docs/evidence/P02/report.md`.
+- Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` and `E:\AndroidAVD` were used read-only. No intentional writes/config changes on C:.
 
 ## Git delivery for every agent
 
@@ -35,11 +35,11 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 
 ## Blockers and next work
 
-- Docker API unavailable. Local Supabase startup and database integration are blocked until Docker is running with data on D:.
-- The local Supabase CLI config exists under `infra/supabase/`; workdir is `infra/`. No remote project is selected.
-- Two original motion assets block G05's three-motion acceptance rule. This does not block P01.
+- Local Supabase stack is running on `http://127.0.0.1:54321` with DB and Auth confirmed.
+- Migration `20261007073259_p02_profiles_auth.sql` is applied.
+- Live integration tests pass with `npm run test:live`.
+- Two original motion assets block G05's three-motion acceptance rule. This does not block P02/P03.
 - SDK/model distribution rights remain unverified; no public asset distribution.
-- P02 source uses local redirects `http://127.0.0.1:4200/auth/callback`, `http://localhost:4200/auth/callback`, and `app.gfweb.secretary://auth/callback`. These are in `infra/supabase/config.toml`; they are not a hosted project's allowlist. D11 remains proposed for hosted deployment.
-- P02 G02 remains blocked until either (a) Docker works with its data location confirmed on D: for local Supabase or (b) the user designates an authorized development Supabase project and its Auth redirect setup. Then replay the migration, test confirmation/reset, session restore/refresh/logout, no/forged/expired/wrong-issuer/wrong-audience JWT rejection, User A/B RLS isolation, and Android auth callback/session on a target.
-- Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker. Current runtime config was built with a blank publishable key because `apps/client/.env` is absent.
-- P01's exact command list and checksum remain recorded in `docs/evidence/P01/report.md` as historical evidence. The latest source/checks/APK and G02 limits are recorded in `docs/evidence/P02/report.md`.
+- G02 remaining check: Android native device smoke-test for custom URL scheme `app.gfweb.secretary://auth/callback` on a connected device/emulator. Once verified or amended, proceed to P03 (Tasks vertical slice).
+- Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
+- P01's exact command list and checksum remain recorded in `docs/evidence/P01/report.md` as historical evidence. The latest source/checks/APK and G02 results are recorded in `docs/evidence/P02/report.md`.
