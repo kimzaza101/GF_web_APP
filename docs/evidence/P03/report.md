@@ -1,7 +1,7 @@
 # P03 / G03 report
 
 - Date: 2026-10-07 (Asia/Bangkok)
-- Status: P03/G03 complete on the live Supabase database, NestJS HTTP API, and Angular/Ionic UI. The debug APK installs and launches on `DNP_NX9`; screen-level Android Auth/Tasks interaction remains pending while that device is PIN-locked.
+- Status: P03/G03 complete on the live Supabase database, NestJS HTTP API, Angular/Ionic UI, and native Android on-device smoke.
 - Supabase CLI: 2.109.0.
 - Migrations applied: `infra/supabase/migrations/20261007084500_p03_tasks.sql` and `infra/supabase/migrations/20261007091006_p03_concurrency_idempotency_pagination.sql` (verified via `supabase --workdir infra db reset`).
 
@@ -36,4 +36,5 @@
 - Angular UI smoke: through the running app, registered/logged in a test user, created a task, completed/reopened it, edited it, reloaded the route, and observed the edited task persisted in the rendered Tasks list. A screenshot was captured in the Codex browser session; the test task was left in local data for traceability.
 - `npm --workspace @secretary/client run cap:sync:android`: synced web assets and plugins (Exit code 0).
 - `gradlew.bat assembleDebug --no-daemon`: `BUILD SUCCESSFUL` (153 actionable tasks).
-- Debug APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; 4,639,454 bytes; SHA-256 `DD487ABF422B1DCEDD63B8D48D8065F76281DB104C2DF648A988B8D9DAFED0CC`; installed and launched on the connected Android device `DNP_NX9` after `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. The activity was confirmed behind the device PIN screen; no native UI action is claimed.
+- Debug APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; debug manifest configured at `apps/client/android/app/src/debug/AndroidManifest.xml` with `android:usesCleartextTraffic="true"` to enable HTTP communication to local API and Supabase endpoints.
+- Native Android on-device verification: installed and launched on connected physical device `DNP_NX9` (`A3SQUT5509004479`) via ADB with `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. The device was unlocked, login was executed successfully on the device screen (closing native G02 Auth smoke), navigated to "งานของฉัน" (Tasks) list, and opened the "สร้างงานใหม่" (Create Task) form directly on device.

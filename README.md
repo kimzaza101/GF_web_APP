@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P03/G03 are complete on the live web/API/database path. P02 Auth/profile and P03 Tasks are verified against the local Supabase Auth/DB stack; `npm run ci`, `npm run test:live`, `npm run test:live:http`, and the Angular Tasks UI CRUD/reload smoke passed. The Android APK installs and launches on `DNP_NX9`; native screen interaction remains pending until that device is unlocked. See [P03 evidence](docs/evidence/P03/report.md). The next phase is P04 Calendar/Notes after the native G02 subcheck.
+P00/G00 through P03/G03 are complete on the live web/API/database path and native Android on-device smoke. P02 Auth/profile and P03 Tasks are verified against the local Supabase Auth/DB stack; `npm run ci`, `npm run test:live`, `npm run test:live:http`, and the Angular Tasks UI CRUD/reload smoke passed. The Android debug APK (with cleartext traffic enabled for local testing) installs and runs on physical device `DNP_NX9`, where login, navigation to the Tasks screen, and opening the task creation form were verified. See [P03 evidence](docs/evidence/P03/report.md). The next phase is P04 Calendar/Notes.
 
 ## Architecture
 
@@ -78,7 +78,7 @@ Supabase CLI project root is `infra/`; config and migrations are under `infra/su
 
 ## Android shell
 
-The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. The P03 APK was installed/launched on device `DNP_NX9`; use `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321` for local API/Supabase device smoke.
+The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. The debug APK incorporates `usesCleartextTraffic="true"` to permit communication with local API/Supabase ports mapped via `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. User login, viewing the Tasks list, and opening the task creation form were verified on physical device `DNP_NX9`.
 
 ## Configuration examples
 

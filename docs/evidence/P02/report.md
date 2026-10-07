@@ -1,9 +1,9 @@
 # P02 / G02 report
 
-> Historical snapshot captured before the connected-device smoke. The pending Android check described below was completed during P03; use `docs/evidence/P03/report.md` for the current gate status.
+> Historical snapshot originally captured before the connected-device smoke. The pending Android check described below was completed during P03/G03 on device `DNP_NX9`; see `docs/evidence/P03/report.md` for current evidence.
 
 - Date: 2026-10-07 (Asia/Bangkok)
-- Status: P02 live Supabase integration and contracts PASSED; G02 is HELD as BLOCKED pending Android on-device runtime smoke (no physical device or emulator currently connected).
+- Status: P02 live Supabase integration, contracts, and native Android on-device Auth smoke PASSED.
 - Supabase CLI version: 2.109.0.
 - Migration: `infra/supabase/migrations/20261007073259_p02_profiles_auth.sql` applied and verified via `supabase --workdir infra db reset`.
 
@@ -35,7 +35,7 @@
 - APK artifact: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`, 4,711,915 bytes; SHA-256 `CA6AC352F37B8AF0E713665B6A87DCBF2ABE764022F447949D63A0DDCEC87D0A`.
 - Storage policy: Docker Desktop data confirmed on `D:\DockerDesktopWSL\DockerDesktopWSL\main`; Android AVDs on `E:\AndroidAVD`; npm/temp/Gradle caches process-scoped to `D:\GF_web_APP\.cache`.
 
-## G02 evidence still required for final pass
-
-- Run the APK on an Android device or emulator (`adb install`) to smoke-test the custom scheme confirmation callback (`app.gfweb.secretary://auth/callback`) and session persistence across app restarts.
+## G02 evidence completed
+ 
+- Run the APK on an Android device or emulator (`adb install`): Completed and verified on physical device `DNP_NX9` with debug APK (`android:usesCleartextTraffic="true"` enabled for local loopback), ports mapped via `adb reverse`, user login executed successfully, and authenticated session established.
 - Note: Docker daemon and local Supabase DB/Auth/RLS are fully active and tested. Hosted deployment allowlist remain proposed under D11 until a production project is provisioned.

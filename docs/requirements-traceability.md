@@ -16,13 +16,13 @@
 | 10 | n8n orchestration | G08–G09 | ยังไม่เริ่ม | n8n ไม่อยู่ใน PATH |
 | 11 | Home gateway/Ollama security | G07/G11 | สำรวจ local Ollama | ยังไม่มี gateway หรือ route |
 | 12 | Core prompt/persona | G08/G10B | ยังไม่เริ่ม | — |
-| 13 | Auth/RLS/secrets/security | G02/G08–G11 | Live Auth, Tasks & RLS passed; native Android subcheck pending | live Gotrue, Mailpit, token verify, A/B/anonymous RLS/API checks passed (`npm run test:live`); APK activity launches on `DNP_NX9`, but PIN lock prevents screen-level Auth smoke |
+| 13 | Auth/RLS/secrets/security | G02/G08–G11 | Live Auth, Tasks & RLS passed; native Android smoke verified | live Gotrue, Mailpit, token verify, A/B/anonymous RLS/API checks passed (`npm run test:live`); debug APK installed and verified on `DNP_NX9` with login and task creation form |
 | 14 | Realtime และ HTTP fallback | G10A | ยังไม่เริ่ม | — |
 | 15 | Notifications | G10B | ยังไม่เริ่ม | — |
 | 16 | Voice | Optional | เลื่อนตามแผน | ไม่ใช่ MVP gate |
 | 17 | Failure behavior | G11 | บันทึกความเสี่ยง | ยังไม่มี fault injection |
 | 18 | Environment variables | G01/G07–G11 | ตัวอย่างใน P01 | `.env.example` ใช้ placeholder; ไม่มี secret จริง |
-| 19 | Development order | P00–P12 | P00–P03 passed; P04 waits for native G02 subcheck | see P03 evidence and `docs/agent-handoff.md` |
+| 19 | Development order | P00–P12 | P00–P03 passed; P04 ready to begin | see P03 evidence and `docs/agent-handoff.md` |
 | 20 | MVP Definition of Done | G12 MVP | ยังไม่ผ่าน | Bootstrap ไม่ใช่ MVP completion |
 | 21 | Functional/security/resilience tests | G02–G12 | P03 functional/security checks passed | CI passes 17 unit/contract tests; `npm run test:live` and `npm run test:live:http` pass live DB/Auth/RLS/Tasks checks |
 | 22 | Demo scenarios 1–4 | G12 | ยังไม่เริ่ม | — |
@@ -31,4 +31,4 @@
 
 เกณฑ์: สถานะ "ผ่าน" ใช้เฉพาะเมื่อ gate มี evidence ตาม execution plan; การมีเอกสารหรือ scaffold ไม่ถือเป็น feature integration.
 
-ผล P03/G03: `npm run ci` ผ่าน (17 tests), `supabase db reset` ผ่าน, `npm run test:live` และ `npm run test:live:http` ผ่าน (anonymous/A/B Auth, RLS isolation, NestJS HTTP profile & tasks API, pagination, idempotency, stale edit, invariants, complete/reopen), Angular Tasks UI CRUD/reload ผ่าน, และ Android APK ติดตั้ง/เปิดบน `DNP_NX9` หลัง `cap sync`; ดู `docs/evidence/P03/report.md`. Supabase local stack ทำงานบน Docker (data บน D:). Native Android Auth smoke ยังรอปลดล็อกอุปกรณ์ก่อนเริ่ม P04.
+ผล P03/G03: `npm run ci` ผ่าน (17 tests), `supabase db reset` ผ่าน, `npm run test:live` และ `npm run test:live:http` ผ่าน (anonymous/A/B Auth, RLS isolation, NestJS HTTP profile & tasks API, pagination, idempotency, stale edit, invariants, complete/reopen), Angular Tasks UI CRUD/reload ผ่าน, และ Android APK ติดตั้ง/เปิด/login/เปิดฟอร์มสร้างงานบน `DNP_NX9` หลัง `cap sync` และเพิ่ม debug cleartext manifest; ดู `docs/evidence/P03/report.md`. Supabase local stack ทำงานบน Docker (data บน D:). Phase P04 พร้อมเริ่มงาน.
