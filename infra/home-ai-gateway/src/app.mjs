@@ -2,12 +2,17 @@ import crypto from "node:crypto";
 import http from "node:http";
 import { validateAuthorization } from "./auth.mjs";
 import { OllamaClient } from "./ollama-client.mjs";
+import { EmbeddingClient } from "./embedding-client.mjs";
+import { PlannerEngine } from "./planner.mjs";
 import { routeIntent } from "./router.mjs";
 import { getDynamicToolSchemas } from "./tools-registry.mjs";
 import { buildPersonaPayload } from "./persona-engine.mjs";
 
 export function createGatewayApp(config) {
   const ollama = new OllamaClient(config);
+  const embeddingClient = new EmbeddingClient(config);
+  const plannerEngine = new PlannerEngine(ollama, config);
+
   let activeInferences = 0;
   const startedAt = Date.now();
 
@@ -90,6 +95,7 @@ export function createGatewayApp(config) {
             active_inferences: activeInferences,
             max_concurrent: config.maxConcurrentRequests,
             default_model: config.defaultModel,
+            embedding_model: config.embeddingModel,
           },
           ollama: ollamaHealth,
         };
@@ -110,6 +116,7 @@ export function createGatewayApp(config) {
         const health = await ollama.checkHealth();
         sendJson(res, 200, {
           default_model: config.defaultModel,
+          embedding_model: config.embeddingModel,
           allowed_models: Array.from(config.allowedModels),
           installed_models: health.installedModels || [],
         });
@@ -130,8 +137,39 @@ export function createGatewayApp(config) {
         return;
       }
 
-      // 4. Raw Chat completion (POST /v1/chat)
-      if (method === "POST" && pathname === "/v1/chat") {
+      // 4. Memory Embeddings (POST /v1/embeddings/embed)
+      if (method === "POST" && pathname === "/v1/embeddings/embed") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        const body = await readBody(req, config.maxBodyBytes);
+        const input = body.input ?? body.text ?? body.prompt;
+        if (!input) {
+          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'input' (string or array of strings) is required." } });
+          return;
+        }
+
+        try {
+          if (Array.isArray(input)) {
+            const batchResult = await embeddingClient.embedBatch(input, body.model);
+            sendJson(res, 200, batchResult);
+          } else {
+            const singleResult = await embeddingClient.embed(String(input), body.model);
+            sendJson(res, 200, singleResult);
+          }
+        } catch (err) {
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "EMBEDDING_ERROR", message: err.message },
+          });
+        }
+        return;
+      }
+
+      // 5. Fast Tool Planner (POST /v1/planner/plan)
+      if (method === "POST" && pathname === "/v1/planner/plan") {
         const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
         if (!auth.valid) {
           sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
@@ -148,31 +186,10 @@ export function createGatewayApp(config) {
           return;
         }
 
-        let body;
-        try {
-          body = await readBody(req, config.maxBodyBytes);
-        } catch (err) {
-          sendJson(res, err.status || 400, { error: { code: err.code || "BAD_REQUEST", message: err.message } });
+        const body = await readBody(req, config.maxBodyBytes);
+        if (!body.message || typeof body.message !== "string") {
+          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
           return;
-        }
-
-        if (!body || typeof body !== "object") {
-          sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
-          return;
-        }
-
-        if (!Array.isArray(body.messages) || body.messages.length === 0) {
-          sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
-          return;
-        }
-
-        for (const msg of body.messages) {
-          if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
-            sendJson(res, 400, {
-              error: { code: "INVALID_MESSAGE_SHAPE", message: "Each message must have 'role' and 'content'." },
-            });
-            return;
-          }
         }
 
         activeInferences += 1;
@@ -182,19 +199,18 @@ export function createGatewayApp(config) {
             if (!res.writableEnded) abortController.abort();
           });
 
-          const result = await ollama.chat({
-            model: body.model,
-            messages: body.messages,
-            tools: body.tools,
-            responseSchema: body.response_schema || body.format,
-            temperature: body.temperature,
+          const planResult = await plannerEngine.planFast({
+            message: body.message,
+            domains: body.domains || [],
+            customTools: body.tools || null,
+            modelOverride: body.model || null,
             signal: abortController.signal,
           });
 
-          sendJson(res, 200, result);
+          sendJson(res, 200, planResult);
         } catch (err) {
           sendJson(res, err.status || 500, {
-            error: { code: err.code || "INTERNAL_ERROR", message: err.message },
+            error: { code: err.code || "PLANNER_ERROR", message: err.message },
           });
         } finally {
           activeInferences = Math.max(0, activeInferences - 1);
@@ -202,7 +218,134 @@ export function createGatewayApp(config) {
         return;
       }
 
-      // 5. Unified Assistant Pipeline (POST /v1/assistant/chat) - Dual-Model Architecture
+      // 6. Deep Multi-step Planner (POST /v1/deep-planner/plan)
+      if (method === "POST" && pathname === "/v1/deep-planner/plan") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        if (activeInferences >= config.maxConcurrentRequests) {
+          sendJson(
+            res,
+            429,
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            { "Retry-After": "3" },
+          );
+          return;
+        }
+
+        const body = await readBody(req, config.maxBodyBytes);
+        if (!body.message || typeof body.message !== "string") {
+          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
+          return;
+        }
+
+        activeInferences += 1;
+        try {
+          const abortController = new AbortController();
+          req.on("close", () => {
+            if (!res.writableEnded) abortController.abort();
+          });
+
+          const deepResult = await plannerEngine.planDeep({
+            message: body.message,
+            context: body.context || {},
+            availableTools: body.tools || null,
+            modelOverride: body.model || null,
+            signal: abortController.signal,
+          });
+
+          sendJson(res, 200, deepResult);
+        } catch (err) {
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "DEEP_PLANNER_ERROR", message: err.message },
+          });
+        } finally {
+          activeInferences = Math.max(0, activeInferences - 1);
+        }
+        return;
+      }
+
+      // 7. Companion Persona Speak (POST /v1/persona/speak)
+      if (method === "POST" && pathname === "/v1/persona/speak") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        if (activeInferences >= config.maxConcurrentRequests) {
+          sendJson(
+            res,
+            429,
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            { "Retry-After": "3" },
+          );
+          return;
+        }
+
+        const body = await readBody(req, config.maxBodyBytes);
+        const userMsg = body.user_message || body.message || "";
+        activeInferences += 1;
+
+        try {
+          const abortController = new AbortController();
+          req.on("close", () => {
+            if (!res.writableEnded) abortController.abort();
+          });
+
+          const personaPayload = buildPersonaPayload({
+            userMessage: userMsg,
+            toolResults: body.tool_results || [],
+            memories: body.memories || [],
+            conversationHistory: body.conversation_history || [],
+            personaPrompt: body.persona_prompt || undefined,
+          });
+
+          const result = await ollama.chat({
+            model: body.model || config.defaultModel,
+            messages: personaPayload.messages,
+            responseSchema: personaPayload.response_schema,
+            temperature: body.temperature ?? 0.5,
+            signal: abortController.signal,
+          });
+
+          let assistantOutput = {
+            text: result.message?.content || "",
+            emotion: "neutral",
+            intent: "inform",
+            intensity: 0.5,
+            conversation_state: "normal",
+          };
+
+          try {
+            if (result.message?.content) {
+              const parsed = JSON.parse(result.message.content);
+              assistantOutput = { ...assistantOutput, ...parsed };
+            }
+          } catch {
+            // fallback
+          }
+
+          sendJson(res, 200, {
+            user_message: userMsg,
+            assistant: assistantOutput,
+            model_used: result.model,
+            duration_ms: Math.round((result.total_duration || 0) / 1000000),
+          });
+        } catch (err) {
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "PERSONA_ERROR", message: err.message },
+          });
+        } finally {
+          activeInferences = Math.max(0, activeInferences - 1);
+        }
+        return;
+      }
+
+      // 8. Unified Assistant Pipeline (POST /v1/assistant/chat)
       if (method === "POST" && pathname === "/v1/assistant/chat") {
         const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
         if (!auth.valid) {
@@ -236,11 +379,9 @@ export function createGatewayApp(config) {
             if (!res.writableEnded) abortController.abort();
           });
 
-          // Check if tool results are already executed & supplied
           const hasToolResults = Array.isArray(body.tool_results) && body.tool_results.length > 0;
 
           if (hasToolResults) {
-            // STEP: Persona synthesis over verified results
             const personaPayload = buildPersonaPayload({
               userMessage: userText,
               toolResults: body.tool_results,
@@ -285,11 +426,9 @@ export function createGatewayApp(config) {
             return;
           }
 
-          // STEP: Route Intent
           const routing = routeIntent(userText);
 
           if (routing.intent === "conversation") {
-            // Route directly to Persona
             const personaPayload = buildPersonaPayload({
               userMessage: userText,
               toolResults: [],
@@ -334,43 +473,121 @@ export function createGatewayApp(config) {
             return;
           }
 
-          // STEP: Tool Intent -> Fast Planner
           const dynamicTools = getDynamicToolSchemas(routing.domains);
-          const plannerMessages = [
-            {
-              role: "system",
-              content:
-                "You are a deterministic tool planner. Do not roleplay. Do not produce conversational responses. Select the minimum required tools. Return only valid structured tool calls.",
-            },
-            { role: "user", content: userText },
-          ];
-
-          const plannerRes = await ollama.chat({
-            model: body.planner_model || config.defaultModel,
-            messages: plannerMessages,
-            tools: dynamicTools,
-            temperature: 0.1,
+          const planResult = await plannerEngine.planFast({
+            message: userText,
+            domains: routing.domains,
+            customTools: dynamicTools,
+            modelOverride: body.planner_model || config.defaultModel,
             signal: abortController.signal,
           });
-
-          const toolCalls = plannerRes.message?.tool_calls || [];
 
           sendJson(res, 200, {
             request_id: requestId,
             user_text: userText,
             intent: routing.intent,
-            requires_tool_execution: toolCalls.length > 0,
-            tool_calls: toolCalls,
+            requires_tool_execution: planResult.requires_tool_execution,
+            tool_calls: planResult.tool_calls,
             tool_results: [],
             memories: body.memories || [],
             assistant: {
-              text: toolCalls.length > 0 ? "กำลังดำเนินการตามคำขอของคุณ..." : plannerRes.message?.content || "",
+              text: planResult.requires_tool_execution
+                ? "กำลังดำเนินการตามคำขอของคุณ..."
+                : planResult.raw_content || "",
               emotion: "focused",
               intent: "action",
               intensity: 0.5,
               conversation_state: "focused",
             },
           });
+        } catch (err) {
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "INTERNAL_ERROR", message: err.message },
+          });
+        } finally {
+          activeInferences = Math.max(0, activeInferences - 1);
+        }
+        return;
+      }
+
+      // 9. Raw Chat completion (POST /v1/chat)
+      if (method === "POST" && pathname === "/v1/chat") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        if (activeInferences >= config.maxConcurrentRequests) {
+          sendJson(
+            res,
+            429,
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            { "Retry-After": "3" },
+          );
+          return;
+        }
+
+        let body;
+        try {
+          body = await readBody(req, config.maxBodyBytes);
+        } catch (err) {
+          sendJson(res, err.status || 400, { error: { code: err.code || "BAD_REQUEST", message: err.message } });
+          return;
+        }
+
+        if (!body || typeof body !== "object") {
+          sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
+          return;
+        }
+
+        if (!Array.isArray(body.messages) || body.messages.length === 0) {
+          sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
+          return;
+        }
+
+        for (const msg of body.messages) {
+          if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
+            sendJson(res, 400, {
+              error: {
+                code: "INVALID_MESSAGE_SHAPE",
+                message: "Each message must have 'role' and 'content'.",
+              },
+            });
+            return;
+          }
+        }
+
+        if (body.temperature !== undefined) {
+          const temp = Number(body.temperature);
+          if (Number.isNaN(temp) || temp < 0 || temp > 2) {
+            sendJson(res, 400, {
+              error: {
+                code: "INVALID_TEMPERATURE",
+                message: "Temperature must be a number between 0.0 and 2.0.",
+              },
+            });
+            return;
+          }
+        }
+
+        activeInferences += 1;
+        try {
+          const abortController = new AbortController();
+          req.on("close", () => {
+            if (!res.writableEnded) abortController.abort();
+          });
+
+          const result = await ollama.chat({
+            model: body.model,
+            messages: body.messages,
+            tools: body.tools,
+            responseSchema: body.response_schema || body.format,
+            temperature: body.temperature,
+            signal: abortController.signal,
+          });
+
+          sendJson(res, 200, result);
         } catch (err) {
           sendJson(res, err.status || 500, {
             error: { code: err.code || "INTERNAL_ERROR", message: err.message },
@@ -392,5 +609,5 @@ export function createGatewayApp(config) {
     }
   });
 
-  return { server, config, ollama };
+  return { server, config, ollama, embeddingClient, plannerEngine };
 }

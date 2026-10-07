@@ -1,6 +1,6 @@
 # Requirements traceability
 
-สถานะ ณ 7 ตุลาคม 2026: P03/G03 และ P04/G04 ผ่านและปิดแล้ว; P05 implementation และ direct SDK/model runtime smoke ผ่าน แต่ G05 ยังรอ authenticated app-route/failure/lifecycle evidence และ Android WebView smoke
+สถานะ ณ 8 ตุลาคม 2026: P03/G03, P04/G04 และ P06/G06 ผ่านและปิดแล้ว. G05 ยังคง BLOCKED ตาม `docs/evidence/P05/report.md`; P06 เริ่มด้วย phase-sequencing amendment ที่ผู้ใช้สั่งโดยตรง และไม่ได้ถือว่า G05 ผ่าน
 
 | Blueprint section | Requirement | Phase / gate | สถานะปัจจุบัน | Evidence / ข้อจำกัด |
 |---|---|---|---|---|
@@ -8,14 +8,14 @@
 | 2 | Hybrid architecture และ trust boundaries | P01, G07–G11 | baseline บันทึกแล้ว | ADR-0001; ยังไม่มี integration |
 | 3 | โครงสร้าง repository | G01 | ผ่าน (bootstrap) | npm workspaces, lockfile, CI และ README; baseline และ phase commits อยู่ใน Git history |
 | 4 | Ionic/Angular routes และ shell | G02–G04/G12 | Auth/Tasks and P04 Calendar/Notes pages implemented and browser-smoke verified | `npm run ci`/production build and live HTTP checks pass; authenticated Calendar load/form and Notes create/delete browser smoke passed |
-| 5 | Live2D loader/controller/mapping | G05–G06 | P05 implementation delivered; G05 BLOCKED | Cubism Web SDK 5-r.5 installed on D:, direct browser harness rendered model/physics and exercised motions/expressions; 9 distinct motion files/groups meet the minimum; `npm run ci`, Capacitor sync, APK build, Android install/launch, and sign-in-page WebView render pass. Authenticated Live2D route/failure/lifecycle checks in browser and WebView remain; rights remain a public-release review. See `docs/evidence/P05/report.md`. |
+| 5 | Live2D loader/controller/mapping | G05–G06 | P05 delivered; G05 BLOCKED; P06/G06 PASSED | P05 remaining evidence: saved web screenshot, web runtime cleanup/re-entry proof, and Android asset-failure fallback. P06/G06 passed controller tests, six-state Android visual matrix, hide plus app-shell navigation/Tasks CRUD, repeated route re-entry, background resume, and `npm run ci` (79/79 tests). Chat remains the P01 route placeholder until P08, which is on hold. See `docs/evidence/P05/report.md` and `docs/evidence/P06/report.md`. |
 | 6 | Schema, constraints, RLS, indexes | G02–G04/G08 | P02 profiles, P03 tasks, and P04 events/notes applied | P04 migration applied without resetting local data; A/B isolation and event/note constraints tested live |
 | 7 | NestJS API และ JWT | G02–G04/G08 | Profile, Tasks, Events, and Notes APIs live verified | `/auth/profile`, `/tasks`, `/events`, and `/notes` live-tested with JWT/RLS; G04 HTTP CRUD/search persistence passes |
 | 8 | AI response contract | G08–G09 | draft เท่านั้น | ยังไม่มี AI pipeline |
 | 9 | Validated AI tools | G09A–G09B | ยังไม่เริ่ม | ต้องผ่าน G08 และ atomic-write design |
 | 10 | n8n orchestration | G08–G09 | ยังไม่เริ่ม | n8n ไม่อยู่ใน PATH |
-| 11 | Home gateway/Ollama security | G07/G11 | สำรวจ local Ollama | ยังไม่มี gateway หรือ route |
-| 12 | Core prompt/persona | G08/G10B | ยังไม่เริ่ม | — |
+| 11 | Home gateway/Ollama security | G07/G11 | Local Gateway & Model Layer PASSED; Cloud route pending tunnel | P07 Gateway delivered (`infra/home-ai-gateway`): Bearer auth, concurrency guard (429), Ollama loopback isolation, tool calling, structured outputs, 768-dim embeddings, dual-model architecture v1; live G07 tests passed (see `docs/evidence/P07/report.md`) |
+| 12 | Core prompt/persona & Model Layer | G07/G08/G10B | Architecture v1 Model Layer delivered | Dual-Model Router (`/v1/router/intent`), Fast Planner (`/v1/planner/plan`), Deep Planner (`/v1/deep-planner/plan`), Thai Persona Engine (`/v1/persona/speak`), and API contract (`docs/contracts/home-ai-gateway-api.md`) delivered; n8n agent consumes contracts |
 | 13 | Auth/RLS/secrets/security | G02/G08–G11 | Live Auth, Tasks & RLS passed; native Android smoke verified | live Gotrue, Mailpit, token verify, A/B/anonymous RLS/API checks passed (`npm run test:live`); debug APK installed and verified on `DNP_NX9` with login and task creation form |
 | 14 | Realtime และ HTTP fallback | G10A | ยังไม่เริ่ม | — |
 | 15 | Notifications | G10B | ยังไม่เริ่ม | — |

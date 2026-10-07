@@ -180,6 +180,30 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     assert.ok(statuses.includes(429), "Overlapping concurrent request must receive 429 BUSY");
     console.log("Concurrency busy guard verified: statuses =", statuses);
 
+    // 6. Live Memory Embedding Verification
+    const embedRes = await fetch(`${baseUrl}/v1/embeddings/embed`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ input: "ความจำเรื่องงานนัดหมายสำคัญ" }),
+    });
+    assert.equal(embedRes.status, 200);
+    const embedData = await embedRes.json();
+    assert.equal(embedData.dimensions, 768);
+    assert.ok(Array.isArray(embedData.embedding));
+    console.log("Memory Embedding verified successfully: 768 dimensions");
+
+    // 7. Live Fast Planner Endpoint Verification
+    const planRes = await fetch(`${baseUrl}/v1/planner/plan`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ message: "ช่วยสร้างงาน ส่งรายงานยอดขาย ด่วน high", domains: ["tasks"] }),
+    });
+    assert.equal(planRes.status, 200);
+    const planData = await planRes.json();
+    assert.ok(planData.tool_calls.length > 0);
+    assert.equal(planData.tool_calls[0].function.name, "create_task");
+    console.log("Fast Planner endpoint verified successfully:", planData.tool_calls[0].function.name);
+
     console.log("All Live G07 Home AI Gateway checks PASSED successfully!");
   } finally {
     await new Promise((resolve) => server.close(resolve));

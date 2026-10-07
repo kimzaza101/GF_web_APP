@@ -9,12 +9,15 @@ export function loadConfig(env = process.env) {
   const maxBodyBytes = parseInt(env.MAX_BODY_BYTES || "262144", 10);
   const maxConcurrentRequests = parseInt(env.MAX_CONCURRENT_REQUESTS || "1", 10);
 
+  const deepModel = env.OLLAMA_DEEP_MODEL || "qwen3.5:9b";
+  const embeddingModel = env.EMBEDDING_MODEL || "nomic-embed-text";
+
   const fallbackModels = (env.OLLAMA_FALLBACK_MODELS || "qwen3.5:9b,qwen3:4b,qwen2.5-coder:1.5b")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
 
-  const allowedModels = Array.from(new Set([defaultModel, ...fallbackModels]));
+  const allowedModels = Array.from(new Set([defaultModel, deepModel, embeddingModel, ...fallbackModels]));
 
   return {
     port,
@@ -22,6 +25,8 @@ export function loadConfig(env = process.env) {
     gatewayToken,
     ollamaBaseUrl,
     defaultModel,
+    deepModel,
+    embeddingModel,
     allowedModels,
     numGpu,
     timeoutMs,

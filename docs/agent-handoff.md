@@ -1,10 +1,10 @@
 # Agent handoff
 
-Updated: 2026-10-07 (Asia/Bangkok)
+Updated: 2026-10-08 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P03/G03 and P04/G04 closed. P05 implementation and direct SDK/model runtime smoke are complete; G05 remains blocked pending authenticated application-route checks and Android WebView smoke on a connected device. P06 has not started.
+- Current phase: P03/G03 and P04/G04 closed. P05 implementation is present; G05 remains **BLOCKED** on the web screenshot, web runtime cleanup/re-entry proof, and Android asset-failure fallback. P06 implementation and checks are complete; **G06 PASSED** on 2026-10-08. Android verified all six mapped visuals, character hide, app-shell navigation, local Tasks create/delete, repeated route leave/re-entry, and background resume; `npm run ci` passed with 79/79 tests. See `docs/evidence/P06/report.md`. The Chat route is the expected P01 placeholder. P07 local gateway and Architecture v1 Model Layer (Router, Dynamic Tools, Fast/Deep Planner, Thai Persona, Embeddings) are implemented and passed local verification (see `docs/evidence/P07/report.md` and `docs/contracts/home-ai-gateway-api.md`); G07's cloud route still awaits a user-selected tunnel and credentials. P08 remains on hold at the user's request; do not start the n8n/AI Chat integration until that hold is lifted.
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
 - G01: PASSED; baseline bootstrap with workspaces, lint, CI, and Android shell.
 - G02: PASSED; Live Supabase Auth/DB, triggers, RLS isolation and web flows verified; native Auth UI smoke verified on physical device `DNP_NX9` (login succeeded).
@@ -42,11 +42,11 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 - User-supplied Cubism Web SDK 5-r.5 is at `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; Core is copied into ignored client assets during build. The direct browser harness rendered the model and loaded physics; it is not evidence for the authenticated app route.
 - Current model has 9 distinct motion files/groups and 12 expressions; the three-motion threshold is met. LipSync IDs remain empty.
 - `npm run ci` passes with 64 tests. Capacitor sync and Gradle debug APK build pass; APK SHA-256 and asset inspection are recorded in `docs/evidence/P05/report.md`.
-- G05 still needs a user-authenticated smoke of `/debug/live2d`, including failure fallback and view cleanup, plus Live2D rendering/fallback/cleanup evidence inside Android WebView. APK install/launch and Thai sign-in page rendering were verified on an emulator; the emulator is stopped and no physical device is attached.
+- G05 recheck (2026-10-08): web route rendered with 9 motions/12 expressions; `HappyBounce` and `03_angry` controls worked; forced HTTP 404 displayed static fallback and the restored manifest loaded again. Android emulator `emulator-5554` rendered the model and returned to ready after Back → Settings → Live2D. The updated P06 release path was subsequently exercised on Android: repeated Back → Settings → Live2D cycles and background resume returned to a ready model. Evidence is in `docs/evidence/P05/report.md` and `docs/evidence/P06/report.md`. G05 remains blocked because the web screenshot and web runtime cleanup verification are missing, as is Android asset-failure fallback verification.
 - Model/SDK rights for public release remain unverified; do not publish or redistribute those assets until terms are reviewed for the intended release.
 - P03/G03 remaining checks: none; current recheck reused saved Android evidence because no device was attached. Native smoke on `DNP_NX9` remains documented in the P03 report.
 - P04/G04: events and notes schema/RLS, NestJS CRUD/search/overlap endpoints, Angular month-plus-agenda/notes pages, and Home summaries are implemented and verified. Live database and HTTP tests plus authenticated browser smoke pass; final evidence is in `docs/evidence/P04/report.md`. P04 Android rendering was not checked.
-- Next phase: finish P05 evidence after the user signs in to the open local browser and provides an authenticated Android WebView session on the emulator or a connected device. The user temporarily authorized emulator runtime files on C: for startup smoke; the emulator is stopped and its exact runtime directory is empty. The original E: AVD baseline is unchanged. Keep source/caches/build outputs on D: and remove any exact C: runtime files after a future emulator run. Do not enter P06 until G05 passes.
+- Next work: finish the remaining G05 evidence if that gate is to be closed; G07 cloud routing remains pending a tunnel choice/credentials. P06/G06 is closed. Model Layer & Gateway (P07 & Architecture v1) is fully implemented and tested (8/8 unit tests pass, live integration with Ollama passed with tool calling, structured JSON, 768-dim embeddings, and concurrency busy guard). Full API Contract for n8n is published in `docs/contracts/home-ai-gateway-api.md`. P08 workflow integration remains on hold per the user's instruction. Keep source/caches/build outputs on D:.
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
 
 ## Parallel work packet: Behavior Planner (completed 2026-10-07)
