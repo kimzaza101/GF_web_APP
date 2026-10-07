@@ -45,8 +45,12 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 - Next work: Phase P04 — Calendar & Notes vertical slices (`public.events`, `public.notes`, NestJS controllers, Angular UI).
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
 
-## Parallel work packet: Behavior Planner (staged 2026-10-07)
+## Parallel work packet: Behavior Planner (completed 2026-10-07)
 
-- A separate agent packet is staged and ready: `Behavior_Planner_Implementation_Blueprint.md` (SHA-256 `2C9C87CCC833EA8A26285A1C9494B9BE53A5D417487ECDB62A1FF6A8CC8B60F1`), `Behavior_Planner_Execution_Plan_TH.md` (phases BP01–BP03, decisions D-BP01–D-BP08), and `Behavior_Planner_Agent_Handoff_Prompt_TH.md`.
-- Scope: pure-TypeScript `packages/behavior-planner` + thin Angular wrapper; no Live2D SDK, no LLM/network, no UI wiring. It does not touch or close any main-plan gate (P04 remains the next main phase) and is not blocked by the G05 motion blocker.
-- P04/native-smoke agents and the BP agent work on disjoint files; both must stage only their own files.
+- Parallel packet BP01–BP03 is completed: `Behavior_Planner_Implementation_Blueprint.md` (SHA-256 `2C9C87CCC833EA8A26285A1C9494B9BE53A5D417487ECDB62A1FF6A8CC8B60F1`), `Behavior_Planner_Execution_Plan_TH.md` (decisions D-BP01–D-BP08, test matrix).
+- Scope delivered: pure-TypeScript `@secretary/behavior-planner` workspace package + thin Angular `BehaviorPlannerService` wrapper (`apps/client/src/app/character/behavior/behavior-planner.service.ts`).
+- Verification: Gates GBP01, GBP02, and GBP03 PASSED. Full CI suite passes 54 tests (17 baseline/tasks + 37 behavior planner unit tests) with `npm run ci`. Zero runtime dependencies, no Live2D SDK imports, no network/LLM calls. Average `plan()` performance is ~0.007 ms/call (<2 ms budget). See `docs/evidence/BP/report.md`.
+- Next wiring step: deferred to Phase P06 (Character Controller wiring).
+- Model folder note: `model/` contains the Live2D character "火花" (Sparks, 2 motions, 12 expressions). Logical parameter targets in `@secretary/behavior-planner` remain cleanly decoupled from Live2D parameter IDs.
+- Main phase continuity: P04 (Calendar & Notes) remains the active main development phase.
+

@@ -32,3 +32,11 @@
 เกณฑ์: สถานะ "ผ่าน" ใช้เฉพาะเมื่อ gate มี evidence ตาม execution plan; การมีเอกสารหรือ scaffold ไม่ถือเป็น feature integration.
 
 ผล P03/G03: `npm run ci` ผ่าน (17 tests), `supabase db reset` ผ่าน, `npm run test:live` และ `npm run test:live:http` ผ่าน (anonymous/A/B Auth, RLS isolation, NestJS HTTP profile & tasks API, pagination, idempotency, stale edit, invariants, complete/reopen), Angular Tasks UI CRUD/reload ผ่าน, และ Android APK ติดตั้ง/เปิด/login/เปิดฟอร์มสร้างงานบน `DNP_NX9` หลัง `cap sync` และเพิ่ม debug cleartext manifest; ดู `docs/evidence/P03/report.md`. Supabase local stack ทำงานบน Docker (data บน D:). Phase P04 พร้อมเริ่มงาน.
+
+## Parallel packet: Behavior Planner (BP01–BP03)
+
+- Source of Truth: `Behavior_Planner_Implementation_Blueprint.md` (SHA-256 `2C9C87CCC833EA8A26285A1C9494B9BE53A5D417487ECDB62A1FF6A8CC8B60F1`)
+- Package: `@secretary/behavior-planner` (`packages/behavior-planner/`), wrapper: `BehaviorPlannerService` (`apps/client/src/app/character/behavior/behavior-planner.service.ts`)
+- Gates: GBP01, GBP02, GBP03 PASSED.
+- Evidence: `docs/evidence/BP/report.md`. Full repo CI suite passes 54 tests; zero runtime dependencies; pure TS without Live2D SDK coupling. CharacterController integration deferred to P06.
+
