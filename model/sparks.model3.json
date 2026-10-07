@@ -68,6 +68,41 @@
 				{
 					"File": "Motions/sleep_animation.motion3.json"
 				}
+			],
+			"Nod": [
+				{
+					"File": "Motions/nod.motion3.json"
+				}
+			],
+			"Thinking": [
+				{
+					"File": "Motions/thinking.motion3.json"
+				}
+			],
+			"ThinkingChin": [
+				{
+					"File": "Motions/thinking_chin.motion3.json"
+				}
+			],
+			"HappyBounce": [
+				{
+					"File": "Motions/happy_bounce.motion3.json"
+				}
+			],
+			"LookAway": [
+				{
+					"File": "Motions/look_away.motion3.json"
+				}
+			],
+			"TalkSoft": [
+				{
+					"File": "Motions/talk_soft.motion3.json"
+				}
+			],
+			"Surprised": [
+				{
+					"File": "Motions/surprised.motion3.json"
+				}
 			]
 		}
 	},
