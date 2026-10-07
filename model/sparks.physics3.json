@@ -19,219 +19,219 @@
 		"PhysicsDictionary": [
 			{
 				"Id": "PhysicsSetting1",
-				"Name": "头z 回弹"
+				"Name": "Head Z Rebound"
 			},
 			{
 				"Id": "PhysicsSetting2",
-				"Name": "头y 回弹"
+				"Name": "Head Y Rebound"
 			},
 			{
 				"Id": "PhysicsSetting3",
-				"Name": "头x 回弹"
+				"Name": "Head X Rebound"
 			},
 			{
 				"Id": "PhysicsSetting4",
-				"Name": "头x Aug"
+				"Name": "Head X Aug"
 			},
 			{
 				"Id": "PhysicsSetting5",
-				"Name": "头z Aug"
+				"Name": "Head Z Aug"
 			},
 			{
 				"Id": "PhysicsSetting6",
-				"Name": "头x"
+				"Name": "Head X"
 			},
 			{
 				"Id": "PhysicsSetting7",
-				"Name": "头x(2)"
+				"Name": "Head X (2)"
 			},
 			{
 				"Id": "PhysicsSetting8",
-				"Name": "头y"
+				"Name": "Head Y"
 			},
 			{
 				"Id": "PhysicsSetting9",
-				"Name": "头z"
+				"Name": "Head Z"
 			},
 			{
 				"Id": "PhysicsSetting10",
-				"Name": "脸x修正"
+				"Name": "Face X Correction"
 			},
 			{
 				"Id": "PhysicsSetting11",
-				"Name": "脸y修正"
+				"Name": "Face Y Correction"
 			},
 			{
 				"Id": "PhysicsSetting12",
-				"Name": "身体x2"
+				"Name": "Body X2"
 			},
 			{
 				"Id": "PhysicsSetting13",
-				"Name": "身体y2"
+				"Name": "Body Y2"
 			},
 			{
 				"Id": "PhysicsSetting14",
-				"Name": "身体z2"
+				"Name": "Body Z2"
 			},
 			{
 				"Id": "PhysicsSetting15",
-				"Name": "身体x3"
+				"Name": "Body X3"
 			},
 			{
 				"Id": "PhysicsSetting16",
-				"Name": "身体x修"
+				"Name": "Body X Correction"
 			},
 			{
 				"Id": "PhysicsSetting17",
-				"Name": "身体y3"
+				"Name": "Body Y3"
 			},
 			{
 				"Id": "PhysicsSetting18",
-				"Name": "身体y修"
+				"Name": "Body Y Correction"
 			},
 			{
 				"Id": "PhysicsSetting19",
-				"Name": "身体z3"
+				"Name": "Body Z3"
 			},
 			{
 				"Id": "PhysicsSetting20",
-				"Name": "z回弹"
+				"Name": "Z Rebound"
 			},
 			{
 				"Id": "PhysicsSetting21",
-				"Name": "身体位置 X"
+				"Name": "Body Position X"
 			},
 			{
 				"Id": "PhysicsSetting22",
-				"Name": "身体位置 X2"
+				"Name": "Body Position X2"
 			},
 			{
 				"Id": "PhysicsSetting23",
-				"Name": "身体位置 X3"
+				"Name": "Body Position X3"
 			},
 			{
 				"Id": "PhysicsSetting24",
-				"Name": "身体动作x1"
+				"Name": "Body Motion X1"
 			},
 			{
 				"Id": "PhysicsSetting25",
-				"Name": "缓动x"
+				"Name": "Damping X"
 			},
 			{
 				"Id": "PhysicsSetting26",
-				"Name": "缓动y"
+				"Name": "Damping Y"
 			},
 			{
 				"Id": "PhysicsSetting27",
-				"Name": "缓动z"
+				"Name": "Damping Z"
 			},
 			{
 				"Id": "PhysicsSetting28",
-				"Name": "肩膀"
+				"Name": "Shoulders"
 			},
 			{
 				"Id": "PhysicsSetting29",
-				"Name": "L闭眼【上睫毛】物理"
+				"Name": "L Eye Closed [Upper Eyelash] Physics"
 			},
 			{
 				"Id": "PhysicsSetting30",
-				"Name": "L闭眼【眼球】物理"
+				"Name": "L Eye Closed [Eyeball] Physics"
 			},
 			{
 				"Id": "PhysicsSetting31",
-				"Name": "L眼睫毛【物理】"
+				"Name": "L Eyelashes [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting32",
-				"Name": "L眼球【物理】"
+				"Name": "L Eyeball [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting33",
-				"Name": "L眼球【物理】2"
+				"Name": "L Eyeball [Physics] 2"
 			},
 			{
 				"Id": "PhysicsSetting34",
-				"Name": "L高光【物理】"
+				"Name": "L Highlight [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting35",
-				"Name": "眼球X【物理】"
+				"Name": "Eyeball X [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting36",
-				"Name": "眼球Y【物理】"
+				"Name": "Eyeball Y [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting37",
-				"Name": "R闭眼【上睫毛】物理"
+				"Name": "R Eye Closed [Upper Eyelash] Physics"
 			},
 			{
 				"Id": "PhysicsSetting38",
-				"Name": "R闭眼【眼球】物理"
+				"Name": "R Eye Closed [Eyeball] Physics"
 			},
 			{
 				"Id": "PhysicsSetting39",
-				"Name": "R眼睫毛【物理】"
+				"Name": "R Eyelashes [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting40",
-				"Name": "R眼球【物理】"
+				"Name": "R Eyeball [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting41",
-				"Name": "R眼球【物理】2"
+				"Name": "R Eyeball [Physics] 2"
 			},
 			{
 				"Id": "PhysicsSetting42",
-				"Name": "R高光【物理】"
+				"Name": "R Highlight [Physics]"
 			},
 			{
 				"Id": "PhysicsSetting43",
-				"Name": "眼泪+"
+				"Name": "Tears +"
 			},
 			{
 				"Id": "PhysicsSetting44",
-				"Name": "眼泪-"
+				"Name": "Tears -"
 			},
 			{
 				"Id": "PhysicsSetting45",
-				"Name": "眼泪高光"
+				"Name": "Tears Highlight"
 			},
 			{
 				"Id": "PhysicsSetting46",
-				"Name": "眼泪高光L"
+				"Name": "Tears Highlight L"
 			},
 			{
 				"Id": "PhysicsSetting47",
-				"Name": "头部弹跳"
+				"Name": "Head Bounce"
 			},
 			{
 				"Id": "PhysicsSetting48",
-				"Name": "头部摇摆"
+				"Name": "Head Sway"
 			},
 			{
 				"Id": "PhysicsSetting49",
-				"Name": "嘴变形"
+				"Name": "Mouth Form"
 			},
 			{
 				"Id": "PhysicsSetting50",
-				"Name": "嘴开闭"
+				"Name": "Mouth Open/Close"
 			},
 			{
 				"Id": "PhysicsSetting51",
-				"Name": "咀嚼"
+				"Name": "Chew"
 			},
 			{
 				"Id": "PhysicsSetting52",
-				"Name": "脸咀嚼"
+				"Name": "Face Chew"
 			},
 			{
 				"Id": "PhysicsSetting53",
-				"Name": "撅嘴"
+				"Name": "Pout"
 			},
 			{
 				"Id": "PhysicsSetting54",
-				"Name": "抿嘴"
+				"Name": "Press Lip"
 			},
 			{
 				"Id": "PhysicsSetting55",
@@ -239,95 +239,95 @@
 			},
 			{
 				"Id": "PhysicsSetting56",
-				"Name": "闭嘴撅嘴"
+				"Name": "Closed Mouth Pout"
 			},
 			{
 				"Id": "PhysicsSetting57",
-				"Name": "嘴宽窄"
+				"Name": "Mouth Width"
 			},
 			{
 				"Id": "PhysicsSetting58",
-				"Name": "鼓嘴"
+				"Name": "Cheek Puff"
 			},
 			{
 				"Id": "PhysicsSetting59",
-				"Name": "嘴物理"
+				"Name": "Mouth Physics"
 			},
 			{
 				"Id": "PhysicsSetting60",
-				"Name": "吐舌x"
+				"Name": "Tongue X"
 			},
 			{
 				"Id": "PhysicsSetting61",
-				"Name": "吐舌y"
+				"Name": "Tongue Y"
 			},
 			{
 				"Id": "PhysicsSetting62",
-				"Name": "嘴唇物理"
+				"Name": "Lips Physics"
 			},
 			{
 				"Id": "PhysicsSetting63",
-				"Name": "脸物理"
+				"Name": "Face Physics"
 			},
 			{
 				"Id": "PhysicsSetting64",
-				"Name": "-前发"
+				"Name": "-Front Hair"
 			},
 			{
 				"Id": "PhysicsSetting65",
-				"Name": "+前发"
+				"Name": "+Front Hair"
 			},
 			{
 				"Id": "PhysicsSetting66",
-				"Name": "前发中x"
+				"Name": "Front Hair Center X"
 			},
 			{
 				"Id": "PhysicsSetting67",
-				"Name": "前发中Y"
+				"Name": "Front Hair Center Y"
 			},
 			{
 				"Id": "PhysicsSetting68",
-				"Name": "前发 Y"
+				"Name": "Front Hair Y"
 			},
 			{
 				"Id": "PhysicsSetting69",
-				"Name": "原辫子R"
+				"Name": "Original Braid R"
 			},
 			{
 				"Id": "PhysicsSetting70",
-				"Name": "原辫子R(2)"
+				"Name": "Original Braid R (2)"
 			},
 			{
 				"Id": "PhysicsSetting71",
-				"Name": "原辫子L"
+				"Name": "Original Braid L"
 			},
 			{
 				"Id": "PhysicsSetting72",
-				"Name": "原辫子L(2)"
+				"Name": "Original Braid L (2)"
 			},
 			{
 				"Id": "PhysicsSetting73",
-				"Name": "月卡辫子R"
+				"Name": "Monthly Pass Braid R"
 			},
 			{
 				"Id": "PhysicsSetting74",
-				"Name": "月卡辫子L"
+				"Name": "Monthly Pass Braid L"
 			},
 			{
 				"Id": "PhysicsSetting75",
-				"Name": "L兽耳开闭"
+				"Name": "L Beast Ear Open/Close"
 			},
 			{
 				"Id": "PhysicsSetting76",
-				"Name": "R兽耳开闭"
+				"Name": "R Beast Ear Open/Close"
 			},
 			{
 				"Id": "PhysicsSetting77",
-				"Name": "L兽耳 表情"
+				"Name": "L Beast Ear Expression"
 			},
 			{
 				"Id": "PhysicsSetting78",
-				"Name": "R兽耳 表情"
+				"Name": "R Beast Ear Expression"
 			},
 			{
 				"Id": "PhysicsSetting79",
@@ -339,99 +339,99 @@
 			},
 			{
 				"Id": "PhysicsSetting81",
-				"Name": "胸x"
+				"Name": "Bust X"
 			},
 			{
 				"Id": "PhysicsSetting82",
-				"Name": "胸y"
+				"Name": "Bust Y"
 			},
 			{
 				"Id": "PhysicsSetting83",
-				"Name": "手臂R"
+				"Name": "Arm R"
 			},
 			{
 				"Id": "PhysicsSetting84",
-				"Name": "手臂L"
+				"Name": "Arm L"
 			},
 			{
 				"Id": "PhysicsSetting85",
-				"Name": "嘴开闭物理"
+				"Name": "Mouth Open/Close Physics"
 			},
 			{
 				"Id": "PhysicsSetting86",
-				"Name": "-蝴蝶结"
+				"Name": "-Bow"
 			},
 			{
 				"Id": "PhysicsSetting87",
-				"Name": "+蝴蝶结"
+				"Name": "+Bow"
 			},
 			{
 				"Id": "PhysicsSetting88",
-				"Name": "蝴蝶结带R"
+				"Name": "Bow Ribbon R"
 			},
 			{
 				"Id": "PhysicsSetting89",
-				"Name": "蝴蝶结带L"
+				"Name": "Bow Ribbon L"
 			},
 			{
 				"Id": "PhysicsSetting90",
-				"Name": "裙子x"
+				"Name": "Skirt X"
 			},
 			{
 				"Id": "PhysicsSetting91",
-				"Name": "裙子y"
+				"Name": "Skirt Y"
 			},
 			{
 				"Id": "PhysicsSetting92",
-				"Name": "外套x"
+				"Name": "Coat X"
 			},
 			{
 				"Id": "PhysicsSetting93",
-				"Name": "外套y"
+				"Name": "Coat Y"
 			},
 			{
 				"Id": "PhysicsSetting94",
-				"Name": "兔儿"
+				"Name": "Rabbit Ears"
 			},
 			{
 				"Id": "PhysicsSetting95",
-				"Name": "领子R"
+				"Name": "Collar R"
 			},
 			{
 				"Id": "PhysicsSetting96",
-				"Name": "领子L"
+				"Name": "Collar L"
 			},
 			{
 				"Id": "PhysicsSetting97",
-				"Name": "花边x"
+				"Name": "Lace X"
 			},
 			{
 				"Id": "PhysicsSetting98",
-				"Name": "花边y"
+				"Name": "Lace Y"
 			},
 			{
 				"Id": "PhysicsSetting99",
-				"Name": "袖子R"
+				"Name": "Sleeve R"
 			},
 			{
 				"Id": "PhysicsSetting100",
-				"Name": "袖子L"
+				"Name": "Sleeve L"
 			},
 			{
 				"Id": "PhysicsSetting101",
-				"Name": "流苏R"
+				"Name": "Tassel R"
 			},
 			{
 				"Id": "PhysicsSetting102",
-				"Name": "流苏L"
+				"Name": "Tassel L"
 			},
 			{
 				"Id": "PhysicsSetting103",
-				"Name": "心"
+				"Name": "Heart"
 			},
 			{
 				"Id": "PhysicsSetting104",
-				"Name": "动作手"
+				"Name": "Action Hand"
 			}
 		]
 	},

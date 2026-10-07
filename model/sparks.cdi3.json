@@ -9,22 +9,22 @@
 		{
 			"Id": "key1",
 			"GroupId": "ParamGroup5",
-			"Name": "01 黑脸"
+			"Name": "01 Dark Face"
 		},
 		{
 			"Id": "key2",
 			"GroupId": "ParamGroup5",
-			"Name": "02 脸红爱心"
+			"Name": "02 Blush Hearts"
 		},
 		{
 			"Id": "key3",
 			"GroupId": "ParamGroup5",
-			"Name": "03 生气"
+			"Name": "03 Angry"
 		},
 		{
 			"Id": "key4",
 			"GroupId": "ParamGroup5",
-			"Name": "04 晕"
+			"Name": "04 Dizzy"
 		},
 		{
 			"Id": "key5",
@@ -39,67 +39,67 @@
 		{
 			"Id": "key7",
 			"GroupId": "ParamGroup5",
-			"Name": "07 星星眼"
+			"Name": "07 Star Eyes"
 		},
 		{
 			"Id": "key8",
 			"GroupId": "ParamGroup5",
-			"Name": "08 流泪"
+			"Name": "08 Tears"
 		},
 		{
 			"Id": "key9",
 			"GroupId": "ParamGroup5",
-			"Name": "09 月卡"
+			"Name": "09 Monthly Pass"
 		},
 		{
 			"Id": "key10",
 			"GroupId": "ParamGroup5",
-			"Name": "10 捧心"
+			"Name": "10 Hold Heart"
 		},
 		{
 			"Id": "key11",
 			"GroupId": "ParamGroup5",
-			"Name": "11 要饭"
+			"Name": "11 Begging"
 		},
 		{
 			"Id": "key12",
 			"GroupId": "ParamGroup5",
-			"Name": "12 水印"
+			"Name": "12 Watermark"
 		},
 		{
 			"Id": "Param142",
 			"GroupId": "ParamGroup5",
-			"Name": "❤❤流泪❤❤"
+			"Name": "❤❤ Tears ❤❤"
 		},
 		{
 			"Id": "Param143",
 			"GroupId": "ParamGroup5",
-			"Name": "流泪L"
+			"Name": "Tears L"
 		},
 		{
 			"Id": "Param144",
 			"GroupId": "ParamGroup5",
-			"Name": "流泪L2"
+			"Name": "Tears L2"
 		},
 		{
 			"Id": "Param145",
 			"GroupId": "ParamGroup5",
-			"Name": "晕"
+			"Name": "Dizzy"
 		},
 		{
 			"Id": "Param146",
 			"GroupId": "ParamGroup5",
-			"Name": "生气1"
+			"Name": "Angry 1"
 		},
 		{
 			"Id": "Param148",
 			"GroupId": "ParamGroup5",
-			"Name": "气1"
+			"Name": "Pout 1"
 		},
 		{
 			"Id": "Param149",
 			"GroupId": "ParamGroup5",
-			"Name": "气2"
+			"Name": "Pout 2"
 		},
 		{
 			"Id": "Param150",
@@ -119,12 +119,12 @@
 		{
 			"Id": "Param153",
 			"GroupId": "ParamGroup5",
-			"Name": "鼻涕泡"
+			"Name": "Snot Bubble"
 		},
 		{
 			"Id": "Param154",
 			"GroupId": "ParamGroup5",
-			"Name": "鼻涕泡显示"
+			"Name": "Snot Bubble Display"
 		},
 		{
 			"Id": "Param9",
@@ -134,47 +134,47 @@
 		{
 			"Id": "ParamAngleX",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 X"
+			"Name": "Angle X"
 		},
 		{
 			"Id": "ParamAngleY",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 Y"
+			"Name": "Angle Y"
 		},
 		{
 			"Id": "ParamAngleZ",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 Z"
+			"Name": "Angle Z"
 		},
 		{
 			"Id": "ParamAngleX2",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 X2"
+			"Name": "Angle X2"
 		},
 		{
 			"Id": "ParamAngleY2",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 Y2"
+			"Name": "Angle Y2"
 		},
 		{
 			"Id": "ParamAngleZ2",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 Z2"
+			"Name": "Angle Z2"
 		},
 		{
 			"Id": "ParamAngleX3",
 			"GroupId": "ParamGroup10",
-			"Name": "角度 X3"
+			"Name": "Angle X3"
 		},
 		{
 			"Id": "ParamAngleX4",
 			"GroupId": "ParamGroup10",
-			"Name": "x修正"
+			"Name": "X Correction"
 		},
 		{
 			"Id": "ParamAngleX5",
 			"GroupId": "ParamGroup10",
-			"Name": "y修正"
+			"Name": "Y Correction"
 		},
 		{
 			"Id": "Paramxl",
@@ -194,142 +194,142 @@
 		{
 			"Id": "ParamBreath",
 			"GroupId": "ParamGroup10",
-			"Name": "呼吸"
+			"Name": "Breath"
 		},
 		{
 			"Id": "ParamBreath2",
 			"GroupId": "ParamGroup10",
-			"Name": "呼吸2"
+			"Name": "Breath 2"
 		},
 		{
 			"Id": "ParamBodyAngleX",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　X"
+			"Name": "Body Angle X"
 		},
 		{
 			"Id": "ParamBodyAngleY",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Y"
+			"Name": "Body Angle Y"
 		},
 		{
 			"Id": "ParamBodyAngleZ",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Z"
+			"Name": "Body Angle Z"
 		},
 		{
 			"Id": "ParamBodyAngleX2",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　X2"
+			"Name": "Body Angle X2"
 		},
 		{
 			"Id": "ParamBodyAngleY2",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Y2"
+			"Name": "Body Angle Y2"
 		},
 		{
 			"Id": "ParamBodyAngleY3",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Y2控制"
+			"Name": "Body Angle Y2 Control"
 		},
 		{
 			"Id": "ParamBodyAngleX3",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　X3"
+			"Name": "Body Angle X3"
 		},
 		{
 			"Id": "ParamBodyAngleY4",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Y3"
+			"Name": "Body Angle Y3"
 		},
 		{
 			"Id": "ParamBodyAngleX4",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　X修"
+			"Name": "Body Angle X Correction"
 		},
 		{
 			"Id": "ParamBodyAngleX5",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　X修"
+			"Name": "Body Angle X Correction"
 		},
 		{
 			"Id": "ParamBodyAngleY5",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Y修"
+			"Name": "Body Angle Y Correction"
 		},
 		{
 			"Id": "ParamBodyposX7",
 			"GroupId": "ParamGroup12",
-			"Name": "身体前倾"
+			"Name": "Body Lean Forward"
 		},
 		{
 			"Id": "ParamBodyposX6",
 			"GroupId": "ParamGroup12",
-			"Name": "身体前倾 修"
+			"Name": "Body Lean Forward Correction"
 		},
 		{
 			"Id": "ParamBodyAngleZ2",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Z2"
+			"Name": "Body Angle Z2"
 		},
 		{
 			"Id": "ParamBodyAngleZ3",
 			"GroupId": "ParamGroup12",
-			"Name": "身体旋转　Z3"
+			"Name": "Body Angle Z3"
 		},
 		{
 			"Id": "ParamBodyposX",
 			"GroupId": "ParamGroup12",
-			"Name": "身体位置　X"
+			"Name": "Body Position X"
 		},
 		{
 			"Id": "ParamBodyposX2",
 			"GroupId": "ParamGroup12",
-			"Name": "身体位置　X2"
+			"Name": "Body Position X2"
 		},
 		{
 			"Id": "ParamBodyposX5",
 			"GroupId": "ParamGroup12",
-			"Name": "身体位置　X3"
+			"Name": "Body Position X3"
 		},
 		{
 			"Id": "ParamBodypos2",
 			"GroupId": "ParamGroup12",
-			"Name": "身体动作"
+			"Name": "Body Motion"
 		},
 		{
 			"Id": "ParamBodyposfix",
 			"GroupId": "ParamGroup12",
-			"Name": "身体动作缓冲"
+			"Name": "Body Motion Damping"
 		},
 		{
 			"Id": "ParamBodypos3",
 			"GroupId": "ParamGroup12",
-			"Name": "腰1"
+			"Name": "Waist 1"
 		},
 		{
 			"Id": "ParamBodyzback",
 			"GroupId": "ParamGroup12",
-			"Name": "z回弹"
+			"Name": "Z Rebound"
 		},
 		{
 			"Id": "Paramphyx",
 			"GroupId": "ParamGroup12",
-			"Name": "x缓冲"
+			"Name": "X Damping"
 		},
 		{
 			"Id": "Paramphyy",
 			"GroupId": "ParamGroup12",
-			"Name": "y缓冲"
+			"Name": "Y Damping"
 		},
 		{
 			"Id": "Paramphyz",
 			"GroupId": "ParamGroup12",
-			"Name": "z缓冲"
+			"Name": "Z Damping"
 		},
 		{
 			"Id": "Paramphyz2",
 			"GroupId": "ParamGroup12",
-			"Name": "肩膀x"
+			"Name": "Shoulder X"
 		},
 		{
 			"Id": "Param101",
@@ -339,22 +339,22 @@
 		{
 			"Id": "ParamEyeLOpen",
 			"GroupId": "ParamGroup",
-			"Name": "左眼 开闭"
+			"Name": "Eye L Open/Close"
 		},
 		{
 			"Id": "ParamEyeLSmile",
 			"GroupId": "ParamGroup",
-			"Name": "左眼　微笑"
+			"Name": "Eye L Smile"
 		},
 		{
 			"Id": "ParamEyeLSquint",
 			"GroupId": "ParamGroup",
-			"Name": "左眼 眯眼"
+			"Name": "Eye L Squint"
 		},
 		{
 			"Id": "ParamAngryL",
 			"GroupId": "ParamGroup",
-			"Name": "左眼 变形"
+			"Name": "Eye L Form"
 		},
 		{
 			"Id": "Param11",
@@ -364,22 +364,22 @@
 		{
 			"Id": "ParamEyeROpen",
 			"GroupId": "ParamGroup",
-			"Name": "右眼 开闭"
+			"Name": "Eye R Open/Close"
 		},
 		{
 			"Id": "ParamEyeRSmile",
 			"GroupId": "ParamGroup",
-			"Name": "右眼　微笑"
+			"Name": "Eye R Smile"
 		},
 		{
 			"Id": "ParamEyeRSquint",
 			"GroupId": "ParamGroup",
-			"Name": "右眼 眯眼"
+			"Name": "Eye R Squint"
 		},
 		{
 			"Id": "ParamAngryR",
 			"GroupId": "ParamGroup",
-			"Name": "右眼 变形"
+			"Name": "Eye R Form"
 		},
 		{
 			"Id": "Param12",
@@ -389,22 +389,22 @@
 		{
 			"Id": "ParamEyeBallX",
 			"GroupId": "ParamGroup",
-			"Name": "眼球 X"
+			"Name": "Eyeball X"
 		},
 		{
 			"Id": "ParamEyeBallY",
 			"GroupId": "ParamGroup",
-			"Name": "眼球 Y"
+			"Name": "Eyeball Y"
 		},
 		{
 			"Id": "ParamEyeBallX2",
 			"GroupId": "ParamGroup",
-			"Name": "眼球物理x"
+			"Name": "Eyeball Physics X"
 		},
 		{
 			"Id": "ParamEyeBallY2",
 			"GroupId": "ParamGroup",
-			"Name": "眼球物理y"
+			"Name": "Eyeball Physics Y"
 		},
 		{
 			"Id": "Param15",
@@ -414,32 +414,32 @@
 		{
 			"Id": "ParamBrowLY",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉"
+			"Name": "Eyebrow L"
 		},
 		{
 			"Id": "Param47",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉 【延迟】"
+			"Name": "Eyebrow L [Delay]"
 		},
 		{
 			"Id": "Param51",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉 【延迟】2"
+			"Name": "Eyebrow L [Delay] 2"
 		},
 		{
 			"Id": "ParamEyeLOpenBrow",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉　上下"
+			"Name": "Eyebrow L Up/Down"
 		},
 		{
 			"Id": "ParamBrowLForm",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉　变形"
+			"Name": "Eyebrow L Form"
 		},
 		{
 			"Id": "ParamBrowLInnerbrow",
 			"GroupId": "ParamGroup8",
-			"Name": "左眉　内上"
+			"Name": "Eyebrow L Inner Up"
 		},
 		{
 			"Id": "Param16",
@@ -449,82 +449,82 @@
 		{
 			"Id": "ParamBrowRY",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉"
+			"Name": "Eyebrow R"
 		},
 		{
 			"Id": "Param5",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉 【延迟】"
+			"Name": "Eyebrow R [Delay]"
 		},
 		{
 			"Id": "Param10",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉 【延迟】2"
+			"Name": "Eyebrow R [Delay] 2"
 		},
 		{
 			"Id": "ParamEyeROpenBrow",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉　上下"
+			"Name": "Eyebrow R Up/Down"
 		},
 		{
 			"Id": "ParamBrowRForm",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉　变形"
+			"Name": "Eyebrow R Form"
 		},
 		{
 			"Id": "ParamBrowRInnerbrow",
 			"GroupId": "ParamGroup8",
-			"Name": "右眉　内上"
+			"Name": "Eyebrow R Inner Up"
 		},
 		{
 			"Id": "ParamBrowsInnerbrowDown",
 			"GroupId": "ParamGroup8",
-			"Name": "眉毛 内下"
+			"Name": "Eyebrow Inner Down"
 		},
 		{
 			"Id": "ParamBrowsInnerbrowDown2",
 			"GroupId": "ParamGroup8",
-			"Name": "眉毛 委屈【延迟】"
+			"Name": "Eyebrow Pout [Delay]"
 		},
 		{
 			"Id": "ParamBrowsInnerbrowDown3",
 			"GroupId": "ParamGroup8",
-			"Name": "眉毛 委屈【延迟2】"
+			"Name": "Eyebrow Pout [Delay 2]"
 		},
 		{
 			"Id": "ParamBrowsInnerbrowDown4",
 			"GroupId": "ParamGroup8",
-			"Name": "眉毛 委屈"
+			"Name": "Eyebrow Pout"
 		},
 		{
 			"Id": "Param80",
 			"GroupId": "ParamGroup7",
-			"Name": "❤❤口型控制❤❤"
+			"Name": "❤❤ Mouth Control ❤❤"
 		},
 		{
 			"Id": "ParamMouthForm",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴　变形"
+			"Name": "Mouth Form"
 		},
 		{
 			"Id": "ParamMouthOpenY",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴　开闭"
+			"Name": "Mouth Open/Close"
 		},
 		{
 			"Id": "MouthJawOpen",
 			"GroupId": "ParamGroup7",
-			"Name": "咀嚼【Jaw Open】"
+			"Name": "Chew [Jaw Open]"
 		},
 		{
 			"Id": "MouthFunnel",
 			"GroupId": "ParamGroup7",
-			"Name": "撅嘴【Funnel】"
+			"Name": "Pout [Funnel]"
 		},
 		{
 			"Id": "MouthPressLipOpen",
 			"GroupId": "ParamGroup7",
-			"Name": "抿嘴【Press Lip】"
+			"Name": "Press Lip"
 		},
 		{
 			"Id": "ParamMouthX",
@@ -534,17 +534,17 @@
 		{
 			"Id": "MouthShrug",
 			"GroupId": "ParamGroup7",
-			"Name": "努嘴【Shrug】"
+			"Name": "Shrug Lip"
 		},
 		{
 			"Id": "MouthPuckerWiden",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴宽【Pucker Widen】"
+			"Name": "Mouth Width [Pucker Widen]"
 		},
 		{
 			"Id": "CheekPuff",
 			"GroupId": "ParamGroup7",
-			"Name": "鼓脸【CheekPuff】"
+			"Name": "Cheek Puff"
 		},
 		{
 			"Id": "Param17",
@@ -554,22 +554,22 @@
 		{
 			"Id": "ParamMouthForm2",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴　变形 2"
+			"Name": "Mouth Form 2"
 		},
 		{
 			"Id": "ParamMouthOpenY2",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴　开闭 2"
+			"Name": "Mouth Open/Close 2"
 		},
 		{
 			"Id": "MouthJawOpen2",
 			"GroupId": "ParamGroup7",
-			"Name": "咀嚼 2【Jaw Open】"
+			"Name": "Chew 2 [Jaw Open]"
 		},
 		{
 			"Id": "MouthJawOpen3",
 			"GroupId": "ParamGroup7",
-			"Name": "咀嚼【Jaw Open】PH"
+			"Name": "Chew [Jaw Open] PH"
 		},
 		{
 			"Id": "Param21",
@@ -579,27 +579,27 @@
 		{
 			"Id": "MouthFunnel3",
 			"GroupId": "ParamGroup7",
-			"Name": "撅嘴 2【Funnel】"
+			"Name": "Pout 2 [Funnel]"
 		},
 		{
 			"Id": "MouthFunnel2",
 			"GroupId": "ParamGroup7",
-			"Name": "闭嘴撅嘴【Funnel】2"
+			"Name": "Closed Mouth Pout [Funnel] 2"
 		},
 		{
 			"Id": "MouthFunnel4",
 			"GroupId": "ParamGroup7",
-			"Name": "撅嘴【Funnel】2"
+			"Name": "Pout [Funnel] 2"
 		},
 		{
 			"Id": "MouthPressLipOpen3",
 			"GroupId": "ParamGroup7",
-			"Name": "抿嘴 2【Press Lip】"
+			"Name": "Press Lip 2"
 		},
 		{
 			"Id": "MouthPressLipOpen2",
 			"GroupId": "ParamGroup7",
-			"Name": "抿嘴【Press Lip】2"
+			"Name": "Press Lip 2"
 		},
 		{
 			"Id": "Param22",
@@ -609,7 +609,7 @@
 		{
 			"Id": "ParamMouthXFix",
 			"GroupId": "ParamGroup7",
-			"Name": "歪嘴吐舌x修"
+			"Name": "Crooked Mouth Tongue Correction X"
 		},
 		{
 			"Id": "ParamMouthX2",
@@ -619,12 +619,12 @@
 		{
 			"Id": "MouthPuckerWiden2",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴宽 2【Pucker Widen】"
+			"Name": "Mouth Width 2 [Pucker Widen]"
 		},
 		{
 			"Id": "MouthShrug2",
 			"GroupId": "ParamGroup7",
-			"Name": "努嘴 2【Shrug】"
+			"Name": "Shrug Lip 2"
 		},
 		{
 			"Id": "Param27",
@@ -634,22 +634,22 @@
 		{
 			"Id": "Sniff",
 			"GroupId": "ParamGroup7",
-			"Name": "闻【Sniff】"
+			"Name": "Sniff"
 		},
 		{
 			"Id": "AltMouth",
 			"GroupId": "ParamGroup7",
-			"Name": "备用嘴【Alternate Mouth】"
+			"Name": "Alternate Mouth"
 		},
 		{
 			"Id": "MouthFang",
 			"GroupId": "ParamGroup7",
-			"Name": "牙【Fang】"
+			"Name": "Fang"
 		},
 		{
 			"Id": "BrowSmirk",
 			"GroupId": "ParamGroup7",
-			"Name": "邪魅笑【BrowSmirk】"
+			"Name": "Smirk [BrowSmirk]"
 		},
 		{
 			"Id": "Param23",
@@ -659,42 +659,42 @@
 		{
 			"Id": "CheekPuff2",
 			"GroupId": "ParamGroup7",
-			"Name": "鼓脸 2【CheekPuff】"
+			"Name": "Cheek Puff 2"
 		},
 		{
 			"Id": "RCheekPuff",
 			"GroupId": "ParamGroup7",
-			"Name": "R 鼓脸"
+			"Name": "R Cheek Puff"
 		},
 		{
 			"Id": "LCheekPuff",
 			"GroupId": "ParamGroup7",
-			"Name": "L 鼓脸"
+			"Name": "L Cheek Puff"
 		},
 		{
 			"Id": "ParamTongue",
 			"GroupId": "ParamGroup7",
-			"Name": "吐舌"
+			"Name": "Tongue Out"
 		},
 		{
 			"Id": "Tongue_PHX1",
 			"GroupId": "ParamGroup7",
-			"Name": "吐舌x1"
+			"Name": "Tongue X1"
 		},
 		{
 			"Id": "Tongue_PHX2",
 			"GroupId": "ParamGroup7",
-			"Name": "吐舌x2"
+			"Name": "Tongue X2"
 		},
 		{
 			"Id": "Tongue_PHY1",
 			"GroupId": "ParamGroup7",
-			"Name": "吐舌y1"
+			"Name": "Tongue Y1"
 		},
 		{
 			"Id": "Tongue_PHY2",
 			"GroupId": "ParamGroup7",
-			"Name": "吐舌y2"
+			"Name": "Tongue Y2"
 		},
 		{
 			"Id": "Param24",
@@ -704,22 +704,22 @@
 		{
 			"Id": "ParampMouthHysics",
 			"GroupId": "ParamGroup7",
-			"Name": "脸部【物理】"
+			"Name": "Face [Physics]"
 		},
 		{
 			"Id": "ParampMouthHysics2",
 			"GroupId": "ParamGroup7",
-			"Name": "脸部【物理】2"
+			"Name": "Face [Physics] 2"
 		},
 		{
 			"Id": "ParampMouthHysics3",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴唇【物理】"
+			"Name": "Lips [Physics]"
 		},
 		{
 			"Id": "ParampMouthHysics4",
 			"GroupId": "ParamGroup7",
-			"Name": "嘴唇【物理】2"
+			"Name": "Lips [Physics] 2"
 		},
 		{
 			"Id": "ParampMouthHysics5",
@@ -829,82 +829,82 @@
 		{
 			"Id": "ParamEyeBallSizeR",
 			"GroupId": "ParamGroup3",
-			"Name": "眉毛【眼球】缩放"
+			"Name": "Eyebrow [Eyeball] Scale"
 		},
 		{
 			"Id": "ParamEyesBallSizeR",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】"
+			"Name": "Eyeball [Physics]"
 		},
 		{
 			"Id": "ParamEyesBallSizeR2",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】2"
+			"Name": "Eyeball [Physics] 2"
 		},
 		{
 			"Id": "ParamEyesBallSizeR3",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】3"
+			"Name": "Eyeball [Physics] 3"
 		},
 		{
 			"Id": "ParamPupil_R1",
 			"GroupId": "ParamGroup3",
-			"Name": "瞳孔【缩放】物理"
+			"Name": "Pupil [Scale] Physics"
 		},
 		{
 			"Id": "ParamUpperLashR1",
 			"GroupId": "ParamGroup3",
-			"Name": "R上眼睫毛1"
+			"Name": "R Upper Eyelash 1"
 		},
 		{
 			"Id": "ParamUpperLashR2",
 			"GroupId": "ParamGroup3",
-			"Name": "R上眼睫毛2"
+			"Name": "R Upper Eyelash 2"
 		},
 		{
 			"Id": "ParamUpperLashR3",
 			"GroupId": "ParamGroup3",
-			"Name": "R上眼睫毛3"
+			"Name": "R Upper Eyelash 3"
 		},
 		{
 			"Id": "ParamEyelashR1",
 			"GroupId": "ParamGroup3",
-			"Name": "R睫毛1"
+			"Name": "R Eyelash 1"
 		},
 		{
 			"Id": "ParamEyelashR2",
 			"GroupId": "ParamGroup3",
-			"Name": "R睫毛2"
+			"Name": "R Eyelash 2"
 		},
 		{
 			"Id": "ParamEyelightRX",
 			"GroupId": "ParamGroup3",
-			"Name": "R高光X"
+			"Name": "R Highlight X"
 		},
 		{
 			"Id": "ParamEyelightRY",
 			"GroupId": "ParamGroup3",
-			"Name": "R高光Y"
+			"Name": "R Highlight Y"
 		},
 		{
 			"Id": "ParamEyeFormY3",
 			"GroupId": "ParamGroup3",
-			"Name": "眼泪1"
+			"Name": "Tears 1"
 		},
 		{
 			"Id": "ParamEyeFormY4",
 			"GroupId": "ParamGroup3",
-			"Name": "眼泪2"
+			"Name": "Tears 2"
 		},
 		{
 			"Id": "ParamEyeFormY7",
 			"GroupId": "ParamGroup3",
-			"Name": "流泪高光1"
+			"Name": "Tear Highlight 1"
 		},
 		{
 			"Id": "ParamEyeFormY8",
 			"GroupId": "ParamGroup3",
-			"Name": "流泪高光2"
+			"Name": "Tear Highlight 2"
 		},
 		{
 			"Id": "Param14",
@@ -914,112 +914,112 @@
 		{
 			"Id": "ParamEyeBallSizeL",
 			"GroupId": "ParamGroup3",
-			"Name": "眉毛【眼球】缩放"
+			"Name": "Eyebrow [Eyeball] Scale"
 		},
 		{
 			"Id": "ParamEyesBallSizeL",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】"
+			"Name": "Eyeball [Physics]"
 		},
 		{
 			"Id": "ParamEyesBallSizeL2",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】2"
+			"Name": "Eyeball [Physics] 2"
 		},
 		{
 			"Id": "ParamEyesBallSizeL3",
 			"GroupId": "ParamGroup3",
-			"Name": "眼球【物理】3"
+			"Name": "Eyeball [Physics] 3"
 		},
 		{
 			"Id": "ParamPupil_L",
 			"GroupId": "ParamGroup3",
-			"Name": "瞳孔【缩放】物理"
+			"Name": "Pupil [Scale] Physics"
 		},
 		{
 			"Id": "ParamUpperLashL1",
 			"GroupId": "ParamGroup3",
-			"Name": "L上眼睫毛1"
+			"Name": "L Upper Eyelash 1"
 		},
 		{
 			"Id": "ParamUpperLashL2",
 			"GroupId": "ParamGroup3",
-			"Name": "L上眼睫毛2"
+			"Name": "L Upper Eyelash 2"
 		},
 		{
 			"Id": "ParamUpperLashL3",
 			"GroupId": "ParamGroup3",
-			"Name": "L上眼睫毛3"
+			"Name": "L Upper Eyelash 3"
 		},
 		{
 			"Id": "ParamEyelashL1",
 			"GroupId": "ParamGroup3",
-			"Name": "L睫毛1"
+			"Name": "L Eyelash 1"
 		},
 		{
 			"Id": "ParamEyelashL2",
 			"GroupId": "ParamGroup3",
-			"Name": "L睫毛2"
+			"Name": "L Eyelash 2"
 		},
 		{
 			"Id": "ParamEyelightLX",
 			"GroupId": "ParamGroup3",
-			"Name": "L高光X"
+			"Name": "L Highlight X"
 		},
 		{
 			"Id": "ParamEyelightLY",
 			"GroupId": "ParamGroup3",
-			"Name": "L高光Y"
+			"Name": "L Highlight Y"
 		},
 		{
 			"Id": "ParamEyeFormY5",
 			"GroupId": "ParamGroup3",
-			"Name": "眼泪1"
+			"Name": "Tears 1"
 		},
 		{
 			"Id": "ParamEyeFormY6",
 			"GroupId": "ParamGroup3",
-			"Name": "眼泪2"
+			"Name": "Tears 2"
 		},
 		{
 			"Id": "ParamEyeFormY9",
 			"GroupId": "ParamGroup3",
-			"Name": "流泪高光1"
+			"Name": "Tear Highlight 1"
 		},
 		{
 			"Id": "ParamEyeFormY10",
 			"GroupId": "ParamGroup3",
-			"Name": "流泪高光2"
+			"Name": "Tear Highlight 2"
 		},
 		{
 			"Id": "Param6",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中x1"
+			"Name": "Front Hair Center X1"
 		},
 		{
 			"Id": "Param8",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中x2"
+			"Name": "Front Hair Center X2"
 		},
 		{
 			"Id": "Param19",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中x3"
+			"Name": "Front Hair Center X3"
 		},
 		{
 			"Id": "Param20",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中y1"
+			"Name": "Front Hair Center Y1"
 		},
 		{
 			"Id": "Param25",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中y2"
+			"Name": "Front Hair Center Y2"
 		},
 		{
 			"Id": "Param82",
 			"GroupId": "ParamGroup6",
-			"Name": "前发 中y3"
+			"Name": "Front Hair Center Y3"
 		},
 		{
 			"Id": "Param26",
@@ -1029,132 +1029,132 @@
 		{
 			"Id": "HairFrontL1",
 			"GroupId": "ParamGroup6",
-			"Name": "-前发X1"
+			"Name": "-Front Hair X1"
 		},
 		{
 			"Id": "HairFrontL2",
 			"GroupId": "ParamGroup6",
-			"Name": "-前发X2"
+			"Name": "-Front Hair X2"
 		},
 		{
 			"Id": "HairFrontL3",
 			"GroupId": "ParamGroup6",
-			"Name": "-前发X3"
+			"Name": "-Front Hair X3"
 		},
 		{
 			"Id": "HairFrontL4",
 			"GroupId": "ParamGroup6",
-			"Name": "-前发X4"
+			"Name": "-Front Hair X4"
 		},
 		{
 			"Id": "HairFrontL5",
 			"GroupId": "ParamGroup6",
-			"Name": "+前发X1"
+			"Name": "+Front Hair X1"
 		},
 		{
 			"Id": "HairFrontL6",
 			"GroupId": "ParamGroup6",
-			"Name": "+前发X2"
+			"Name": "+Front Hair X2"
 		},
 		{
 			"Id": "HairFrontL7",
 			"GroupId": "ParamGroup6",
-			"Name": "+前发X3"
+			"Name": "+Front Hair X3"
 		},
 		{
 			"Id": "HairFrontL8",
 			"GroupId": "ParamGroup6",
-			"Name": "+前发X4"
+			"Name": "+Front Hair X4"
 		},
 		{
 			"Id": "HairFrontL29",
 			"GroupId": "ParamGroup6",
-			"Name": "前发X1"
+			"Name": "Front Hair X1"
 		},
 		{
 			"Id": "HairFrontL30",
 			"GroupId": "ParamGroup6",
-			"Name": "前发X2"
+			"Name": "Front Hair X2"
 		},
 		{
 			"Id": "HairFrontL31",
 			"GroupId": "ParamGroup6",
-			"Name": "前发X3"
+			"Name": "Front Hair X3"
 		},
 		{
 			"Id": "HairFrontL32",
 			"GroupId": "ParamGroup6",
-			"Name": "前发X4"
+			"Name": "Front Hair X4"
 		},
 		{
 			"Id": "HairFrontL33",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾1"
+			"Name": "-Twin Tails 1"
 		},
 		{
 			"Id": "HairFrontL34",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾2"
+			"Name": "-Twin Tails 2"
 		},
 		{
 			"Id": "HairFrontL35",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾3"
+			"Name": "-Twin Tails 3"
 		},
 		{
 			"Id": "HairFrontL36",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾4"
+			"Name": "-Twin Tails 4"
 		},
 		{
 			"Id": "HairFrontL37",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾5"
+			"Name": "-Twin Tails 5"
 		},
 		{
 			"Id": "HairFrontL38",
 			"GroupId": "ParamGroup6",
-			"Name": "-双马尾6"
+			"Name": "-Twin Tails 6"
 		},
 		{
 			"Id": "HairFrontL39",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾1"
+			"Name": "+Twin Tails 1"
 		},
 		{
 			"Id": "HairFrontL40",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾2"
+			"Name": "+Twin Tails 2"
 		},
 		{
 			"Id": "HairFrontL41",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾3"
+			"Name": "+Twin Tails 3"
 		},
 		{
 			"Id": "HairFrontL42",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾4"
+			"Name": "+Twin Tails 4"
 		},
 		{
 			"Id": "HairFrontL43",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾5"
+			"Name": "+Twin Tails 5"
 		},
 		{
 			"Id": "HairFrontL44",
 			"GroupId": "ParamGroup6",
-			"Name": "+双马尾6"
+			"Name": "+Twin Tails 6"
 		},
 		{
 			"Id": "HairFrontL9",
 			"GroupId": "ParamGroup6",
-			"Name": "摇动 前发Y"
+			"Name": "Sway Front Hair Y"
 		},
 		{
 			"Id": "HairFrontL10",
 			"GroupId": "ParamGroup6",
-			"Name": "摇动 前发Y2"
+			"Name": "Sway Front Hair Y2"
 		},
 		{
 			"Id": "Param156",
@@ -1164,32 +1164,32 @@
 		{
 			"Id": "Param70",
 			"GroupId": "ParamGroup14",
-			"Name": "外套x1"
+			"Name": "Coat X1"
 		},
 		{
 			"Id": "Param73",
 			"GroupId": "ParamGroup14",
-			"Name": "外套x2"
+			"Name": "Coat X2"
 		},
 		{
 			"Id": "Param75",
 			"GroupId": "ParamGroup14",
-			"Name": "外套x3"
+			"Name": "Coat X3"
 		},
 		{
 			"Id": "Param74",
 			"GroupId": "ParamGroup14",
-			"Name": "外套y1"
+			"Name": "Coat Y1"
 		},
 		{
 			"Id": "Param155",
 			"GroupId": "ParamGroup14",
-			"Name": "外套y2"
+			"Name": "Coat Y2"
 		},
 		{
 			"Id": "Param164",
 			"GroupId": "ParamGroup14",
-			"Name": "外套y3"
+			"Name": "Coat Y3"
 		},
 		{
 			"Id": "Param157",
@@ -1199,32 +1199,32 @@
 		{
 			"Id": "Param158",
 			"GroupId": "ParamGroup14",
-			"Name": "-袖子x1"
+			"Name": "-Sleeve X1"
 		},
 		{
 			"Id": "Param159",
 			"GroupId": "ParamGroup14",
-			"Name": "-袖子x2"
+			"Name": "-Sleeve X2"
 		},
 		{
 			"Id": "Param160",
 			"GroupId": "ParamGroup14",
-			"Name": "-袖子x3"
+			"Name": "-Sleeve X3"
 		},
 		{
 			"Id": "Param161",
 			"GroupId": "ParamGroup14",
-			"Name": "+袖子x1"
+			"Name": "+Sleeve X1"
 		},
 		{
 			"Id": "Param162",
 			"GroupId": "ParamGroup14",
-			"Name": "+袖子x2"
+			"Name": "+Sleeve X2"
 		},
 		{
 			"Id": "Param163",
 			"GroupId": "ParamGroup14",
-			"Name": "+袖子x3"
+			"Name": "+Sleeve X3"
 		},
 		{
 			"Id": "Param174",
@@ -1234,57 +1234,57 @@
 		{
 			"Id": "Param184",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子x1"
+			"Name": "Skirt X1"
 		},
 		{
 			"Id": "Param186",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子x2"
+			"Name": "Skirt X2"
 		},
 		{
 			"Id": "Param187",
 			"GroupId": "ParamGroup14",
-			"Name": "-裙子x3"
+			"Name": "-Skirt X3"
 		},
 		{
 			"Id": "Param191",
 			"GroupId": "ParamGroup14",
-			"Name": "+裙子x3"
+			"Name": "+Skirt X3"
 		},
 		{
 			"Id": "Param188",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子x4"
+			"Name": "Skirt X4"
 		},
 		{
 			"Id": "Param189",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子x5"
+			"Name": "Skirt X5"
 		},
 		{
 			"Id": "Param185",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子y1"
+			"Name": "Skirt Y1"
 		},
 		{
 			"Id": "Param190",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子y2"
+			"Name": "Skirt Y2"
 		},
 		{
 			"Id": "Param193",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子y3"
+			"Name": "Skirt Y3"
 		},
 		{
 			"Id": "Param194",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子y4"
+			"Name": "Skirt Y4"
 		},
 		{
 			"Id": "Param195",
 			"GroupId": "ParamGroup14",
-			"Name": "裙子y5"
+			"Name": "Skirt Y5"
 		},
 		{
 			"Id": "Param204",
@@ -1294,42 +1294,42 @@
 		{
 			"Id": "Param34",
 			"GroupId": "ParamGroup14",
-			"Name": "-领子1"
+			"Name": "-Collar 1"
 		},
 		{
 			"Id": "Param35",
 			"GroupId": "ParamGroup14",
-			"Name": "-领子2"
+			"Name": "-Collar 2"
 		},
 		{
 			"Id": "Param36",
 			"GroupId": "ParamGroup14",
-			"Name": "+领子1"
+			"Name": "+Collar 1"
 		},
 		{
 			"Id": "Param37",
 			"GroupId": "ParamGroup14",
-			"Name": "+领子2"
+			"Name": "+Collar 2"
 		},
 		{
 			"Id": "Param38",
 			"GroupId": "ParamGroup14",
-			"Name": "花边1"
+			"Name": "Lace 1"
 		},
 		{
 			"Id": "Param39",
 			"GroupId": "ParamGroup14",
-			"Name": "花边2"
+			"Name": "Lace 2"
 		},
 		{
 			"Id": "Param40",
 			"GroupId": "ParamGroup14",
-			"Name": "花边y"
+			"Name": "Lace Y"
 		},
 		{
 			"Id": "Param41",
 			"GroupId": "ParamGroup14",
-			"Name": "花边y2"
+			"Name": "Lace Y2"
 		},
 		{
 			"Id": "Param192",
@@ -1339,32 +1339,32 @@
 		{
 			"Id": "Param176",
 			"GroupId": "ParamGroup13",
-			"Name": "-蝴蝶结1"
+			"Name": "-Bow 1"
 		},
 		{
 			"Id": "Param197",
 			"GroupId": "ParamGroup13",
-			"Name": "-蝴蝶结2"
+			"Name": "-Bow 2"
 		},
 		{
 			"Id": "Param198",
 			"GroupId": "ParamGroup13",
-			"Name": "-蝴蝶结3"
+			"Name": "-Bow 3"
 		},
 		{
 			"Id": "Param199",
 			"GroupId": "ParamGroup13",
-			"Name": "+蝴蝶结1"
+			"Name": "+Bow 1"
 		},
 		{
 			"Id": "Param200",
 			"GroupId": "ParamGroup13",
-			"Name": "+蝴蝶结2"
+			"Name": "+Bow 2"
 		},
 		{
 			"Id": "Param201",
 			"GroupId": "ParamGroup13",
-			"Name": "+蝴蝶结3"
+			"Name": "+Bow 3"
 		},
 		{
 			"Id": "Param175",
@@ -1374,42 +1374,42 @@
 		{
 			"Id": "Param196",
 			"GroupId": "ParamGroup13",
-			"Name": "-身体蝴蝶结1"
+			"Name": "-Body Bow 1"
 		},
 		{
 			"Id": "Param177",
 			"GroupId": "ParamGroup13",
-			"Name": "-身体蝴蝶结2"
+			"Name": "-Body Bow 2"
 		},
 		{
 			"Id": "Param178",
 			"GroupId": "ParamGroup13",
-			"Name": "-身体蝴蝶结3"
+			"Name": "-Body Bow 3"
 		},
 		{
 			"Id": "Param179",
 			"GroupId": "ParamGroup13",
-			"Name": "蝴蝶结带4"
+			"Name": "Bow Ribbon 4"
 		},
 		{
 			"Id": "Param180",
 			"GroupId": "ParamGroup13",
-			"Name": "+身体蝴蝶结1"
+			"Name": "+Body Bow 1"
 		},
 		{
 			"Id": "Param181",
 			"GroupId": "ParamGroup13",
-			"Name": "+身体蝴蝶结2"
+			"Name": "+Body Bow 2"
 		},
 		{
 			"Id": "Param182",
 			"GroupId": "ParamGroup13",
-			"Name": "+身体蝴蝶结3"
+			"Name": "+Body Bow 3"
 		},
 		{
 			"Id": "Param183",
 			"GroupId": "ParamGroup13",
-			"Name": "+蝴蝶结带4"
+			"Name": "+Bow Ribbon 4"
 		},
 		{
 			"Id": "Param202",
@@ -1419,17 +1419,17 @@
 		{
 			"Id": "Param203",
 			"GroupId": "ParamGroup13",
-			"Name": "兔耳1"
+			"Name": "Rabbit Ears 1"
 		},
 		{
 			"Id": "Param205",
 			"GroupId": "ParamGroup13",
-			"Name": "兔耳2"
+			"Name": "Rabbit Ears 2"
 		},
 		{
 			"Id": "Param206",
 			"GroupId": "ParamGroup13",
-			"Name": "兔耳3"
+			"Name": "Rabbit Ears 3"
 		},
 		{
 			"Id": "Param207",
@@ -1439,32 +1439,32 @@
 		{
 			"Id": "Param18",
 			"GroupId": "ParamGroup13",
-			"Name": "-流苏1"
+			"Name": "-Tassel 1"
 		},
 		{
 			"Id": "Param28",
 			"GroupId": "ParamGroup13",
-			"Name": "-流苏2"
+			"Name": "-Tassel 2"
 		},
 		{
 			"Id": "Param29",
 			"GroupId": "ParamGroup13",
-			"Name": "-流苏3"
+			"Name": "-Tassel 3"
 		},
 		{
 			"Id": "Param30",
 			"GroupId": "ParamGroup13",
-			"Name": "+流苏1"
+			"Name": "+Tassel 1"
 		},
 		{
 			"Id": "Param31",
 			"GroupId": "ParamGroup13",
-			"Name": "+流苏2"
+			"Name": "+Tassel 2"
 		},
 		{
 			"Id": "Param32",
 			"GroupId": "ParamGroup13",
-			"Name": "+流苏3"
+			"Name": "+Tassel 3"
 		},
 		{
 			"Id": "Param208",
@@ -1474,17 +1474,17 @@
 		{
 			"Id": "Param33",
 			"GroupId": "ParamGroup13",
-			"Name": "心1"
+			"Name": "Heart 1"
 		},
 		{
 			"Id": "Param42",
 			"GroupId": "ParamGroup13",
-			"Name": "心2"
+			"Name": "Heart 2"
 		},
 		{
 			"Id": "Param43",
 			"GroupId": "ParamGroup13",
-			"Name": "心3"
+			"Name": "Heart 3"
 		},
 		{
 			"Id": "Param88",
@@ -1494,22 +1494,22 @@
 		{
 			"Id": "Param68",
 			"GroupId": "ParamGroup11",
-			"Name": "胸x1"
+			"Name": "Bust X1"
 		},
 		{
 			"Id": "Param69",
 			"GroupId": "ParamGroup11",
-			"Name": "胸x2"
+			"Name": "Bust X2"
 		},
 		{
 			"Id": "Param71",
 			"GroupId": "ParamGroup11",
-			"Name": "胸y1"
+			"Name": "Bust Y1"
 		},
 		{
 			"Id": "Param72",
 			"GroupId": "ParamGroup11",
-			"Name": "胸y2"
+			"Name": "Bust Y2"
 		},
 		{
 			"Id": "Param89",
@@ -1519,42 +1519,42 @@
 		{
 			"Id": "Param90",
 			"GroupId": "ParamGroup11",
-			"Name": "-大臂"
+			"Name": "-Upper Arm"
 		},
 		{
 			"Id": "Param91",
 			"GroupId": "ParamGroup11",
-			"Name": "-小臂"
+			"Name": "-Forearm"
 		},
 		{
 			"Id": "Param92",
 			"GroupId": "ParamGroup11",
-			"Name": "-手腕"
+			"Name": "-Wrist"
 		},
 		{
 			"Id": "Param93",
 			"GroupId": "ParamGroup11",
-			"Name": "-手指"
+			"Name": "-Fingers"
 		},
 		{
 			"Id": "Param94",
 			"GroupId": "ParamGroup11",
-			"Name": "+大臂"
+			"Name": "+Upper Arm"
 		},
 		{
 			"Id": "Param95",
 			"GroupId": "ParamGroup11",
-			"Name": "+小臂"
+			"Name": "+Forearm"
 		},
 		{
 			"Id": "Param96",
 			"GroupId": "ParamGroup11",
-			"Name": "+手腕"
+			"Name": "+Wrist"
 		},
 		{
 			"Id": "Param97",
 			"GroupId": "ParamGroup11",
-			"Name": "+手指"
+			"Name": "+Fingers"
 		},
 		{
 			"Id": "Param98",
@@ -1564,17 +1564,17 @@
 		{
 			"Id": "Param99",
 			"GroupId": "ParamGroup11",
-			"Name": "动作大臂"
+			"Name": "Action Upper Arm"
 		},
 		{
 			"Id": "Param",
 			"GroupId": "ParamGroup9",
-			"Name": "R兽耳 表情"
+			"Name": "R Beast Ear Expression"
 		},
 		{
 			"Id": "Param2",
 			"GroupId": "ParamGroup9",
-			"Name": "R兽耳 开闭"
+			"Name": "R Beast Ear Open/Close"
 		},
 		{
 			"Id": "ParamnekoL1",
@@ -1599,12 +1599,12 @@
 		{
 			"Id": "Param3",
 			"GroupId": "ParamGroup9",
-			"Name": "L兽耳 表情"
+			"Name": "L Beast Ear Expression"
 		},
 		{
 			"Id": "Param4",
 			"GroupId": "ParamGroup9",
-			"Name": "L兽耳 开闭"
+			"Name": "L Beast Ear Open/Close"
 		},
 		{
 			"Id": "ParamnekoL4",
@@ -1669,74 +1669,74 @@
 		{
 			"Id": "Param_Angle_Rotation14",
 			"GroupId": "ParamGroup19",
-			"Name": "[0]月卡辫子R"
+			"Name": "[0] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation15",
 			"GroupId": "ParamGroup19",
-			"Name": "[1]月卡辫子R"
+			"Name": "[1] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation16",
 			"GroupId": "ParamGroup19",
-			"Name": "[2]月卡辫子R"
+			"Name": "[2] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation17",
 			"GroupId": "ParamGroup19",
-			"Name": "[3]月卡辫子R"
+			"Name": "[3] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation22",
 			"GroupId": "ParamGroup19",
-			"Name": "[0]月卡辫子R"
+			"Name": "[0] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation23",
 			"GroupId": "ParamGroup19",
-			"Name": "[1]月卡辫子R"
+			"Name": "[1] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation24",
 			"GroupId": "ParamGroup19",
-			"Name": "[2]月卡辫子R"
+			"Name": "[2] Monthly Pass Braid R"
 		},
 		{
 			"Id": "Param_Angle_Rotation36",
 			"GroupId": "ParamGroup19",
-			"Name": "[3]月卡辫子R"
+			"Name": "[3] Monthly Pass Braid R"
 		}
 	],
 	"ParameterGroups": [
 		{
 			"Id": "ParamGroup5",
 			"GroupId": "",
-			"Name": "按键"
+			"Name": "Hotkeys"
 		},
 		{
 			"Id": "ParamGroup10",
 			"GroupId": "",
-			"Name": "头部整体"
+			"Name": "Head Overall"
 		},
 		{
 			"Id": "ParamGroup12",
 			"GroupId": "",
-			"Name": "身体"
+			"Name": "Body"
 		},
 		{
 			"Id": "ParamGroup",
 			"GroupId": "",
-			"Name": "眼睛开闭"
+			"Name": "Eye Open/Close"
 		},
 		{
 			"Id": "ParamGroup8",
 			"GroupId": "",
-			"Name": "眉毛"
+			"Name": "Eyebrows"
 		},
 		{
 			"Id": "ParamGroup7",
 			"GroupId": "",
-			"Name": "口型"
+			"Name": "Mouth Form"
 		},
 		{
 			"Id": "ParamGroup4",
@@ -1751,32 +1751,32 @@
 		{
 			"Id": "ParamGroup3",
 			"GroupId": "",
-			"Name": "眼物理"
+			"Name": "Eye Physics"
 		},
 		{
 			"Id": "ParamGroup6",
 			"GroupId": "",
-			"Name": "头发物理"
+			"Name": "Hair Physics"
 		},
 		{
 			"Id": "ParamGroup14",
 			"GroupId": "",
-			"Name": "衣服物理"
+			"Name": "Clothing Physics"
 		},
 		{
 			"Id": "ParamGroup13",
 			"GroupId": "",
-			"Name": "饰品物理"
+			"Name": "Accessories Physics"
 		},
 		{
 			"Id": "ParamGroup11",
 			"GroupId": "",
-			"Name": "身体物理"
+			"Name": "Body Physics"
 		},
 		{
 			"Id": "ParamGroup9",
 			"GroupId": "",
-			"Name": "兽耳"
+			"Name": "Beast Ears"
 		},
 		{
 			"Id": "ParamGroup15",
@@ -1786,109 +1786,109 @@
 		{
 			"Id": "ParamGroup19",
 			"GroupId": "",
-			"Name": "月卡辫子R"
+			"Name": "Monthly Pass Braid R"
 		}
 	],
 	"Parts": [
 		{
 			"Id": "Part20",
-			"Name": "夜墨ww黑色.png"
+			"Name": "Yemo_Black.png"
 		},
 		{
 			"Id": "Part19",
-			"Name": "槿絮水印.png"
+			"Name": "Watermark.png"
 		},
 		{
 			"Id": "Part120",
-			"Name": "火花花1.psd"
+			"Name": "Sparks1.psd"
 		},
 		{
 			"Id": "Part",
-			"Name": "特殊手"
+			"Name": "Special Hand"
 		},
 		{
 			"Id": "Part6",
-			"Name": "表情装饰"
+			"Name": "Expression Decoration"
 		},
 		{
 			"Id": "Part13",
-			"Name": "图层组67"
+			"Name": "Layer Group 67"
 		},
 		{
 			"Id": "Part2",
-			"Name": "捧心"
+			"Name": "Hold Heart"
 		},
 		{
 			"Id": "Part4",
-			"Name": "要饭"
+			"Name": "Begging"
 		},
 		{
 			"Id": "Part7",
-			"Name": "睡觉"
+			"Name": "Sleeping"
 		},
 		{
 			"Id": "Part10",
-			"Name": "爱心"
+			"Name": "Heart"
 		},
 		{
 			"Id": "Part11",
-			"Name": "生气"
+			"Name": "Angry"
 		},
 		{
 			"Id": "Part12",
-			"Name": "晕"
+			"Name": "Dizzy"
 		},
 		{
 			"Id": "Part14",
-			"Name": "月卡前发"
+			"Name": "Monthly Pass Front Hair"
 		},
 		{
 			"Id": "Part23",
-			"Name": "原皮前发"
+			"Name": "Original Front Hair"
 		},
 		{
 			"Id": "Part121",
-			"Name": "黑脸"
+			"Name": "Dark Face"
 		},
 		{
 			"Id": "Part31",
-			"Name": "五官"
+			"Name": "Facial Features"
 		},
 		{
 			"Id": "Part64",
-			"Name": "脸"
+			"Name": "Face"
 		},
 		{
 			"Id": "Part68",
-			"Name": "月卡身体"
+			"Name": "Monthly Pass Body"
 		},
 		{
 			"Id": "Part85",
-			"Name": "原皮身体"
+			"Name": "Original Body"
 		},
 		{
 			"Id": "Part118",
-			"Name": "月卡帽子"
+			"Name": "Monthly Pass Hat"
 		},
 		{
 			"Id": "Part111",
-			"Name": "后脑勺"
+			"Name": "Back of Head"
 		},
 		{
 			"Id": "Part112",
-			"Name": "月卡后发"
+			"Name": "Monthly Pass Back Hair"
 		},
 		{
 			"Id": "Part115",
-			"Name": "原皮后发"
+			"Name": "Original Back Hair"
 		},
 		{
 			"Id": "Part3",
-			"Name": "手(2)"
+			"Name": "Hand (2)"
 		},
 		{
 			"Id": "Part5",
-			"Name": "手"
+			"Name": "Hand"
 		},
 		{
 			"Id": "zzz",
@@ -1896,167 +1896,167 @@
 		},
 		{
 			"Id": "Part8",
-			"Name": "鼻涕泡炸了"
+			"Name": "Snot Bubble Burst"
 		},
 		{
 			"Id": "Part9",
-			"Name": "鼻涕泡"
+			"Name": "Snot Bubble"
 		},
 		{
 			"Id": "Part15",
-			"Name": "角"
+			"Name": "Horns"
 		},
 		{
 			"Id": "Part18",
-			"Name": "发卡"
+			"Name": "Hairpin"
 		},
 		{
 			"Id": "Part24",
-			"Name": "帽子"
+			"Name": "Hat"
 		},
 		{
 			"Id": "Part27",
-			"Name": "高光"
+			"Name": "Highlight"
 		},
 		{
 			"Id": "Part28",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part29",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "Part30",
-			"Name": "中"
+			"Name": "Center"
 		},
 		{
 			"Id": "Part32",
-			"Name": "闭眼"
+			"Name": "Eye Closed"
 		},
 		{
 			"Id": "Part33",
-			"Name": "特殊表情"
+			"Name": "Special Expression"
 		},
 		{
 			"Id": "Part39",
-			"Name": "眼泪"
+			"Name": "Tears"
 		},
 		{
 			"Id": "Part42",
-			"Name": "眼睛里的东西"
+			"Name": "Eye Reflections"
 		},
 		{
 			"Id": "Part49",
-			"Name": "眉毛"
+			"Name": "Eyebrows"
 		},
 		{
 			"Id": "Part50",
-			"Name": "眼睛"
+			"Name": "Eyes"
 		},
 		{
 			"Id": "Part57",
-			"Name": "嘴巴"
+			"Name": "Mouth"
 		},
 		{
 			"Id": "Part65",
-			"Name": "菱形"
+			"Name": "Diamond"
 		},
 		{
 			"Id": "Part66",
-			"Name": "爱心"
+			"Name": "Heart"
 		},
 		{
 			"Id": "Part67",
-			"Name": "耳朵"
+			"Name": "Ears"
 		},
 		{
 			"Id": "Part69",
-			"Name": "外套"
+			"Name": "Coat"
 		},
 		{
 			"Id": "Part72",
-			"Name": "脖子"
+			"Name": "Neck"
 		},
 		{
 			"Id": "Part75",
-			"Name": "裙子"
+			"Name": "Skirt"
 		},
 		{
 			"Id": "Part77",
-			"Name": "上半身"
+			"Name": "Upper Body"
 		},
 		{
 			"Id": "Part79",
-			"Name": "手"
+			"Name": "Hand"
 		},
 		{
 			"Id": "Part86",
-			"Name": "腰饰蝴蝶结"
+			"Name": "Waist Bow"
 		},
 		{
 			"Id": "Part90",
-			"Name": "腰"
+			"Name": "Waist"
 		},
 		{
 			"Id": "Part91",
-			"Name": "裙子"
+			"Name": "Skirt"
 		},
 		{
 			"Id": "Part95",
-			"Name": "脖子"
+			"Name": "Neck"
 		},
 		{
 			"Id": "Part98",
-			"Name": "上半身"
+			"Name": "Upper Body"
 		},
 		{
 			"Id": "Part109",
-			"Name": "腿"
+			"Name": "Legs"
 		},
 		{
 			"Id": "Part102",
-			"Name": "手"
+			"Name": "Hand"
 		},
 		{
 			"Id": "Part119",
-			"Name": "链子"
+			"Name": "Chain"
 		},
 		{
 			"Id": "Part113",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part114",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "Part116",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part117",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "Part16",
-			"Name": "图层组182"
+			"Name": "Layer Group 182"
 		},
 		{
 			"Id": "Part17",
-			"Name": "图层组183"
+			"Name": "Layer Group 183"
 		},
 		{
 			"Id": "Part25",
-			"Name": "图层组181"
+			"Name": "Layer Group 181"
 		},
 		{
 			"Id": "Part26",
-			"Name": "蝴蝶结"
+			"Name": "Bow"
 		},
 		{
 			"Id": "Part34",
-			"Name": "生气"
+			"Name": "Angry"
 		},
 		{
 			"Id": "Part37",
@@ -2068,103 +2068,103 @@
 		},
 		{
 			"Id": "Part40",
-			"Name": "图层组62(2)"
+			"Name": "Layer Group 62(2)"
 		},
 		{
 			"Id": "Part41",
-			"Name": "图层组62"
+			"Name": "Layer Group 62"
 		},
 		{
 			"Id": "Part48",
-			"Name": "爱心"
+			"Name": "Heart"
 		},
 		{
 			"Id": "Part51",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part54",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "Part58",
-			"Name": "闭嘴"
+			"Name": "Mouth Closed"
 		},
 		{
 			"Id": "Part62",
-			"Name": "张嘴"
+			"Name": "Mouth Open"
 		},
 		{
 			"Id": "Part63",
-			"Name": "生气嘴"
+			"Name": "Angry Mouth"
 		},
 		{
 			"Id": "Part70",
-			"Name": "图层组178"
+			"Name": "Layer Group 178"
 		},
 		{
 			"Id": "Part71",
-			"Name": "图层组179"
+			"Name": "Layer Group 179"
 		},
 		{
 			"Id": "Part73",
-			"Name": "饰品"
+			"Name": "Accessories"
 		},
 		{
 			"Id": "Part76",
-			"Name": "图层组175"
+			"Name": "Layer Group 175"
 		},
 		{
 			"Id": "Part78",
-			"Name": "图层组170"
+			"Name": "Layer Group 170"
 		},
 		{
 			"Id": "Part80",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part81",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "Part87",
-			"Name": "蓝色蝴蝶结"
+			"Name": "Blue Bow"
 		},
 		{
 			"Id": "Part88",
-			"Name": "蝴蝶结带"
+			"Name": "Bow Ribbon"
 		},
 		{
 			"Id": "Part89",
-			"Name": "蝴蝶结"
+			"Name": "Bow"
 		},
 		{
 			"Id": "Part92",
-			"Name": "饰品"
+			"Name": "Accessories"
 		},
 		{
 			"Id": "Part93",
-			"Name": "花边"
+			"Name": "Lace"
 		},
 		{
 			"Id": "Part94",
-			"Name": "裙子2"
+			"Name": "Skirt 2"
 		},
 		{
 			"Id": "Part96",
-			"Name": "饰品"
+			"Name": "Accessories"
 		},
 		{
 			"Id": "Part99",
-			"Name": "衣领L"
+			"Name": "Collar L"
 		},
 		{
 			"Id": "Part100",
-			"Name": "衣领R"
+			"Name": "Collar R"
 		},
 		{
 			"Id": "Part101",
-			"Name": "内衣"
+			"Name": "Inner Garment"
 		},
 		{
 			"Id": "L14",
@@ -2176,39 +2176,39 @@
 		},
 		{
 			"Id": "Part103",
-			"Name": "右"
+			"Name": "Right"
 		},
 		{
 			"Id": "Part106",
-			"Name": "左"
+			"Name": "Left"
 		},
 		{
 			"Id": "ArtMesh249_Skinning2",
-			"Name": "皮筋(蒙皮)"
+			"Name": "Rubber Band (Skinning)"
 		},
 		{
 			"Id": "ArtMesh250_Skinning2",
-			"Name": "1(蒙皮)"
+			"Name": "1 (Skinning)"
 		},
 		{
 			"Id": "ArtMesh251_Skinning2",
-			"Name": "2(蒙皮)"
+			"Name": "2 (Skinning)"
 		},
 		{
 			"Id": "ArtMesh249_Skinning",
-			"Name": "皮筋(蒙皮)"
+			"Name": "Rubber Band (Skinning)"
 		},
 		{
 			"Id": "ArtMesh250_Skinning",
-			"Name": "1(蒙皮)"
+			"Name": "1 (Skinning)"
 		},
 		{
 			"Id": "ArtMesh251_Skinning",
-			"Name": "2(蒙皮)"
+			"Name": "2 (Skinning)"
 		},
 		{
 			"Id": "Part36",
-			"Name": "图层组58"
+			"Name": "Layer Group 58"
 		},
 		{
 			"Id": "Part127",
@@ -2220,91 +2220,91 @@
 		},
 		{
 			"Id": "Part52",
-			"Name": "眼眶"
+			"Name": "Eye Socket"
 		},
 		{
 			"Id": "Part35",
-			"Name": "晕"
+			"Name": "Dizzy"
 		},
 		{
 			"Id": "Part124",
-			"Name": "星星眼"
+			"Name": "Star Eyes"
 		},
 		{
 			"Id": "Part125",
-			"Name": "泪花"
+			"Name": "Teardrops"
 		},
 		{
 			"Id": "Part126",
-			"Name": "爱心"
+			"Name": "Heart"
 		},
 		{
 			"Id": "Part53",
-			"Name": "瞳孔"
+			"Name": "Pupil"
 		},
 		{
 			"Id": "Part55",
-			"Name": "眼眶"
+			"Name": "Eye Socket"
 		},
 		{
 			"Id": "Part43",
-			"Name": "晕"
+			"Name": "Dizzy"
 		},
 		{
 			"Id": "Part123",
-			"Name": "星星"
+			"Name": "Stars"
 		},
 		{
 			"Id": "Part46",
-			"Name": "泪花"
+			"Name": "Teardrops"
 		},
 		{
 			"Id": "Part122",
-			"Name": "爱心眼"
+			"Name": "Heart Eyes"
 		},
 		{
 			"Id": "Part56",
-			"Name": "瞳孔"
+			"Name": "Pupil"
 		},
 		{
 			"Id": "Part61",
-			"Name": "虎牙"
+			"Name": "Canine / Fang"
 		},
 		{
 			"Id": "Part59",
-			"Name": "上"
+			"Name": "Upper"
 		},
 		{
 			"Id": "Part60",
-			"Name": "下"
+			"Name": "Lower"
 		},
 		{
 			"Id": "Part74",
-			"Name": "图层组167"
+			"Name": "Layer Group 167"
 		},
 		{
 			"Id": "ArtMesh176_Skinning",
-			"Name": "图层722(蒙皮)"
+			"Name": "Layer 722 (Skinning)"
 		},
 		{
 			"Id": "ArtMesh177_Skinning",
-			"Name": "图层组19(3)(蒙皮)"
+			"Name": "Layer Group 19(3) (Skinning)"
 		},
 		{
 			"Id": "ArtMesh178_Skinning",
-			"Name": "图层组19(4)(蒙皮)"
+			"Name": "Layer Group 19(4) (Skinning)"
 		},
 		{
 			"Id": "ArtMesh179_Skinning",
-			"Name": "图层721(蒙皮)"
+			"Name": "Layer 721 (Skinning)"
 		},
 		{
 			"Id": "ArtMesh180_Skinning",
-			"Name": "图层组19(3)(蒙皮)"
+			"Name": "Layer Group 19(3) (Skinning)"
 		},
 		{
 			"Id": "ArtMesh181_Skinning",
-			"Name": "图层组19(4)(蒙皮)"
+			"Name": "Layer Group 19(4) (Skinning)"
 		},
 		{
 			"Id": "L8",
@@ -2316,27 +2316,27 @@
 		},
 		{
 			"Id": "Part97",
-			"Name": "图层组122"
+			"Name": "Layer Group 122"
 		},
 		{
 			"Id": "Part110",
-			"Name": "图层组180"
+			"Name": "Layer Group 180"
 		},
 		{
 			"Id": "Part104",
-			"Name": "袖子"
+			"Name": "Sleeves"
 		},
 		{
 			"Id": "Part105",
-			"Name": "挂饰"
+			"Name": "Pendant"
 		},
 		{
 			"Id": "Part107",
-			"Name": "袖子"
+			"Name": "Sleeves"
 		},
 		{
 			"Id": "Part108",
-			"Name": "挂饰"
+			"Name": "Pendant"
 		}
 	],
 	"CombinedParameters": [

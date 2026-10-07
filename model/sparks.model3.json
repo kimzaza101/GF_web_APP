@@ -1,0 +1,89 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "sparks.moc3",
+		"Textures": [
+			"sparks.4096/texture_00.png",
+			"sparks.4096/texture_01.png"
+		],
+		"Physics": "sparks.physics3.json",
+		"DisplayInfo": "sparks.cdi3.json",
+		"Expressions": [
+			{
+				"Name": "01_dark_face",
+				"File": "Expressions/01_dark_face.exp3.json"
+			},
+			{
+				"Name": "02_blush_hearts",
+				"File": "Expressions/02_blush_hearts.exp3.json"
+			},
+			{
+				"Name": "03_angry",
+				"File": "Expressions/03_angry.exp3.json"
+			},
+			{
+				"Name": "04_dizzy",
+				"File": "Expressions/04_dizzy.exp3.json"
+			},
+			{
+				"Name": "05_wince",
+				"File": "Expressions/05_wince.exp3.json"
+			},
+			{
+				"Name": "06_blank_stare",
+				"File": "Expressions/06_blank_stare.exp3.json"
+			},
+			{
+				"Name": "07_star_eyes",
+				"File": "Expressions/07_star_eyes.exp3.json"
+			},
+			{
+				"Name": "08_tears",
+				"File": "Expressions/08_tears.exp3.json"
+			},
+			{
+				"Name": "10_hold_heart",
+				"File": "Expressions/10_hold_heart.exp3.json"
+			},
+			{
+				"Name": "11_begging",
+				"File": "Expressions/11_begging.exp3.json"
+			},
+			{
+				"Name": "monthly_card",
+				"File": "Expressions/monthly_card.exp3.json"
+			},
+			{
+				"Name": "watermark",
+				"File": "Expressions/watermark.exp3.json"
+			}
+		],
+		"Motions": {
+			"Idle": [
+				{
+					"File": "Motions/idle_loop.motion3.json"
+				}
+			],
+			"Sleep": [
+				{
+					"File": "Motions/sleep_animation.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		}
+	]
+}

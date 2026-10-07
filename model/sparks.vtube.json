@@ -1,12 +1,12 @@
 {
     "Version": 1,
-    "Name": "火花",
+    "Name": "Sparks",
     "ModelID": "3e4b11dbb3db4b559d8295716fe5428e",
     "FileReferences": {
         "Icon": "icon.png",
-        "Model": "火花.model3.json",
-        "IdleAnimation": "循环动画.motion3.json",
-        "IdleAnimationWhenTrackingLost": "睡觉动画.motion3.json"
+        "Model": "sparks.model3.json",
+        "IdleAnimation": "idle_loop.motion3.json",
+        "IdleAnimationWhenTrackingLost": "sleep_animation.motion3.json"
     },
     "ModelSaveMetadata": {
         "LastSavedVTubeStudioVersion": "1.35.2",
@@ -19,19 +19,19 @@
     "SavedModelPosition": {
         "Position": {
             "x": -2.259765625,
-            "y": -22.205717086791993,
-            "z": 0.0
+            "y": -22.205717086791992,
+            "z": 0
         },
         "Rotation": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0,
-            "w": 1.0
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
         },
         "Scale": {
             "x": 4.213697910308838,
             "y": 4.213697910308838,
-            "z": 1.0
+            "z": 1
         }
     },
     "ModelPositionMovement": {
@@ -46,14 +46,14 @@
     "ItemSettings": {
         "OnlyMoveWhenPinned": false,
         "AllowNormalHotkeyTriggers": true,
-        "Multiplier_HeadAngleX": 1.0,
-        "Multiplier_HeadAngleY": 1.0,
-        "Multiplier_HeadAngleZ": 1.0,
-        "Shift_HeadAngleX": 0.0,
-        "Shift_HeadAngleY": 0.0,
-        "Smoothing_HeadAngleX": 15.0,
-        "Smoothing_HeadAngleY": 15.0,
-        "Smoothing_HeadAngleZ": 15.0
+        "Multiplier_HeadAngleX": 1,
+        "Multiplier_HeadAngleY": 1,
+        "Multiplier_HeadAngleZ": 1,
+        "Shift_HeadAngleX": 0,
+        "Shift_HeadAngleY": 0,
+        "Smoothing_HeadAngleX": 15,
+        "Smoothing_HeadAngleY": 15,
+        "Smoothing_HeadAngleZ": 15
     },
     "PhysicsSettings": {
         "Use": true,
@@ -65,7 +65,7 @@
     },
     "GeneralSettings": {
         "ModelVolume": 90,
-        "TimeUntilTrackingLostIdleAnimation": 0.0,
+        "TimeUntilTrackingLostIdleAnimation": 0,
         "WorkshopSharingForbidden": true,
         "EnableExpressionSaving": false
     },
@@ -74,10 +74,10 @@
             "Folder": "Body Movement",
             "Name": "Auto Breath",
             "Input": "",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -90,10 +90,10 @@
             "Folder": "Body Movement",
             "Name": "Face Left/Right Rotation",
             "Input": "FaceAngleX",
-            "InputRangeLower": -35.0,
-            "InputRangeUpper": 35.0,
-            "OutputRangeLower": -30.0,
-            "OutputRangeUpper": 30.0,
+            "InputRangeLower": -35,
+            "InputRangeUpper": 35,
+            "OutputRangeLower": -30,
+            "OutputRangeUpper": 30,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -106,10 +106,10 @@
             "Folder": "Body Movement",
             "Name": "Face Up/Down Rotation",
             "Input": "FaceAngleY",
-            "InputRangeLower": -20.0,
-            "InputRangeUpper": 20.0,
-            "OutputRangeLower": -30.0,
-            "OutputRangeUpper": 30.0,
+            "InputRangeLower": -20,
+            "InputRangeUpper": 20,
+            "OutputRangeLower": -30,
+            "OutputRangeUpper": 30,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -122,10 +122,10 @@
             "Folder": "Body Movement",
             "Name": "Face Lean Rotation",
             "Input": "FaceAngleZ",
-            "InputRangeLower": -20.0,
-            "InputRangeUpper": 20.0,
-            "OutputRangeLower": -30.0,
-            "OutputRangeUpper": 30.0,
+            "InputRangeLower": -20,
+            "InputRangeUpper": 20,
+            "OutputRangeLower": -30,
+            "OutputRangeUpper": 30,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -138,10 +138,10 @@
             "Folder": "Mouth",
             "Name": "Mouth Smile",
             "Input": "MouthSmile",
-            "InputRangeLower": 0.30000001192092898,
+            "InputRangeLower": 0.30000001192092896,
             "InputRangeUpper": 0.699999988079071,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -156,8 +156,8 @@
             "Input": "MouthOpen",
             "InputRangeLower": 0.07999999821186066,
             "InputRangeUpper": 0.5,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": false,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -170,9 +170,9 @@
             "Folder": "Eyes",
             "Name": "Eye Open Left",
             "Input": "EyeOpenLeft",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0299999713897706,
-            "OutputRangeLower": -0.20000000298023225,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1.0299999713897705,
+            "OutputRangeLower": -0.20000000298023224,
             "OutputRangeUpper": 1.899999976158142,
             "ClampInput": true,
             "ClampOutput": true,
@@ -186,9 +186,9 @@
             "Folder": "Eyes",
             "Name": "Eye Smile Left",
             "Input": "MouthSmile",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
             "OutputRangeUpper": 1.600000023841858,
             "ClampInput": true,
             "ClampOutput": true,
@@ -202,9 +202,9 @@
             "Folder": "Eyes",
             "Name": "Eye Open Right",
             "Input": "EyeOpenRight",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0299999713897706,
-            "OutputRangeLower": -0.20000000298023225,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1.0299999713897705,
+            "OutputRangeLower": -0.20000000298023224,
             "OutputRangeUpper": 1.899999976158142,
             "ClampInput": true,
             "ClampOutput": true,
@@ -218,9 +218,9 @@
             "Folder": "Eyes",
             "Name": "Eye Smile Right",
             "Input": "MouthSmile",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
             "OutputRangeUpper": 1.600000023841858,
             "ClampInput": true,
             "ClampOutput": true,
@@ -234,8 +234,8 @@
             "Folder": "Eyes",
             "Name": "Eye X",
             "Input": "EyeRightX",
-            "InputRangeLower": -1.0,
-            "InputRangeUpper": 1.0,
+            "InputRangeLower": -1,
+            "InputRangeUpper": 1,
             "OutputRangeLower": 1.5,
             "OutputRangeUpper": -1.5,
             "ClampInput": true,
@@ -250,10 +250,10 @@
             "Folder": "Eyes",
             "Name": "Eye Y",
             "Input": "EyeRightY",
-            "InputRangeLower": -1.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": -1,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -266,10 +266,10 @@
             "Folder": "Brows",
             "Name": "Brow Height Left",
             "Input": "BrowLeftY",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -282,10 +282,10 @@
             "Folder": "Brows",
             "Name": "Brow Form Left",
             "Input": "BrowLeftY",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -298,10 +298,10 @@
             "Folder": "Brows",
             "Name": "Brow Height Right",
             "Input": "BrowRightY",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -314,10 +314,10 @@
             "Folder": "Brows",
             "Name": "Brow Form Right",
             "Input": "BrowRightY",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -330,10 +330,10 @@
             "Folder": "Mouth",
             "Name": "Mouth Jaw Open",
             "Input": "JawOpen",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 0.44999998807907107,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 0.44999998807907104,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -348,8 +348,8 @@
             "Input": "MouthPressLipOpen",
             "InputRangeLower": -1.2999999523162842,
             "InputRangeUpper": 1.2999999523162842,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -362,10 +362,10 @@
             "Folder": "Mouth",
             "Name": "Funnel",
             "Input": "MouthFunnel",
-            "InputRangeLower": 0.029999999329447748,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0.029999999329447746,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -380,7 +380,7 @@
             "Input": "MouthShrug",
             "InputRangeLower": 0.07999999821186066,
             "InputRangeUpper": 0.6000000238418579,
-            "OutputRangeLower": 0.0,
+            "OutputRangeLower": 0,
             "OutputRangeUpper": 1.5,
             "ClampInput": true,
             "ClampOutput": true,
@@ -396,8 +396,8 @@
             "Input": "MouthPucker",
             "InputRangeLower": -0.5,
             "InputRangeUpper": 0.5,
-            "OutputRangeLower": -1.0,
-            "OutputRangeUpper": 1.0,
+            "OutputRangeLower": -1,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -410,10 +410,10 @@
             "Folder": "Eyes",
             "Name": "Eyer Squint R",
             "Input": "EyeSquintR",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -426,10 +426,10 @@
             "Folder": "Eyes",
             "Name": "Eye Squint L",
             "Input": "EyeSquintL",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -442,10 +442,10 @@
             "Folder": "Mouth",
             "Name": "Sniffy Wiffy",
             "Input": "Sniff",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 2.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 2,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -458,10 +458,10 @@
             "Folder": "Mouth",
             "Name": "Mouth X",
             "Input": "MouthX",
-            "InputRangeLower": -1.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": -1.2000000476837159,
-            "OutputRangeUpper": 1.2000000476837159,
+            "InputRangeLower": -1,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": -1.2000000476837158,
+            "OutputRangeUpper": 1.2000000476837158,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -474,10 +474,10 @@
             "Folder": "Mouth",
             "Name": "Cheek Puff",
             "Input": "CheekPuff",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -490,9 +490,9 @@
             "Folder": "Brows",
             "Name": "Brow Inner L",
             "Input": "BrowInnerUp",
-            "InputRangeLower": 0.0,
+            "InputRangeLower": 0,
             "InputRangeUpper": 0.4000000059604645,
-            "OutputRangeLower": 0.0,
+            "OutputRangeLower": 0,
             "OutputRangeUpper": 1.5,
             "ClampInput": true,
             "ClampOutput": true,
@@ -506,9 +506,9 @@
             "Folder": "Brows",
             "Name": "Brow Inner R",
             "Input": "BrowInnerUp",
-            "InputRangeLower": 0.0,
+            "InputRangeLower": 0,
             "InputRangeUpper": 0.4000000059604645,
-            "OutputRangeLower": 0.0,
+            "OutputRangeLower": 0,
             "OutputRangeUpper": 1.5,
             "ClampInput": true,
             "ClampOutput": true,
@@ -522,10 +522,10 @@
             "Folder": "Brows",
             "Name": "Brows Mad",
             "Input": "Angry",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 2.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 2,
             "ClampInput": true,
             "ClampOutput": true,
             "UseBlinking": false,
@@ -538,10 +538,10 @@
             "Folder": "",
             "Name": "L Cheek",
             "Input": "CheekPuff",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -554,10 +554,10 @@
             "Folder": "",
             "Name": "R Cheek",
             "Input": "CheekPuff",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -570,10 +570,10 @@
             "Folder": "",
             "Name": "Body Rotation X",
             "Input": "FaceAngleX",
-            "InputRangeLower": -25.0,
-            "InputRangeUpper": 25.0,
-            "OutputRangeLower": -10.0,
-            "OutputRangeUpper": 10.0,
+            "InputRangeLower": -25,
+            "InputRangeUpper": 25,
+            "OutputRangeLower": -10,
+            "OutputRangeUpper": 10,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -586,10 +586,10 @@
             "Folder": "",
             "Name": "Body Rotation Y",
             "Input": "FaceAngleY",
-            "InputRangeLower": -15.0,
-            "InputRangeUpper": 15.0,
-            "OutputRangeLower": -10.0,
-            "OutputRangeUpper": 10.0,
+            "InputRangeLower": -15,
+            "InputRangeUpper": 15,
+            "OutputRangeLower": -10,
+            "OutputRangeUpper": 10,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -602,10 +602,10 @@
             "Folder": "",
             "Name": "Body Rotation z",
             "Input": "FaceAngleZ",
-            "InputRangeLower": -25.0,
-            "InputRangeUpper": 25.0,
-            "OutputRangeLower": -10.0,
-            "OutputRangeUpper": 10.0,
+            "InputRangeLower": -25,
+            "InputRangeUpper": 25,
+            "OutputRangeLower": -10,
+            "OutputRangeUpper": 10,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -616,12 +616,12 @@
         },
         {
             "Folder": "",
-            "Name": "吐舌",
+            "Name": "Tongue Out",
             "Input": "TongueOut",
-            "InputRangeLower": 0.0,
-            "InputRangeUpper": 1.0,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "InputRangeLower": 0,
+            "InputRangeUpper": 1,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": false,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -632,12 +632,12 @@
         },
         {
             "Folder": "",
-            "Name": "闭嘴撅嘴",
+            "Name": "Closed Mouth Pout",
             "Input": "MouthFunnel",
-            "InputRangeLower": 0.0,
+            "InputRangeLower": 0,
             "InputRangeUpper": 0.5,
-            "OutputRangeLower": 0.0,
-            "OutputRangeUpper": 1.0,
+            "OutputRangeLower": 0,
+            "OutputRangeUpper": 1,
             "ClampInput": true,
             "ClampOutput": false,
             "UseBlinking": false,
@@ -650,16 +650,16 @@
     "Hotkeys": [
         {
             "HotkeyID": "ef213818e2314758bbd501a8bda54ac0",
-            "Name": "01黑脸",
+            "Name": "01 Dark Face",
             "Action": "ToggleExpression",
-            "File": "01黑脸.exp3.json",
+            "File": "01_dark_face.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -674,10 +674,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -690,8 +690,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -699,7 +699,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -728,12 +728,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -745,7 +745,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -755,27 +755,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "4e6e8fd8211e4effb6a191494bab5cc4",
-            "Name": "02 脸红爱心",
+            "Name": "02 Blush Hearts",
             "Action": "ToggleExpression",
-            "File": "02 脸红爱心.exp3.json",
+            "File": "02_blush_hearts.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -790,10 +790,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -806,8 +806,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -815,7 +815,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -844,12 +844,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -861,7 +861,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -871,27 +871,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "124d2dab873a4f96b6e83c3529ed5447",
-            "Name": "03 生气",
+            "Name": "03 Angry",
             "Action": "ToggleExpression",
-            "File": "03 生气.exp3.json",
+            "File": "03_angry.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -906,10 +906,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -922,8 +922,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -931,7 +931,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -960,12 +960,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -977,7 +977,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -987,27 +987,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "6f72c4ae76c1444daeed0a16b0e91df7",
-            "Name": "04 晕",
+            "Name": "04 Dizzy",
             "Action": "ToggleExpression",
-            "File": "04 晕.exp3.json",
+            "File": "04_dizzy.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1022,10 +1022,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1038,8 +1038,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1047,7 +1047,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1076,12 +1076,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1093,7 +1093,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1103,27 +1103,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "7075e19e858d4dad9d5bb7454318b8ef",
-            "Name": "05 ＞＜",
+            "Name": "05 Wince",
             "Action": "ToggleExpression",
-            "File": "05 ＞＜.exp3.json",
+            "File": "05_wince.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1138,10 +1138,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1154,8 +1154,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1163,7 +1163,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1192,12 +1192,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1209,7 +1209,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1219,27 +1219,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "5956e28474644f19a8bc487f412dd3b2",
-            "Name": "06 0.0",
+            "Name": "06 Blank Stare",
             "Action": "ToggleExpression",
-            "File": "06 0.0.exp3.json",
+            "File": "06_blank_stare.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1254,10 +1254,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1270,8 +1270,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1279,7 +1279,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1308,12 +1308,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1325,7 +1325,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1335,27 +1335,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "d9320df138824f64a1dd29af9191c838",
-            "Name": "07 星星眼",
+            "Name": "07 Star Eyes",
             "Action": "ToggleExpression",
-            "File": "07 星星眼.exp3.json",
+            "File": "07_star_eyes.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1370,10 +1370,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1386,8 +1386,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1395,7 +1395,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1424,12 +1424,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1441,7 +1441,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1451,27 +1451,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "86e2457183594059a31713a5a2cc701f",
-            "Name": "08 流泪",
+            "Name": "08 Tears",
             "Action": "ToggleExpression",
-            "File": "08 流泪.exp3.json",
+            "File": "08_tears.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1486,10 +1486,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1502,8 +1502,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1511,7 +1511,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1540,12 +1540,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1557,7 +1557,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1567,27 +1567,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "ba7a9eb60d0c4ff088e8e0368049725b",
-            "Name": "09 月卡",
+            "Name": "09 Monthly Pass",
             "Action": "ToggleExpression",
-            "File": "月卡.exp3.json",
+            "File": "monthly_card.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1602,10 +1602,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1618,8 +1618,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1627,7 +1627,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1656,12 +1656,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1673,7 +1673,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1683,27 +1683,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
-            "FadeSecondsAmount": 0.30000001192092898,
+            "DeactivateAfterSecondsAmount": 10,
+            "FadeSecondsAmount": 0.30000001192092896,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "bc883a61fc9049999a343693c2cf7194",
-            "Name": "水印",
+            "Name": "Watermark",
             "Action": "ToggleExpression",
-            "File": "水印.exp3.json",
+            "File": "watermark.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1718,10 +1718,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1734,8 +1734,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1743,7 +1743,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1772,12 +1772,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1789,7 +1789,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1799,27 +1799,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "e51fb10d84fa48bfa5f5b62fa34fbcf6",
-            "Name": "10 捧心",
+            "Name": "10 Hold Heart",
             "Action": "ToggleExpression",
-            "File": "10 捧心.exp3.json",
+            "File": "10_hold_heart.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1834,10 +1834,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1850,8 +1850,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1859,7 +1859,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -1888,12 +1888,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -1905,7 +1905,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -1915,27 +1915,27 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         },
         {
             "HotkeyID": "5eb544240286457abde3cb835202f2aa",
-            "Name": "11 要饭",
+            "Name": "11 Begging",
             "Action": "ToggleExpression",
-            "File": "11 要饭.exp3.json",
+            "File": "11_begging.exp3.json",
             "Folder": "",
             "AutoCreated": false,
             "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0,
-                "Rotation": 0.0
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "Rotation": 0
             },
             "ColorOverlay": {
                 "On": false,
@@ -1950,10 +1950,10 @@
                 "Smoothing": 0,
                 "IncludeItems": false,
                 "StaticColor": {
-                    "r": 0.0,
-                    "g": 0.0,
-                    "b": 0.0,
-                    "a": 1.0
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
                 }
             },
             "ColorScreenMultiplyPreset": {
@@ -1966,8 +1966,8 @@
                 "AllowMirroredGesture": false,
                 "DeactivateExpWhenGestureNotDetected": false,
                 "SecondsUntilDetection": 0.5,
-                "SecondsDetected": 0.0,
-                "PercentDetected": 0.0
+                "SecondsDetected": 0,
+                "PercentDetected": 0
             },
             "LoadModelSettings": {
                 "LoadAtCurrentPosition": true
@@ -1975,7 +1975,7 @@
             "TwitchTriggers": {
                 "Active": false,
                 "CooldownActive": false,
-                "CooldownSeconds": 30.0,
+                "CooldownSeconds": 30,
                 "ResetActive": false,
                 "HideModelResetDialog": false,
                 "Active_GiftSubTrigger": false,
@@ -2004,12 +2004,12 @@
                 },
                 "AllowRepeatedFollow": false,
                 "Trigger_GiftSubTrigger": {
-                    "Min": 1.0,
-                    "Max": 100.0
+                    "Min": 1,
+                    "Max": 100
                 },
                 "Trigger_BitTrigger": {
-                    "Min": 100.0,
-                    "Max": 3000.0
+                    "Min": 100,
+                    "Max": 3000
                 }
             },
             "Triggers": {
@@ -2021,7 +2021,7 @@
             "SoundConfig": {
                 "SoundActive": false,
                 "StopWhenInactive": false,
-                "StopFadeOutSeconds": 2.0,
+                "StopFadeOutSeconds": 2,
                 "SoundSlots": []
             },
             "IsGlobal": true,
@@ -2031,13 +2031,13 @@
             "DeactivateAfterKeyUp": false,
             "OnlyLoadOneRandomItem": false,
             "DeactivateAfterSeconds": false,
-            "DeactivateAfterSecondsAmount": 10.0,
+            "DeactivateAfterSecondsAmount": 10,
             "FadeSecondsAmount": 0.5,
             "OnScreenHotkeyColor": {
-                "r": 1.0,
-                "g": 1.0,
-                "b": 1.0,
-                "a": 1.0
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
             }
         }
     ],
@@ -2069,30 +2069,30 @@
                 "Name": "Expressions",
                 "FileCount": 0,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             },
             {
                 "Name": "Toggles",
                 "FileCount": 0,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             },
             {
                 "Name": "Poses",
                 "FileCount": 0,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             }
         ],
@@ -2101,40 +2101,40 @@
                 "Name": "Body Movement",
                 "FileCount": 4,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             },
             {
                 "Name": "Mouth",
                 "FileCount": 10,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             },
             {
                 "Name": "Eyes",
                 "FileCount": 8,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             },
             {
                 "Name": "Brows",
                 "FileCount": 7,
                 "Color": {
-                    "r": 1.0,
+                    "r": 1,
                     "g": 0.988235354423523,
                     "b": 0.9333333969116211,
-                    "a": 1.0
+                    "a": 1
                 }
             }
         ]
