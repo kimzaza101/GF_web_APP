@@ -1,6 +1,10 @@
+import crypto from "node:crypto";
 import http from "node:http";
 import { validateAuthorization } from "./auth.mjs";
 import { OllamaClient } from "./ollama-client.mjs";
+import { routeIntent } from "./router.mjs";
+import { getDynamicToolSchemas } from "./tools-registry.mjs";
+import { buildPersonaPayload } from "./persona-engine.mjs";
 
 export function createGatewayApp(config) {
   const ollama = new OllamaClient(config);
@@ -112,27 +116,33 @@ export function createGatewayApp(config) {
         return;
       }
 
-      // 3. Chat completion (POST /v1/chat)
-      if (method === "POST" && pathname === "/v1/chat") {
+      // 3. Intent Router (POST /v1/router/intent)
+      if (method === "POST" && pathname === "/v1/router/intent") {
         const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
         if (!auth.valid) {
-          sendJson(res, auth.status, {
-            error: { code: auth.code, message: auth.message },
-          });
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
           return;
         }
 
-        // Concurrency guard
+        const body = await readBody(req, config.maxBodyBytes);
+        const routed = routeIntent(body.message || "");
+        sendJson(res, 200, routed);
+        return;
+      }
+
+      // 4. Raw Chat completion (POST /v1/chat)
+      if (method === "POST" && pathname === "/v1/chat") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
         if (activeInferences >= config.maxConcurrentRequests) {
           sendJson(
             res,
             429,
-            {
-              error: {
-                code: "BUSY",
-                message: "Gateway is currently busy processing another request.",
-              },
-            },
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
             { "Retry-After": "3" },
           );
           return;
@@ -142,47 +152,24 @@ export function createGatewayApp(config) {
         try {
           body = await readBody(req, config.maxBodyBytes);
         } catch (err) {
-          sendJson(res, err.status || 400, {
-            error: { code: err.code || "BAD_REQUEST", message: err.message },
-          });
+          sendJson(res, err.status || 400, { error: { code: err.code || "BAD_REQUEST", message: err.message } });
           return;
         }
 
-        // Validate payload
         if (!body || typeof body !== "object") {
-          sendJson(res, 400, {
-            error: { code: "INVALID_BODY", message: "Request body must be a JSON object." },
-          });
+          sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
           return;
         }
 
         if (!Array.isArray(body.messages) || body.messages.length === 0) {
-          sendJson(res, 400, {
-            error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." },
-          });
+          sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
           return;
         }
 
         for (const msg of body.messages) {
           if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
             sendJson(res, 400, {
-              error: {
-                code: "INVALID_MESSAGE_SHAPE",
-                message: "Each message must have 'role' and 'content'.",
-              },
-            });
-            return;
-          }
-        }
-
-        if (body.temperature !== undefined) {
-          const temp = Number(body.temperature);
-          if (Number.isNaN(temp) || temp < 0 || temp > 2) {
-            sendJson(res, 400, {
-              error: {
-                code: "INVALID_TEMPERATURE",
-                message: "Temperature must be a number between 0.0 and 2.0.",
-              },
+              error: { code: "INVALID_MESSAGE_SHAPE", message: "Each message must have 'role' and 'content'." },
             });
             return;
           }
@@ -192,9 +179,7 @@ export function createGatewayApp(config) {
         try {
           const abortController = new AbortController();
           req.on("close", () => {
-            if (!res.writableEnded) {
-              abortController.abort();
-            }
+            if (!res.writableEnded) abortController.abort();
           });
 
           const result = await ollama.chat({
@@ -208,12 +193,8 @@ export function createGatewayApp(config) {
 
           sendJson(res, 200, result);
         } catch (err) {
-          const status = err.status || 500;
-          sendJson(res, status, {
-            error: {
-              code: err.code || "INTERNAL_ERROR",
-              message: err.message,
-            },
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "INTERNAL_ERROR", message: err.message },
           });
         } finally {
           activeInferences = Math.max(0, activeInferences - 1);
@@ -221,19 +202,192 @@ export function createGatewayApp(config) {
         return;
       }
 
-      // 4. Default 404
+      // 5. Unified Assistant Pipeline (POST /v1/assistant/chat) - Dual-Model Architecture
+      if (method === "POST" && pathname === "/v1/assistant/chat") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        if (activeInferences >= config.maxConcurrentRequests) {
+          sendJson(
+            res,
+            429,
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            { "Retry-After": "3" },
+          );
+          return;
+        }
+
+        const body = await readBody(req, config.maxBodyBytes);
+        const userText = (body.message || "").trim();
+        if (!userText && (!body.tool_results || body.tool_results.length === 0)) {
+          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' or 'tool_results' is required." } });
+          return;
+        }
+
+        activeInferences += 1;
+        const requestId = body.request_id || crypto.randomUUID();
+
+        try {
+          const abortController = new AbortController();
+          req.on("close", () => {
+            if (!res.writableEnded) abortController.abort();
+          });
+
+          // Check if tool results are already executed & supplied
+          const hasToolResults = Array.isArray(body.tool_results) && body.tool_results.length > 0;
+
+          if (hasToolResults) {
+            // STEP: Persona synthesis over verified results
+            const personaPayload = buildPersonaPayload({
+              userMessage: userText,
+              toolResults: body.tool_results,
+              memories: body.memories || [],
+              conversationHistory: body.conversation_history || [],
+            });
+
+            const personaRes = await ollama.chat({
+              model: body.persona_model || config.defaultModel,
+              messages: personaPayload.messages,
+              responseSchema: personaPayload.response_schema,
+              temperature: personaPayload.temperature,
+              signal: abortController.signal,
+            });
+
+            let assistantData = {
+              text: personaRes.message?.content || "",
+              emotion: "neutral",
+              intent: "inform",
+              intensity: 0.5,
+              conversation_state: "normal",
+            };
+
+            try {
+              if (personaRes.message?.content) {
+                const parsed = JSON.parse(personaRes.message.content);
+                assistantData = { ...assistantData, ...parsed };
+              }
+            } catch {
+              // Plain text fallback
+            }
+
+            sendJson(res, 200, {
+              request_id: requestId,
+              user_text: userText,
+              intent: "tool_resolved",
+              tool_calls: [],
+              tool_results: body.tool_results,
+              memories: body.memories || [],
+              assistant: assistantData,
+            });
+            return;
+          }
+
+          // STEP: Route Intent
+          const routing = routeIntent(userText);
+
+          if (routing.intent === "conversation") {
+            // Route directly to Persona
+            const personaPayload = buildPersonaPayload({
+              userMessage: userText,
+              toolResults: [],
+              memories: body.memories || [],
+              conversationHistory: body.conversation_history || [],
+            });
+
+            const personaRes = await ollama.chat({
+              model: body.persona_model || config.defaultModel,
+              messages: personaPayload.messages,
+              responseSchema: personaPayload.response_schema,
+              temperature: 0.6,
+              signal: abortController.signal,
+            });
+
+            let assistantData = {
+              text: personaRes.message?.content || "",
+              emotion: "cheerful",
+              intent: "greet",
+              intensity: 0.6,
+              conversation_state: "casual",
+            };
+
+            try {
+              if (personaRes.message?.content) {
+                const parsed = JSON.parse(personaRes.message.content);
+                assistantData = { ...assistantData, ...parsed };
+              }
+            } catch {
+              // Plain text fallback
+            }
+
+            sendJson(res, 200, {
+              request_id: requestId,
+              user_text: userText,
+              intent: "conversation",
+              tool_calls: [],
+              tool_results: [],
+              memories: body.memories || [],
+              assistant: assistantData,
+            });
+            return;
+          }
+
+          // STEP: Tool Intent -> Fast Planner
+          const dynamicTools = getDynamicToolSchemas(routing.domains);
+          const plannerMessages = [
+            {
+              role: "system",
+              content:
+                "You are a deterministic tool planner. Do not roleplay. Do not produce conversational responses. Select the minimum required tools. Return only valid structured tool calls.",
+            },
+            { role: "user", content: userText },
+          ];
+
+          const plannerRes = await ollama.chat({
+            model: body.planner_model || config.defaultModel,
+            messages: plannerMessages,
+            tools: dynamicTools,
+            temperature: 0.1,
+            signal: abortController.signal,
+          });
+
+          const toolCalls = plannerRes.message?.tool_calls || [];
+
+          sendJson(res, 200, {
+            request_id: requestId,
+            user_text: userText,
+            intent: routing.intent,
+            requires_tool_execution: toolCalls.length > 0,
+            tool_calls: toolCalls,
+            tool_results: [],
+            memories: body.memories || [],
+            assistant: {
+              text: toolCalls.length > 0 ? "กำลังดำเนินการตามคำขอของคุณ..." : plannerRes.message?.content || "",
+              emotion: "focused",
+              intent: "action",
+              intensity: 0.5,
+              conversation_state: "focused",
+            },
+          });
+        } catch (err) {
+          sendJson(res, err.status || 500, {
+            error: { code: err.code || "INTERNAL_ERROR", message: err.message },
+          });
+        } finally {
+          activeInferences = Math.max(0, activeInferences - 1);
+        }
+        return;
+      }
+
+      // Default 404
       sendJson(res, 404, {
-        error: {
-          code: "NOT_FOUND",
-          message: `Endpoint ${method} ${pathname} not found.`,
-        },
+        error: { code: "NOT_FOUND", message: `Endpoint ${method} ${pathname} not found.` },
       });
     } catch (err) {
       sendJson(res, 500, {
-        error: {
-          code: "INTERNAL_SERVER_ERROR",
-          message: err.message || "An unexpected error occurred.",
-        },
+        error: { code: "INTERNAL_SERVER_ERROR", message: err.message || "An unexpected error occurred." },
       });
     }
   });
