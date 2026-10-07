@@ -1,6 +1,6 @@
 # Environment inventory
 
-> Current refresh (2026-10-07): user-supplied Cubism Web SDK 5-r.5 is installed at `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; build preparation stages Core/model/shaders on D:. Direct browser runtime smoke and the client CI/Android APK build pass. `adb devices -l` currently reports no connected device; the authenticated app route and Android WebView smoke are pending. An emulator attempt was stopped because its vendor gRPC still wrote temporary files to C: despite D:-directed settings; only exact generated files were removed, no emulator is running, and the original `E:\AndroidAVD\Medium_Phone.avd` baseline remains. The original inventory rows below preserve the P00 baseline snapshot.
+> Current refresh (2026-10-07): user-supplied Cubism Web SDK 5-r.5 is installed at `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; build preparation stages Core/model/shaders on D:. Direct browser runtime smoke and the client CI/Android APK build pass. With the user's temporary C: runtime-file authorization, APK install/launch and the Thai sign-in page were verified in Android WebView; screenshot is `docs/evidence/P05/android-startup.png`. The emulator is stopped, its exact C: runtime directory is empty, and no physical device is connected. Authenticated Live2D app-route/WebView smoke is pending. The original E: AVD baseline remains unchanged. The original inventory rows below preserve the P00 baseline snapshot.
 
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 
@@ -69,4 +69,4 @@ Supabase CLI แสดง hosted projects ที่สถานะ inactive แ�
 - ไม่มี Supabase project สำหรับแอปนี้ที่ถูกกำหนด/อนุญาตให้ใช้; ห้าม link/deploy ใด ๆ โดยอนุมาน
 - สิทธิ์เผยแพร่ model/SDK Live2D ยังไม่ตรวจ; review terms ก่อน public release
 - Current Live2D model มี 9 distinct motion files/groups; count ผ่านเกณฑ์ G05 แต่ app-route/failure/lifecycle และ Android WebView evidence ยังรอ
-- Home AI Gateway, n8n, cloud route, auth providers, device install และ model tool-calling ยังไม่ผ่านการทดสอบ
+- Home AI Gateway, n8n, cloud route, auth providers, physical-device install, authenticated Live2D Android rendering และ model tool-calling ยังไม่ผ่านการทดสอบ

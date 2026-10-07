@@ -23,17 +23,17 @@
 | `npm run cap:sync:android --workspace @secretary/client` | PASS | Capacitor Android project synced from the current client build. |
 | Gradle `assembleDebug --no-daemon` | PASS | Debug APK assembled using D: for project outputs/caches/temp and the existing Android SDK on E:. |
 | APK asset inspection | PASS | APK contains Cubism Core, the Live2D model manifest/assets, and WebGL shader. APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; 15,855,274 bytes; SHA-256 `5FA37AE23D0032E1055A9F567D4DF33FBEC341352EEA03F9C1CFD8FF6D8D2CD0`. |
-| Connected Android device | NOT RUN | `adb devices -l` returned no devices. APK install, launch, and Android WebView rendering are unverified. |
+| Android emulator install/launch | PASS (startup only) | Installed APK on `emulator-5554`, launched `app.gfweb.secretary/.MainActivity`, and visually confirmed the Thai sign-in page in Android WebView. No fatal crash was found. Screenshot: `docs/evidence/P05/android-startup.png`. The authenticated Live2D route was not opened. |
 | Authenticated application route | NOT RUN | The local app redirects `/debug/live2d` to login. The agent did not enter credentials or automate sign-in. |
 
-No screenshot/video file was saved for the temporary harness. There is also no saved screenshot yet from the authenticated application route.
+No screenshot/video file was saved for the temporary standalone runtime harness. The Android sign-in page screenshot is saved, but there is still no screenshot from the authenticated Live2D application route.
 
 ## Remaining G05 acceptance work
 
 1. Sign in to the local application in the open browser, visit `/debug/live2d`, and verify its actual route, rendered model, asset-failure fallback, motion/expression controls, visibility/context lifecycle, and cleanup on navigation away.
-2. Connect the target Android device, install this APK, and verify launch, authenticated navigation, and model rendering in Android WebView; save visual evidence.
+2. Authenticate in Android and open `/debug/live2d` in WebView; verify model rendering, failure fallback, and route cleanup, then save visual evidence. Emulator install/launch and sign-in-page rendering already pass; a physical device can be used instead if preferred.
 3. Review the model and SDK terms for the intended release target before publishing or redistributing those assets. Local SDK installation does not establish public-release rights.
 
-The emulator was stopped after its vendor process wrote temporary runtime files outside the requested D: location despite D:-directed temp settings. The exact generated files were removed; no emulator is running. Do not retry that emulator path under the user's C:-drive restriction. `E:\AndroidAVD\Medium_Phone.avd` retains its original baseline files. A physical device is the remaining Android validation path.
+The user temporarily authorized emulator runtime files on C: for this smoke. The emulator was stopped after use; its exact C: runtime directory is empty, no emulator is running, and there were no persistent C: configuration changes. `E:\AndroidAVD\Medium_Phone.avd` retains its original baseline files. A physical device or an authenticated emulator session is still needed for the Live2D WebView route.
 
 G05 is not passed until the application route/failure/lifecycle checks and Android WebView smoke have evidence. Do not begin P06 before G05 passes (and retain the release-rights review as a release gate).
