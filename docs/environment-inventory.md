@@ -1,6 +1,6 @@
 # Environment inventory
 
-> Current refresh (2026-10-07): the local Docker/Supabase stack is running, the repository has published phase commits, and APK `DNP_NX9` is connected for device smoke. The original inventory rows below preserve the P00 baseline snapshot.
+> Current refresh (2026-10-07): the local Docker/Supabase stack is running, the repository has published phase commits, and APK `DNP_NX9` is connected for device smoke. P05 follow-up found `D:\Live2D Cubism 5.3\CubismEditor5.exe` version 5.3.04 (Cubism Editor); it is not the Web SDK/Core runtime. Targeted runtime search in that folder, `D:\forzip`, and this workspace found no Cubism Core files. The original inventory rows below preserve the P00 baseline snapshot.
 
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 

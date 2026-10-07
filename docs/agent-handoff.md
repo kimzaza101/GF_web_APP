@@ -40,10 +40,10 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 - Migrations `20261007073259_p02_profiles_auth.sql`, `20261007084500_p03_tasks.sql`, `20261007091006_p03_concurrency_idempotency_pagination.sql`, and `20261007114200_p04_calendar_notes.sql` are applied locally. P04 was applied with `supabase --workdir infra migration up --local`, without resetting local data.
 - Current `npm run test:live` includes G02, G03, and G04 database/API suites; `npm run test:live:http` includes G03 and G04 HTTP suites.
 - Two distinct motion assets block G05's three-motion acceptance rule. This does not block P04; no exception has been approved.
-- Model/SDK rights remain unverified; do not publish or bundle assets for a release. Official Cubism SDK/Core is not installed in this workspace.
+- `D:\Live2D Cubism 5.3` is Cubism Editor 5.3.04, not Cubism Web SDK/Core. Targeted SDK/Core search in that folder, `D:\forzip`, and the workspace found no runtime package; model/SDK rights remain unverified, so do not publish or bundle assets for a release.
 - P03/G03 remaining checks: none; current recheck reused saved Android evidence because no device was attached. Native smoke on `DNP_NX9` remains documented in the P03 report.
 - P04/G04: events and notes schema/RLS, NestJS CRUD/search/overlap endpoints, Angular month-plus-agenda/notes pages, and Home summaries are implemented and verified. Live database and HTTP tests plus authenticated browser smoke pass; final evidence is in `docs/evidence/P04/report.md`. P04 Android rendering was not checked.
-- Next phase: continue P05 after an authorized Cubism SDK/Core package is made available. Current model manifest/file-reference preflight passes, but no rendering, physics, or expression/motion behavior has been verified. G05 also requires a third distinct motion or explicit user-approved gate amendment, plus rights evidence.
+- Next phase: continue P05 after the user-provided authorized Cubism SDK/Core path on D: is available. Current model manifest/file-reference preflight passes, but no rendering, physics, or expression/motion behavior has been verified. G05 also requires a third distinct motion or explicit user-approved gate amendment, plus rights evidence. Do not enter P06 until G05 passes or is explicitly amended.
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
 
 ## Parallel work packet: Behavior Planner (completed 2026-10-07)

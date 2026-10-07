@@ -20,13 +20,14 @@
 |---|---|---|
 | `npm run check:live2d:assets` | PASS (exit 0) | Manifest structure and referenced-file existence/casing/PNG signatures only |
 | `rg --files -uu -g "live2dcubismcore.js" -g "live2dcubismcore.min.js" -g "live2dcubismcore.d.ts" -g "!.git/**" .` | No matches (exit 1) | No SDK/Core files are present in the workspace |
+| `D:\Live2D Cubism 5.3\CubismEditor5.exe` file metadata | `Live2D Cubism Editor 5.3`, version `5.3.04` | The installed application is the model editor, not the Cubism Web SDK/Core runtime; targeted file search in this folder and `D:\forzip` found no Core/runtime files |
 | `npm run ci` | PASS (exit 0); 64 tests passed | Repository format, lint, typecheck, production builds, unit/contract tests, and API health smoke |
 
 The preflight deliberately does not claim SDK compatibility, model rendering, working physics, expression appearance, or motion playback. The official Web SDK includes Cubism Core in its distribution package; Core is not published in the [public samples repository](https://github.com/Live2D/CubismWebSamples). Downloading requires accepting Live2D's license agreements, so this agent did not download or accept terms on the user's behalf. See the official [SDK manual](https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/) and [SDK release license](https://www.live2d.com/en/sdk/license/).
 
 ## G05 blockers
 
-1. **Runtime:** an authorized Cubism SDK for Web/Core package is not available in this workspace. Web renderer, physics, expression, motion, resource-cleanup, and Android WebView checks are NOT RUN.
+1. **Runtime:** `D:\Live2D Cubism 5.3` contains Cubism Editor 5.3.04, but an authorized Cubism SDK for Web/Core package is not available in this workspace or the inspected D: asset folders. Web renderer, physics, expression, motion, resource-cleanup, and Android WebView checks are NOT RUN.
 2. **Motion count:** only two distinct motion files are referenced; G05 requires at least three. No third motion or gate amendment is present.
 3. **Rights:** model and SDK rights for release/distribution remain unverified. No public-asset release is approved by the current evidence.
 
