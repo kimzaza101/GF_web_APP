@@ -1,6 +1,7 @@
 # Dependencies, local build output and all redirected caches must stay in D:.
 node_modules/
 .cache/
+.gradle/
 .local-user/
 .angular/
 apps/**/dist/

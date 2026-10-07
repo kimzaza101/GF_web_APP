@@ -70,6 +70,18 @@ test("TaskPatchSchema allows partial updates and validates mutual exclusion", ()
     due_at: "2026-10-15T10:00:00.000Z",
   });
   assert.equal(mutualConflict.success, false);
+
+  assert.equal(
+    TaskPatchSchema.safeParse({
+      title: "แก้แบบ optimistic",
+      expected_version: 2,
+    }).success,
+    true,
+  );
+  assert.equal(
+    TaskPatchSchema.safeParse({ expected_version: 2 }).success,
+    false,
+  );
 });
 
 test("TaskListQuerySchema validates status and priority filters", () => {
@@ -79,6 +91,9 @@ test("TaskListQuerySchema validates status and priority filters", () => {
     TaskListQuerySchema.safeParse({ priority: "high" }).success,
     true,
   );
+  const paged = TaskListQuerySchema.safeParse({ limit: "25" });
+  assert.equal(paged.success, true);
+  if (paged.success) assert.equal(paged.data.limit, 25);
   assert.equal(
     TaskListQuerySchema.safeParse({ status: "invalid_status" }).success,
     false,

@@ -136,10 +136,21 @@ export type Task = z.infer<typeof TaskSchema>;
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 export type TaskPriority = z.infer<typeof TaskPrioritySchema>;
 
+export const TaskListResponseSchema = z
+  .object({
+    items: z.array(TaskSchema),
+    next_cursor: z.string().min(1).nullable(),
+  })
+  .strict();
+
+export type TaskListResponse = z.infer<typeof TaskListResponseSchema>;
+
 export const TaskListQuerySchema = z
   .object({
     status: TaskStatusSchema.optional(),
     priority: TaskPrioritySchema.optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    cursor: z.string().trim().min(1).max(512).optional(),
   })
   .strict();
 
@@ -172,11 +183,15 @@ export const TaskPatchSchema = z
     priority: TaskPrioritySchema.optional(),
     due_date: z.iso.date().nullable().optional(),
     due_at: z.iso.datetime({ offset: true }).nullable().optional(),
+    expected_version: z.number().int().positive().optional(),
   })
   .strict()
-  .refine((patch) => Object.keys(patch).length > 0, {
-    message: "At least one field is required.",
-  })
+  .refine(
+    (patch) => Object.keys(patch).some((key) => key !== "expected_version"),
+    {
+      message: "At least one field is required.",
+    },
+  )
   .superRefine((task, context) => {
     if (task.due_date != null && task.due_at != null) {
       context.addIssue({

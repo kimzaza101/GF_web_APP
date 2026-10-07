@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 and P01/G01 are complete. P02 source now includes email/password Auth pages, email confirmation/password reset callbacks, persisted sessions, profile settings, a profiles/RLS migration and protected profile API. `npm run ci` and Android debug APK build passed; see [P02 evidence](docs/evidence/P02/report.md). Supabase local startup, migration replay, real Auth/JWT/RLS tests and Android sign-in runtime remain blocked by the unavailable Docker daemon; no cloud project is selected. Tasks, calendar, notes, AI, n8n workflows and Live2D rendering are still later phases. Do not treat source builds as feature integration evidence.
+P00/G00 through P03/G03 are complete on the live web/API/database path. P02 Auth/profile and P03 Tasks are verified against the local Supabase Auth/DB stack; `npm run ci`, `npm run test:live`, `npm run test:live:http`, and the Angular Tasks UI CRUD/reload smoke passed. The Android APK installs and launches on `DNP_NX9`; native screen interaction remains pending until that device is unlocked. See [P03 evidence](docs/evidence/P03/report.md). The next phase is P04 Calendar/Notes after the native G02 subcheck.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ Core API health and future CRUD must remain independent of the AI services. Neve
 
 - Node.js `24.18.0` and npm `11.12.1` for the pinned local toolchain.
 - Android SDK is present on this workstation at `E:\AndroidSDK`; Java 21 is installed. The generated Android shell and build are reported separately from web/API builds.
-- Docker-compatible runtime is required to start the local Supabase stack. Docker CLI is present, but its daemon is currently unavailable.
+- Docker-compatible runtime is required to start the local Supabase stack. The local Docker/Supabase stack is currently running for live tests.
 
 ## Keep files and caches off C:
 
@@ -78,7 +78,7 @@ Supabase CLI project root is `infra/`; config and migrations are under `infra/su
 
 ## Android shell
 
-The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. Android build success does not prove install/runtime behavior on a device.
+The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. The P03 APK was installed/launched on device `DNP_NX9`; use `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321` for local API/Supabase device smoke.
 
 ## Configuration examples
 

@@ -107,6 +107,7 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
 
   // 4. Authenticate through NestJS authenticator
   const authenticator = new SupabaseRequestAuthenticator();
+  await assert.rejects(authenticator.authenticate(undefined), { status: 401 });
   const authContextA = await authenticator.authenticate(`Bearer ${tokenA}`);
   const authContextB = await authenticator.authenticate(`Bearer ${tokenB}`);
 
@@ -115,7 +116,7 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
   // 5. User A creates 3 tasks
   const task1 = await taskController.createTask(
     {
-      headers: {},
+      headers: { "idempotency-key": `g03-create-${timestamp}` },
       authUser: authContextA.user,
       supabase: authContextA.supabase,
     },
@@ -133,6 +134,21 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
   assert.equal(task1.due_at, null);
   assert.equal(task1.completed_at, null);
   assert.equal(task1.version, 1);
+
+  const duplicateTask1 = await taskController.createTask(
+    {
+      headers: { "idempotency-key": `g03-create-${timestamp}` },
+      authUser: authContextA.user,
+      supabase: authContextA.supabase,
+    },
+    {
+      title: "ส่งรายงานด่วน",
+      description: "ทำรายงานสรุปประจำสัปดาห์",
+      priority: "high",
+      due_date: "2026-10-20",
+    },
+  );
+  assert.equal(duplicateTask1.id, task1.id);
 
   const task2 = await taskController.createTask(
     {
@@ -187,9 +203,9 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
     },
     {},
   );
-  assert.equal(userATasks.length, 3);
-  assert.ok(userATasks.every((t) => t.user_id === userAId));
-  assert.ok(!userATasks.some((t) => t.id === taskB.id));
+  assert.equal(userATasks.items.length, 3);
+  assert.ok(userATasks.items.every((t) => t.user_id === userAId));
+  assert.ok(!userATasks.items.some((t) => t.id === taskB.id));
 
   // User B listTasks sees only 1 task
   const userBTasks = await taskController.listTasks(
@@ -200,8 +216,33 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
     },
     {},
   );
-  assert.equal(userBTasks.length, 1);
-  assert.equal(userBTasks[0].id, taskB.id);
+  assert.equal(userBTasks.items.length, 1);
+  assert.equal(userBTasks.items[0].id, taskB.id);
+
+  const firstPage = await taskController.listTasks(
+    {
+      headers: {},
+      authUser: authContextA.user,
+      supabase: authContextA.supabase,
+    },
+    { limit: "2" },
+  );
+  assert.equal(firstPage.items.length, 2);
+  assert.ok(firstPage.next_cursor);
+  const secondPage = await taskController.listTasks(
+    {
+      headers: {},
+      authUser: authContextA.user,
+      supabase: authContextA.supabase,
+    },
+    { limit: "2", cursor: firstPage.next_cursor },
+  );
+  assert.equal(secondPage.items.length, 1);
+  assert.ok(
+    !secondPage.items.some((item) =>
+      firstPage.items.some((first) => first.id === item.id),
+    ),
+  );
 
   // 8. RLS Cross-Access Block: User A tries to get, update, or delete User B task
   await assert.rejects(
@@ -263,11 +304,24 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
       supabase: authContextA.supabase,
     },
     task1.id,
-    { status: "todo" },
+    { status: "todo", expected_version: completedTask1.version },
   );
   assert.equal(reopenedTask1.status, "todo");
   assert.equal(reopenedTask1.completed_at, null);
   assert.equal(reopenedTask1.version, 3);
+
+  await assert.rejects(
+    taskController.updateTask(
+      {
+        headers: {},
+        authUser: authContextA.user,
+        supabase: authContextA.supabase,
+      },
+      task1.id,
+      { title: "stale edit must not win", expected_version: 2 },
+    ),
+    { status: 409 },
+  );
 
   // 10. Database Constraint: Mutual Exclusion (due_date vs due_at)
   const { error: mutualErr } = await authContextA.supabase
@@ -299,7 +353,7 @@ test("Live G03: Tasks Schema, Invariants, RLS Isolation, and NestJS API CRUD", a
     },
     {},
   );
-  assert.equal(afterDeleteList.length, 2);
+  assert.equal(afterDeleteList.items.length, 2);
 
   console.log("All Live G03 Tasks checks PASSED successfully!");
 });

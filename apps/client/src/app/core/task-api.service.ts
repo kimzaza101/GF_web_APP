@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from "@angular/core";
 import {
   ApiRoutes,
   TaskSchema,
+  TaskListResponseSchema,
   type Task,
   type TaskCreate,
   type TaskListQuery,
@@ -15,6 +16,7 @@ export class TaskApiService {
   private readonly api = inject(ApiClientService);
 
   readonly tasks = signal<Task[]>([]);
+  readonly nextCursor = signal<string | null>(null);
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
@@ -31,9 +33,15 @@ export class TaskApiService {
         if (qStr) path = `${path}?${qStr}`;
       }
 
-      const res = await this.api.request<unknown[]>(path);
-      const parsed = res.map((item) => TaskSchema.parse(item));
-      this.tasks.set(parsed);
+      const res = await this.api.request<unknown>(path);
+      const parsedResponse = TaskListResponseSchema.parse(res);
+      const parsed = parsedResponse.items;
+      if (query?.cursor) {
+        this.tasks.update((list) => [...list, ...parsed]);
+      } else {
+        this.tasks.set(parsed);
+      }
+      this.nextCursor.set(parsedResponse.next_cursor);
       return parsed;
     } catch (err) {
       const msg =
@@ -51,6 +59,7 @@ export class TaskApiService {
     try {
       const res = await this.api.request<unknown>(ApiRoutes.tasks, {
         method: "POST",
+        headers: { "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify(payload),
       });
       const created = TaskSchema.parse(res);
@@ -123,6 +132,16 @@ export class TaskApiService {
   }
 
   async reopenTask(id: string): Promise<Task> {
-    return this.updateTask(id, { status: "todo" });
+    const current = this.tasks().find((item) => item.id === id);
+    return this.updateTask(id, {
+      status: "todo",
+      ...(current ? { expected_version: current.version } : {}),
+    });
+  }
+
+  async loadMoreTasks(): Promise<Task[]> {
+    const cursor = this.nextCursor();
+    if (!cursor) return [];
+    return this.loadTasks({ cursor, limit: 50 });
   }
 }

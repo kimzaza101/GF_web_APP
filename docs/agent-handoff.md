@@ -4,12 +4,12 @@ Updated: 2026-10-07 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P03 — Tasks vertical slice completed; G03 live integration passed (G02 held on Android device smoke).
+- Current phase: P03/G03 closed; P04 waits for the remaining native Android Auth smoke if the full G02 definition is required.
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
 - G01: PASSED; baseline bootstrap with workspaces, lint, CI, and Android shell.
-- G02: Live Supabase Auth/DB, triggers, RLS isolation verified; on-device Android smoke pending target device.
-- G03: PASSED; Tasks schema, invariants, RLS isolation, NestJS CRUD, Angular UI, and live integration verified. See `docs/evidence/P03/report.md`.
-- Android: Capacitor sync and debug APK builds passed using the existing E: SDK. Latest P03 APK details are in `docs/evidence/P03/report.md`.
+- G02: Live Supabase Auth/DB, triggers, RLS isolation and web flows passed; native Auth UI smoke is pending because `DNP_NX9` remains PIN-locked.
+- G03: PASSED; bounded pagination, idempotent create, optimistic concurrency, Tasks schema/RLS, NestJS HTTP CRUD, Angular UI, and reload persistence verified through live web/API checks. APK install/launch also passed. See `docs/evidence/P03/report.md`.
+- Android: Capacitor sync, debug APK build, install, and activity launch passed using the existing E: SDK and connected device `DNP_NX9`; screen-level Auth/Tasks interaction is not claimed until the device is unlocked.
 - Supabase local stack: RUNNING with Docker on D: (`D:\DockerDesktopWSL\DockerDesktopWSL\main`); PostgreSQL 17, GoTrue Auth, and Mailpit active.
 - Validation: `npm run ci` passed (17 tests); `npm run test:live` passed (G02 & G03 live suites).
 - Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` and `E:\AndroidAVD` were used read-only. No intentional writes/config changes on C:.
@@ -37,10 +37,10 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 ## Blockers and next work
 
 - Local Supabase stack is running on `http://127.0.0.1:54321` with DB and Auth confirmed.
-- Migrations `20261007073259_p02_profiles_auth.sql` and `20261007084500_p03_tasks.sql` are applied.
+- Migrations `20261007073259_p02_profiles_auth.sql`, `20261007084500_p03_tasks.sql`, and `20261007091006_p03_concurrency_idempotency_pagination.sql` are applied.
 - Live integration tests pass with `npm run test:live` (17 CI unit tests, 2 live test suites).
 - Two original motion assets block G05's three-motion acceptance rule. This does not block P04.
 - SDK/model distribution rights remain unverified; no public asset distribution.
-- G02 remaining check: Android native device smoke-test on a connected device/emulator.
-- Next work: Phase P04 — Calendar & Notes vertical slices (`public.events`, `public.notes`, NestJS controllers, Angular UI).
+- P03/G03 remaining checks: none for the defined web/API gate. The device used `adb reverse` to reach local API/Supabase ports; unlock it before claiming native UI/Auth smoke.
+- Next work: finish native G02 smoke on `DNP_NX9`, then Phase P04 — Calendar & Notes vertical slices (`public.events`, `public.notes`, NestJS controllers, Angular UI).
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.

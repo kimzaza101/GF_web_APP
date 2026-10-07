@@ -297,6 +297,17 @@ import { TaskApiService } from "../core/task-api.service";
             }
           </ion-list>
         }
+
+        @if (taskApi.nextCursor()) {
+          <ion-button
+            expand="block"
+            fill="outline"
+            [disabled]="taskApi.loading()"
+            (click)="loadMore()"
+          >
+            โหลดงานเพิ่มเติม
+          </ion-button>
+        }
       </div>
     </ion-content>
   `,
@@ -493,6 +504,7 @@ export class TasksPageComponent implements OnInit {
       priority: TaskPriority;
       due_date?: string | null;
       due_at?: string | null;
+      expected_version?: number;
     } = {
       title,
       description: this.formDescription.trim() || null,
@@ -513,7 +525,11 @@ export class TasksPageComponent implements OnInit {
     try {
       const editId = this.editingTaskId();
       if (editId) {
-        await this.taskApi.updateTask(editId, payload);
+        const current = this.tasks().find((task) => task.id === editId);
+        await this.taskApi.updateTask(editId, {
+          ...payload,
+          ...(current ? { expected_version: current.version } : {}),
+        });
       } else {
         await this.taskApi.createTask(payload);
       }
@@ -532,6 +548,16 @@ export class TasksPageComponent implements OnInit {
     } catch (err) {
       this.errorMessage.set(
         err instanceof Error ? err.message : "ลบงานไม่สำเร็จ",
+      );
+    }
+  }
+
+  async loadMore(): Promise<void> {
+    try {
+      await this.taskApi.loadMoreTasks();
+    } catch (err) {
+      this.errorMessage.set(
+        err instanceof Error ? err.message : "โหลดงานเพิ่มเติมไม่สำเร็จ",
       );
     }
   }

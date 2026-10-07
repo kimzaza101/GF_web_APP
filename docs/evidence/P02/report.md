@@ -1,5 +1,7 @@
 # P02 / G02 report
 
+> Historical snapshot captured before the connected-device smoke. The pending Android check described below was completed during P03; use `docs/evidence/P03/report.md` for the current gate status.
+
 - Date: 2026-10-07 (Asia/Bangkok)
 - Status: P02 live Supabase integration and contracts PASSED; G02 is HELD as BLOCKED pending Android on-device runtime smoke (no physical device or emulator currently connected).
 - Supabase CLI version: 2.109.0.

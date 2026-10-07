@@ -1,5 +1,7 @@
 # Environment inventory
 
+> Current refresh (2026-10-07): the local Docker/Supabase stack is running, the repository has published phase commits, and APK `DNP_NX9` is connected for device smoke. The original inventory rows below preserve the P00 baseline snapshot.
+
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 
 ## สภาพตั้งต้นของ workspace ตอน P00 (ก่อน bootstrap)
@@ -34,7 +36,7 @@ Supabase CLI แสดง hosted projects ที่สถานะ inactive แ�
 
 - สร้าง repository บน `D:\GF_web_APP` branch `main`; ยังไม่มี commit
 - `npm ci --no-audit` และ `npm run ci` ผ่าน; CI script ครอบ format check, lint, typecheck, production builds ของ client/API, 3 unit/contract tests และ API health smoke
-- เพิ่ม Android shell และ build debug APK สำเร็จด้วย SDK เดิมที่ `E:\AndroidSDK`; Gradle build จบ `BUILD SUCCESSFUL` (93 tasks). APK path, size, SHA-256 อยู่ใน `docs/evidence/P01/report.md`; ไม่ได้ติดตั้งหรือรันบนอุปกรณ์
+- เพิ่ม Android shell และ build debug APK สำเร็จด้วย SDK เดิมที่ `E:\AndroidSDK`; Gradle build จบ `BUILD SUCCESSFUL`. P03 APK ติดตั้งและเปิดบนอุปกรณ์ `DNP_NX9` โดยใช้ ADB reverse สำหรับ local API/Supabase; รายละเอียดอยู่ใน `docs/evidence/P03/report.md`.
 - npm, temporary, Gradle และ Java user caches/data สำหรับงานนี้ถูก redirect แบบ process-scoped ไปยัง `D:\GF_web_APP`; ไม่มี global installs หรือการเปลี่ยน persistent environment/config บน C: ที่ตั้งใจทำ
 - Supabase CLI config สร้างที่ `infra/supabase/`; local stack ไม่ได้ start เพราะ Docker daemon ไม่มี named pipe และไม่มี cloud project ถูกเลือก/linked
 - โมเดลต้นฉบับไม่ได้แก้ไข; P01 เพิ่มเฉพาะ shell/config/contracts/bootstrap และยังไม่มี feature Auth, CRUD, migrations, AI หรือ Live2D runtime

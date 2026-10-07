@@ -52,6 +52,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
         return "FORBIDDEN";
       case 404:
         return "NOT_FOUND";
+      case 409:
+        return "CONFLICT";
       case 503:
         return "SERVICE_UNAVAILABLE";
       default:
