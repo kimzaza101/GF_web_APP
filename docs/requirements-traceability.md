@@ -8,7 +8,7 @@
 | 2 | Hybrid architecture และ trust boundaries | P01, G07–G11 | baseline บันทึกแล้ว | ADR-0001; ยังไม่มี integration |
 | 3 | โครงสร้าง repository | G01 | ผ่าน (bootstrap) | npm workspaces, lockfile, CI และ README; baseline และ phase commits อยู่ใน Git history |
 | 4 | Ionic/Angular routes และ shell | G02–G04/G12 | Auth/Tasks and P04 Calendar/Notes pages implemented and browser-smoke verified | `npm run ci`/production build and live HTTP checks pass; authenticated Calendar load/form and Notes create/delete browser smoke passed |
-| 5 | Live2D loader/controller/mapping | G05–G06 | ยังไม่เริ่ม | Assets มี 2 motions; blocker G05 |
+| 5 | Live2D loader/controller/mapping | G05–G06 | P05 asset preflight started; G05 BLOCKED | Model3 manifest paths and PNG textures pass structural checks; Cubism SDK/Core is not present, only 2 distinct motions exist, and model/SDK release rights remain unverified. See `docs/evidence/P05/report.md`. |
 | 6 | Schema, constraints, RLS, indexes | G02–G04/G08 | P02 profiles, P03 tasks, and P04 events/notes applied | P04 migration applied without resetting local data; A/B isolation and event/note constraints tested live |
 | 7 | NestJS API และ JWT | G02–G04/G08 | Profile, Tasks, Events, and Notes APIs live verified | `/auth/profile`, `/tasks`, `/events`, and `/notes` live-tested with JWT/RLS; G04 HTTP CRUD/search persistence passes |
 | 8 | AI response contract | G08–G09 | draft เท่านั้น | ยังไม่มี AI pipeline |

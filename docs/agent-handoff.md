@@ -4,7 +4,7 @@ Updated: 2026-10-07 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P03/G03 and P04/G04 closed. P04 Calendar/Notes implementation, live API/DB checks, and authenticated interactive browser smoke passed.
+- Current phase: P03/G03 and P04/G04 closed. P05 Live2D asset preflight started; G05 remains blocked by missing Cubism SDK/Core, unresolved model/SDK rights, and the two-motion count.
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
 - G01: PASSED; baseline bootstrap with workspaces, lint, CI, and Android shell.
 - G02: PASSED; Live Supabase Auth/DB, triggers, RLS isolation and web flows verified; native Auth UI smoke verified on physical device `DNP_NX9` (login succeeded).
@@ -39,11 +39,11 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 - Local Supabase stack is running on `http://127.0.0.1:54321` with DB and Auth confirmed.
 - Migrations `20261007073259_p02_profiles_auth.sql`, `20261007084500_p03_tasks.sql`, `20261007091006_p03_concurrency_idempotency_pagination.sql`, and `20261007114200_p04_calendar_notes.sql` are applied locally. P04 was applied with `supabase --workdir infra migration up --local`, without resetting local data.
 - Current `npm run test:live` includes G02, G03, and G04 database/API suites; `npm run test:live:http` includes G03 and G04 HTTP suites.
-- Two original motion assets block G05's three-motion acceptance rule. This does not block P04.
-- SDK/model distribution rights remain unverified; no public asset distribution.
+- Two distinct motion assets block G05's three-motion acceptance rule. This does not block P04; no exception has been approved.
+- Model/SDK rights remain unverified; do not publish or bundle assets for a release. Official Cubism SDK/Core is not installed in this workspace.
 - P03/G03 remaining checks: none; current recheck reused saved Android evidence because no device was attached. Native smoke on `DNP_NX9` remains documented in the P03 report.
 - P04/G04: events and notes schema/RLS, NestJS CRUD/search/overlap endpoints, Angular month-plus-agenda/notes pages, and Home summaries are implemented and verified. Live database and HTTP tests plus authenticated browser smoke pass; final evidence is in `docs/evidence/P04/report.md`. P04 Android rendering was not checked.
-- Next phase: P05 Live2D loader; blocked by the existing three-motion and asset-rights gates below.
+- Next phase: continue P05 after an authorized Cubism SDK/Core package is made available. Current model manifest/file-reference preflight passes, but no rendering, physics, or expression/motion behavior has been verified. G05 also requires a third distinct motion or explicit user-approved gate amendment, plus rights evidence.
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
 
 ## Parallel work packet: Behavior Planner (completed 2026-10-07)
@@ -52,6 +52,6 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 - Scope delivered: pure-TypeScript `@secretary/behavior-planner` workspace package + thin Angular `BehaviorPlannerService` wrapper (`apps/client/src/app/character/behavior/behavior-planner.service.ts`).
 - Verification: Gates GBP01, GBP02, and GBP03 PASSED. Full CI suite passes 54 tests (17 baseline/tasks + 37 behavior planner unit tests) with `npm run ci`. Zero runtime dependencies, no Live2D SDK imports, no network/LLM calls. Average `plan()` performance is ~0.007 ms/call (<2 ms budget). See `docs/evidence/BP/report.md`.
 - Next wiring step: deferred to Phase P06 (Character Controller wiring).
-- Model folder note: `model/` contains the Live2D character "火花" (Sparks, 2 motions, 12 expressions). Logical parameter targets in `@secretary/behavior-planner` remain cleanly decoupled from Live2D parameter IDs.
-- Main phase continuity: P04 (Calendar & Notes) remains the active main development phase.
+- Model folder note: `model/` contains the Live2D character Sparks (`sparks.model3.json`, 2 distinct motion files, 12 expressions). The manifest now references its expressions and motions; logical parameter targets in `@secretary/behavior-planner` remain decoupled from Live2D parameter IDs.
+- At BP completion, P04 (Calendar & Notes) was the active main development phase; see the current gate section above for the P05 update.
 

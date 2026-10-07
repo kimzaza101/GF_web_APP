@@ -36,6 +36,7 @@
 | P02 / G02 | ผ่านครบทั้ง Live DB/Auth และ native Android smoke | profiles migration replay, Angular Auth/session/callback, NestJS profile API, RLS User A/B isolation, live Gotrue/Mailpit verification, password reset, session refresh; APK ติดตั้งและ login สำเร็จบนมือถือจริง `DNP_NX9` | Docker data บน D:; `supabase db reset` ผ่าน; `npm run test:live` ผ่าน; `DNP_NX9` ทดสอบ Auth UI บนเครื่องจริงผ่านแล้ว |
 | P03 / G03 | ผ่านและปิด gate ครบ Web และ native Android | tasks migration/constraints/indexes/RLS, bounded cursor pagination, HTTP idempotency, optimistic concurrency, NestJS HTTP CRUD, Angular Tasks UI, live web/device artifact evidence, หน้างานของฉัน และฟอร์มสร้างงานบนมือถือจริง | `npm run ci` ผ่าน (17 tests), `npm run test:live` ผ่าน (G02/G03), `npm run test:live:http` ผ่าน, Web UI CRUD/reload ผ่าน, migration replay ผ่าน, APK ทดสอบบน `DNP_NX9` ผ่าน; ดู `docs/evidence/P03/report.md` |
 | P04 / G04 | ผ่านและปิด gate | events/notes migration, RLS, NestJS CRUD/search/overlap API, Angular month+agenda/notes UI, dashboard summaries, profile timezone and DST behavior; authenticated Calendar/Notes browser smoke ผ่าน | `npm run ci` (64 tests), live G02/G03/G04 DB and G03/G04 HTTP checks, Supabase advisors with no issues, authenticated browser smoke: Calendar loaded and create form opened; Notes create/delete verified; Home summaries loaded without API errors. ดู `docs/evidence/P04/report.md`; P04 Android rendering ยังไม่ได้ตรวจ |
+| P05 / G05 | P05 เริ่ม structural asset preflight; G05 ยัง BLOCKED | current `sparks.model3.json` อ้างถึง assets ครบ 12 expressions และ 2 motions; path/case/PNG preflight ผ่าน | ไม่มี Cubism SDK/Core ใน workspace, สิทธิ์โมเดล/SDK ยังไม่ยืนยัน และ motion 2 แบบยังไม่ถึงเกณฑ์ 3 แบบ; ดู `docs/evidence/P05/report.md` |
 
 P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, and P04 Calendar/Notes G04 are closed with saved evidence. P04 database/API live tests pass for Thai note search, time overlap/DST and User A/B isolation; production build and test suites pass; authenticated Calendar/Notes browser smoke is recorded in `docs/evidence/P04/report.md`. AI/n8n/home gateway, Live2D rendering, and notifications remain later phases. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, and the current handoff.
 
@@ -51,7 +52,7 @@ P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native s
 | Expressions | 12 ไฟล์ `.exp3.json` | ต้องตรวจพฤติกรรมจริงก่อนแมปอารมณ์ |
 | Motions | 2 ไฟล์ `.motion3.json` | ไม่พอ gate อย่างน้อย 3 แบบตามต้นฉบับ |
 | Motion metadata | `循环动画.motion3.json` 1.333 วินาที loop; `睡觉动画.motion3.json` 4 วินาที loop | ชื่อ/metadata ไม่ใช่หลักฐานว่าภาพเคลื่อนไหวถูกต้อง |
-| Manifest references | ไม่มี `Expressions` และ `Motions` ภายใต้ `FileReferences` | มีไฟล์ในโฟลเดอร์ไม่ได้แปลว่า loader จะโหลดอัตโนมัติ |
+| Manifest references (P00 snapshot) | ตอนเก็บ inventory P00 ไม่มี `Expressions`/`Motions` ใน `FileReferences`; commit `07f4e27` เพิ่ม references ใน `model/sparks.model3.json` | สถานะปัจจุบันตรวจด้วย P05 preflight; manifest path มีอยู่ครบ แต่ยังไม่พิสูจน์ rendering |
 | LipSync group | `Ids` เป็นอาร์เรย์ว่าง | ยังรับรอง lip sync ไม่ได้; voice อยู่นอก MVP |
 | ใบอนุญาตโมเดล | ยังไม่มีหลักฐานยืนยันจากการตรวจครั้งนี้ | ต้องขอข้อมูลสิทธิ์ก่อนเผยแพร่ assets สู่ public |
 

@@ -32,3 +32,12 @@ Captured 2026-10-07 during P00. The original `model/` tree has not been renamed 
 | `model/火花.vtube.json` | 73181 | `5D2DB69EE9EC097090D3CED55DA2F00A0DBDB7480DB53FCE2DF26F266CF9E762` |
 | `model/火花.xyplugin.json` | 91 | `D9E56D0BD21215DF54A964DBDC43F4C08D81D5374EDCFD4D45A49BD93FF47679` |
 Summary: 27 files. Main model manifest: `model/火花.model3.json`; original runtime model and textures are kept at their supplied relative paths. There are 12 expression JSON files and 2 motion files. Motion count does not meet the blueprint requirement of at least 3 distinct motions, so G05 remains blocked pending another usable motion or a user-approved gate change.
+
+## P05 refresh (2026-10-07)
+
+The workspace now uses the English-named asset tree introduced in commit `07f4e27` (`feat(character): migrate Live2D model assets and parameter names to English`). The historical P00 table above records the earlier supplied filenames and hashes; it is not the current path map. The current model root is `model/sparks.model3.json` (Cubism manifest version 3).
+
+- Manifest references: `sparks.moc3`, two texture PNGs, `sparks.physics3.json`, `sparks.cdi3.json`, 12 expression files, and two distinct motion files (`Motions/idle_loop.motion3.json`, `Motions/sleep_animation.motion3.json`).
+- `scripts/live2d-assets-preflight.mjs` verifies safe relative paths, exact path casing, non-empty referenced files, and PNG signatures. Its first run passed all manifest references. This is structural evidence only; it does not validate Cubism compatibility or render output.
+- The current `LipSync` parameter list is empty. Do not claim lip sync is available.
+- No Cubism SDK/Core runtime is present in the workspace. G05 remains blocked by the missing SDK/Core, unresolved model/SDK rights, and the minimum of three distinct motions.

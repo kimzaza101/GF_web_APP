@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P03/G03 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes is now in progress: its local migration, protected APIs, RLS, Thai note search, overlap queries, timezone handling, and Angular pages are implemented. Live database/API checks and production build are recorded in [P04 evidence](docs/evidence/P04/report.md); an authenticated interactive browser smoke remains to be recorded before closing G04.
+P00/G00 through P04/G04 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 has started with a structural asset preflight. G05 remains blocked until the Cubism Web runtime is available, model/SDK rights are verified, and the three-motion acceptance rule is met or explicitly amended; see [P05 evidence](docs/evidence/P05/report.md).
 
 ## Architecture
 
