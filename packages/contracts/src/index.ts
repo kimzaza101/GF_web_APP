@@ -132,6 +132,19 @@ export const TaskSchema = z
     }
   });
 
+export type Task = z.infer<typeof TaskSchema>;
+export type TaskStatus = z.infer<typeof TaskStatusSchema>;
+export type TaskPriority = z.infer<typeof TaskPrioritySchema>;
+
+export const TaskListQuerySchema = z
+  .object({
+    status: TaskStatusSchema.optional(),
+    priority: TaskPrioritySchema.optional(),
+  })
+  .strict();
+
+export type TaskListQuery = z.infer<typeof TaskListQuerySchema>;
+
 export const TaskCreateSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
@@ -173,6 +186,9 @@ export const TaskPatchSchema = z
       });
     }
   });
+
+export type TaskCreate = z.infer<typeof TaskCreateSchema>;
+export type TaskPatch = z.infer<typeof TaskPatchSchema>;
 
 export const EventCreateSchema = z
   .object({

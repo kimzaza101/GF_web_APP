@@ -24,8 +24,8 @@
     "typecheck:api": "npm run typecheck --workspace @secretary/api",
     "typecheck": "npm run build:contracts && npm run typecheck:client && npm run typecheck:api",
     "pretest": "npm run build:contracts && npm run build:api",
-    "test": "node --test scripts/contracts.test.mjs scripts/auth.test.mjs",
-    "test:live": "node --test scripts/test-live-g02.mjs",
+    "test": "node --test scripts/contracts.test.mjs scripts/auth.test.mjs scripts/tasks.test.mjs",
+    "test:live": "node --test scripts/test-live-g02.mjs scripts/test-live-g03.mjs",
     "health:smoke": "node scripts/health-smoke.mjs",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run health:smoke"
   },

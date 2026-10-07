@@ -9,8 +9,14 @@ This document distinguishes implemented source from runtime evidence. `GET /heal
 | GET | `/health` | Public process-health check | `{ status: "ok", service: "api", timestamp: ISO-8601 }` |
 | GET | `/auth/profile` | Verified Supabase user JWT; request-scoped client with RLS | Own profile only |
 | PATCH | `/auth/profile` | Verified Supabase user JWT; request-scoped client with RLS | Validated profile preferences |
+| GET | `/tasks` | Verified Supabase user JWT; request-scoped client with RLS | List caller's tasks (optional `status`, `priority`) |
+| POST | `/tasks` | Verified Supabase user JWT; request-scoped client with RLS | Create new task for caller (`user_id` server-derived) |
+| GET | `/tasks/:id` | Verified Supabase user JWT; request-scoped client with RLS | Task details by id or 404 |
+| PATCH | `/tasks/:id` | Verified Supabase user JWT; request-scoped client with RLS | Update task fields (validates mutual exclusion) |
+| DELETE | `/tasks/:id` | Verified Supabase user JWT; request-scoped client with RLS | Delete task or 404 |
+| POST | `/tasks/:id/complete` | Verified Supabase user JWT; request-scoped client with RLS | Mark task done, sets `completed_at` |
 
-The profile controller verifies the caller's Bearer token with that project's Supabase Auth endpoint and creates a per-request client carrying the same JWT. Database grants and RLS constrain the profile read/update; request bodies cannot select an owner id. These endpoints still need local Supabase integration tests.
+The profile and tasks controllers verify the caller's Bearer token with that project's Supabase Auth endpoint and create a per-request client carrying the same JWT. Database grants and RLS constrain read/update/delete operations; request bodies cannot select an owner id.
 
 The health check reports only NestJS process readiness. It does not call Supabase, n8n, Ollama, or the Home AI Gateway.
 
@@ -20,8 +26,6 @@ The health check reports only NestJS process readiness. It does not call Supabas
 |---|---|---|
 | GET | `/ai/health` | P07 |
 | POST | `/ai/chat` | P08 |
-| GET/POST/PATCH/DELETE | `/tasks` and `/tasks/:id` | P03 |
-| POST | `/tasks/:id/complete` | P03 |
 | GET/POST/PATCH/DELETE | `/events` and `/events/:id` | P04 |
 | GET/POST/PATCH/DELETE | `/notes` and `/notes/:id` | P04 |
 

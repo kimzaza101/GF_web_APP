@@ -4,13 +4,14 @@ Updated: 2026-10-07 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P02 — Auth/profile live integration passed; G02 held pending Android device smoke.
+- Current phase: P03 — Tasks vertical slice completed; G03 live integration passed (G02 held on Android device smoke).
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
-- G01: PASSED; the original P01 baseline ran 3 tests. P02's later `npm run ci` run passed 11 unit/contract tests; see the P02 report.
-- Android: Capacitor shell and debug APK builds passed using the existing E: SDK. APK SHA-256 and size are in `docs/evidence/P02/report.md`. Device install/runtime has not been run (no connected device/running emulator).
+- G01: PASSED; baseline bootstrap with workspaces, lint, CI, and Android shell.
+- G02: Live Supabase Auth/DB, triggers, RLS isolation verified; on-device Android smoke pending target device.
+- G03: PASSED; Tasks schema, invariants, RLS isolation, NestJS CRUD, Angular UI, and live integration verified. See `docs/evidence/P03/report.md`.
+- Android: Capacitor sync and debug APK builds passed using the existing E: SDK. Latest P03 APK details are in `docs/evidence/P03/report.md`.
 - Supabase local stack: RUNNING with Docker on D: (`D:\DockerDesktopWSL\DockerDesktopWSL\main`); PostgreSQL 17, GoTrue Auth, and Mailpit active.
-- P02 source & live tests: profile/RLS migration applied and replayed (`supabase --workdir infra db reset`), live Auth signup/email confirmation, token verification, User A/B RLS isolation, NestJS profile endpoints, session refresh and password reset verified via `npm run test:live`.
-- P02 validation: `npm run ci` passed (format, lint, typecheck, client/API builds, 11 unit/contract tests, health smoke); `npm run test:live` passed; Android `cap sync` and debug APK build passed. See `docs/evidence/P02/report.md`.
+- Validation: `npm run ci` passed (17 tests); `npm run test:live` passed (G02 & G03 live suites).
 - Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` and `E:\AndroidAVD` were used read-only. No intentional writes/config changes on C:.
 
 ## Git delivery for every agent
@@ -36,10 +37,10 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 ## Blockers and next work
 
 - Local Supabase stack is running on `http://127.0.0.1:54321` with DB and Auth confirmed.
-- Migration `20261007073259_p02_profiles_auth.sql` is applied.
-- Live integration tests pass with `npm run test:live`.
-- Two original motion assets block G05's three-motion acceptance rule. This does not block P02/P03.
+- Migrations `20261007073259_p02_profiles_auth.sql` and `20261007084500_p03_tasks.sql` are applied.
+- Live integration tests pass with `npm run test:live` (17 CI unit tests, 2 live test suites).
+- Two original motion assets block G05's three-motion acceptance rule. This does not block P04.
 - SDK/model distribution rights remain unverified; no public asset distribution.
-- G02 remaining check: Android native device smoke-test for custom URL scheme `app.gfweb.secretary://auth/callback` on a connected device/emulator. Once verified or amended, proceed to P03 (Tasks vertical slice).
+- G02 remaining check: Android native device smoke-test on a connected device/emulator.
+- Next work: Phase P04 — Calendar & Notes vertical slices (`public.events`, `public.notes`, NestJS controllers, Angular UI).
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
-- P01's exact command list and checksum remain recorded in `docs/evidence/P01/report.md` as historical evidence. The latest source/checks/APK and G02 results are recorded in `docs/evidence/P02/report.md`.

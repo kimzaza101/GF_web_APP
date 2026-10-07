@@ -1,0 +1,128 @@
+import { Injectable, inject, signal } from "@angular/core";
+import {
+  ApiRoutes,
+  TaskSchema,
+  type Task,
+  type TaskCreate,
+  type TaskListQuery,
+  type TaskPatch,
+} from "@secretary/contracts";
+
+import { ApiClientService } from "./api-client.service";
+
+@Injectable({ providedIn: "root" })
+export class TaskApiService {
+  private readonly api = inject(ApiClientService);
+
+  readonly tasks = signal<Task[]>([]);
+  readonly loading = signal<boolean>(false);
+  readonly error = signal<string | null>(null);
+
+  async loadTasks(query?: TaskListQuery): Promise<Task[]> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      let path: string = ApiRoutes.tasks;
+      if (query) {
+        const params = new URLSearchParams();
+        if (query.status) params.set("status", query.status);
+        if (query.priority) params.set("priority", query.priority);
+        const qStr = params.toString();
+        if (qStr) path = `${path}?${qStr}`;
+      }
+
+      const res = await this.api.request<unknown[]>(path);
+      const parsed = res.map((item) => TaskSchema.parse(item));
+      this.tasks.set(parsed);
+      return parsed;
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "ไม่สามารถโหลดรายการงานได้";
+      this.error.set(msg);
+      throw err;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async createTask(payload: TaskCreate): Promise<Task> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const res = await this.api.request<unknown>(ApiRoutes.tasks, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const created = TaskSchema.parse(res);
+      this.tasks.update((list) => [created, ...list]);
+      return created;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "สร้างงานไม่สำเร็จ";
+      this.error.set(msg);
+      throw err;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async updateTask(id: string, patch: TaskPatch): Promise<Task> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const res = await this.api.request<unknown>(`${ApiRoutes.tasks}/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      const updated = TaskSchema.parse(res);
+      this.tasks.update((list) =>
+        list.map((item) => (item.id === id ? updated : item)),
+      );
+      return updated;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "แก้ไขงานไม่สำเร็จ";
+      this.error.set(msg);
+      throw err;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async deleteTask(id: string): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      await this.api.request<unknown>(`${ApiRoutes.tasks}/${id}`, {
+        method: "DELETE",
+      });
+      this.tasks.update((list) => list.filter((item) => item.id !== id));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "ลบงานไม่สำเร็จ";
+      this.error.set(msg);
+      throw err;
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async completeTask(id: string): Promise<Task> {
+    try {
+      const res = await this.api.request<unknown>(
+        `${ApiRoutes.tasks}/${id}/complete`,
+        { method: "POST" },
+      );
+      const updated = TaskSchema.parse(res);
+      this.tasks.update((list) =>
+        list.map((item) => (item.id === id ? updated : item)),
+      );
+      return updated;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "เสร็จสิ้นงานไม่สำเร็จ";
+      this.error.set(msg);
+      throw err;
+    }
+  }
+
+  async reopenTask(id: string): Promise<Task> {
+    return this.updateTask(id, { status: "todo" });
+  }
+}

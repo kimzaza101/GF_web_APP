@@ -8,6 +8,7 @@ import { PagePlaceholderComponent } from "./pages/page-placeholder.component";
 import { ProfileSettingsPageComponent } from "./pages/profile-settings.page";
 import { RegisterPageComponent } from "./pages/register.page";
 import { ResetPasswordPageComponent } from "./pages/reset-password.page";
+import { TasksPageComponent } from "./pages/tasks.page";
 import { TabsShellComponent } from "./tabs/tabs-shell.component";
 
 export const appRoutes: Routes = [
@@ -59,11 +60,7 @@ export const appRoutes: Routes = [
       },
       {
         path: "tasks",
-        component: PagePlaceholderComponent,
-        data: {
-          title: "งานของฉัน",
-          description: "Task CRUD จะเริ่มใน phase P03",
-        },
+        component: TasksPageComponent,
       },
       {
         path: "calendar",
