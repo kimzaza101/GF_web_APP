@@ -39,6 +39,9 @@
 - ไม่เปลี่ยนเกณฑ์รับงานเพื่อให้ tests ผ่าน ห้ามนับ duplicate motion names เป็นคนละ motion
 - ไม่เพิ่ม voice/RAG/AI delete/Google Calendar sync ใน scope รอบนี้
 - ไม่เปิดเผย secrets ในรายงาน/log/commit
+- ทุก agent ต้อง commit งานของตนและ push commit ไปยัง branch/remote ที่ได้รับมอบหมายก่อนส่ง handoff เมื่อมี remote และสิทธิ์ใช้งานพร้อม; ห้ามรายงานว่า push แล้วจนกว่าจะตรวจ remote ยืนยัน
+- ตรวจ `git status`/diff ก่อน stage และ stage เฉพาะไฟล์ที่ตนแก้ ห้ามใช้ `git add -A` เมื่อมีงานค้างของ agent/ผู้ใช้อื่น; ถ้าใช้ branch/worktree ร่วมกัน ให้ประสาน commit/push ตามลำดับ ห้าม force-push, reset งานผู้อื่น หรือแก้ประวัติที่ push แล้ว
+- หากไม่มี remote, credential หรือสิทธิ์ push ให้เก็บ commit ในเครื่องถ้าทำได้ แล้วรายงาน blocker พร้อม branch และ commit SHA; ห้ามเก็บ token/password ในไฟล์หรือ log
 
 การทำงาน:
 
@@ -47,7 +50,8 @@
 3. เลือก versions จาก compatibility ทางการจริงแล้ว pin/lock
 4. ทำ P00/P01 เป็นชุดงานเล็ก ตรวจ build ตั้งแต่ต้น
 5. หากขาด external credentials ให้ทำ local work ที่ไม่พึ่งมันต่อและรายงาน affected gate; อย่าอ้าง cloud integration ผ่าน
-6. ก่อนจบอัปเดต `docs/agent-handoff.md` และ `docs/evidence/P01/`
+6. ก่อนจบตรวจ branch/remote และ `git status`; commit เฉพาะไฟล์ใน scope ของตน แล้ว push branch ที่ได้รับมอบหมายไปยัง `origin` เมื่อทำได้ ตรวจผล push ก่อนรายงาน
+7. ก่อนส่งต่ออัปเดต `docs/agent-handoff.md` และโฟลเดอร์ `docs/evidence/Pxx/` ของ phase ที่ทำ
 
 รายงานสุดท้ายต้องมี:
 
@@ -69,6 +73,7 @@
 ทำงานต่อใน D:\GF_web_APP ตาม AI_Secretary_Execution_Plan_TH.md
 อ่าน blueprint, แผน, AGENTS.md ที่มีผล, docs/agent-handoff.md และ ADRs
 ตรวจ git status/diff และหลักฐาน gate ล่าสุดก่อนแก้ไฟล์
+ตรวจ branch และ remote ที่ได้รับมอบหมายด้วย; stage เฉพาะไฟล์ของงานนี้ อย่ารวมงานค้างของผู้อื่น
 
 รอบนี้รับผิดชอบ phase: [ใส่ P02 / P03 / ...]
 Entry gate ที่ต้องผ่าน: [ใส่ Gxx]
@@ -79,5 +84,6 @@ Exit gate ที่ต้องส่ง: [ใส่ Gxx]
 ใช้ validated contracts และ business services เดิม ไม่ทำ implementation ซ้ำข้ามโมดูล
 ทดสอบ meaningful failure/security cases ของ phase และเก็บหลักฐานที่ redact แล้ว
 อัปเดต traceability, gate report และ handoff ให้ agent ถัดไปทำต่อได้
+ก่อนส่งรายงาน ให้ commit และ push ไปยัง branch ที่ได้รับมอบหมาย แล้วตรวจว่า remote มี commit SHA นั้นจริง; ถ้า push ไม่ได้ ให้รายงาน blocker, branch และ SHA โดยไม่อ้างว่าส่งขึ้น Git แล้ว
 รายงานสิ่งที่ผ่านจริง ข้อจำกัด และ blockers แยกกันอย่างชัดเจน
 ```

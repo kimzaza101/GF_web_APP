@@ -13,6 +13,14 @@ Updated: 2026-10-07 (Asia/Bangkok)
 - P02 validation: `npm run ci` passed (format, lint, typecheck, client/API builds, 11 unit/contract tests, health smoke); Android `cap sync` and debug APK build passed. Device sign-in/session persistence was not tested. See `docs/evidence/P02/report.md`.
 - Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` was used read-only. No intentional writes/config changes on C:.
 
+## Git delivery for every agent
+
+- Check the current branch, remote, `git status`, and diff before editing; do not trust this handoff's older branch/commit state without checking.
+- Commit only files changed within the assigned task and push to the assigned branch on `origin` before handoff when credentials and access are available. Verify the remote contains the commit before reporting a successful push.
+- Stage explicit paths. When other work is already modified or untracked, never use `git add -A` or include those files in another agent's commit.
+- Coordinate shared branches/worktrees so agents commit and push serially. Never force-push, reset, or rewrite a published commit.
+- If no remote/access/credential is available, preserve the local commit when possible and report the exact blocker, branch, and commit SHA; never put tokens or passwords in source, reports, or logs.
+
 ## Files to read before resuming
 
 1. `AI_Personal_Secretary_Complete_Blueprint.md`
