@@ -7,11 +7,17 @@ node_modules/
 apps/**/dist/
 packages/**/dist/
 apps/client/src/assets/runtime-config.json
+apps/client/src/assets/live2d/core/
+apps/client/src/assets/live2d/model/
+apps/client/src/assets/live2d/shaders/
 apps/client/android/.gradle/
 apps/client/android/local.properties
 coverage/
 *.log
 *.tsbuildinfo
+
+# Local Live2D SDK download; Core stays outside version control.
+/CubismSdkForWeb-5-r.5/
 
 # Local secrets and environment files
 .env

@@ -2,7 +2,9 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./dist/out-tsc/app",
-    "types": []
+    "rootDir": "../..",
+    "types": [],
+    "verbatimModuleSyntax": false
   },
   "files": ["src/main.ts"],
   "include": ["src/**/*.d.ts"]

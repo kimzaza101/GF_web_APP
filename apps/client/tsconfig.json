@@ -1,5 +1,13 @@
 {
   "compilerOptions": {
+    "paths": {
+      "@live2d-sample/*": [
+        "../../third_party/live2d/cubism-web-sdk-r5/Samples/TypeScript/Demo/src/*"
+      ],
+      "@framework/*": [
+        "../../third_party/live2d/cubism-web-sdk-r5/Framework/src/*"
+      ]
+    },
     "target": "ES2022",
     "module": "preserve",
     "moduleResolution": "bundler",

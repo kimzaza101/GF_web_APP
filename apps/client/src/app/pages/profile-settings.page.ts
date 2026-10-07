@@ -1,5 +1,6 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { RouterLink } from "@angular/router";
 import { Router } from "@angular/router";
 import {
   IonButton,
@@ -26,6 +27,7 @@ import { ProfileApiService } from "../core/profile-api.service";
   standalone: true,
   imports: [
     FormsModule,
+    RouterLink,
     IonButton,
     IonCard,
     IonCardContent,
@@ -103,6 +105,9 @@ import { ProfileApiService } from "../core/profile-api.service";
             </form>
           </ion-card-content>
         </ion-card>
+        <ion-button expand="block" fill="outline" routerLink="/debug/live2d">
+          ทดสอบโมเดล Live2D
+        </ion-button>
         <ion-button
           expand="block"
           fill="outline"

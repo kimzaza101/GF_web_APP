@@ -1,42 +1,39 @@
 # P05 / G05 progress report
 
 - Date: 2026-10-07 (Asia/Bangkok)
-- Status: P05 **IN PROGRESS**; G05 **BLOCKED**.
+- Status: P05 implementation is present; G05 remains **BLOCKED pending final app and Android evidence**. P06 has not started.
 - Entry gate: G04 is passed; see `docs/evidence/P04/report.md`.
 - Branch: `codex/p05-live2d-loader`.
-- Scope completed so far: current asset-tree inspection, repeatable manifest preflight, current-state documentation and handoff update.
+- SDK location: `D:\GF_web_APP\CubismSdkForWeb-5-r.5` (Cubism Web SDK 5-r.5, supplied on D:).
 
-## Current asset state
+## Delivered
 
-- Current model root: `model/sparks.model3.json`, Cubism manifest version 3.
-- Manifest references the moc, two texture PNGs, physics/display-info files, 12 expressions, and two distinct motion files.
-- Every referenced path exists with exact casing and non-zero size; both referenced texture files have valid PNG signatures.
-- The manifest's `LipSync` group contains zero parameter IDs.
-- The historical P00 asset table in `docs/asset-inventory.md` records the earlier Chinese filenames. Commit `07f4e27` migrated the current asset paths/manifest to English filenames; the original motion count remains two.
+- Authenticated `/debug/live2d` Angular page linked from Profile Settings. It loads Core before the dynamically imported Framework, runs the manifest preflight, renders the model, and exposes motion/expression selection and runtime diagnostics.
+- Lifecycle handling is implemented for resize/visibility, WebGL context loss/restoration, and view cleanup. An epoch guard now prevents a delayed Core/Framework/manifest load from creating a renderer after navigation away. A neutral fallback is present for renderer/load failure. These paths still need app-route verification.
+- SDK Framework/sample TypeScript and license files are vendored under `third_party/live2d/cubism-web-sdk-r5/`. Build preparation copies the user-supplied Core, model assets, and WebGL shaders into ignored `apps/client/src/assets/live2d/` on D:; generated/proprietary runtime files are not tracked.
+- Current asset preflight confirms 12 expressions and **9 distinct motion files/groups**. The three-motion minimum is met. The manifest has two textures and physics. LipSync parameter IDs are empty; lip sync is not claimed.
 
-## Checks
+## Verification evidence
 
-| Command | Result | What it proves |
+| Check | Result | What it proves |
 |---|---|---|
-| `npm run check:live2d:assets` | PASS (exit 0) | Manifest structure and referenced-file existence/casing/PNG signatures only |
-| `rg --files -uu -g "live2dcubismcore.js" -g "live2dcubismcore.min.js" -g "live2dcubismcore.d.ts" -g "!.git/**" .` | No matches (exit 1) | No SDK/Core files are present in the workspace |
-| `D:\Live2D Cubism 5.3\CubismEditor5.exe` file metadata | `Live2D Cubism Editor 5.3`, version `5.3.04` | The installed application is the model editor, not the Cubism Web SDK/Core runtime; targeted file search in this folder and `D:\forzip` found no Core/runtime files |
-| `npm run ci` | PASS (exit 0); 64 tests passed | Repository format, lint, typecheck, production builds, unit/contract tests, and API health smoke |
+| `npm run check:live2d:assets` | PASS | Referenced assets exist with exact casing, non-zero sizes, and valid PNG signatures. |
+| Browser SDK/model harness | PASS for direct runtime smoke | Actual Core and model rendered on a 682×739 WebGL canvas; model exposed 341 parameters, 9 motion groups, 12 expressions, and loaded physics. Sleep and HappyBounce motions plus `03_angry` expression were selected and visually inspected. This was a temporary standalone harness, not the authenticated application route; harness files were removed and are not in the APK. |
+| `npm run ci` | PASS | Format, lint, typecheck, client/API production builds, 64 tests, and API health smoke. |
+| `npm run cap:sync:android --workspace @secretary/client` | PASS | Capacitor Android project synced from the current client build. |
+| Gradle `assembleDebug --no-daemon` | PASS | Debug APK assembled using D: for project outputs/caches/temp and the existing Android SDK on E:. |
+| APK asset inspection | PASS | APK contains Cubism Core, the Live2D model manifest/assets, and WebGL shader. APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; 15,855,274 bytes; SHA-256 `5FA37AE23D0032E1055A9F567D4DF33FBEC341352EEA03F9C1CFD8FF6D8D2CD0`. |
+| Connected Android device | NOT RUN | `adb devices -l` returned no devices. APK install, launch, and Android WebView rendering are unverified. |
+| Authenticated application route | NOT RUN | The local app redirects `/debug/live2d` to login. The agent did not enter credentials or automate sign-in. |
 
-The preflight deliberately does not claim SDK compatibility, model rendering, working physics, expression appearance, or motion playback. The official Web SDK includes Cubism Core in its distribution package; Core is not published in the [public samples repository](https://github.com/Live2D/CubismWebSamples). Downloading requires accepting Live2D's license agreements, so this agent did not download or accept terms on the user's behalf. See the official [SDK manual](https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/) and [SDK release license](https://www.live2d.com/en/sdk/license/).
+No screenshot/video file was saved for the temporary harness. There is also no saved screenshot yet from the authenticated application route.
 
-## G05 blockers
+## Remaining G05 acceptance work
 
-1. **Runtime:** `D:\Live2D Cubism 5.3` contains Cubism Editor 5.3.04, but an authorized Cubism SDK for Web/Core package is not available in this workspace or the inspected D: asset folders. Web renderer, physics, expression, motion, resource-cleanup, and Android WebView checks are NOT RUN.
-2. **Motion count:** only two distinct motion files are referenced; G05 requires at least three. No third motion or gate amendment is present.
-3. **Rights:** model and SDK rights for release/distribution remain unverified. No public-asset release is approved by the current evidence.
+1. Sign in to the local application in the open browser, visit `/debug/live2d`, and verify its actual route, rendered model, asset-failure fallback, motion/expression controls, visibility/context lifecycle, and cleanup on navigation away.
+2. Connect the target Android device, install this APK, and verify launch, authenticated navigation, and model rendering in Android WebView; save visual evidence.
+3. Review the model and SDK terms for the intended release target before publishing or redistributing those assets. Local SDK installation does not establish public-release rights.
 
-## Files changed
+The emulator was stopped after its vendor process wrote temporary runtime files outside the requested D: location despite D:-directed temp settings. The exact generated files were removed; no emulator is running. Do not retry that emulator path under the user's C:-drive restriction. `E:\AndroidAVD\Medium_Phone.avd` retains its original baseline files. A physical device is the remaining Android validation path.
 
-- Added `scripts/live2d-assets-preflight.mjs` and root command `check:live2d:assets`.
-- Updated `README.md`, `AI_Secretary_Execution_Plan_TH.md`, `docs/agent-handoff.md`, `docs/asset-inventory.md`, `docs/requirements-traceability.md`, and `docs/risk-register.md` to reflect the current asset tree and G05 state.
-- Added this P05 progress report.
-
-## Next work
-
-Continue with the SDK-backed loader/debug page and web/Android visual checks once the authorized SDK/Core package is available on D:. Keep G05 blocked until rendering requirements are verified, the motion count reaches three distinct motions (or the user explicitly amends that criterion), and model/SDK rights are established for the intended distribution.
+G05 is not passed until the application route/failure/lifecycle checks and Android WebView smoke have evidence. Do not begin P06 before G05 passes (and retain the release-rights review as a release gate).

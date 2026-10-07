@@ -1,5 +1,7 @@
 # Prompt สำหรับส่งให้ Coding Agent
 
+> เอกสารนี้เป็น handoff prompt P00/P01 แบบ historical ไม่ใช่สถานะปัจจุบันของ repo. ก่อนทำงานใหม่ให้ยึด `docs/agent-handoff.md`, `AI_Secretary_Execution_Plan_TH.md` และ report ของ phase ล่าสุด.
+
 คัดลอกข้อความด้านล่างไปใช้ โดยแนบไฟล์แผนและ blueprint หรือให้ agent เข้าถึง workspace เดียวกัน
 
 ---
@@ -35,7 +37,7 @@
 - ห้ามใช้ service role กับทุก query แล้วอ้างว่า RLS ป้องกันให้
 - ห้ามแทน gate ของ integration จริงด้วย mock/static check
 - ห้าม re-rig, rename หรือ restructure original Live2D assets; original manifest ต้องโหลดผ่านก่อนทำ adapter mapping
-- พบจริงแล้วว่า `model/火花.model3.json` ไม่มี Expressions/Motions references และมี motion files เพียง 2 ไฟล์; เกณฑ์ 3 motions ยังเป็น blocker ของ G05 จนมี asset เพิ่มหรือ user-approved scope amendment
+- P00 snapshot พบว่า `model/火花.model3.json` ไม่มี Expressions/Motions references และมี motion files เพียง 2 ไฟล์; สถานะนี้ถูก supersede โดย P05 refresh วันที่ 2026-10-07 ซึ่งพบ 9 distinct motion files/groups ใน current model. ดู `docs/evidence/P05/report.md` ก่อนอ้าง gate ปัจจุบัน
 - ไม่เปลี่ยนเกณฑ์รับงานเพื่อให้ tests ผ่าน ห้ามนับ duplicate motion names เป็นคนละ motion
 - ไม่เพิ่ม voice/RAG/AI delete/Google Calendar sync ใน scope รอบนี้
 - ไม่เปิดเผย secrets ในรายงาน/log/commit

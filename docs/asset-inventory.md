@@ -31,13 +31,14 @@ Captured 2026-10-07 during P00. The original `model/` tree has not been renamed 
 | `model/火花.physics3.json` | 170323 | `BF31B5BEDDB21A45A7577D35DCE4A773F3D2859327BCE8A01E55700511B23D24` |
 | `model/火花.vtube.json` | 73181 | `5D2DB69EE9EC097090D3CED55DA2F00A0DBDB7480DB53FCE2DF26F266CF9E762` |
 | `model/火花.xyplugin.json` | 91 | `D9E56D0BD21215DF54A964DBDC43F4C08D81D5374EDCFD4D45A49BD93FF47679` |
-Summary: 27 files. Main model manifest: `model/火花.model3.json`; original runtime model and textures are kept at their supplied relative paths. There are 12 expression JSON files and 2 motion files. Motion count does not meet the blueprint requirement of at least 3 distinct motions, so G05 remains blocked pending another usable motion or a user-approved gate change.
+P00 historical summary: 27 files. Main model manifest: `model/火花.model3.json`; original runtime model and textures were kept at their supplied relative paths. The current tree is summarized in the P05 refresh below.
 
 ## P05 refresh (2026-10-07)
 
-The workspace now uses the English-named asset tree introduced in commit `07f4e27` (`feat(character): migrate Live2D model assets and parameter names to English`). The historical P00 table above records the earlier supplied filenames and hashes; it is not the current path map. The current model root is `model/sparks.model3.json` (Cubism manifest version 3).
+The workspace uses the English-named asset tree introduced in commit `07f4e27` (`feat(character): migrate Live2D model assets and parameter names to English`). The historical P00 table above records the earlier supplied filenames and hashes; it is not the current path map. The current model root is `model/sparks.model3.json` (Cubism manifest version 3).
 
-- Manifest references: `sparks.moc3`, two texture PNGs, `sparks.physics3.json`, `sparks.cdi3.json`, 12 expression files, and two distinct motion files (`Motions/idle_loop.motion3.json`, `Motions/sleep_animation.motion3.json`).
-- `scripts/live2d-assets-preflight.mjs` verifies safe relative paths, exact path casing, non-empty referenced files, and PNG signatures. Its first run passed all manifest references. This is structural evidence only; it does not validate Cubism compatibility or render output.
+- Manifest references: `sparks.moc3`, two texture PNGs, `sparks.physics3.json`, `sparks.cdi3.json`, 12 expression files, and 9 distinct motion files/groups. `npm run check:live2d:assets` passes.
+- SDK: user-supplied Cubism Web SDK 5-r.5 is under `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; build preparation copies model assets, shaders, and Core into ignored client assets. SDK framework/sample code and license files are vendored under `third_party/live2d/cubism-web-sdk-r5/`.
+- A direct browser runtime harness rendered the actual model, loaded physics, and exercised Sleep/HappyBounce motions and `03_angry` expression. This does not prove the authenticated app route or Android WebView. See `docs/evidence/P05/report.md`.
 - The current `LipSync` parameter list is empty. Do not claim lip sync is available.
-- No Cubism SDK/Core runtime is present in the workspace. G05 remains blocked by the missing SDK/Core, unresolved model/SDK rights, and the minimum of three distinct motions.
+- The three-motion minimum is met. G05 remains blocked on authenticated app-route/failure/lifecycle evidence and Android WebView smoke. Model/SDK public-release rights are still unverified.

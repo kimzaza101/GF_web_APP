@@ -11,8 +11,8 @@ Status at P00/P01; unresolved decisions retain their planned entry phase.
 | D05 | Local model selected based on current GPU and Thai tool-calling benchmark | Proposed | Available models inventoried; no candidate benchmark yet; P07 |
 | D06 | User default timezone `Asia/Bangkok`, stored per profile | Accepted baseline | Matches workspace client timezone; implement/confirm in P02 |
 | D07 | Task date-only uses `due_date`; exact datetime uses `due_at` | Accepted schema baseline | Prevents silent midnight assumptions; freeze before P03 migration |
-| D08 | Live2D runtime/asset distribution rights | Blocked | No rights evidence; verify before P05/public deployment |
-| D09 | Require at least 3 distinct motions | Blocked | Only two original motion files exist; obtain another usable motion or user-approved gate change before P05 |
+| D08 | Live2D runtime/asset distribution rights | Local SDK installed; public-release rights open | User-supplied Cubism Web SDK 5-r.5 is used locally from D:; review SDK and model terms for intended distribution before public release |
+| D09 | Require at least 3 distinct motions | Met by current supplied assets | Current model has 9 distinct motion files/groups; G05 still awaits authenticated app-route and Android WebView evidence |
 | D10 | Web in-app reminders + Android local reminders; no closed-web push promise | Proposed baseline | Confirm before P10B |
 | D11 | Email/password, confirmation and reset policy | Proposed baseline | Requires selected Supabase project/email redirect before P02 |
 | D12 | Single API replica with bounded in-memory AI context for V1 | Proposed | Validate before P08; multi-replica requires shared context store design |

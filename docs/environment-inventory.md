@@ -1,6 +1,6 @@
 # Environment inventory
 
-> Current refresh (2026-10-07): the local Docker/Supabase stack is running, the repository has published phase commits, and APK `DNP_NX9` is connected for device smoke. P05 follow-up found `D:\Live2D Cubism 5.3\CubismEditor5.exe` version 5.3.04 (Cubism Editor); it is not the Web SDK/Core runtime. Targeted runtime search in that folder, `D:\forzip`, and this workspace found no Cubism Core files. The original inventory rows below preserve the P00 baseline snapshot.
+> Current refresh (2026-10-07): user-supplied Cubism Web SDK 5-r.5 is installed at `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; build preparation stages Core/model/shaders on D:. Direct browser runtime smoke and the client CI/Android APK build pass. `adb devices -l` currently reports no connected device; the authenticated app route and Android WebView smoke are pending. An emulator attempt was stopped because its vendor gRPC still wrote temporary files to C: despite D:-directed settings; only exact generated files were removed, no emulator is running, and the original `E:\AndroidAVD\Medium_Phone.avd` baseline remains. The original inventory rows below preserve the P00 baseline snapshot.
 
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 
@@ -67,6 +67,6 @@ Supabase CLI แสดง hosted projects ที่สถานะ inactive แ�
 
 - Supabase local stack ยัง start ไม่ได้จนกว่า Docker daemon ที่เก็บข้อมูลบน D: จะพร้อม
 - ไม่มี Supabase project สำหรับแอปนี้ที่ถูกกำหนด/อนุญาตให้ใช้; ห้าม link/deploy ใด ๆ โดยอนุมาน
-- SDK license และสิทธิ์เผยแพร่ Live2D ยังไม่ตรวจ
-- มี motion assets เพียง 2 ไฟล์; G05 ต้องมี motion ที่สามหรือ approved gate amendment
+- สิทธิ์เผยแพร่ model/SDK Live2D ยังไม่ตรวจ; review terms ก่อน public release
+- Current Live2D model มี 9 distinct motion files/groups; count ผ่านเกณฑ์ G05 แต่ app-route/failure/lifecycle และ Android WebView evidence ยังรอ
 - Home AI Gateway, n8n, cloud route, auth providers, device install และ model tool-calling ยังไม่ผ่านการทดสอบ

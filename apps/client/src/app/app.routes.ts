@@ -1,6 +1,7 @@
 import type { Routes } from "@angular/router";
 
 import { CalendarPageComponent } from "./calendar/calendar.page";
+import { Live2dDebugPageComponent } from "./character/live2d/live2d-debug.page";
 import { requireAuthGuard, publicOnlyGuard } from "./core/auth.guard";
 import { AuthCallbackPageComponent } from "./pages/auth-callback.page";
 import { ForgotPasswordPageComponent } from "./pages/forgot-password.page";
@@ -37,6 +38,11 @@ export const appRoutes: Routes = [
   {
     path: "reset-password",
     component: ResetPasswordPageComponent,
+    canActivate: [requireAuthGuard],
+  },
+  {
+    path: "debug/live2d",
+    component: Live2dDebugPageComponent,
     canActivate: [requireAuthGuard],
   },
   {

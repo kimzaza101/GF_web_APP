@@ -28,6 +28,8 @@
 
 ผู้ใช้ระบุให้หลีกเลี่ยงการเขียน/ติดตั้ง/เปลี่ยน config บน `C:` ให้มากที่สุด จึงเพิ่ม D15 และข้อกำหนด storage ในหัวข้อ 15.3 แล้ว งาน source, dependencies, cache, temp และ build outputs รอบนี้อยู่บน `D:\GF_web_APP`; ตั้ง cache/temp/user paths แบบ process-scoped ไป D: และใช้ Android SDK เดิมที่ `E:\AndroidSDK` แบบ read-only ไม่ทำ global install หรือเปลี่ยน persistent environment/config บน C: หาก tool บังคับเขียน C: ให้หยุดขั้นนั้นและบันทึกเป็น blocker
 
+P05 storage note: emulator vendor gRPC เขียน temporary runtime files ลง C: แม้กำหนด temp paths ไป D:; หยุด emulator และลบเฉพาะไฟล์ที่เกิดจากการลองนั้นแล้ว. ไม่เปลี่ยน persistent config บน C: และไม่ลอง emulator path นี้ซ้ำ; ใช้ Android device จริงที่ต่อ ADB สำหรับ smoke ที่เหลือ
+
 | Phase / gate | สถานะ | ทำแล้ว | หลักฐาน / ข้อจำกัด |
 |---|---|---|---|
 | P00 / G00 | ผ่าน | อ่านเอกสารต้นทางทั้งสามไฟล์ที่พบ (`.md`; ไม่มี `.mb` ใน workspace), ตรวจเครื่องมือ/พื้นที่/โมเดล, บันทึก hash ของ model assets, requirements, ADR, risks และ handoff; initialize Git บน D: | `docs/evidence/P00/summary.md`, `docs/environment-inventory.md`, `docs/asset-inventory.md`; commit/push baseline อยู่ใน Git history |
@@ -36,9 +38,9 @@
 | P02 / G02 | ผ่านครบทั้ง Live DB/Auth และ native Android smoke | profiles migration replay, Angular Auth/session/callback, NestJS profile API, RLS User A/B isolation, live Gotrue/Mailpit verification, password reset, session refresh; APK ติดตั้งและ login สำเร็จบนมือถือจริง `DNP_NX9` | Docker data บน D:; `supabase db reset` ผ่าน; `npm run test:live` ผ่าน; `DNP_NX9` ทดสอบ Auth UI บนเครื่องจริงผ่านแล้ว |
 | P03 / G03 | ผ่านและปิด gate ครบ Web และ native Android | tasks migration/constraints/indexes/RLS, bounded cursor pagination, HTTP idempotency, optimistic concurrency, NestJS HTTP CRUD, Angular Tasks UI, live web/device artifact evidence, หน้างานของฉัน และฟอร์มสร้างงานบนมือถือจริง | `npm run ci` ผ่าน (17 tests), `npm run test:live` ผ่าน (G02/G03), `npm run test:live:http` ผ่าน, Web UI CRUD/reload ผ่าน, migration replay ผ่าน, APK ทดสอบบน `DNP_NX9` ผ่าน; ดู `docs/evidence/P03/report.md` |
 | P04 / G04 | ผ่านและปิด gate | events/notes migration, RLS, NestJS CRUD/search/overlap API, Angular month+agenda/notes UI, dashboard summaries, profile timezone and DST behavior; authenticated Calendar/Notes browser smoke ผ่าน | `npm run ci` (64 tests), live G02/G03/G04 DB and G03/G04 HTTP checks, Supabase advisors with no issues, authenticated browser smoke: Calendar loaded and create form opened; Notes create/delete verified; Home summaries loaded without API errors. ดู `docs/evidence/P04/report.md`; P04 Android rendering ยังไม่ได้ตรวจ |
-| P05 / G05 | P05 เริ่ม structural asset preflight; G05 ยัง BLOCKED | current `sparks.model3.json` อ้างถึง assets ครบ 12 expressions และ 2 motions; path/case/PNG preflight ผ่าน | ไม่มี Cubism SDK/Core ใน workspace, สิทธิ์โมเดล/SDK ยังไม่ยืนยัน และ motion 2 แบบยังไม่ถึงเกณฑ์ 3 แบบ; ดู `docs/evidence/P05/report.md` |
+| P05 / G05 | P05 implementation delivered; G05 ยัง BLOCKED รอ app-route และ Android WebView evidence | Cubism Web SDK 5-r.5, authenticated debug route, direct browser model/physics/motion/expression smoke, 9 motion groups, CI และ debug APK ผ่าน | `/debug/live2d` ยังรอผู้ใช้ sign in เพื่อตรวจ route/fallback/lifecycle; ไม่มี Android device ต่อเพื่อ install/launch/WebView smoke; สิทธิ์ public release ให้ review แยก ดู `docs/evidence/P05/report.md` |
 
-P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, and P04 Calendar/Notes G04 are closed with saved evidence. P04 database/API live tests pass for Thai note search, time overlap/DST and User A/B isolation; production build and test suites pass; authenticated Calendar/Notes browser smoke is recorded in `docs/evidence/P04/report.md`. AI/n8n/home gateway, Live2D rendering, and notifications remain later phases. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, and the current handoff.
+P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, and P04 Calendar/Notes G04 are closed with saved evidence. P04 database/API live tests pass for Thai note search, time overlap/DST and User A/B isolation; production build and test suites pass; authenticated Calendar/Notes browser smoke is recorded in `docs/evidence/P04/report.md`. P05 model rendering has direct SDK/browser evidence, while authenticated app-route failure/lifecycle checks and Android WebView smoke remain; do not enter P06 before G05 closes. AI/n8n/home gateway and notifications remain later phases. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, `docs/evidence/P05/report.md`, and the current handoff.
 
 ## 2. สิ่งที่ตรวจพบจริงก่อนร่างแผน
 
@@ -50,13 +52,13 @@ P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native s
 | Manifest | `model/火花.model3.json` | ต้องรักษาชื่อ Unicode และ relative paths |
 | ไฟล์ที่ manifest อ้างถึง | `.moc3`, texture 2 ไฟล์, physics, display info มีอยู่ครบ | ผ่านเฉพาะ existence; ยังไม่พิสูจน์ rendering หรือ compatibility |
 | Expressions | 12 ไฟล์ `.exp3.json` | ต้องตรวจพฤติกรรมจริงก่อนแมปอารมณ์ |
-| Motions | 2 ไฟล์ `.motion3.json` | ไม่พอ gate อย่างน้อย 3 แบบตามต้นฉบับ |
+| Motions (P00 snapshot) | 2 ไฟล์ `.motion3.json` ณ inventory แรก | P05 refresh ปัจจุบันพบ 9 distinct motion files/groups; เกณฑ์จำนวนขั้นต่ำผ่านแล้ว |
 | Motion metadata | `循环动画.motion3.json` 1.333 วินาที loop; `睡觉动画.motion3.json` 4 วินาที loop | ชื่อ/metadata ไม่ใช่หลักฐานว่าภาพเคลื่อนไหวถูกต้อง |
-| Manifest references (P00 snapshot) | ตอนเก็บ inventory P00 ไม่มี `Expressions`/`Motions` ใน `FileReferences`; commit `07f4e27` เพิ่ม references ใน `model/sparks.model3.json` | สถานะปัจจุบันตรวจด้วย P05 preflight; manifest path มีอยู่ครบ แต่ยังไม่พิสูจน์ rendering |
+| Manifest references (P00 snapshot) | ตอนเก็บ inventory P00 ไม่มี `Expressions`/`Motions` ใน `FileReferences`; commit `07f4e27` เพิ่ม references ใน `model/sparks.model3.json` | P05 preflight ตรวจ path ครบ และ direct SDK/browser harness ยืนยันการ render model/physics; authenticated route และ Android ยังรอ |
 | LipSync group | `Ids` เป็นอาร์เรย์ว่าง | ยังรับรอง lip sync ไม่ได้; voice อยู่นอก MVP |
 | ใบอนุญาตโมเดล | ยังไม่มีหลักฐานยืนยันจากการตรวจครั้งนี้ | ต้องขอข้อมูลสิทธิ์ก่อนเผยแพร่ assets สู่ public |
 
-ยังไม่ได้ตรวจ GPU/VRAM, Ollama/model ที่ติดตั้ง, runtime versions, Android SDK, Supabase project, n8n, cloud hosting, domain, tunnel หรือเปิดโมเดลใน browser จึงห้ามอนุมานว่ารายการเหล่านี้พร้อม
+ข้อความนี้เป็นผลตรวจ P00 เท่านั้น; P05 ตรวจเพิ่มแล้วว่า SDK 5-r.5 render model/physics และ motions/expressions ตัวอย่างได้ใน browser harness, Android SDK สร้าง APK ได้ และ full CI ผ่าน. Authenticated app route, Android WebView, Supabase project สำหรับแอป, n8n, cloud hosting, domain และ tunnel ยังไม่มีหลักฐานตาม gate ของแต่ละรายการ
 
 ## 3. ขอบเขตส่งมอบและขอบเขตที่ต้องเลื่อน
 
@@ -128,8 +130,8 @@ n8n → NestJS internal tool/context/finalize endpoints → application services
 | D05 | Local model | เลือกจาก VRAM/RAM จริงและทดสอบภาษาไทย+tools+JSON | P07 ห้ามเลือกเพราะชื่อ model เพียงอย่างเดียว |
 | D06 | Timezone | `Asia/Bangkok` เป็นค่าตั้งต้นของผู้ใช้นี้; เก็บ IANA timezone ต่อ profile | P02/P04 |
 | D07 | Date-only task | เพิ่ม `due_date` สำหรับวันล้วน และ `due_at` สำหรับวัน+เวลา; ไม่ตั้งเที่ยงคืนเงียบ ๆ | ก่อน migration P03 เป็นส่วนขยาย schema |
-| D08 | Live2D SDK/asset rights | ใช้ runtime ที่อ่าน moc3 ได้และมีสิทธิ์ใช้งาน/แจกจ่าย | ก่อนโหลด P05 และก่อน public deployment |
-| D09 | Motion gate | รักษาเกณฑ์ 3 motions จนผู้ใช้แก้ scope | P05 ต้องได้ motion เพิ่ม หรือผู้ใช้ยอมรับ 2 motions เป็นข้อยกเว้นอย่างชัดเจน |
+| D08 | Live2D SDK/asset rights | ใช้ runtime ที่อ่าน moc3 ได้; แยก local development use จากสิทธิ์เผยแพร่ | SDK 5-r.5 ถูกติดตั้งบน D: และใช้ใน P05; review terms ก่อน public deployment |
+| D09 | Motion gate | รักษาเกณฑ์อย่างน้อย 3 distinct motions | P05 current assets มี 9 distinct motion files/groups; จำนวนผ่านโดยไม่แก้ acceptance rule |
 | D10 | Notifications | Web ขณะเปิดแอป + Android local scheduled reminders; ไม่รับรอง closed-web push | ก่อน P10B หากต้องแจ้งเตือนแม้ web ปิด ต้องเพิ่ม push delivery scope |
 | D11 | Auth policy | Email/password; staging/prod ใช้ email confirmation และ reset password | P02 ต้องมี redirect/deep link และ email provider ที่ใช้งานจริง |
 | D12 | Runtime scale | V1 ใช้ NestJS 1 replica พร้อม bounded in-memory AI execution contexts | P08; หลาย replica ต้องออกแบบ shared secure context store เพิ่ม |
@@ -325,20 +327,20 @@ Android: ขอ permission ในจังหวะผู้ใช้เปิ�
 
 ## 10. Live2D integration plan ที่อิง assets จริง
 
-1. Hash/inventory assets ต้นฉบับ เก็บ `model/` ไม่แก้ชื่อหรือ restructure
+1. Hash/inventory assets ต้นฉบับ เก็บ supplied source paths; แยกจาก current derived runtime tree `model/` และไม่แก้ source โดยไม่มี diff
 2. ตรวจสิทธิ์โมเดลและ SDK แยกกัน; โมเดลโหลดได้ไม่ได้แปลว่ามีสิทธิ์เผยแพร่
-3. ทดสอบ original `火花.model3.json` + moc3 + textures + physics ให้โหลดบน web ก่อน AI
+3. ทดสอบ current `model/sparks.model3.json` + moc3 + textures + physics ให้โหลดบน web ก่อน AI; ใช้ P00 `火花.model3.json` เป็น historical supplied source inventory
 4. ตรวจ Unicode URL encoding, case sensitivity บน Linux hosting, MIME, relative paths และ production asset URL
 5. หลัง original manifest โหลดสำเร็จ จึงเพิ่ม external adapter registry หรือ derived runtime manifest สำหรับ expressions/motions โดยคง original files/path พร้อมบันทึก diff
 6. ไม่สมมติว่า VTube Studio/VBridger configs ใช้แทน Cubism Web runtime configuration ได้
-7. เปิด debug panel ให้เลือก 12 expressions/2 motions ดูจริง; ชื่อไฟล์ เช่น watermark/monthly card ไม่ใช่อารมณ์ที่ควรแมปอัตโนมัติ
+7. เปิด debug panel ให้เลือก 12 expressions/9 motions ดูจริง; ชื่อไฟล์ เช่น watermark/monthly card ไม่ใช่อารมณ์ที่ควรแมปอัตโนมัติ (P05 direct harness เลือกตัวอย่างแล้ว; app-route review ยังรอ)
 8. จัดทำ character-map.json จากผลดูจริง; map neutral/happy/thinking/worried และ states อื่นที่ตรวจแล้ว 4–6 states; reset ก่อนสลับ expression ที่ทิ้ง parameter ค้าง
 9. Unknown motion → idle ที่ตรวจแล้ว; ถ้า idle asset ใช้ไม่ได้ → neutral static fallback พร้อมสถานะ degraded
 10. unload/dispose textures/listeners/RAF เมื่อออก view; pause เมื่อ background; resume ไม่โหลด resource ซ้ำ
 11. ทดลอง WebGL context loss, orientation/resize, canvas DPI cap, Android WebView และ low-memory fallback
 12. `speaking` เป็น state abstraction; ไม่ประกาศ lip sync ผ่านเพราะ original manifest ไม่มี LipSync parameter IDs
 
-**G05 ติดเงื่อนไขจริง:** มี motions เพียง 2 ไฟล์ ขณะที่ blueprint ต้องการอย่างน้อย 3 แบบ ทางเลือกคือรับ motion ที่สามที่ใช้กับโมเดลนี้ได้ หรือให้ผู้ใช้ยอมรับแก้ gate เหลือ 2 motions การเรียกไฟล์เดียวกันด้วยชื่ออื่นไม่นับเป็น motion ที่สาม หากเสนอ procedural animation ต้องแยกจาก supplied motion และขอแก้เกณฑ์ก่อนนับผ่าน
+**สถานะปัจจุบัน (2026-10-07):** SDK 5-r.5 พร้อมใช้บน D: และ current model มี 9 distinct motion files/groups จึงผ่านเกณฑ์จำนวน 3 motions โดยไม่ต้องแก้ gate. Direct browser harness ยืนยันการ render และ physics พร้อมเลือก Sleep/HappyBounce และ `03_angry`; G05 ยังไม่ผ่านจนกว่าจะยืนยัน authenticated app route, asset-failure fallback, lifecycle cleanup และ Android WebView smoke บนอุปกรณ์จริง พร้อมบันทึกภาพหลักฐาน. สิทธิ์เผยแพร่ model/SDK ให้ review ก่อน public release.
 
 SDK Core มีเงื่อนไขการแจกจ่ายแยกจาก framework ให้ตรวจจาก [Cubism SDK for Web](https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/) และ [SDK license](https://www.live2d.com/en/sdk/license/) โดยใช้เงื่อนไขที่ตรงกับการเผยแพร่จริง ไม่สรุปสิทธิ์จากแผนนี้
 
@@ -435,11 +437,11 @@ SDK Core มีเงื่อนไขการแจกจ่ายแยก�
 
 ทำตามหัวข้อ 10: load original manifest ก่อน, validate render/physics/idle, debug asset selection, failure fallback และ Android WebView smoke
 
-**ส่งมอบ:** loader, debug page, asset map draft, screenshots/video evidence และ resource cleanup test
+**ส่งมอบ:** loader, debug page, asset map draft, screenshots/video evidence และ resource cleanup test. Loader/debug page และ draft มีแล้ว; saved app screenshots/video, authenticated route/failure/lifecycle evidence และ Android WebView smoke ยัง pending.
 
 **G05:** model/texture/physics/idle/expressions ถูกต้อง, app ไม่ crash เมื่อ asset fail, motions ≥3 ตามต้นฉบับ หรือมี user-approved gate amendment แนบไว้
 
-**Known blocker:** มีเพียง 2 motion assets ห้ามก้าวข้ามแบบประกาศผ่านเอง งานเอกสาร/ตรวจ infrastructure ที่ไม่พึ่ง G05 ทำต่อได้ แต่ integration phase ที่ตามลำดับต้องรอ
+**Known blocker:** ยังขาด authenticated app-route/failure/lifecycle evidence และ Android WebView smoke. ห้ามเริ่ม P06 ก่อนปิด G05; การรีวิวสิทธิ์เผยแพร่ยังเป็น gate ก่อน public release.
 
 ### P06 — CharacterController (Step 6)
 
@@ -698,7 +700,7 @@ Backups ต้องครอบ application DB, n8n configuration/credential re
 
 | ความเสี่ยง | ผลกระทบ | วิธีควบคุม / stop condition |
 |---|---|---|
-| Motion มีเพียง 2 | G05 ผ่านตามต้นฉบับไม่ได้ | ขอ asset เพิ่มหรือ approved scope amendment |
+| Motion มีเพียง 2 | P00 snapshot เดิมไม่ผ่านเกณฑ์ | P05 refresh มี 9 distinct motion files/groups จึงปลดเฉพาะความเสี่ยงด้านจำนวน; G05 ยังรอ app-route/lifecycle และ Android evidence |
 | Manifest ไม่อ้าง expressions/motions | UI debug อาจว่าง | โหลด original ก่อนแล้วทำ adapter registry |
 | Texture/physics หนักบนมือถือ | FPS/memory/อุณหภูมิ | วัดบน target, cap canvas DPI, pause background; ไม่แก้ต้นฉบับก่อน baseline |
 | Model rights/SDK terms ไม่ชัด | public release ติดข้อจำกัด | บันทึกแหล่งสิทธิ์ แยก SDK กับ model |

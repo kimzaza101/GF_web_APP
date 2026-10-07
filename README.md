@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P04/G04 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 has started with a structural asset preflight. G05 remains blocked until the Cubism Web runtime is available, model/SDK rights are verified, and the three-motion acceptance rule is met or explicitly amended; see [P05 evidence](docs/evidence/P05/report.md).
+P00/G00 through P04/G04 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 includes an auth-guarded Live2D debug route, SDK-backed renderer, and passing direct WebGL model smoke; the supplied 9 motion groups meet the three-motion minimum. G05 remains blocked pending authenticated app-route/failure/lifecycle evidence and Android WebView smoke on a connected device. Review model/SDK rights before public release; see [P05 evidence](docs/evidence/P05/report.md). Do not start P06 before G05 passes.
 
 ## Architecture
 
