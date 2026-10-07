@@ -38,3 +38,10 @@
 - `gradlew.bat assembleDebug --no-daemon`: `BUILD SUCCESSFUL` (153 actionable tasks).
 - Debug APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; debug manifest configured at `apps/client/android/app/src/debug/AndroidManifest.xml` with `android:usesCleartextTraffic="true"` to enable HTTP communication to local API and Supabase endpoints.
 - Native Android on-device verification: installed and launched on connected physical device `DNP_NX9` (`A3SQUT5509004479`) via ADB with `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. The device was unlocked, login was executed successfully on the device screen (closing native G02 Auth smoke), navigated to "งานของฉัน" (Tasks) list, and opened the "สร้างงานใหม่" (Create Task) form directly on device.
+
+## Revalidation at P04 start (2026-10-07)
+
+- Re-ran `npm run ci` against the current worktree, which also contains the separate Behavior Planner packet: format, lint, all workspace typechecks/builds, 54 unit/contract tests, and API health smoke passed.
+- Re-ran `npm run test:live`: G02 Auth/profile and G03 task schema/RLS/API suites both passed against the local Supabase stack.
+- Re-ran `npm run test:live:http`: anonymous rejection, task CRUD, idempotency replay, reload persistence, pagination and stale-edit checks passed through NestJS HTTP.
+- No P03 source files were changed during this recheck. The saved native Android evidence above remains from the same day; the device is not connected in this recheck (`adb devices -l` returned no devices), so the native UI smoke was not repeated.

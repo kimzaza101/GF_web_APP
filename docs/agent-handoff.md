@@ -4,14 +4,14 @@ Updated: 2026-10-07 (Asia/Bangkok)
 
 ## Current gate
 
-- Current phase: P03/G03 closed; P04 (Calendar & Notes vertical slice) is ready to begin.
+- Current phase: P03/G03 and P04/G04 closed. P04 Calendar/Notes implementation, live API/DB checks, and authenticated interactive browser smoke passed.
 - G00: PASSED; inventory, original asset hashes, initial decisions, traceability and blockers recorded.
 - G01: PASSED; baseline bootstrap with workspaces, lint, CI, and Android shell.
 - G02: PASSED; Live Supabase Auth/DB, triggers, RLS isolation and web flows verified; native Auth UI smoke verified on physical device `DNP_NX9` (login succeeded).
 - G03: PASSED; bounded pagination, idempotent create, optimistic concurrency, Tasks schema/RLS, NestJS HTTP CRUD, Angular UI, and reload persistence verified through live web/API checks. Native Android smoke verified on physical device `DNP_NX9` (navigated to Tasks list and opened new task creation form). Debug manifest configured with `usesCleartextTraffic="true"` for local loopback. See `docs/evidence/P03/report.md`.
 - Android: Capacitor sync, debug APK build, install, activity launch, login, and Tasks list / create form navigation verified on connected physical device `DNP_NX9` with ADB reverse for API (:3001) and Supabase (:54321).
 - Supabase local stack: RUNNING with Docker on D: (`D:\DockerDesktopWSL\DockerDesktopWSL\main`); PostgreSQL 17, GoTrue Auth, and Mailpit active.
-- Validation: `npm run ci` passed (17 tests); `npm run test:live` passed (G02 & G03 live suites); `npm run test:live:http` passed.
+- Validation: final P04 `npm run ci` passed (64 tests); `npm run test:live` passed for G02/G03/G04; `npm run test:live:http` passed for G03/G04; Supabase advisors found no issues. Authenticated browser smoke opened Calendar and its create form, verified Notes create/delete, and confirmed Home summaries without API errors. See `docs/evidence/P03/report.md` and `docs/evidence/P04/report.md`.
 - Storage: npm/temp/Gradle/Java caches and build outputs are on D:; `E:\AndroidSDK` and `E:\AndroidAVD` were used read-only. No intentional writes/config changes on C:.
 
 ## Git delivery for every agent
@@ -37,12 +37,13 @@ Build scripts should put npm/temp/Angular/Gradle/Java caches on D:; use E:\Andro
 ## Blockers and next work
 
 - Local Supabase stack is running on `http://127.0.0.1:54321` with DB and Auth confirmed.
-- Migrations `20261007073259_p02_profiles_auth.sql`, `20261007084500_p03_tasks.sql`, and `20261007091006_p03_concurrency_idempotency_pagination.sql` are applied.
-- Live integration tests pass with `npm run test:live` (17 CI unit tests, 2 live test suites).
+- Migrations `20261007073259_p02_profiles_auth.sql`, `20261007084500_p03_tasks.sql`, `20261007091006_p03_concurrency_idempotency_pagination.sql`, and `20261007114200_p04_calendar_notes.sql` are applied locally. P04 was applied with `supabase --workdir infra migration up --local`, without resetting local data.
+- Current `npm run test:live` includes G02, G03, and G04 database/API suites; `npm run test:live:http` includes G03 and G04 HTTP suites.
 - Two original motion assets block G05's three-motion acceptance rule. This does not block P04.
 - SDK/model distribution rights remain unverified; no public asset distribution.
-- P03/G03 remaining checks: none. Web/API gate and on-device native smoke (login, Tasks list, create task form) are verified on `DNP_NX9` with `adb reverse` and debug cleartext manifest.
-- Next work: Phase P04 — Calendar & Notes vertical slices (`public.events`, `public.notes`, NestJS controllers, Angular UI).
+- P03/G03 remaining checks: none; current recheck reused saved Android evidence because no device was attached. Native smoke on `DNP_NX9` remains documented in the P03 report.
+- P04/G04: events and notes schema/RLS, NestJS CRUD/search/overlap endpoints, Angular month-plus-agenda/notes pages, and Home summaries are implemented and verified. Live database and HTTP tests plus authenticated browser smoke pass; final evidence is in `docs/evidence/P04/report.md`. P04 Android rendering was not checked.
+- Next phase: P05 Live2D loader; blocked by the existing three-motion and asset-rights gates below.
 - Keep all writes, caches, downloads, temp and build output on D:; if a tool forces C: writes, stop that step and record the blocker.
 
 ## Parallel work packet: Behavior Planner (completed 2026-10-07)

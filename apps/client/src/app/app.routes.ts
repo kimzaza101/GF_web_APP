@@ -1,9 +1,12 @@
 import type { Routes } from "@angular/router";
 
+import { CalendarPageComponent } from "./calendar/calendar.page";
 import { requireAuthGuard, publicOnlyGuard } from "./core/auth.guard";
 import { AuthCallbackPageComponent } from "./pages/auth-callback.page";
 import { ForgotPasswordPageComponent } from "./pages/forgot-password.page";
+import { HomePageComponent } from "./pages/home.page";
 import { LoginPageComponent } from "./pages/login.page";
+import { NotesPageComponent } from "./notes/notes.page";
 import { PagePlaceholderComponent } from "./pages/page-placeholder.component";
 import { ProfileSettingsPageComponent } from "./pages/profile-settings.page";
 import { RegisterPageComponent } from "./pages/register.page";
@@ -44,11 +47,7 @@ export const appRoutes: Routes = [
       { path: "", pathMatch: "full", redirectTo: "home" },
       {
         path: "home",
-        component: PagePlaceholderComponent,
-        data: {
-          title: "หน้าแรก",
-          description: "พื้นที่สรุปงานและ Virtual Companion",
-        },
+        component: HomePageComponent,
       },
       {
         path: "chat",
@@ -64,13 +63,11 @@ export const appRoutes: Routes = [
       },
       {
         path: "calendar",
-        component: PagePlaceholderComponent,
-        data: { title: "ปฏิทิน", description: "Calendar จะเริ่มใน phase P04" },
+        component: CalendarPageComponent,
       },
       {
         path: "notes",
-        component: PagePlaceholderComponent,
-        data: { title: "บันทึก", description: "Notes จะเริ่มใน phase P04" },
+        component: NotesPageComponent,
       },
       {
         path: "settings",

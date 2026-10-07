@@ -19,5 +19,7 @@ Status at P00/P01; unresolved decisions retain their planned entry phase.
 | D13 | User can delete own chat; logs omit raw context; audit metadata retention starts at 30 days | Proposed | Freeze retention/backup details before P08 |
 | D14 | User JWT for public CRUD; isolated privileged server operations only where necessary | Accepted security baseline | API must verify JWT; P02/P08 security review and tests still required |
 | D15 | Keep all project files, caches, downloads, temporary files, logs and build outputs off C: | Accepted per latest user instruction | Put project outputs on D:, use existing Android SDK on E: read-only; no global install/config write on C: |
+| D16 | P04 Calendar interaction | Accepted | Monday-first month grid with selected-day agenda; profile IANA timezone; no third-party calendar package. See ADR-0004. |
+| D17 | P04 Notes content rendering | Accepted | Keep Markdown as source text and render via Angular interpolation; no HTML parser or `[innerHTML]`. See ADR-0004. |
 
 No cloud project, paid plan, hosting provider, model distribution right, or scope exception has been inferred.

@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P03/G03 are complete on the live web/API/database path and native Android on-device smoke. P02 Auth/profile and P03 Tasks are verified against the local Supabase Auth/DB stack; `npm run ci`, `npm run test:live`, `npm run test:live:http`, and the Angular Tasks UI CRUD/reload smoke passed. The Android debug APK (with cleartext traffic enabled for local testing) installs and runs on physical device `DNP_NX9`, where login, navigation to the Tasks screen, and opening the task creation form were verified. See [P03 evidence](docs/evidence/P03/report.md). The next phase is P04 Calendar/Notes.
+P00/G00 through P03/G03 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes is now in progress: its local migration, protected APIs, RLS, Thai note search, overlap queries, timezone handling, and Angular pages are implemented. Live database/API checks and production build are recorded in [P04 evidence](docs/evidence/P04/report.md); an authenticated interactive browser smoke remains to be recorded before closing G04.
 
 ## Architecture
 

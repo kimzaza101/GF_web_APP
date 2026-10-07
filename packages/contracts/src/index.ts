@@ -205,6 +205,35 @@ export const TaskPatchSchema = z
 export type TaskCreate = z.infer<typeof TaskCreateSchema>;
 export type TaskPatch = z.infer<typeof TaskPatchSchema>;
 
+export const EventSchema = z
+  .object({
+    id: z.uuid(),
+    user_id: z.uuid(),
+    title: z.string().trim().min(1).max(200),
+    description: z.string().max(5000).nullable(),
+    start_at: z.iso.datetime({ offset: true }),
+    end_at: z.iso.datetime({ offset: true }).nullable(),
+    location: z.string().max(500).nullable(),
+    version: z.number().int().positive(),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
+  })
+  .strict()
+  .superRefine((event, context) => {
+    if (
+      event.end_at &&
+      Date.parse(event.end_at) <= Date.parse(event.start_at)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "end_at must be later than start_at.",
+        path: ["end_at"],
+      });
+    }
+  });
+
+export type Event = z.infer<typeof EventSchema>;
+
 export const EventCreateSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
@@ -227,12 +256,111 @@ export const EventCreateSchema = z
     }
   });
 
+export const EventPatchSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    description: z.string().max(5000).nullable().optional(),
+    start_at: z.iso.datetime({ offset: true }).optional(),
+    end_at: z.iso.datetime({ offset: true }).nullable().optional(),
+    location: z.string().max(500).nullable().optional(),
+    expected_version: z.number().int().positive().optional(),
+  })
+  .strict()
+  .refine(
+    (patch) => Object.keys(patch).some((key) => key !== "expected_version"),
+    { message: "At least one event field is required." },
+  )
+  .superRefine((event, context) => {
+    if (
+      event.start_at &&
+      event.end_at &&
+      Date.parse(event.end_at) <= Date.parse(event.start_at)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "end_at must be later than start_at.",
+        path: ["end_at"],
+      });
+    }
+  });
+
+export const EventListQuerySchema = z
+  .object({
+    start_at: z.iso.datetime({ offset: true }),
+    end_at: z.iso.datetime({ offset: true }),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    cursor: z.string().trim().min(1).max(512).optional(),
+  })
+  .strict()
+  .refine((query) => Date.parse(query.end_at) > Date.parse(query.start_at), {
+    message: "end_at must be later than start_at.",
+    path: ["end_at"],
+  });
+
+export const EventListResponseSchema = z
+  .object({
+    items: z.array(EventSchema),
+    next_cursor: z.string().min(1).nullable(),
+  })
+  .strict();
+
+export type EventCreate = z.infer<typeof EventCreateSchema>;
+export type EventPatch = z.infer<typeof EventPatchSchema>;
+export type EventListQuery = z.infer<typeof EventListQuerySchema>;
+export type EventListResponse = z.infer<typeof EventListResponseSchema>;
+
+export const NoteSchema = z
+  .object({
+    id: z.uuid(),
+    user_id: z.uuid(),
+    title: z.string().max(200).nullable(),
+    content: z.string().trim().min(1).max(20000),
+    version: z.number().int().positive(),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
+  })
+  .strict();
+
+export type Note = z.infer<typeof NoteSchema>;
+
 export const NoteCreateSchema = z
   .object({
     title: z.string().trim().max(200).nullable().optional(),
     content: z.string().trim().min(1).max(20000),
   })
   .strict();
+
+export const NotePatchSchema = z
+  .object({
+    title: z.string().trim().max(200).nullable().optional(),
+    content: z.string().trim().min(1).max(20000).optional(),
+    expected_version: z.number().int().positive().optional(),
+  })
+  .strict()
+  .refine(
+    (patch) => Object.keys(patch).some((key) => key !== "expected_version"),
+    { message: "At least one note field is required." },
+  );
+
+export const NoteListQuerySchema = z
+  .object({
+    query: z.string().trim().max(100).optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    cursor: z.string().trim().min(1).max(512).optional(),
+  })
+  .strict();
+
+export const NoteListResponseSchema = z
+  .object({
+    items: z.array(NoteSchema),
+    next_cursor: z.string().min(1).nullable(),
+  })
+  .strict();
+
+export type NoteCreate = z.infer<typeof NoteCreateSchema>;
+export type NotePatch = z.infer<typeof NotePatchSchema>;
+export type NoteListQuery = z.infer<typeof NoteListQuerySchema>;
+export type NoteListResponse = z.infer<typeof NoteListResponseSchema>;
 
 export const ApiRoutes = {
   health: "/health",
