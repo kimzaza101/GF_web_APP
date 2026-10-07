@@ -1,0 +1,35 @@
+# Dependencies, local build output and all redirected caches must stay in D:.
+node_modules/
+.cache/
+.local-user/
+.angular/
+apps/**/dist/
+packages/**/dist/
+apps/client/src/assets/runtime-config.json
+apps/client/android/.gradle/
+apps/client/android/local.properties
+coverage/
+*.log
+*.tsbuildinfo
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+apps/**/.env
+apps/**/.env.*
+!apps/**/.env.example
+infra/**/.env
+infra/**/.env.*
+!infra/**/.env.example
+
+# Supabase local runtime state
+infra/supabase/.temp/
+infra/supabase/.branches/
+
+# Editor / OS state
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+Desktop.ini

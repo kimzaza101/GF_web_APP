@@ -1,0 +1,38 @@
+{
+  "name": "gf-web-app-secretary",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11.12.1 <12"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/client",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build --workspace @secretary/contracts",
+    "build:client": "npm run build --workspace @secretary/client",
+    "build:api": "npm run build --workspace @secretary/api",
+    "build": "npm run build:contracts && npm run build:client && npm run build:api",
+    "format:check": "prettier --check \"apps/**/*.{ts,html,css,json}\" \"packages/**/*.{ts,json}\" \"scripts/**/*.mjs\" README.md eslint.config.mjs package.json .github/workflows/ci.yml",
+    "lint": "eslint apps/client/src apps/api/src packages/contracts/src scripts",
+    "typecheck:contracts": "npm run typecheck --workspace @secretary/contracts",
+    "typecheck:client": "npm run typecheck --workspace @secretary/client",
+    "typecheck:api": "npm run typecheck --workspace @secretary/api",
+    "typecheck": "npm run build:contracts && npm run typecheck:client && npm run typecheck:api",
+    "pretest": "npm run build:contracts && npm run build:api",
+    "test": "node --test scripts/contracts.test.mjs scripts/auth.test.mjs",
+    "health:smoke": "node scripts/health-smoke.mjs",
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run health:smoke"
+  },
+  "devDependencies": {
+    "angular-eslint": "22.5.0",
+    "eslint": "10.12.0",
+    "prettier": "3.9.9",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.1"
+  }
+}

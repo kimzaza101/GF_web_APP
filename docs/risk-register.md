@@ -1,0 +1,11 @@
+# Risk register
+
+| ID | ความเสี่ยง / evidence | ผลกระทบ | การควบคุม / เงื่อนไขหยุด | Gate |
+|---|---|---|---|---|
+| R01 | Docker daemon ติดต่อไม่ได้; ตรวจซ้ำตอนเริ่ม P02 แล้วยังไม่พร้อม | Supabase local DB/Auth และ migration replay ทดสอบไม่ได้; P02 source build ไม่เท่ากับ integration | ก่อนเปิด Docker ต้องยืนยัน data/cache location อยู่ D:; P02 integration รอ daemon หรือ project ที่ผู้ใช้กำหนด | P02 |
+| R02 | ยังไม่มี project สำหรับแอปนี้ที่ถูกกำหนด | ห้ามทดสอบ cloud auth/deploy หรือใช้ project เดิม | ไม่ link/deploy; ขอ project ที่ผู้ใช้เลือกก่อน cloud mutation | G02+ |
+| R03 | Android SDK อยู่ E: และไม่มี env vars ใน shell เริ่มต้น | native build อาจหา SDK ไม่พบ; APK build ยังไม่พิสูจน์ device runtime | process-scoped SDK path ไป E: และ Gradle/temp/user data อยู่ D:; debug APK build ผ่าน; ไม่ติดตั้งลง C: | G12/device |
+| R04 | Live2D มี motion 2 ไฟล์และ manifest ไม่อ้าง expressions/motions | G05 ตาม requirement 3 motions ยังผ่านไม่ได้ | รักษา original assets; เพิ่ม asset หรือขอ approved gate amendment | G05 |
+| R05 | สิทธิ์เผยแพร่โมเดล/SDK ยังไม่ยืนยัน | ไม่ควรเผยแพร่ model asset | ตรวจ license ก่อน public release | G05/G12 |
+| R06 | มี local Ollama แต่ไม่มี gateway/n8n/secure route | local model list ไม่พิสูจน์ Cloud-to-home AI | ทดสอบ end-to-end เฉพาะ P07 หลัง prerequisites | G07 |
+| R07 | แหล่งเก็บ C: ต้องจำกัด | cache/installer อาจเขียนลง user profile บน C: | D15: process-scoped cache/temp/home paths บน D:; หยุดหาก tool บังคับเขียน C: | ทุก phase |

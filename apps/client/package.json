@@ -1,0 +1,41 @@
+{
+  "name": "@secretary/client",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prestart": "node ../../scripts/write-client-config.mjs",
+    "start": "ng serve --host 127.0.0.1",
+    "prebuild": "node ../../scripts/write-client-config.mjs",
+    "build": "ng build --configuration production",
+    "prebuild:development": "node ../../scripts/write-client-config.mjs",
+    "build:development": "ng build --configuration development",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "lint": "eslint src --max-warnings=0",
+    "cap:add:android": "cap add android",
+    "cap:sync:android": "cap sync android"
+  },
+  "dependencies": {
+    "@angular/common": "22.2.1",
+    "@angular/compiler": "22.2.1",
+    "@angular/core": "22.2.1",
+    "@angular/forms": "22.2.1",
+    "@angular/platform-browser": "22.2.1",
+    "@angular/router": "22.2.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/preferences": "8.0.1",
+    "@ionic/angular": "9.0.6",
+    "@secretary/contracts": "1.0.0",
+    "@supabase/supabase-js": "2.117.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "zone.js": "0.16.3"
+  },
+  "devDependencies": {
+    "@angular/build": "22.2.1",
+    "@angular/cli": "22.2.1",
+    "@angular/compiler-cli": "22.2.1",
+    "@capacitor/android": "8.5.2",
+    "@capacitor/cli": "8.5.2"
+  }
+}

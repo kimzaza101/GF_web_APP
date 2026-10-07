@@ -1,0 +1,23 @@
+# Decision register
+
+Status at P00/P01; unresolved decisions retain their planned entry phase.
+
+| ID | Decision | Status | Rationale / next checkpoint |
+|---|---|---|---|
+| D01 | Workspace root is `D:\GF_web_APP`; no nested app root | Accepted | Existing documents/assets are already here; Git initialized locally |
+| D02 | npm workspaces; Angular 22.2.1, Ionic 9.0.6, Capacitor 8.5.2, NestJS 12.1.2, TypeScript 6.0.3 | Accepted for bootstrap | Registry peers and official compatibility sources checked 2026-10-07; revisit only on dependency change |
+| D03 | Static HTTPS client + long-running Nest + managed Supabase | Proposed | Provider, region, pricing and project not selected; decide before P07 |
+| D04 | Authenticated outbound private route from cloud to home gateway | Proposed | No route configured; decide/test before P07 |
+| D05 | Local model selected based on current GPU and Thai tool-calling benchmark | Proposed | Available models inventoried; no candidate benchmark yet; P07 |
+| D06 | User default timezone `Asia/Bangkok`, stored per profile | Accepted baseline | Matches workspace client timezone; implement/confirm in P02 |
+| D07 | Task date-only uses `due_date`; exact datetime uses `due_at` | Accepted schema baseline | Prevents silent midnight assumptions; freeze before P03 migration |
+| D08 | Live2D runtime/asset distribution rights | Blocked | No rights evidence; verify before P05/public deployment |
+| D09 | Require at least 3 distinct motions | Blocked | Only two original motion files exist; obtain another usable motion or user-approved gate change before P05 |
+| D10 | Web in-app reminders + Android local reminders; no closed-web push promise | Proposed baseline | Confirm before P10B |
+| D11 | Email/password, confirmation and reset policy | Proposed baseline | Requires selected Supabase project/email redirect before P02 |
+| D12 | Single API replica with bounded in-memory AI context for V1 | Proposed | Validate before P08; multi-replica requires shared context store design |
+| D13 | User can delete own chat; logs omit raw context; audit metadata retention starts at 30 days | Proposed | Freeze retention/backup details before P08 |
+| D14 | User JWT for public CRUD; isolated privileged server operations only where necessary | Accepted security baseline | API must verify JWT; P02/P08 security review and tests still required |
+| D15 | Keep all project files, caches, downloads, temporary files, logs and build outputs off C: | Accepted per latest user instruction | Put project outputs on D:, use existing Android SDK on E: read-only; no global install/config write on C: |
+
+No cloud project, paid plan, hosting provider, model distribution right, or scope exception has been inferred.
