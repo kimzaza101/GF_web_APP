@@ -28,7 +28,7 @@ This document distinguishes implemented source from runtime evidence. P02 profil
 
 The profile, tasks, events, and notes controllers verify the caller's Bearer token with that project's Supabase Auth endpoint and create a per-request client carrying the same JWT. Database grants and RLS constrain read/update/delete operations; request bodies cannot select an owner id. Event overlap and note search use security-invoker database functions, so the caller's RLS policies still apply.
 
-The health check reports only NestJS process readiness. It does not call Supabase, n8n, Ollama, or the Home AI Gateway.
+The health check reports only NestJS process readiness. It does not call Supabase, Node-RED, n8n, Ollama, or the Home AI Gateway.
 
 ## Planned protected routes
 

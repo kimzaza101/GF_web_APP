@@ -10,7 +10,7 @@
 - Ran `npm test` in `infra/home-ai-gateway`: **15/15 passed** (about 103 seconds), including live Ollama chat, tool calling, structured output, busy guard, 768-dimensional embedding, Persona synthesis, sanitized tool results, and multi-turn gateway input.
 - The G07 tests exercise the local gateway/model layer. They do not show a hosted Supabase queue reaching the home worker and gateway.
 - The host-pull worker is implemented in `infra/home-ai-worker`; its unit suite passes **6/6**, and the P07 queue migration is applied locally with no Supabase advisor findings. No hosted worker credential or hosted Supabase route is configured.
-- Listener inspection found Ollama on `127.0.0.1:11434`. Node-RED `5.0.7` is now the selected local flow runtime at `127.0.0.1:1880`; its flow is loaded, unauthenticated Admin API access returned HTTP 401, and an authenticated flow inventory returned HTTP 200.
+- Listener inspection found Ollama on `127.0.0.1:11434`. Node-RED `5.0.7` is now the selected local flow runtime at `127.0.0.1:1880`; its flow is loaded, unauthenticated Admin API access returned HTTP 401, and an authenticated flow inventory returned HTTP 200. The earlier n8n process on port 5678 was stopped after Node-RED was selected; package and local state were retained.
 - The Node-RED worker environment contains placeholders. No hosted Supabase endpoint or worker credentials are configured, so no cloud queue was polled and no cloud-to-home request was made. Local runtime/auth checks are not a queue roundtrip.
 - **G07 verdict: CLOSED BY USER — NOT PASSED.** The hosted queue, end-to-end roundtrip, expiry/retention, and duplicate-result behavior remain unverified.
 
@@ -38,8 +38,8 @@ The repository has P02–P04 core-data migrations and the P07 queue-worker migra
 ### Previous n8n runtime (retained as optional fallback)
 
 - Pinned local package: n8n `2.42.4` under `infra/n8n`; runtime state, generated encryption key, and database stay under ignored D: paths. Runtime temp files use `.cache/n8n-temp` on D:, and logs remain in the terminal.
-- `infra/n8n/start-local.ps1` binds to `127.0.0.1:5678`, disables telemetry/version notifications, and disables execution payload saving. The process is currently running from that script.
-- The user's open tab is authenticated and shows n8n's built-in Assistant welcome page. Its `Get started` / `Set up later in Settings` choices are optional n8n Assistant onboarding, not owner registration or the project's P08 workflow; neither was configured. Startup warned that the internal Python task runner has no virtual environment; the JavaScript runner and editor initialized successfully.
+- `infra/n8n/start-local.ps1` bound to `127.0.0.1:5678`, disabled telemetry/version notifications, and disabled execution payload saving. The n8n and task-runner processes were stopped after Node-RED was selected; package and local state are retained.
+- At the earlier check, the open tab was authenticated and showed n8n's built-in Assistant welcome page. Its `Get started` / `Set up later in Settings` choices were optional n8n Assistant onboarding, not owner registration or the project's P08 workflow; neither was configured. Startup warned that the internal Python task runner had no virtual environment; the JavaScript runner and editor initialized successfully.
 - No queue worker credential, application workflow, or public port forwarding was added.
 - This prior runtime is no longer selected; its local installation/state are retained as an optional fallback and are not G07 evidence.
 

@@ -1,6 +1,6 @@
 # Home AI Queue Worker
 
-This P07 worker replaces the inbound cloud-to-home tunnel described by older plan text. It polls Supabase Queues over outbound HTTPS, calls only the loopback Home AI Gateway, publishes a result message, then acknowledges the request. See ADR-0006.
+This earlier P07 worker implementation documents the host-pull route that replaces the inbound cloud-to-home tunnel described by older plan text. It polls Supabase Queues over outbound HTTPS, calls only the loopback Home AI Gateway, publishes a result message, then acknowledges the request. Node-RED is now the selected runtime; this package remains reference/test code. See ADR-0006.
 
 ## Security boundary
 
@@ -38,4 +38,4 @@ Cloud API code calls public.ai_queue_enqueue_job with its service-role credentia
 
 The worker always calls POST /v1/assistant/chat; queue content cannot select a URL, route, or model. Results are sent to assistant_ai_results and contain the same request ID. If the worker crashes after publishing a result but before acknowledging the request, the queue may redeliver it; duplicate-result protection is not implemented yet. Finite expiry and retention are also not implemented yet and must be specified before G07 passes. P08 will own the persisted run/result lifecycle before user chat is connected.
 
-The migration and local tests prove local queue permissions and worker behavior only. G07 stays blocked until a hosted Supabase project runs a live cloud enqueue → host poll → loopback inference → cloud result/status round trip.
+The migration and local tests prove local queue permissions and worker behavior only. Node-RED is now the selected host-side runtime; this Node worker is retained as reference/test code. G07 was closed at the user's direction as **CLOSED BY USER — NOT PASSED**. Hosted enqueue → host poll → loopback inference → cloud result/status, expiry/retention, and duplicate-safety evidence remain absent.

@@ -98,7 +98,7 @@
 - A live worker → local gateway round trip was not run. These checks cover worker unit behavior and local schema/security advice only; they do **not** prove the deployed worker can authenticate, consume a queue message, or return model output.
 - Finite expiry/retention behavior and duplicate-result protection across redelivery are not implemented or verified yet. Those guarantees must be specified and tested before G07 can pass; P08 remains on hold and no chat/run schema was started here.
 - Queue expiry/retention and redelivery behavior remain unverified. The user later directed that G07 be closed; its current status is **CLOSED BY USER — NOT PASSED**, not a technical pass.
-- n8n remains installed as an optional local workflow tool; no n8n workflow is required for this architecture. Do not remove its local state without a separate request.
+- n8n remains installed with its local state preserved as an optional fallback; its runtime process was stopped when Node-RED was selected. No n8n workflow is required for this architecture.
 
 ## Verification recheck (2026-10-08)
 

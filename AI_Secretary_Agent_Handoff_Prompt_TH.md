@@ -1,6 +1,6 @@
 # Prompt สำหรับส่งให้ Coding Agent
 
-> เอกสารนี้เป็น handoff prompt P00/P01 แบบ historical ไม่ใช่สถานะปัจจุบันของ repo. ก่อนทำงานใหม่ให้ยึด `docs/agent-handoff.md`, `AI_Secretary_Execution_Plan_TH.md` และ report ของ phase ล่าสุด.
+> เอกสารนี้เป็น handoff prompt P00/P01 แบบ historical ไม่ใช่สถานะปัจจุบันของ repo. ก่อนทำงานใหม่ให้ยึด `docs/agent-handoff.md`, `AI_Secretary_Execution_Plan_TH.md` และ report ของ phase ล่าสุด. ADR-0006 เลือก Node-RED เป็น local queue-flow runtime; n8n เป็น optional fallback.
 
 คัดลอกข้อความด้านล่างไปใช้ โดยแนบไฟล์แผนและ blueprint หรือให้ agent เข้าถึง workspace เดียวกัน
 
@@ -27,10 +27,10 @@
 ข้อกำหนด:
 
 - รักษา stack และ hybrid architecture ตาม blueprint
-- Client ไม่มี service-role/gateway/n8n secrets
+- Client ไม่มี service-role, gateway, Node-RED หรือ n8n secrets
 - Ollama ห้าม public; CRUD/Auth ไม่ขึ้นกับ home AI
 - AI actions ต้องผ่าน validated NestJS tools; user identity มาจาก verified JWT/run context
-- n8n ไม่มี direct application DB write แม้แต่ persist assistant message
+- Node-RED/n8n ไม่มี direct application DB write แม้แต่ persist assistant message
 - ใช้ plan เป็น baseline ของส่วนที่เสนอเพิ่ม; ประเด็น [ต้องยืนยัน] ให้ตรวจหลักฐานหรือถามเฉพาะที่ขวางงานจริง
 - อย่าเลือก cloud plan ที่มีค่าใช้จ่าย/เผยแพร่ข้อมูลโดยอนุมาน permission; ทำ local/reviewable preparation ให้เสร็จก่อน
 - เก็บ source, dependencies, downloads, caches, temp และ build artifacts บน `D:`; ห้ามติดตั้งหรือเปลี่ยน persistent configuration บน `C:` ใช้ executable เดิมบน `C:` แบบไม่แก้ไขได้เท่าที่จำเป็น และบันทึก blocker หาก tool บังคับเขียนลง `C:`

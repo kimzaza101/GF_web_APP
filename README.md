@@ -4,21 +4,21 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). Review model/SDK rights before public release. P08 is currently on hold.
+P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). P07 local gateway/model checks passed, but G07 was closed at the user's direction as **CLOSED BY USER — NOT PASSED**: no hosted Supabase roundtrip or expiry/idempotency evidence exists. Node-RED is selected locally; see [P07 evidence](docs/evidence/P07/report.md). Review model/SDK rights before public release. P08/G08 are not started/not passed; P08 remains on hold.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   Client[Ionic + Angular + Capacitor] -->|HTTPS| API[NestJS API]
-  API -->|User scoped access| DB[Supabase]
-  API -->|AI orchestration, later phase| N8N[n8n]
-  N8N -->|Authenticated private route, later phase| Gateway[Home AI Gateway]
+  API -->|User-scoped data / enqueue later| DB[Supabase + Queue]
+  NodeRED[Node-RED on home host] -->|Outbound HTTPS poll| DB
+  NodeRED -->|Loopback only| Gateway[Home AI Gateway]
   Gateway -->|Loopback only| Ollama[Ollama]
   Client --> Character[Live2D via CharacterController, later phase]
 ```
 
-Core API health and future CRUD must remain independent of the AI services. Never expose service-role/secret credentials in the client or expose Ollama `11434` publicly.
+Core API health and future CRUD must remain independent of the AI services. Never expose service-role/secret credentials in the client or home host, or expose Ollama `11434` publicly. The local Node-RED editor binds to `127.0.0.1:1880`; the hosted queue/API route is not configured.
 
 ## Requirements
 
@@ -82,7 +82,7 @@ The web output is `apps/client/dist/client/browser`, matching `capacitor.config.
 
 ## Configuration examples
 
-Component environment templates are in `apps/client/.env.example`, `apps/api/.env.example`, `infra/n8n/.env.example`, and `infra/home-ai-gateway/.env.example`. They contain placeholders only. The client accepts only a publishable/legacy anon key; never put a secret or service-role key in the client `.env`. API/gateway/n8n credentials stay server-side.
+Component environment templates are in `apps/client/.env.example`, `apps/api/.env.example`, `infra/node-red/.env.example`, and `infra/home-ai-gateway/.env.example`. They contain placeholders only. The client accepts only a publishable/legacy anon key; never put a secret or service-role key in the client `.env`. API/Node-RED/Gateway credentials stay local or server-side; the ignored `infra/node-red/.local-user/worker.env` is still unconfigured.
 
 ## Current handoff
 

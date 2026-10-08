@@ -28,4 +28,4 @@ Supabase Queues is a durable, pull-based Postgres queue. A consumer can poll it 
 - Node-RED 5.0.7 is installed under `infra/node-red`; its authenticated editor binds to `127.0.0.1:1880`, and `flows/p07-supabase-queue-worker.json` is the selected local consumer. The user directed that G07 be closed before hosted evidence exists; its project status is **CLOSED BY USER — NOT PASSED**.
 - The flow's local boot/auth check does not prove queue consumption. No hosted credentials are configured, and finite expiry/retention and duplicate-result protection remain unverified.
 - The cloud API deployment provider remains a separate decision. Vercel can serve the static app and bounded enqueue/status handlers; no long-running n8n process is required there.
-- The installed local n8n runtime is optional and can be retained for experimentation; it is not evidence for G07.
+- The installed local n8n runtime is optional and can be retained for experimentation; its process is stopped and its local state is preserved. It is not evidence for G07.

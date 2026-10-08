@@ -1,8 +1,8 @@
 # Optional local n8n runtime
 
-n8n is not required by the accepted P07/P08 architecture (see ADR-0006). The active
-home route is a host-pull Supabase Queue worker. This package is retained only for
-optional workflow experiments; it does not satisfy G07.
+n8n is not required by the accepted P07/P08 architecture (see ADR-0006). Node-RED
+is the selected local queue-flow runtime. This n8n package and its local state are
+retained as a stopped optional fallback; it does not satisfy G07.
 
 This is a development-only n8n instance pinned to `2.42.4`. It binds to
 `127.0.0.1:5678`; it is not exposed to the LAN or Internet. Its database,
