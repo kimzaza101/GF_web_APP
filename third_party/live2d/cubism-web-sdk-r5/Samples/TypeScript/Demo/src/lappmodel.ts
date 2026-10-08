@@ -458,6 +458,11 @@ export class LAppModel extends CubismUserModel {
         this._lipSyncIds[i] = this._modelSetting.getLipSyncParameterId(i);
       }
 
+      if (this._lipSyncIds.length === 0) {
+        const defaultLipSyncId = CubismFramework.getIdManager().getId('ParamMouthOpenY');
+        this._lipSyncIds.push(defaultLipSyncId);
+      }
+
       // LipSync Updaterの追加
       if (this._lipSyncIds.length > 0) {
         const lipSyncUpdater = new CubismLipSyncUpdater(
@@ -673,6 +678,13 @@ export class LAppModel extends CubismUserModel {
 
     // UpdateSchedulerによる一括エフェクト更新
     this._updateScheduler.onLateUpdate(this._model, deltaTimeSeconds);
+
+    // Apply real-time lip sync to mouth open parameter
+    if ((this._isSpeaking || this._lipSyncValue > 0) && this._lipSyncIds.length > 0) {
+      for (let i = 0; i < this._lipSyncIds.length; i++) {
+        this._model.setParameterValueById(this._lipSyncIds[i], this._lipSyncValue);
+      }
+    }
 
     this._model.update();
 
@@ -1035,6 +1047,24 @@ export class LAppModel extends CubismUserModel {
     this._subdelegate = subdelegate;
   }
 
+  public setLipSyncValue(value: number, speaking: boolean = true): void {
+    this._lipSyncValue = Math.max(0, Math.min(1, value));
+    this._isSpeaking = speaking;
+  }
+
+  public getLipSyncValue(): number {
+    return this._lipSyncValue;
+  }
+
+  public isSpeaking(): boolean {
+    return this._isSpeaking;
+  }
+
+  public getMouthOpenValue(): number {
+    if (!this._model || this._lipSyncIds.length === 0) return 0;
+    return this._model.getParameterValueById(this._lipSyncIds[0]);
+  }
+
   /**
    * デストラクタに相当する処理のオーバーライド
    */
@@ -1111,6 +1141,8 @@ export class LAppModel extends CubismUserModel {
   private _loadError: string | null;
   private _motionUpdated: boolean; // モーション更新フラグ
   private _subdelegate: LAppSubdelegate; // サブデリゲート
+  private _lipSyncValue = 0;
+  private _isSpeaking = false;
 
   _modelSetting: ICubismModelSetting; // モデルセッティング情報
   _modelHomeDir: string; // モデルセッティングが置かれたディレクトリ

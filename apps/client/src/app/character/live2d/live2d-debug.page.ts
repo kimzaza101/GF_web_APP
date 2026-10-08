@@ -199,6 +199,60 @@ import {
               >
             </section>
 
+            <section class="control-block lipsync-block">
+              <p class="section-tag">LIP SYNC</p>
+              <h2>ขยับปาก (ParamMouthOpenY)</h2>
+              <div class="lipsync-readout">
+                <span>ระดับอ้าปาก:</span>
+                <strong>{{ (lipSyncValue() * 100).toFixed(0) }}%</strong>
+              </div>
+              <label for="lipsync-range">ระดับการอ้าปาก (0.0 - 1.0)</label>
+              <input
+                id="lipsync-range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                [value]="lipSyncValue()"
+                [disabled]="state() !== 'ready'"
+                (input)="onLipSyncInput($event)"
+              />
+              <div class="preset-row">
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [disabled]="state() !== 'ready'"
+                  (click)="setLipSyncPreset(0)"
+                  >ปิด (0.0)</ion-button
+                >
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [disabled]="state() !== 'ready'"
+                  (click)="setLipSyncPreset(0.5)"
+                  >ครึ่ง (0.5)</ion-button
+                >
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [disabled]="state() !== 'ready'"
+                  (click)="setLipSyncPreset(1)"
+                  >เต็ม (1.0)</ion-button
+                >
+              </div>
+              <ion-button
+                expand="block"
+                [fill]="simulatingSpeech() ? 'solid' : 'outline'"
+                [disabled]="state() !== 'ready'"
+                (click)="toggleSpeechSimulation()"
+                >{{
+                  simulatingSpeech()
+                    ? "หยุดจำลองพูด"
+                    : "ลองจำลองพูด (Sine wave)"
+                }}</ion-button
+              >
+            </section>
+
             <section class="diagnostics" aria-labelledby="diagnostics-title">
               <p class="section-tag">RUNTIME READOUT</p>
               <h2 id="diagnostics-title">สถานะไฟล์</h2>
@@ -230,6 +284,10 @@ import {
                 <div>
                   <dt>Expressions</dt>
                   <dd>{{ expressions().length }}</dd>
+                </div>
+                <div>
+                  <dt>LipSync (MouthOpen)</dt>
+                  <dd>{{ (lipSyncValue() * 100).toFixed(0) }}%</dd>
                 </div>
               </dl>
               @if (lastAction()) {
@@ -543,6 +601,36 @@ import {
       --color: var(--teal);
       --border-color: #b7cfc7;
     }
+    .lipsync-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f0f7f5;
+      font-size: 0.82rem;
+      color: var(--teal);
+    }
+    .lipsync-block input[type="range"] {
+      width: 100%;
+      margin: 4px 0 10px;
+      accent-color: var(--teal);
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .preset-row ion-button {
+      flex: 1;
+      margin: 0;
+      --background: transparent;
+      --background-hover: #11787812;
+      --color: var(--teal);
+      --border-color: #b7cfc7;
+      font-size: 0.72rem;
+    }
     .diagnostics dl {
       display: grid;
       gap: 9px;
@@ -670,6 +758,10 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
   readonly selectedExpression = signal("");
   readonly characterVisible = signal(true);
   readonly lastAction = signal("");
+  readonly lipSyncValue = this.controller.lipSyncValue;
+  readonly simulatingSpeech = signal(false);
+  private speechSimTimer: ReturnType<typeof setInterval> | null = null;
+  private speechSimAngle = 0;
 
   private initializedView = false;
   private activeView = false;
@@ -701,6 +793,12 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
     this.initializedView = true;
     this.activeView = true;
     this.activeCanvas = this.modelCanvas.nativeElement;
+    (
+      window as unknown as { __live2dDebugComponent?: unknown }
+    ).__live2dDebugComponent = this;
+    (
+      window as unknown as { __characterController?: unknown }
+    ).__characterController = this.controller;
     this.controller.attachCanvas(this.activeCanvas);
     this.attachCanvasListeners(this.activeCanvas);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
@@ -740,11 +838,17 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
   }
 
   ionViewWillLeave(): void {
+    this.stopSpeechSimulation();
     this.activeView = false;
     this.stopRuntime(true);
   }
 
   ngOnDestroy(): void {
+    delete (window as unknown as { __live2dDebugComponent?: unknown })
+      .__live2dDebugComponent;
+    delete (window as unknown as { __characterController?: unknown })
+      .__characterController;
+    this.stopSpeechSimulation();
     this.initializedView = false;
     this.activeView = false;
     this.routeChangeSubscription.unsubscribe();
@@ -796,6 +900,57 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
     this.lastAction.set(
       this.speaking() ? "เปิดสถานะ speaking" : "ปิดสถานะ speaking",
     );
+  }
+
+  onLipSyncInput(event: Event): void {
+    const value = parseFloat((event.target as HTMLInputElement).value);
+    this.stopSpeechSimulation();
+    this.controller.setLipSync(value);
+    this.lastAction.set(`ปรับขยับปาก: ${(value * 100).toFixed(0)}%`);
+  }
+
+  setLipSyncPreset(value: number): void {
+    this.stopSpeechSimulation();
+    this.controller.setLipSync(value);
+    this.lastAction.set(`ตั้งระดับขยับปาก: ${(value * 100).toFixed(0)}%`);
+  }
+
+  toggleSpeechSimulation(): void {
+    if (this.simulatingSpeech()) {
+      this.stopSpeechSimulation();
+      this.lastAction.set("หยุดจำลองพูด");
+    } else {
+      this.startSpeechSimulation();
+      this.lastAction.set("เริ่มจำลองพูด (Sine wave)");
+    }
+  }
+
+  private startSpeechSimulation(): void {
+    this.stopSpeechSimulation();
+    this.simulatingSpeech.set(true);
+    this.controller.setSpeaking(true);
+    this.speechSimAngle = 0;
+    this.speechSimTimer = setInterval(() => {
+      this.speechSimAngle += 0.28;
+      // Simulated speech cadence: oscillating mouth opening between 0.0 and 0.85
+      const raw =
+        Math.sin(this.speechSimAngle) * 0.55 +
+        Math.sin(this.speechSimAngle * 2.3) * 0.25;
+      const mouthVal = Math.max(0, Math.min(1, raw));
+      this.controller.setLipSync(mouthVal);
+    }, 50);
+  }
+
+  private stopSpeechSimulation(): void {
+    if (this.speechSimTimer !== null) {
+      clearInterval(this.speechSimTimer);
+      this.speechSimTimer = null;
+    }
+    if (this.simulatingSpeech()) {
+      this.simulatingSpeech.set(false);
+      this.controller.setSpeaking(false);
+      this.controller.setLipSync(0);
+    }
   }
 
   toggleCharacter(): void {

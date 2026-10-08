@@ -28,6 +28,10 @@ export class LAppDelegate {
   public static getInstance(): LAppDelegate {
     if (s_instance == null) {
       s_instance = new LAppDelegate();
+      if (typeof window !== "undefined") {
+        (window as any).LAppDelegate = LAppDelegate;
+        (window as any).__LAppDelegateInstance = s_instance;
+      }
     }
 
     return s_instance;
@@ -42,6 +46,9 @@ export class LAppDelegate {
     }
 
     s_instance = null;
+    if (typeof window !== "undefined") {
+      (window as any).__LAppDelegateInstance = null;
+    }
   }
 
   /**
@@ -211,6 +218,14 @@ export class LAppDelegate {
 
   public getSubdelegate(index = 0): LAppSubdelegate | null {
     return this._subdelegates[index] ?? null;
+  }
+
+  public setLipSyncValue(value: number, speaking: boolean = true): void {
+    this.getSubdelegate(0)?.getLive2DManager()?.setLipSyncValue(value, speaking);
+  }
+
+  public getMouthOpenValue(): number {
+    return this.getSubdelegate(0)?.getLive2DManager()?.getMouthOpenValue() ?? 0;
   }
 
   /**

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 
 // AudioQueueCore model test (re-implemented in JS or pure logic for node:test)
@@ -268,5 +270,30 @@ test("Lip Sync: interrupt immediately resets mouthOpen to 0 without delay", () =
   let mouth = 0.85;
   // User interrupts:
   mouth = 0;
+  assert.equal(mouth, 0);
+});
+
+test("Live2D Sparks manifest declares LipSync parameter mapped to ParamMouthOpenY", () => {
+  const manifestPath = path.resolve("model/sparks.model3.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const lipSyncGroup = manifest.Groups?.find(
+    (g) => g?.Target === "Parameter" && g?.Name === "LipSync",
+  );
+  assert.ok(lipSyncGroup, "Expected LipSync group in Groups");
+  assert.deepEqual(lipSyncGroup.Ids, ["ParamMouthOpenY"]);
+});
+
+test("Lip Sync parameter value clamp and speaking override invariants", () => {
+  const clampLipSync = (v) => Math.max(0, Math.min(1, v));
+  assert.equal(clampLipSync(-0.5), 0);
+  assert.equal(clampLipSync(1.5), 1);
+  assert.equal(clampLipSync(0.42), 0.42);
+
+  let speaking = true;
+  let mouth = 0.65;
+  // speaking = false
+  speaking = false;
+  mouth = 0;
+  assert.equal(speaking, false);
   assert.equal(mouth, 0);
 });

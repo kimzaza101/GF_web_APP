@@ -118,4 +118,8 @@
 - Runtime booted on `127.0.0.1:1880`. An unauthenticated Admin API request returned HTTP `401`; a local admin token request and authenticated flow inventory returned HTTP `200`. The flow was loaded by the runtime.
 - The flow environment still has placeholder values. It reports that it is waiting for worker credentials; no hosted Supabase queue was polled and no worker → Gateway → result roundtrip was run.
 - Node-RED local boot/auth evidence does not close any G07 acceptance criteria. G07 is **CLOSED BY USER — NOT PASSED**. Expiry/retention and duplicate-result protection are absent/unverified.
+
+## Subsequent direction update (2026-10-08)
+
+The user now requests completing G07 with the hosted roundtrip. The verdict above records the state at this report's check; current status remains **NOT PASSED** and the next work is to configure an approved hosted target and worker-only credentials, then collect hosted roundtrip/expiry/redelivery evidence.
 - P08 remains on hold; G08 remains not passed. No chat schema, API, or UI work is authorized by this runtime change.

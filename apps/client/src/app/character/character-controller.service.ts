@@ -1,8 +1,10 @@
-import { Injectable, signal } from "@angular/core";
+import { Injectable, inject, signal } from "@angular/core";
+import type { OnDestroy } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
 
 import type { LAppDelegate } from "@live2d-sample/lappdelegate";
 import type { LAppModel } from "@live2d-sample/lappmodel";
+import { LipSyncService } from "../audio/lip-sync.service";
 
 import type {
   CharacterCommand,
@@ -156,7 +158,9 @@ async function checkModelAssets(): Promise<ModelManifest> {
 }
 
 @Injectable({ providedIn: "root" })
-export class CharacterControllerService implements CharacterController {
+export class CharacterControllerService
+  implements CharacterController, OnDestroy
+{
   readonly state = signal<CharacterRuntimeState>("checking");
   readonly errorMessage = signal("");
   readonly warningMessage = signal("");
@@ -169,6 +173,11 @@ export class CharacterControllerService implements CharacterController {
   readonly currentMotion = signal("");
   readonly intensity = signal(1);
   readonly speaking = signal(false);
+  readonly lipSyncValue = signal(0);
+
+  private readonly lipSync = inject(LipSyncService, { optional: true });
+  private manualLipSyncActive = false;
+  private unsubscribeLipSync: (() => void) | null = null;
 
   private canvas: HTMLCanvasElement | null = null;
   private delegate: LAppDelegate | null = null;
@@ -179,6 +188,22 @@ export class CharacterControllerService implements CharacterController {
   private readinessReject: ((error: Error) => void) | null = null;
   private invalidMotionQueueEntryHandle: unknown = -1;
   private generation = 0;
+
+  constructor() {
+    if (this.lipSync) {
+      this.unsubscribeLipSync = this.lipSync.onFrame((frame) => {
+        this.lipSyncValue.set(frame.mouthOpen);
+        if (this.speaking() || this.manualLipSyncActive) {
+          this.delegate?.setLipSyncValue(frame.mouthOpen, true);
+        }
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribeLipSync?.();
+    this.unsubscribeLipSync = null;
+  }
 
   attachCanvas(canvas: HTMLCanvasElement): void {
     this.canvas = canvas;
@@ -281,10 +306,27 @@ export class CharacterControllerService implements CharacterController {
 
   setSpeaking(active: boolean): void {
     this.speaking.set(active);
-    // The supplied model has no LipSync parameter IDs; this state only selects
-    // the available TalkSoft motion and does not claim mouth synchronization.
     const motion = resolveSpeakingMotion(active, this.currentEmotion());
     void this.playMotion(motion.name, motion.priority);
+    if (!active) {
+      this.manualLipSyncActive = false;
+      this.lipSync?.reset();
+      this.delegate?.setLipSyncValue(0, false);
+    } else {
+      const current = this.lipSync?.mouthOpen() ?? 0;
+      this.delegate?.setLipSyncValue(current, true);
+    }
+  }
+
+  setLipSync(value: number): void {
+    const clamped = Math.max(0, Math.min(1, value));
+    this.lipSyncValue.set(clamped);
+    this.manualLipSyncActive = clamped > 0;
+    this.delegate?.setLipSyncValue(clamped, this.speaking() || clamped > 0);
+  }
+
+  getMouthOpenValue(): number {
+    return this.delegate?.getMouthOpenValue() ?? 0;
   }
 
   async applyCommand(command: CharacterCommand): Promise<void> {
@@ -328,6 +370,9 @@ export class CharacterControllerService implements CharacterController {
 
   async reset(): Promise<void> {
     this.speaking.set(false);
+    this.manualLipSyncActive = false;
+    this.lipSync?.reset();
+    this.delegate?.setLipSyncValue(0, false);
     this.intensity.set(1);
     await this.setEmotion("neutral");
     await this.playMotion("idle", 3);

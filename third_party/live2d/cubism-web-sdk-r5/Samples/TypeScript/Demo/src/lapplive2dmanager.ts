@@ -34,6 +34,18 @@ export class LAppLive2DManager {
     return this._models[0] ?? null;
   }
 
+  public setLipSyncValue(value: number, speaking: boolean = true): void {
+    const model = this.getActiveModel();
+    if (model) {
+      model.setLipSyncValue(value, speaking);
+    }
+  }
+
+  public getMouthOpenValue(): number {
+    const model = this.getActiveModel();
+    return model ? model.getMouthOpenValue() : 0;
+  }
+
   public setOffscreenSize(width: number, height: number): void {
     for (let i = 0; i < this._models.length; i++) {
       const model: LAppModel = this._models[i];

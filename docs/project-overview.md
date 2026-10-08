@@ -179,6 +179,7 @@ User Message
 | **ADR-0004** | Calendar & Notes Interaction              | Accepted                  | Calendar ใช้ Monday-first พร้อม Agenda รายวัน, Notes แสดง Markdown เป็น Escaped text                                                         |
 | **ADR-0005** | Home AI Gateway & Local Loopback          | Superseded บางส่วน        | ตั้ง Loopback Gateway ด้านหน้า Ollama (การต่อคลาวด์เดิมใช้ Tunnel ถูกแทนที่โดย ADR-0006)                                                     |
 | **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ใช้ Node-RED local flow ดึง Job ผ่าน Outbound HTTPS; n8n เป็น optional fallback |
+| **ADR-0007** | AI run identity, delivery, and tool safety | Proposed                  | ร่าง run capability, retry/idempotency, expiry, finalize path และ read-only-first rollout; ยังไม่ accepted |
 
 ---
 
@@ -194,7 +195,7 @@ User Message
 | **BP01–BP03** | (Parallel) Behavior Planner: pure-TS package `@secretary/behavior-planner`              | ✅ **PASSED**                          | `docs/evidence/BP/report.md`, 37 unit tests, latency ~0.007ms                                                      |
 | **P05 / G05** | Live2D Loader: Cubism Web SDK 5-r.5, Sparks model (9 motions, 12 expressions)           | ✅ **PASSED**                          | `docs/evidence/P05/report.md`, Web authenticated screenshot, WebGL cleanup/re-entry, และ Android fallback/recovery ผ่านครบ |
 | **P06 / G06** | CharacterController: 6 visual states, motion allowlist, route lifecycle, hide character | ✅ **PASSED**                          | `docs/evidence/P06/report.md`, Android visual matrix ผ่าน 6 อารมณ์, CI 79/79 ผ่าน                                  |
-| **P07 / G07** | Gateway, model layer, and host-pull queue flow                                            | 🟡 **LOCAL GATEWAY PASS** / ⛔ **CLOSED BY USER — NOT PASSED** | `docs/evidence/P07/report.md`; Node-RED boot/auth ผ่าน local; ไม่มี hosted queue roundtrip, expiry/retention, duplicate-safety evidence |
+| **P07 / G07** | Gateway, model layer, and host-pull queue flow                                            | 🟡 **LOCAL GATEWAY PASS** / ⏳ **NOT PASSED — hosted roundtrip requested** | `docs/evidence/P07/report.md`; Node-RED boot/auth ผ่าน local; รอ hosted target/credentials, expiry/retention, duplicate-safety evidence |
 | **Node-RED Local** | Node-RED `5.0.7` ใน `infra/node-red`, editor `127.0.0.1:1880`                      | ✅ **RUNNING / AUTHENTICATED**          | flow consumer เตรียมแล้ว; hosted worker credentials ยังเป็น placeholder |
 | **n8n Local** | ติดตั้ง n8n v2.42.4 ใน `infra/n8n`                                                        | 🟡 **OPTIONAL FALLBACK / STOPPED**     | เก็บ package/runtime state ไว้ แต่หยุด process แล้วตามการเลือก Node-RED |
 | **P08 / G08** | AI Chat Multi-turn, Conversation schema, Asynchronous Request/Status Handling           | ⏸️ **ON HOLD**                         | พักไว้ตามคำสั่งผู้ใช้ (`docs/evidence/P08/report.md`)                                                              |
@@ -218,7 +219,7 @@ User Message
 [ CharacterControllerService ]
   - 6 Mapped Visual States: neutral, happy, excited, thinking, annoyed, sleepy
   - Motion Allow-list: Idle, HappyBounce, ThinkingChin, 03_angry, Sleep, TalkSoft
-  - Speaking Control: setSpeaking(true) -> TalkSoft (Zero LipSync IDs in model, falls back to motion)
+  - Speaking Control: setSpeaking(true) -> TalkSoft; candidate `mouthOpen` -> `ParamMouthOpenY` wiring is in the current working tree and awaits visual verification
   - Thinking Lifecycle: runWithThinking(promise)
   - Lifecycle Cleanup: WebGL context teardown, singleton preservation for Android re-entry
         |
@@ -320,7 +321,7 @@ D:\GF_web_APP\
 │  ├─ requirements-traceability.md               # แผนผังตรวจสอบความสอดคล้องกับ Blueprint
 │  ├─ risk-register.md                           # ทะเบียนความเสี่ยง R01–R07
 │  ├─ contracts/                                 # API Contracts (Client, NestJS, Home Gateway)
-│  ├─ adr/                                       # Architecture Decision Records (ADR-0001 ถึง 0006)
+│  ├─ adr/                                       # Architecture Decision Records (ADR-0001 ถึง 0007; ADR-0007 proposed)
 │  └─ evidence/                                  # รายงานหลักฐานผลการทดสอบ P00–P08, BP
 └─ third_party/live2d/cubism-web-sdk-r5/         # Live2D Cubism Web SDK Framework vendored
 ```
@@ -381,7 +382,7 @@ powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1
 ## 10. สรุปประเด็นคั่งค้างและลำดับงานถัดไป (Blockers & Next Steps)
 
 1. **Gate G05 (P05 - Live2D):** **PASSED**; authenticated Web screenshot, WebGL release/re-entry, Android asset-failure fallback/recovery มีหลักฐานครบ ดู `docs/evidence/P05/report.md`.
-2. **Gate G07 (P07 - Home AI Gateway):** ผู้ใช้สั่งปิด จึงบันทึก **CLOSED BY USER — NOT PASSED**. Node-RED local boot/auth ผ่าน แต่ยังไม่มี hosted Supabase credentials, queue roundtrip, expiry/retention หรือ duplicate-result evidence.
+2. **Gate G07 (P07 - Home AI Gateway):** คำสั่งล่าสุดให้ทำ hosted roundtrip เพื่อปิด gate; ตอนนี้ยัง **NOT PASSED** เพราะไม่มี hosted Supabase target/worker credentials. Node-RED local boot/auth ผ่าน แต่ยังขาด queue roundtrip, expiry/retention และ duplicate-result evidence.
 3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ และ G08 ยัง **NOT PASSED**. เมื่อผู้ใช้ปลด Hold และ G07 ผ่านจริงจึงเริ่มสร้าง:
    - Supabase Schema: `conversations`, `messages`, `personas`, `ai_runs`
    - NestJS Chat & AI Run Finalization Endpoints

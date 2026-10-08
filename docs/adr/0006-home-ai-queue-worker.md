@@ -29,3 +29,9 @@ Supabase Queues is a durable, pull-based Postgres queue. A consumer can poll it 
 - The flow's local boot/auth check does not prove queue consumption. No hosted credentials are configured, and finite expiry/retention and duplicate-result protection remain unverified.
 - The cloud API deployment provider remains a separate decision. Vercel can serve the static app and bounded enqueue/status handlers; no long-running n8n process is required there.
 - The installed local n8n runtime is optional and can be retained for experimentation; its process is stopped and its local state is preserved. It is not evidence for G07.
+
+## Follow-up result-path clarification (2026-10-08)
+
+ADR-0006 selected the host-pull request route but its result wording did not identify a consumer for `q_assistant_ai_results`, while the Blueprint also mentioned a NestJS finalize API. That result-path choice is still unresolved under ADR-0006. Proposed ADR-0007 selects a direct NestJS durable receipt/finalize API and retires the result queue if accepted; until then, do not report the hosted G07 result path as complete.
+
+The latest user direction requests completing G07 with a hosted roundtrip, superseding the earlier close-before-hosted-evidence instruction. G07 remains not passed; no hosted endpoint or worker credentials are configured.

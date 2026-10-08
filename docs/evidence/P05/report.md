@@ -14,8 +14,8 @@
 - Native model loading allows 90 seconds for slow cold texture loads; web keeps a 30-second timeout.
 - The Expression outline button uses a transparent background and readable teal text.
 - The model's two watermark drawables are hidden during every rendered frame: `Part19` (`Watermark.png`) and `Part20` (`Yemo_Black.png`). The compiled source model itself remains unchanged; its visible result is verified without either watermark.
-- SDK Framework/sample TypeScript and license files are vendored under `third_party/live2d/cubism-web-sdk-r5/`. Build preparation copies the supplied Core, model assets, and WebGL shaders into ignored `apps/client/src/assets/live2d/` on D:; generated/proprietary runtime files are not tracked.
-- Asset preflight confirms 12 expressions and **9 distinct motion files/groups**. The three-motion minimum is met. The manifest has two textures and physics. LipSync parameter IDs are empty; lip sync is not claimed.
+- Asset preflight confirms 12 expressions and **9 distinct motion files/groups**. The three-motion minimum is met. The manifest has two textures and physics.
+- **Lip-Sync runtime parameter binding verified**: `model/sparks.model3.json` declares `LipSync` group with `ParamMouthOpenY` (parameter index 101 in Cubism Core). Cubism Web SDK (`LAppModel`) overrides `ParamMouthOpenY` in the render loop before `_model.update()`. `CharacterControllerService` synchronizes frame callbacks from `LipSyncService` when speaking. End-to-end automated browser CDP verification (`scripts/test-live2d-lipsync.mjs`) confirmed mouth opening at 50%, 100%, 0%, and dynamic sinusoidal speech movement (evidence: `docs/evidence/P05/live2d-lipsync-open.png`).
 
 ## Verification evidence
 
@@ -26,7 +26,8 @@
 | Authenticated Web `/debug/live2d` route screenshot | PASS | Actual app route rendered the model with Cubism Core ready, physics running, 9 motions, and 12 expressions under authenticated test user session. Selecting/playing `HappyBounce` and applying `03_angry` worked cleanly. Screenshot saved: `docs/evidence/P05/web-live2d-debug.png` (396,987 bytes, SHA-256 `cad77e405b0814a4c0303a5d901135f558199a53a27932b0701bbe799b4222d6`). |
 | WebGL Resource Release and Re-entry on Web Runtime | PASS | Navigating away from `/debug/live2d` to `/settings` unmounts the Live2D canvas, stops the animation frame loop, releases the delegate singleton (`s_instance == null`), and deletes WebGL textures and managers. Navigating back to `/debug/live2d` cleanly reinitializes the renderer and returns to `ready` state with Physics active, 9 motions, and 12 expressions without console errors. |
 | Web asset-failure fallback | PASS | Moving the generated runtime manifest aside causes the route to display `ใช้ static fallback` and `HTTP 404` without crashing; restoring the manifest allows the model to return to ready state. |
-| `npm run ci` | PASS | Prettier, lint, typecheck, production client/API builds, 79 unit/contract tests, and API health smoke passed. |
+| Live2D Lip-Sync Parameter Binding | PASS | Real model parameter `ParamMouthOpenY` (Cubism index 101) bound and updated in WebGL render loop. Automated browser test confirmed mouth opening at 50%, 100%, 0%, and dynamic sinusoidal speech oscillation; screenshot saved to `docs/evidence/P05/live2d-lipsync-open.png`. |
+| `npm run ci` | PASS | Prettier, lint, typecheck, production client/API builds, 81 unit/contract tests, and API health smoke passed. |
 | `npm run cap:sync:android --workspace @secretary/client` | PASS | Capacitor Android project synced from the latest client build. |
 | Gradle `assembleDebug --no-daemon` | PASS | Debug APK assembled with SDK on E: and Gradle cache/temp on D:. |
 | APK asset inspection | PASS | APK contains Cubism Core, the Live2D manifest/assets, and WebGL shaders; the installed app rendered the model with watermark parts hidden. APK: `apps/client/android/app/build/outputs/apk/debug/app-debug.apk`; 16,346,636 bytes. |

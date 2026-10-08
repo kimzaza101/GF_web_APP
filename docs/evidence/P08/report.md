@@ -43,6 +43,13 @@ The repository has P02–P04 core-data migrations and the P07 queue-worker migra
 - No queue worker credential, application workflow, or public port forwarding was added.
 - This prior runtime is no longer selected; its local installation/state are retained as an optional fallback and are not G07 evidence.
 
+## Follow-up design review (2026-10-08)
+
+- Drafted [ADR-0007](../../adr/0007-ai-run-execution-contract.md) as Proposed. It covers the run-bound capability, `(run_id, step_index)` idempotency, renewable queue lease, finite expiry/dead-letter, a single NestJS finalize path, and read-only-first tool rollout.
+- The latest user direction is to complete G07 with a hosted roundtrip. The recorded historical verdict remains not passed; this is now the next requested gate work, pending an approved hosted target and worker-only credentials.
+- Verified the Node-RED worker environment still contains placeholders; hosted G07 cannot run until an approved hosted Supabase target and worker-only credentials are configured.
+- G07 must first add a minimal durable receipt path for synthetic non-user jobs so the hosted roundtrip does not depend on P08 conversation tables. P08 stays on hold and is not started.
+
 ## Next gate work
 
-P08 remains on hold. After the user lifts that hold and G07 is technically passed, freeze the schema/auth/retention/run contracts, then implement the conversation/run schema and owner-scoped API, connect it to the Node-RED queue flow, and collect end-to-end G08 evidence for isolation, validation, retry idempotency, secret handling, and fabricated tool-result rejection.
+P08 remains on hold. After the user lifts that hold and G07 is technically passed, accept or amend ADR-0007, freeze the schema/auth/retention/run contracts, then implement the conversation/run schema and owner-scoped API, connect it to the Node-RED queue flow, and collect end-to-end G08 evidence for isolation, validation, retry idempotency, secret handling, and fabricated tool-result rejection.

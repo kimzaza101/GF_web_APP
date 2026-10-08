@@ -15,7 +15,7 @@
 - Added a motion allow-list and aliases. Unknown motion names fall back to Idle when that group is available.
 - Clamped motion priority to 1–3 and command intensity to 0–1. Reset returns to neutral and force-plays Idle.
 - Added `runWithThinking()` so the request lifecycle enters thinking and restores the previous emotion after success, rejection, or timeout.
-- `setSpeaking()` selects the model's TalkSoft motion. The supplied model has zero LipSync parameter IDs, so this does not claim lip synchronization.
+- At G06 completion, `setSpeaking()` selected the model's TalkSoft motion. Follow-up static review found `ParamMouthOpenY` in model metadata; the current working tree now contains candidate `LipSyncService.mouthOpen` wiring, but that work is outside the G06 evidence and visible synchronization remains unverified.
 - Added emotion, speaking, and show/hide controls to the existing Live2D workbench.
 - Route exit releases the delegate, model and renderer, textures, shaders, offscreen render targets, observers, pointer listeners, and animation frame while preserving Cubism Core for WebView re-entry.
 

@@ -23,4 +23,5 @@ export interface CharacterController {
   playMotion(name: string, priority?: number): Promise<void>;
   setSpeaking(active: boolean): void;
   reset(): Promise<void>;
+  setLipSync?(value: number): void;
 }
