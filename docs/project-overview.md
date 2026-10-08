@@ -1,0 +1,386 @@
+# สรุปภาพรวมสถาปัตยกรรมระบบ: AI Personal Secretary
+
+> **สถานะเอกสาร:** อัปเดตล่าสุด 2026-10-08 (Asia/Bangkok) • **Workspace:** `D:\GF_web_APP` • **Active Branch:** `codex/p05-live2d-loader`  
+> **วัตถุประสงค์:** เอกสารหลักสำหรับทีมพัฒนาและ Coding Agents เพื่อใช้อ้างอิงภาพรวมสถาปัตยกรรมทั้งระบบ (End-to-End System Architecture), การเชื่อมต่อระหว่าง Component, ความคืบหน้าของแต่ละ Phase/Gate, การตัดสินใจสำคัญทางสถาปัตยกรรม (ADRs) และข้อกำหนด Boundary Rules
+
+---
+
+## 1. ภาพรวมสถาปัตยกรรมทั้งระบบ (End-to-End Architecture)
+
+โครงการ **AI Personal Secretary with Virtual Companion** เป็นระบบเลขานุการ AI ส่วนบุคคลแบบ Local-first & Hybrid Cloud ใช้งานได้ทั้งบน **Web Browser** และ **Mobile (Android APK)** มีตัวละครเสมือน Live2D ทำหน้าที่เป็นผู้ช่วยโต้ตอบ จัดการข้อมูลจริงของผู้ใช้ (Tasks, Calendar Events, Notes) ด้วยภาษาไทยผ่าน Tool Calling ที่มีการตรวจสอบสิทธิ์และข้อมูลอย่างรัดกุม
+
+### 1.1 แนวคิดการแบ่งเลเยอร์ (Hybrid Cloud & Home-Pull Architecture)
+
+ระบบแบ่งออกเป็น 3 เลเยอร์หลักตาม **ADR-0001** และการปรับปรุงสถาปัตยกรรมล่าสุดใน **ADR-0006 (Home-pull AI jobs through Supabase Queues)**:
+
+1. **User Edge Device Layer (อุปกรณ์ผู้ใช้):** ทำหน้าที่เป็นหน้าตา ร่างกาย และเสียงของ AI
+   - UI Shell: Ionic 9 + Angular 22 + Capacitor 8
+   - Character Controller: ควบคุมอารมณ์ 6 รูปแบบ, เล่น Motion, สลับสถานะ (Thinking/Speaking/Idle)
+   - Behavior Planner: Pipeline คำนวณพฤติกรรมและการตอบสนองแบบ Pure-TypeScript
+   - Live2D Engine: Cubism Web SDK 5-r.5 แสดงผลโมเดล "Sparks" (9 motions, 12 expressions)
+   - Audio & Lip Sync: AudioQueueService (FIFO Queue) + LipSyncService (คำนวณการขยับปากจากสัญญาณเสียง)
+2. **Cloud Application & Data Layer (คลาวด์):** ดูแลเรื่องระบบ ข้อมูล และความปลอดภัย
+   - NestJS API Server (:3001 ใน Dev): ตรวจสอบ JWT Token, จัดการ Core CRUD (Tasks, Events, Notes, Profiles), เอนคิวงาน AI, มี Tool API ให้ AI เรียกกลับมาแก้ไขข้อมูล
+   - Supabase Stack (PostgreSQL 17, GoTrue Auth, Realtime): ฐานข้อมูลแยกข้อมูลผู้ใช้ด้วย Row Level Security (RLS) อย่างเด็ดขาด
+   - Supabase Queues (ตาม ADR-0006): คิวดักรับคำขอประมวลผล AI แบบ Asynchronous โดยเครื่องคอมพิวเตอร์ที่บ้านจะ Pull งานออกไปทำผ่าน Outbound HTTPS
+3. **Home AI Server Layer (คอมพิวเตอร์ที่บ้าน):** ทำหน้าที่เป็นสมอง AI ประมวลผล Local LLM บน GPU
+   - Home Queue Worker: ดึง Job จาก Supabase Queues ผ่าน HTTPS ขาออก (ไม่ต้องเปิดพอร์ต ไม่ต้องมี Public IP ไม่ต้องต่อ Tunnel)
+   - Home AI Gateway (:3002): Standalone Node.js ESM Gateway ตรวจสอบความปลอดภัย ควบคุม Concurrency (1 งานต่อครั้ง) และรัน Dual-Model Architecture v1
+   - Local LLM Runner (Ollama 0.35.1 บน :11434): รันโมเดลบน GPU NVIDIA RTX 5060 Ti 16GB (พร้อมระบบสำรอง CPU Fallback)
+   - Local TTS Service Draft (:8090): FastAPI สำหรับสร้างเสียงภาษาไทย (F5-TTS Thai / Vachana)
+
+---
+
+### 1.2 แผนภาพสถาปัตยกรรมระบบ (System Architecture Diagram)
+
+```text
++---------------------------------------------------------------------------------------------------+
+|                                      USER EDGE DEVICE LAYER                                       |
+|  [ Ionic 9 + Angular 22 + Capacitor 8 ]                                                           |
+|    |-- Feature Pages: Tasks (CRUD/Filters), Calendar (Month/Agenda), Notes (Search), Settings     |
+|    |-- Live2D Engine: Cubism Web SDK 5-r.5 ("Sparks" Model: 9 motions, 12 expressions)           |
+|    |-- CharacterControllerService: 6 Mapped Emotional States, Motion Allow-list, Lifecycle        |
+|    |-- @secretary/behavior-planner: Pure-TS Pipeline (Normalize -> Blend -> Latency Profile)      |
+|    |-- Audio & Voice Layer: AudioQueueService (FIFO) + LipSyncService (MouthOpen Smoothing)      |
++---------------------------------------------------------------------------------------------------+
+                                         |  HTTPS (Bearer JWT / user-scoped)
+                                         v
++---------------------------------------------------------------------------------------------------+
+|                                      CLOUD APPLICATION LAYER                                      |
+|  [ NestJS API Server ] (:3001)                                                                    |
+|    |-- SupabaseAuthGuard: Verify Bearer JWT (Strict failsafe, user_id derived on server)          |
+|    |-- TaskController: Bounded Cursor Pagination, Optimistic Concurrency, Idempotency Keys       |
+|    |-- EventController: Half-open Overlap Range Query [start_at, end_at), Timezone Handling       |
+|    |-- NoteController: Case-insensitive Thai Fulltext/ILIKE Search                                |
+|    |-- ProfileController: User Settings, Timezone (Asia/Bangkok), Persona Preferences             |
+|    |-- Tool API Gateway: Standardized, validated endpoints for AI write/read actions              |
+|    +-- AI Job Enqueue: ตรวจสอบสิทธิ์และใส่ Request ลงคิว พร้อมคืน run_id ให้ Client                  |
+|                                                                                                   |
+|  [ Supabase Cloud / Local Stack ] (:54321)                                                        |
+|    |-- PostgreSQL 17: Tables (profiles, tasks, events, notes), Functions, Triggers               |
+|    |-- Row Level Security (RLS): Strict User A/B Isolation on all tables                         |
+|    |-- GoTrue Auth & Mailpit: Email/Password signup, Session Refresh, Reset Password              |
+|    +-- Supabase Queues (ADR-0006): Durable Postgres-backed Job Queue                             |
++---------------------------------------------------------------------------------------------------+
+                                         ^
+                                         |  Outbound HTTPS Poll (ADR-0006: Home-Pull, No Inbound Tunnel)
+                                         |
++---------------------------------------------------------------------------------------------------+
+|                                       HOME AI SERVER LAYER                                        |
+|  [ Home AI Worker ]                                                                               |
+|    |-- รันบนเครื่องที่บ้าน Poll งานจาก Supabase Queues ผ่าน HTTPS ขาออก                              |
+|    |-- ส่ง Prompt เข้าประมวลผลที่ Home AI Gateway (127.0.0.1:3002)                                |
+|    |-- รับผลลัพธ์แล้ว Publish สถานะและคำตอบกลับไปยัง Supabase Queues                               |
+|                                                                                                   |
+|  [ Home AI Gateway ] (:3002, Loopback Only)                                                       |
+|    |-- Security: Timing-safe Bearer Token Auth Guard, Max Body Size (256 KB), Timeout (60s)       |
+|    |-- Concurrency Guard: MAX_CONCURRENT_REQUESTS = 1 (Immediate 429 BUSY with Retry-After: 3)   |
+|    |-- Architecture v1 Model Layer:                                                               |
+|    |     |-- Intent Router: Classify into 'conversation', 'tool', 'complex_tool'                  |
+|    |     |-- Dynamic Tool Schemas: Granular schemas (tasks, calendar, notes, reminders)           |
+|    |     |-- Fast Tool Planner: Deterministic JSON tool calls (Temperature 0.1)                   |
+|    |     |-- Deep Planner: Multi-step sequential reasoning engine                                 |
+|    |     |-- Thai Persona Engine: Grounded response synthesis with emotion/intent metadata        |
+|    |     |-- Memory Embedding Client: 768-dim vector embeddings (nomic-embed-text)                |
+|    |     +-- Assistant Pipeline: Unified end-to-end chat endpoint (/v1/assistant/chat)            |
+|                                                                                                   |
+|  [ Local Inference Runner (Ollama 0.35.1) ] (:11434, Loopback Only)                               |
+|    |-- Hardware: NVIDIA RTX 5060 Ti 16GB (CUDA 13.3) + CPU Fallback verified                      |
+|    |-- Models in Storage (D:\OllamaModels):                                                       |
+|          * qwen2.5-coder:7b (Primary Tool Calling & Coding - Q4_K_M)                              |
+|          * qwen3.5:9b (Deep Planner & Persona Brain - Q4_K_M)                                     |
+|          * qwen3:4b (Fast Tool Planner - Q4_K_M)                                                  |
+|          * nomic-embed-text (768-dimensional Vector Embeddings)                                   |
+|                                                                                                   |
+|  [ Local TTS Service Draft ] (:8090)                                                              |
+|    |-- FastAPI + F5-TTS Thai (CUDA) / Vachana (CPU Fallback)                                      |
++---------------------------------------------------------------------------------------------------+
+```
+
+---
+
+## 2. กฎเหล็กของสถาปัตยกรรม (Boundary Rules)
+
+1. **AI Offline Independence:** ฟังก์ชันหลักของระบบ (Login, Task CRUD, Calendar, Notes) **ต้องทำงานได้ 100% แม้ Home AI Server หรือ Ollama จะ Offline หรือดับอยู่** AI เป็นเพียง Intelligent Layer ไม่ใช่ Dependency ของ Core CRUD
+2. **ห้าม LLM เขียนฐานข้อมูลตรง:** LLM/Home Gateway ห้ามมีสิทธิ์ต่อเข้า Database โดยตรง การกระทำที่เป็นการอ่านหรือเขียนข้อมูล (Write/Read) ทุกอย่างต้องผ่าน NestJS Tool API ที่มีการ Validate เสมอ
+3. **Server-derived Identity:** `user_id` ต้องถูกแปลงมาจาก Verified JWT Token บน NestJS Backend เสมอ ห้ามเชื่อ `user_id` ที่ส่งมาจาก Client Body หรือ LLM Parameter โดยเด็ดขาด
+4. **ความปลอดภัยของ Secrets และ Network:**
+   - Client (Web/Android) ห้ามบรรจุ Supabase Service Role Key เป็นอันขาด
+   - Ollama (`:11434`) และ Home AI Gateway (`:3002`) ต้อง Bind เฉพาะ Loopback `127.0.0.1` ภายในเครื่อง ห้ามเปิดพอร์ตสู่ภายนอก
+   - ตาม **ADR-0006**: ไม่ต้องเปิด Tunnel ขาเข้า (No Inbound Tunnel) แต่ใช้ Home Worker เชื่อมต่อ Outbound HTTPS เพื่อดึงงาน
+5. **Decoupled Character Control:** ตัวละคร Live2D ต้องแยกตัวออกจาก AI ผ่าน `CharacterControllerService` และ `BehaviorIntent` ห้ามสั่งชื่อ Motion ตรงๆ จาก AI
+6. **กฎการจัดเก็บไฟล์ (D15 Rule):** Source code, Caches, Build outputs, Temp files, Docker volumes, Gradle และ Android SDK ต้องอยู่บนไดรฟ์ `D:` (หรือ `E:` สำหรับ SDK แบบ Read-only) **ห้ามเขียนหรือติดตั้ง Global Package บน `C:`**
+
+---
+
+## 3. สถาปัตยกรรม Model Layer (Architecture v1)
+
+ตามแผน `docs/ai_assistant_architecture_v1.md` และการพัฒนาจริงใน `infra/home-ai-gateway/` ระบบจะไม่นำข้อความทุกประเภทไปประมวลผลด้วย LLM ขนาดใหญ่ตัวเดียว แต่จะแยกหน้าที่ตาม **Architecture v1**:
+
+```text
+User Message
+     |
+     v
+[ Intent Router ] ------------------------------------------------+
+     |                                                            |
+     +---- 'conversation' (พูดคุยทั่วไป)                           |
+     |          |                                                 |
+     |          v                                                 |
+     |     [ Thai Persona Engine ]                                |
+     |          |                                                 |
+     +---- 'tool' (คำสั่งจัดการข้อมูลทั่วไป เช่น "สร้างงาน...")       |
+     |          |                                                 v
+     |          v                                        [ Dynamic Tool Schemas ]
+     |     [ Fast Tool Planner (4B/7B) ]                 (โหลดเฉพาะ domain ที่ตรง)
+     |          |                                                 |
+     +---- 'complex_tool' (งานหลายขั้นตอน/มีเงื่อนไข)               |
+                |                                                 |
+                v                                                 |
+           [ Deep Planner (9B) ] <--------------------------------+
+                |
+                v
+       (Structured Tool Call)
+                |
+                v
+       [ NestJS Tool API ] (Execute & Verify)
+                |
+                v
+       (Verified Tool Result)
+                |
+                v
+       [ Thai Persona Engine ] (สร้างคำพูดภาษาไทย + emotion/intent)
+                |
+                v
+       [ Behavior Planner & CharacterController ] (แสดงสีหน้า/ท่าทาง)
+```
+
+### รายละเอียด Endpoint ของ Home AI Gateway (`:3002`)
+
+| Endpoint                | Method | การป้องกัน   | หน้าที่                                                                                                                |
+| ----------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `/health`               | `GET`  | Public       | ตรวจสถานะ Gateway, Concurrency และการเชื่อมต่อ Ollama                                                                  |
+| `/v1/router/intent`     | `POST` | Bearer Token | จำแนกเจตนาคำสั่ง: `conversation`, `tool`, หรือ `complex_tool` แบบ Deterministic                                        |
+| `/v1/planner/plan`      | `POST` | Bearer Token | แปลงคำสั่งเป็น Tool Call และ JSON Schema (Temperature 0.1, Fast)                                                       |
+| `/v1/deep-planner/plan` | `POST` | Bearer Token | วางแผนงานซับซ้อนแบบหลายขั้นตอน (Sequential steps)                                                                      |
+| `/v1/persona/speak`     | `POST` | Bearer Token | สังเคราะห์คำตอบภาษาไทยจาก Verified Tool Result พร้อม metadata (`emotion`, `intent`, `intensity`, `conversation_state`) |
+| `/v1/embeddings/embed`  | `POST` | Bearer Token | สร้างเวกเตอร์ขนาด 768 มิติ ด้วย `nomic-embed-text` สำหรับ Long-term Memory                                             |
+| `/v1/assistant/chat`    | `POST` | Bearer Token | Unified Pipeline ประมวลผลครบวงจร (Router -> Tool -> Persona) ในรอบเดียว                                                |
+| `/v1/chat`              | `POST` | Bearer Token | Proxy ตรงสู่ Ollama พร้อม Concurrency Guard และ Error Normalization                                                    |
+
+---
+
+## 4. วิวัฒนาการและการตัดสินใจสำคัญ (ADR Registers)
+
+| ADR          | เรื่อง                                    | สถานะ                     | สาระสำคัญ                                                                                                                                    |
+| ------------ | ----------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ADR-0001** | Workspace & Architecture Root             | Accepted                  | ตั้ง root ที่ `D:\GF_web_APP`, จัดโครงสร้างเป็น Monorepo ด้วย npm workspaces                                                                 |
+| **ADR-0002** | Pinned Toolchain                          | Accepted                  | ล็อกเวอร์ชันเป๊ะ Node 24.18, Angular 22.2, Ionic 9.0, Capacitor 8.5, NestJS 12.1, TS 6.0                                                     |
+| **ADR-0003** | Supabase Local Layout                     | Accepted                  | รัน Supabase CLI ผ่าน `--workdir infra`, Docker volumes อยู่บนไดรฟ์ D:                                                                       |
+| **ADR-0004** | Calendar & Notes Interaction              | Accepted                  | Calendar ใช้ Monday-first พร้อม Agenda รายวัน, Notes แสดง Markdown เป็น Escaped text                                                         |
+| **ADR-0005** | Home AI Gateway & Local Loopback          | Superseded บางส่วน        | ตั้ง Loopback Gateway ด้านหน้า Ollama (การต่อคลาวด์เดิมใช้ Tunnel ถูกแทนที่โดย ADR-0006)                                                     |
+| **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ให้ Home Worker ใช้ Outbound HTTPS ดึง Job จาก Supabase Queues; ปลด n8n จาก Required Runtime ให้เป็น Optional Tool |
+
+---
+
+## 5. สถานะความคืบหน้าของแต่ละ Gate (Gate Progress Matrix)
+
+| Phase / Gate  | รายละเอียดขอบเขต                                                                        | สถานะ                                  | หลักฐานและการทดสอบ                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **P00 / G00** | Inventory เครื่องมือ, เช็กโมเดล, SHA-256 baseline, ADRs, Traceability                   | ✅ **PASSED**                          | `docs/evidence/P00/summary.md`                                                                                     |
+| **P01 / G01** | Bootstrap: npm workspaces, Angular/Ionic shell, NestJS health, CI, Android shell        | ✅ **PASSED**                          | `docs/evidence/P01/report.md`, Android Debug APK build ผ่าน                                                        |
+| **P02 / G02** | Supabase Auth: profiles migration, RLS User A/B, Password Reset, Android Smoke          | ✅ **PASSED**                          | `docs/evidence/P02/report.md`, ทดสอบบนเครื่องจริง `DNP_NX9` ผ่าน                                                   |
+| **P03 / G03** | Tasks CRUD: bounded pagination, idempotency keys, optimistic concurrency, Android UI    | ✅ **PASSED**                          | `docs/evidence/P03/report.md`, ทดสอบ Web + Android `DNP_NX9` ผ่าน                                                  |
+| **P04 / G04** | Calendar & Notes: overlap query, Thai search, month/agenda UI, timezone DST             | ✅ **PASSED**                          | `docs/evidence/P04/report.md`, Live HTTP/DB tests ผ่าน                                                             |
+| **BP01–BP03** | (Parallel) Behavior Planner: pure-TS package `@secretary/behavior-planner`              | ✅ **PASSED**                          | `docs/evidence/BP/report.md`, 37 unit tests, latency ~0.007ms                                                      |
+| **P05 / G05** | Live2D Loader: Cubism Web SDK 5-r.5, Sparks model (9 motions, 12 expressions)           | ✅ **PASSED**                          | `docs/evidence/P05/report.md`, Web authenticated screenshot, WebGL cleanup/re-entry, และ Android fallback/recovery ผ่านครบ |
+| **P06 / G06** | CharacterController: 6 visual states, motion allowlist, route lifecycle, hide character | ✅ **PASSED**                          | `docs/evidence/P06/report.md`, Android visual matrix ผ่าน 6 อารมณ์, CI 79/79 ผ่าน                                  |
+| **P07 / G07** | Gateway, model layer, and host-pull queue worker                                        | 🟡 **LOCAL PASS** / 🔶 **CLOUD BLOCK** | `docs/evidence/P07/report.md`, Gateway 15/15 และ worker 6/6; local queue migration/advisors ผ่าน; hosted roundtrip ยังไม่ยืนยัน |
+| **n8n Local** | ติดตั้ง n8n v2.42.4 ใน `infra/n8n`, script `start-local.ps1` รันบน `127.0.0.1:5678`     | 🟡 **OPTIONAL**                        | เป็นเครื่องมือเสริมสำหรับ Prototyping (ไม่เป็น Dependency ของ Core Production ตาม ADR-0006)                        |
+| **P08 / G08** | AI Chat Multi-turn, Conversation schema, Asynchronous Request/Status Handling           | ⏸️ **ON HOLD**                         | พักไว้ตามคำสั่งผู้ใช้ (`docs/evidence/P08/report.md`)                                                              |
+| **P09–P12**   | Realtime Sync, Proactive Reminders, Resilience, Production Packaging                    | ⬜ **NOT STARTED**                     | รอตามลำดับ Phase                                                                                                   |
+
+---
+
+## 6. Character, Live2D และ Audio Pipeline
+
+```text
+[ AI Persona / App Event ]
+        |
+        v
+[ @secretary/behavior-planner ]
+  - State Machine: idle, listening, thinking, speaking, success, error, offline
+  - 10 Emotion Profiles (logical parameters: headX, eyeOpen, mouthForm, blush...)
+  - Latency Profiles: 400ms (light), 2s (normal), 5s (extended)
+  - Zero runtime dependency, pure TypeScript
+        |
+        v  (BehaviorIntent)
+[ CharacterControllerService ]
+  - 6 Mapped Visual States: neutral, happy, excited, thinking, annoyed, sleepy
+  - Motion Allow-list: Idle, HappyBounce, ThinkingChin, 03_angry, Sleep, TalkSoft
+  - Speaking Control: setSpeaking(true) -> TalkSoft (Zero LipSync IDs in model, falls back to motion)
+  - Thinking Lifecycle: runWithThinking(promise)
+  - Lifecycle Cleanup: WebGL context teardown, singleton preservation for Android re-entry
+        |
+        v
+[ Live2D Cubism Web SDK 5-r.5 ] --> Canvas Rendering
+```
+
+### ส่วนงานเสียงและ Lip-Sync (`apps/client/src/app/audio/`)
+
+- **`AudioQueueService`:** ควบคุมการเล่นเสียงแบบ Strict FIFO Queue, รองรับ Pause/Resume, Error recovery, และ Interrupt Policy (ล้างคิวทันทีเมื่อผู้ใช้พูดแทรก)
+- **`LipSyncService`:** คำนวณ `mouthOpen` จาก Audio Amplitude:
+  $$\text{mouthOpen} = (\text{previous} \times 0.65) + (\text{current} \times 0.35)$$
+  มี Dead-zone threshold ($< 0.05 \rightarrow 0.0$) และ Clamping ช่วง $[0.0, 1.0]$
+- **`infra/tts-service/` (Draft):** โครงร่าง Text-to-Speech ภาษาไทยบน FastAPI (พอร์ต 8090) รองรับ F5-TTS Thai (GPU CUDA) และ Vachana (CPU Fallback)
+
+---
+
+## 7. โครงสร้าง Repository ปัจจุบัน (Directory Layout)
+
+```text
+D:\GF_web_APP\
+├─ AI_Personal_Secretary_Complete_Blueprint.md   # Frozen Specification (SHA-256 Baseline)
+├─ AI_Secretary_Execution_Plan_TH.md             # แผนงาน P00–P12 + Gate Acceptance Criteria
+├─ AI_Secretary_Agent_Handoff_Prompt_TH.md       # Operational Agent Handoff Guide
+├─ Behavior_Planner_Implementation_Blueprint.md  # Blueprint สำหรับ Behavior Planner
+├─ Behavior_Planner_Execution_Plan_TH.md         # แผน BP01–BP03
+├─ README.md                                     # รายละเอียดคำสั่งและ Environment setup
+│
+├─ apps/
+│  ├─ client/                                    # Ionic 9 + Angular 22 + Capacitor 8
+│  │  ├─ android/                                # Native Android Shell (Gradle 8.14.3, Debug APK)
+│  │  ├─ capacitor.config.ts                     # appId: app.gfweb.secretary
+│  │  └─ src/app/
+│  │     ├─ core/                                # AuthService, ApiClientService, Route Guards
+│  │     ├─ pages/                               # Login, Register, Forgot/Reset Password
+│  │     ├─ tabs/                                # Tab Navigation Shell
+│  │     ├─ home/                                # Home Dashboard (Summary Tasks/Events/Notes)
+│  │     ├─ tasks/                               # Tasks Feature (TaskApiService, Signals State)
+│  │     ├─ calendar/                            # Calendar Feature (Month grid Monday-first, Agenda)
+│  │     ├─ notes/                               # Notes Feature (Search, Thai text support)
+│  │     ├─ chat/                                # Chat Shell (P01 Placeholder, รอ P08)
+│  │     ├─ audio/                               # AudioQueueService, LipSyncService, AudioTypes
+│  │     └─ character/                           # Character Integration
+│  │        ├─ character-controller.service.ts   # Core Controller (6 Emotion States, Motions)
+│  │        ├─ character-controller.contract.ts  # Interfaces & Emotion/Command Enums
+│  │        ├─ character-controller.policy.mjs   # Strict Motion/Asset allow-list & fallbacks
+│  │        ├─ behavior/                         # BehaviorPlannerService (Angular wrapper)
+│  │        └─ live2d/                           # Live2dDebugPageComponent, WebGL renderer
+│  │
+│  └─ api/                                       # NestJS 12 API Server (:3001)
+│     └─ src/
+│        ├─ main.ts, app.module.ts, health.controller.ts, api-exception.filter.ts
+│        ├─ auth/                                # Profiles Controller, Supabase Auth Guard
+│        ├─ tasks/                               # TaskController (CRUD, Version, Idempotency)
+│        ├─ events/                              # EventController (CRUD, Range Overlap)
+│        └─ notes/                               # NoteController (CRUD, Thai ILIKE Search)
+│
+├─ packages/
+│  ├─ contracts/                                 # @secretary/contracts (Zod Schemas + TS Types)
+│  └─ behavior-planner/                          # @secretary/behavior-planner (Pure TypeScript)
+│
+├─ infra/
+│  ├─ supabase/                                  # Supabase Local Stack Config & Migrations
+│  │  ├─ config.toml, seed.sql
+│  │  └─ migrations/                             # P02 (Auth), P03 (Tasks), P04 (Calendar/Notes), P07 (AI Queue)
+│  ├─ home-ai-gateway/                           # Home AI Gateway Server (:3002)
+│  │  ├─ src/                                    # Router, Planner, Persona, Embeddings, Ollama Client
+│  │  └─ test/                                   # Unit & Live Ollama Integration Test Suites
+│  ├─ home-ai-worker/                            # Host-pull Supabase Queue Worker (P07)
+│  │  ├─ src/                                    # Queue auth, polling, gateway call, result publish/ack
+│  │  └─ test/                                   # Worker unit tests
+│  ├─ n8n/                                       # Local n8n 2.42.4 Runtime (:5678, Optional Tool)
+│  │  ├─ package.json, start-local.ps1, README.md
+│  └─ tts-service/                               # Thai TTS Engine Draft (:8090, FastAPI)
+│
+├─ model/                                        # Live2D "Sparks" Asset Files
+│  ├─ sparks.model3.json, *.moc3, physics3.json, cdi3.json, 2 Textures
+│  ├─ Expressions/                               # 12 Expression files
+│  └─ Motions/                                   # 9 Motion groups
+│
+├─ scripts/                                      # Automated Test & Utility Scripts
+│  ├─ contracts.test.mjs                         # Zod contract validation suite
+│  ├─ auth.test.mjs, tasks.test.mjs              # Auth & Tasks logic test suites
+│  ├─ calendar-notes.test.mjs                    # Calendar & Notes test suite
+│  ├─ behavior-planner.test.mjs                  # Behavior Planner test suite
+│  ├─ audio-queue-lipsync.test.mjs               # Audio Queue & LipSync math test suite
+│  ├─ character-controller.test.mjs              # Character Controller state machine suite
+│  ├─ test-live-g02/g03/g04*.mjs                 # Live Supabase DB & HTTP verification suites
+│  └─ prepare-live2d-assets.mjs                  # Assets bundler
+│
+├─ docs/                                         # Project Documentation & Architecture Registers
+│  ├─ project-overview.md                        # ไฟล์นี้ (ภาพรวมสถาปัตยกรรมและสถานะโปรเจค)
+│  ├─ agent-handoff.md                           # บันทึกสถานะส่งต่องานระหว่าง Agent
+│  ├─ ai_assistant_architecture_v1.md            # รายละเอียด Architecture v1 (Model Layer)
+│  ├─ decision-register.md                       # บันทึกการตัดสินใจ D01–D17
+│  ├─ requirements-traceability.md               # แผนผังตรวจสอบความสอดคล้องกับ Blueprint
+│  ├─ risk-register.md                           # ทะเบียนความเสี่ยง R01–R07
+│  ├─ contracts/                                 # API Contracts (Client, NestJS, Home Gateway)
+│  ├─ adr/                                       # Architecture Decision Records (ADR-0001 ถึง 0006)
+│  └─ evidence/                                  # รายงานหลักฐานผลการทดสอบ P00–P08, BP
+└─ third_party/live2d/cubism-web-sdk-r5/         # Live2D Cubism Web SDK Framework vendored
+```
+
+---
+
+## 8. Tech Stack และเวอร์ชันที่กำหนด (Pinned Toolchain)
+
+| หมวดหมู่                 | เครื่องมือ / ไลบรารี      | เวอร์ชันที่กำหนด              | รายละเอียด                                    |
+| ------------------------ | ------------------------- | ----------------------------- | --------------------------------------------- |
+| **Runtime & Package**    | Node.js / npm             | `24.18.0` / `11.12.1`         | Exact pin ตาม ADR-0002                        |
+| **Frontend Framework**   | Angular / Angular CLI     | `22.2.1` (TypeScript `6.0.3`) | Standalone Components, Signals                |
+| **Mobile & UI**          | Ionic Angular / Capacitor | `9.0.6` / `8.5.2`             | Android Debug Shell, `DNP_NX9` Verified       |
+| **Backend API**          | NestJS                    | `12.1.2`                      | Class-validator, Class-transformer            |
+| **Database & Auth**      | Supabase CLI / PostgreSQL | `2.109.0` / `PostgreSQL 17`   | Local Docker stack บน D:                      |
+| **Validation Contracts** | Zod                       | `4.6.5`                       | Shared `@secretary/contracts`                 |
+| **Linter / Formatter**   | ESLint / Prettier         | `10.12.0` / `3.9.9`           | Flat config `eslint.config.mjs`               |
+| **Live2D Runtime**       | Cubism Web SDK            | `5-r.5`                       | User-supplied, Core binary ignored            |
+| **AI Gateway Runtime**   | Standalone Node.js ESM    | Pure ESM (`24.18.0`)          | Zero runtime dependency                       |
+| **Local LLM Runner**     | Ollama                    | `0.35.1`                      | Loopback `127.0.0.1:11434`                    |
+| **Orchestrator Tool**    | n8n                       | `2.42.4`                      | Local instance บน D: (`:5678`), Optional Tool |
+
+---
+
+## 9. คำสั่งที่ใช้ในการทดสอบและการทำงานจริง
+
+```powershell
+# 1. รัน Full CI Suite ของ Workspace (Lint, Typecheck, Build, 79 Tests, Health Smoke)
+npm run ci
+
+# 2. รันเฉพาะ Test Suites หลัก (Contracts, Auth, Tasks, Calendar, Behavior, Audio, Controller)
+npm test
+
+# 3. รัน Unit & Live Tests ของ Home AI Gateway (15/15 Tests - ต้องเปิด Ollama)
+npm test --prefix infra/home-ai-gateway
+
+# 4. ทดสอบ Live Supabase Database & HTTP Endpoints (ต้องเปิด Local Supabase Stack ก่อน)
+npm run test:live
+npm run test:live:http
+
+# 5. ตรวจสอบสถานะ Supabase Stack ภายใน infra
+supabase --workdir infra status
+
+# 6. รัน Client ในโหมด Web Development
+npm --workspace @secretary/client start
+
+# 7. ซิงค์โค้ดไปยัง Android Capacitor Project
+npm --workspace @secretary/client run cap:sync:android
+
+# 8. สตาร์ท Local n8n Server (พอร์ต 5678 - สำหรับทดสอบ)
+powershell -ExecutionPolicy Bypass -File infra/n8n/start-local.ps1
+```
+
+---
+
+## 10. สรุปประเด็นคั่งค้างและลำดับงานถัดไป (Blockers & Next Steps)
+
+1. **Gate G05 (P05 - Live2D):** ยังคง **BLOCKED** เนื่องจากขาดหลักฐาน 3 ข้อ:
+   - บันทึกภาพ Screenshot ของ Web Authenticated Route
+   - บันทึกหลักฐาน WebGL Resource Release และ Re-entry บน Web Runtime
+   - ทดสอบ Asset-failure Fallback บน Android
+2. **Gate G07 (P07 - Home AI Gateway):** Local Gateway และ Model Layer ผ่านการทดสอบทั้งหมด (15/15) แต่เส้นทาง **Cloud-to-Home ยังคง BLOCKED** รอการเชื่อมต่อกับ Hosted Supabase Queue ตาม ADR-0006
+3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ เมื่อผู้ใช้สั่งปลด Hold จะเริ่มสร้าง:
+   - Supabase Schema: `conversations`, `messages`, `personas`, `ai_runs`
+   - NestJS Chat & AI Run Finalization Endpoints
+   - Home Worker ดึงงานจาก Supabase Queues ส่งเข้า Home AI Gateway
+4. **License Review (D08):** ก่อนจะ Release สู่ Public ต้องตรวจสอบสิทธิ์และ License ของ Live2D Model Sparks และ Cubism SDK ให้ชัดเจน

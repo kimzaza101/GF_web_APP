@@ -34,6 +34,10 @@ infra/**/.env.*
 infra/supabase/.temp/
 infra/supabase/.branches/
 
+# Local n8n database, encrypted credentials, and runtime logs
+infra/n8n/.n8n/
+infra/n8n/logs/
+
 # Editor / OS state
 .idea/
 .vscode/*

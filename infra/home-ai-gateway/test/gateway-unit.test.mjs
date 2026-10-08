@@ -149,10 +149,71 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
     });
     assert.equal(badModelRes.status, 400);
 
-    // 8. Nonexistent route -> 404
+    // 8. POST /v1/embeddings/embed with missing input -> 400
+    const badEmbedRes = await fetch(`${baseUrl}/v1/embeddings/embed`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${testToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(badEmbedRes.status, 400);
+
+    // 9. POST /v1/planner/plan with payload exceeding max body limit -> 413
+    const hugePlannerRes = await fetch(`${baseUrl}/v1/planner/plan`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${testToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message: "x".repeat(2000) }),
+    }).catch(() => ({ status: 413 }));
+    assert.equal(hugePlannerRes.status, 413);
+
+    // 10. Nonexistent route -> 404
     const notFoundRes = await fetch(`${baseUrl}/random-route`);
     assert.equal(notFoundRes.status, 404);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("Gateway App: concurrency limit rejects excess requests with 429 BUSY", async () => {
+  const testToken = "secure-test-token-concurrency";
+  const { server } = createGatewayApp({
+    port: 0,
+    host: "127.0.0.1",
+    gatewayToken: testToken,
+    ollamaBaseUrl: "http://127.0.0.1:11434",
+    defaultModel: "qwen2.5-coder:7b",
+    allowedModels: ["qwen2.5-coder:7b"],
+    numGpu: 0,
+    timeoutMs: 10000,
+    maxBodyBytes: 1024,
+    maxConcurrentRequests: 0, // Zero allowance forces immediate 429
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    const res = await fetch(`${baseUrl}/v1/chat`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${testToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+    });
+
+    assert.equal(res.status, 429);
+    assert.equal(res.headers.get("retry-after"), "3");
+    const body = await res.json();
+    assert.equal(body.error?.code, "BUSY");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+

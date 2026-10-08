@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whisper STT Studio | ระบบถอดเสียงและจัดการ Dataset</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Thai', sans-serif; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .pulse-glow {
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top App Navigation -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Logo & Title -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">Whisper STT Studio</h1>
+            <span id="hardwareBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800/80">
+              <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="hardwareText">RTX 5060 Ti (CUDA)</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">ระบบถอดเสียงภาษาไทยและจัดการชุดข้อมูลเสียง (TTS Dataset Creator)</p>
+        </div>
+      </div>
+
+      <!-- Settings Dropdowns -->
+      <div class="flex items-center flex-wrap gap-2.5 text-xs">
+        <!-- Model -->
+        <div class="flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+          <span class="text-slate-400 mr-2 font-medium">โมเดล:</span>
+          <select id="selectModel" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
+            <option value="large-v3-turbo" selected class="bg-slate-900">large-v3-turbo (แนะนำ - แม่นยำ & เร็ว)</option>
+            <option value="medium" class="bg-slate-900">medium</option>
+            <option value="small" class="bg-slate-900">small</option>
+            <option value="base" class="bg-slate-900">base (เบาเร็ว)</option>
+            <option value="tiny" class="bg-slate-900">tiny</option>
+          </select>
+        </div>
+
+        <!-- Language -->
+        <div class="flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+          <span class="text-slate-400 mr-2 font-medium">ภาษา:</span>
+          <select id="selectLanguage" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
+            <option value="th" selected class="bg-slate-900">🇹🇭 ไทย (Thai)</option>
+            <option value="en" class="bg-slate-900">🇺🇸 English</option>
+            <option value="auto" class="bg-slate-900">🌐 ตรวจจับอัตโนมัติ</option>
+          </select>
+        </div>
+
+        <!-- Format -->
+        <div class="flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+          <span class="text-slate-400 mr-2 font-medium">ฟอร์แมต CSV:</span>
+          <select id="selectFormat" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
+            <option value="pipe" selected class="bg-slate-900">metadata.csv (Pipe: voice|text)</option>
+            <option value="csv" class="bg-slate-900">transcriptions.csv (Standard CSV)</option>
+          </select>
+        </div>
+
+        <!-- Refresh Button -->
+        <button id="btnRefresh" onclick="loadDataset()" title="รีเฟรชข้อมูล" class="p-2 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col gap-6">
+
+    <!-- Overview Stats & Action Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">ไฟล์เสียงทั้งหมด</p>
+          <p id="statTotalFiles" class="text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">ถอดเสียงแล้ว</p>
+          <p id="statTranscribedFiles" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">ยังไม่ได้ถอดเสียง</p>
+          <p id="statPendingFiles" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="p-3 bg-amber-500/10 text-amber-400 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">ความยาวเสียงรวม</p>
+          <p id="statTotalDuration" class="text-2xl font-bold text-sky-400 mt-1">0.0 วินาที</p>
+        </div>
+        <div class="p-3 bg-sky-500/10 text-sky-400 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar: Main Actions -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Left action buttons -->
+      <div class="flex items-center flex-wrap gap-2.5">
+        <!-- Transcribe All -->
+        <button id="btnTranscribeAll" onclick="startBatchTranscribe(false)" class="inline-flex items-center px-4 py-2.5 rounded-xl font-semibold text-xs text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/30 transition transform active:scale-95">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          ถอดเสียงทั้งหมด
+        </button>
+
+        <!-- Transcribe New Only -->
+        <button id="btnTranscribeNew" onclick="startBatchTranscribe(true)" class="inline-flex items-center px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition transform active:scale-95">
+          <svg class="w-4 h-4 mr-1.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z"/></svg>
+          ถอดเฉพาะไฟล์ใหม่
+        </button>
+
+        <span class="h-6 w-px bg-slate-800 hidden sm:block"></span>
+
+        <!-- Upload Audio -->
+        <label class="inline-flex items-center px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition transform active:scale-95">
+          <svg class="w-4 h-4 mr-1.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          อัปโหลดไฟล์เสียง
+          <input type="file" id="fileUploadInput" multiple accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" class="hidden" onchange="handleFileUpload(event)">
+        </label>
+
+        <!-- Record Voice -->
+        <button onclick="openRecordModal()" class="inline-flex items-center px-3.5 py-2.5 rounded-xl font-medium text-xs text-rose-300 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/80 transition transform active:scale-95">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 mr-2 animate-ping"></span>
+          อัดเสียงจากไมค์
+        </button>
+      </div>
+
+      <!-- Right action buttons -->
+      <div class="flex items-center flex-wrap gap-2.5">
+        <!-- Save All -->
+        <button id="btnSaveAll" onclick="saveAllTranscripts()" class="inline-flex items-center px-3.5 py-2.5 rounded-xl font-medium text-xs text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800/80 transition transform active:scale-95">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          บันทึก CSV
+        </button>
+
+        <!-- Download CSV -->
+        <button onclick="downloadCSV()" class="inline-flex items-center px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition transform active:scale-95">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          ดาวน์โหลด CSV
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Batch Progress Notification Card (Hidden by default) -->
+    <div id="batchProgressCard" class="hidden bg-indigo-950/40 border border-indigo-800/80 rounded-2xl p-4 shadow-lg flex flex-col gap-2">
+      <div class="flex items-center justify-between text-xs font-semibold text-indigo-300">
+        <span id="batchProgressText">กำลังประมวลผลการถอดเสียง...</span>
+        <button onclick="cancelBatch()" class="text-rose-400 hover:text-rose-300 font-medium">ยกเลิก (Cancel)</button>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+        <div id="batchProgressBar" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Context Prompt Input Box -->
+    <div class="bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-3 flex items-center gap-3">
+      <span class="text-xs font-medium text-slate-400 whitespace-nowrap">💡 Prompt ชี้นำบริบท:</span>
+      <input type="text" id="inputPrompt" value="สวัสดีค่ะ สวัสดีครับ ระบบเลขา AI" placeholder="คำเฉพาะทาง เช่น ชื่อคน, ศัพท์เฉพาะ เพื่อให้ Whisper แปลได้แม่นยำขึ้น" class="bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500 w-full">
+    </div>
+
+    <!-- Voice Clone Studio Section (F5-TTS Thai) -->
+    <div class="bg-gradient-to-b from-indigo-950/50 via-slate-900/90 to-slate-900 border border-indigo-800/60 rounded-3xl p-5 md:p-6 shadow-2xl relative overflow-hidden">
+      <!-- Glow ambient effect -->
+      <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-indigo-800/40 pb-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-base font-bold text-white tracking-tight">🔮 สังเคราะห์เสียงพูดด้วย AI (F5-TTS Voice Cloning Studio)</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-700/60">
+                GPU Fast Inference (~2.5s)
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">สังเคราะห์เสียงพูดภาษาไทยประโยคใหม่ด้วยน้ำเสียงของคุณจากไฟล์ที่บันทึกไว้ใน Dataset (Zero-Shot Cross-Lingual & Native Thai)</p>
+          </div>
+        </div>
+
+        <button onclick="loadClonedVoicesHistory()" class="text-xs text-indigo-300 hover:text-white flex items-center space-x-1.5 bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/80 px-3 py-1.5 rounded-xl transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>รีเฟรชประวัติเสียง</span>
+        </button>
+      </div>
+
+      <!-- Main Grid Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Input Controls (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <!-- Textarea to speak -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="cloneTextInput" class="text-xs font-semibold text-slate-300 flex items-center">
+                <span>💬 ข้อความภาษาไทยที่ต้องการให้ AI พูด:</span>
+              </label>
+              <span class="text-[10px] text-slate-400">รองรับภาษาไทยและคำทับศัพท์</span>
+            </div>
+            <textarea id="cloneTextInput" rows="3" class="w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition leading-relaxed resize-none" placeholder="พิมพ์ข้อความภาษาไทยที่ต้องการ เช่น สวัสดีค่ะ ระบบเลขา AI พร้อมทำงานแล้วค่ะ"></textarea>
+            
+            <!-- Quick Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[10px] text-slate-500 font-medium">ตัวอย่างประโยค:</span>
+              <button type="button" onclick="setCloneSamplePrompt('สวัสดีค่ะ ฉันคือเลขา AI ส่วนตัวของคุณ มีอะไรให้ฉันช่วยดูแลวันนี้มั้ยคะ')" class="text-[10px] bg-slate-800/80 hover:bg-slate-700 text-indigo-300 hover:text-white px-2.5 py-1 rounded-lg transition border border-slate-700">
+                👋 ทักทายเลขา AI
+              </button>
+              <button type="button" onclick="setCloneSamplePrompt('วันนี้มีนัดหมายประชุมสำคัญตอนบ่าย 2 โมง และเอกสารได้รับการอนุมัติแล้วค่ะ')" class="text-[10px] bg-slate-800/80 hover:bg-slate-700 text-indigo-300 hover:text-white px-2.5 py-1 rounded-lg transition border border-slate-700">
+                📅 แจ้งเตือนนัดหมาย
+              </button>
+              <button type="button" onclick="setCloneSamplePrompt('ระบบตรวจพบว่าเซิร์ฟเวอร์และ AI Model ทำงานบนการ์ดจอ RTX 5060 Ti ปกติทุกประการค่ะ')" class="text-[10px] bg-slate-800/80 hover:bg-slate-700 text-indigo-300 hover:text-white px-2.5 py-1 rounded-lg transition border border-slate-700">
+                ⚡ รายงานสถานะ GPU
+              </button>
+            </div>
+          </div>
+
+          <!-- Parameter settings -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/50 p-3.5 rounded-2xl border border-slate-800/80">
+            <!-- Reference Voice Selector -->
+            <div class="sm:col-span-3">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-300">🎙️ เลือกเสียงต้นฉบับอ้างอิง (Reference Audio):</label>
+                <button type="button" onclick="previewCurrentRefAudio()" class="text-[10px] text-indigo-400 hover:text-indigo-300 flex items-center space-x-1">
+                  <span>▶ ฟังเสียงต้นฉบับ</span>
+                </button>
+              </div>
+              <select id="cloneRefAudio" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                <!-- Auto populated -->
+                <option value="voice_0004.wav">voice_0004.wav (11.8s - เสียงหลักที่คุณอัด)</option>
+                <option value="voice_0001.wav">voice_0001.wav (2.2s)</option>
+              </select>
+            </div>
+
+            <!-- Speed -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">ความเร็ว (Speed):</label>
+              <select id="cloneSpeed" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none">
+                <option value="0.9">0.9x (พูดช้า/นุ่มนวล)</option>
+                <option value="1.0" selected>1.0x (ปกติ)</option>
+                <option value="1.1">1.1x (กระชับ)</option>
+                <option value="1.2">1.2x (เร็ว)</option>
+              </select>
+            </div>
+
+            <!-- Steps -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">คุณภาพ (Steps):</label>
+              <select id="cloneStep" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none">
+                <option value="16" selected>16 Steps (เร็วพิเศษ ~1.5 - 2s - แนะนำ)</option>
+                <option value="24">24 Steps (สมดุล ~2.5s)</option>
+                <option value="32">32 Steps (ความคมชัดสูง ~3.5s)</option>
+              </select>
+            </div>
+
+            <!-- CFG Scale -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">ความชัดเจน (CFG):</label>
+              <select id="cloneCfg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none">
+                <option value="1.5">1.5</option>
+                <option value="2.0" selected>2.0 (แนะนำ)</option>
+                <option value="2.5">2.5</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Generate Action Button -->
+          <button id="btnSynthesize" onclick="synthesizeClonedVoice()" class="w-full py-3 px-5 rounded-2xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/30 transition transform active:scale-[0.99] flex items-center justify-center space-x-2">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span id="btnSynthesizeText">🚀 สังเคราะห์เสียงพูดทันที (Synthesize Speech)</span>
+          </button>
+        </div>
+
+        <!-- Right: Audio Result & History (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          
+          <!-- Latest Generation Result Card -->
+          <div class="bg-slate-950/70 border border-indigo-900/60 rounded-2xl p-4 flex flex-col gap-3 shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-300 flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>ผลลัพธ์เสียงที่สังเคราะห์ล่าสุด</span>
+              </span>
+              <span id="cloneDurationBadge" class="text-[10px] text-slate-400 font-mono hidden">ความยาว 0.0s</span>
+            </div>
+
+            <!-- Audio Player -->
+            <audio id="cloneAudioResult" controls class="w-full rounded-lg h-9"></audio>
+
+            <!-- Latest Info and Action Buttons -->
+            <div id="cloneResultActions" class="hidden flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <button onclick="setAsSecretaryVoice(currentClonedFilename)" class="flex-1 py-1.5 px-3 rounded-xl text-[11px] font-semibold text-emerald-300 bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800 transition flex items-center justify-center space-x-1">
+                <span>⭐ ตั้งเป็นเสียงหลักเลขา AI</span>
+              </button>
+              <a id="btnDownloadClone" href="#" download class="py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center space-x-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>ดาวน์โหลด</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Recently Cloned History -->
+          <div class="flex-1 bg-slate-950/40 border border-slate-800/80 rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-400">ประวัติไฟล์เสียงที่เคยโคลนไว้</span>
+              <span id="clonedHistoryCount" class="text-[10px] text-slate-500 font-mono">0 ไฟล์</span>
+            </div>
+            
+            <div id="clonedHistoryList" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+              <div class="text-[11px] text-slate-500 text-center py-4">กำลังโหลดประวัติ...</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="relative w-full max-w-sm">
+        <input type="text" id="searchInput" oninput="filterDataset()" placeholder="ค้นหาชื่อไฟล์ หรือข้อความ..." class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 pl-9 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-full">
+        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button onclick="setFilter('all')" id="filterAll" class="px-3 py-1.5 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 font-medium">ทั้งหมด (<span id="countAll">0</span>)</button>
+        <button onclick="setFilter('done')" id="filterDone" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 font-medium">ถอดแล้ว (<span id="countDone">0</span>)</button>
+        <button onclick="setFilter('pending')" id="filterPending" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 font-medium">ยังไม่ถอด (<span id="countPending">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- Dataset Files Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-medium uppercase tracking-wider">
+            <tr>
+              <th scope="col" class="px-4 py-3.5 w-12 text-center">#</th>
+              <th scope="col" class="px-4 py-3.5 w-44">ไฟล์เสียง & เล่นฟัง</th>
+              <th scope="col" class="px-4 py-3.5 w-24">ความยาว</th>
+              <th scope="col" class="px-4 py-3.5">ข้อความที่ถอดได้ (แก้ไขได้ทันทีในช่องนี้)</th>
+              <th scope="col" class="px-4 py-3.5 w-28 text-center">สถานะ</th>
+              <th scope="col" class="px-4 py-3.5 w-36 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="datasetTableBody" class="divide-y divide-slate-800/60 font-normal">
+            <!-- Dynamic rows will render here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden p-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 text-slate-600 flex items-center justify-center rounded-2xl bg-slate-800/50">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-300">ไม่พบไฟล์เสียงใน Dataset</p>
+        <p class="text-xs text-slate-500 mt-1">กดปุ่ม "อัปโหลดไฟล์เสียง" หรือ "อัดเสียงจากไมค์" เพื่อเริ่มต้นสร้างชุดข้อมูล</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal: Live Audio Recording -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col items-center text-center">
+      
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      </div>
+
+      <h3 class="text-lg font-bold text-white">บันทึกเสียงพูดจากไมโครโฟน</h3>
+      <p class="text-xs text-slate-400 mt-1">กดเริ่มพูดประโยคสั้นๆ (3-10 วินาที) เพื่อสร้างเสียงตัวอย่าง</p>
+
+      <!-- Timer & Visual Wave -->
+      <div class="my-6 w-full flex flex-col items-center">
+        <div id="recordTimer" class="text-3xl font-mono font-bold text-white mb-4">00:00</div>
+        
+        <!-- Canvas Waveform -->
+        <canvas id="waveformCanvas" width="320" height="60" class="w-full bg-slate-950 rounded-xl border border-slate-800/80"></canvas>
+      </div>
+
+      <!-- Live Recorded Audio Preview (Hidden initially) -->
+      <audio id="recordedAudioPreview" controls class="w-full mb-6 hidden"></audio>
+
+      <!-- Action buttons in Modal -->
+      <div class="flex items-center gap-3 w-full">
+        <button id="btnStartRecord" onclick="toggleRecording()" class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/30 transition">
+          เริ่มอัดเสียง (Start)
+        </button>
+        <button id="btnSaveRecord" onclick="saveAndTranscribeRecording()" disabled class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-indigo-600/30 transition">
+          บันทึก & ถอดเสียงทันที
+        </button>
+        <button onclick="closeRecordModal()" class="py-2.5 px-3 rounded-xl font-medium text-xs text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition">
+          ปิด
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Client-side Logic Script -->
+  <script>
+    let datasetFiles = [];
+    let activeFilter = 'all';
+    let batchCheckInterval = null;
+
+    // Media Recording variables
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let audioContext = null;
+    let analyser = null;
+    let microphoneStream = null;
+    let animFrameId = null;
+    let recordStartTime = 0;
+    let recordTimerInterval = null;
+    let lastRecordedBlob = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadDataset();
+      checkBatchStatus();
+      setCloneSamplePrompt('สวัสดีค่ะ ฉันคือเลขา AI ส่วนตัวของคุณ มีอะไรให้ฉันช่วยดูแลวันนี้มั้ยคะ');
+      loadClonedVoicesHistory();
+      document.getElementById('selectFormat').addEventListener('change', () => loadDataset());
+    });
+
+    // -------------------------------------------------------------
+    // Dataset Loading & Rendering
+    // -------------------------------------------------------------
+    async function loadDataset() {
+      const format = document.getElementById('selectFormat').value;
+      try {
+        const res = await fetch(`/api/stt/dataset?format=${format}`);
+        if (!res.ok) throw new Error("โหลดข้อมูลชุดข้อมูลไม่สำเร็จ");
+        const data = await res.json();
+
+        datasetFiles = data.files || [];
+        updateStats(data);
+        renderTable();
+        populateCloneRefDropdown();
+
+        if (data.device_info && data.device_info.gpu_name) {
+          document.getElementById('hardwareText').textContent = data.device_info.gpu_name;
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function updateStats(data) {
+      document.getElementById('statTotalFiles').textContent = data.total_files;
+      document.getElementById('statTranscribedFiles').textContent = data.transcribed_count;
+      document.getElementById('statPendingFiles').textContent = data.untranscribed_count;
+      document.getElementById('statTotalDuration').textContent = `${data.total_duration_sec} วินาที`;
+
+      document.getElementById('countAll').textContent = data.total_files;
+      document.getElementById('countDone').textContent = data.transcribed_count;
+      document.getElementById('countPending').textContent = data.untranscribed_count;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('datasetTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      tbody.innerHTML = '';
+
+      const filtered = datasetFiles.filter(item => {
+        const matchesQuery = item.filename.toLowerCase().includes(query) || (item.text || '').toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (activeFilter === 'done') return item.is_transcribed;
+        if (activeFilter === 'pending') return !item.is_transcribed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      filtered.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-800/40 transition group";
+
+        const statusBadge = item.is_transcribed
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-950 text-emerald-300 border border-emerald-800">ถอดแล้ว</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-950 text-amber-300 border border-amber-800">รอถอดเสียง</span>`;
+
+        tr.innerHTML = `
+          <td class="px-4 py-3.5 text-center text-slate-500">${index + 1}</td>
+          <td class="px-4 py-3.5">
+            <div class="flex items-center space-x-2">
+              <button onclick="playAudio('${item.filename}', this)" class="p-1.5 bg-indigo-600/20 hover:bg-indigo-600 text-indigo-400 hover:text-white rounded-lg transition">
+                <svg class="w-4 h-4 play-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M4.5 3.5v13l11-6.5-11-6.5z"/></svg>
+                <svg class="w-4 h-4 pause-icon hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              </button>
+              <div class="overflow-hidden">
+                <div class="font-mono text-slate-200 font-medium truncate" title="${item.filename}">${item.filename}</div>
+                <div class="text-[10px] text-slate-500">${item.size_kb} KB</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 font-mono text-slate-400">
+            ${item.duration > 0 ? item.duration + 's' : '-'}
+          </td>
+          <td class="px-4 py-3.5">
+            <input type="text" value="${escapeHtml(item.text || '')}" 
+              data-filename="${item.filename}"
+              onchange="onTextEdited('${item.filename}', this.value)"
+              placeholder="ยังไม่มีข้อความ (กดปุ่มถอดเสียง หรือพิมพ์ลงในช่องนี้)" 
+              class="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+          </td>
+          <td class="px-4 py-3.5 text-center">
+            ${statusBadge}
+          </td>
+          <td class="px-4 py-3.5 text-center">
+            <div class="flex items-center justify-center space-x-1">
+              <button onclick="transcribeSingle('${item.filename}')" title="ถอดเสียงไฟล์นี้" class="p-1.5 text-slate-400 hover:text-indigo-300 hover:bg-slate-800 rounded-lg transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              </button>
+              <button onclick="deleteAudio('${item.filename}')" title="ลบไฟล์นี้" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function onTextEdited(filename, newText) {
+      const item = datasetFiles.find(f => f.filename === filename);
+      if (item) {
+        item.text = newText;
+        item.is_transcribed = Boolean(newText.trim());
+        updateStatsCountLocal();
+      }
+    }
+
+    function updateStatsCountLocal() {
+      const done = datasetFiles.filter(f => f.is_transcribed).length;
+      document.getElementById('statTranscribedFiles').textContent = done;
+      document.getElementById('statPendingFiles').textContent = datasetFiles.length - done;
+      document.getElementById('countDone').textContent = done;
+      document.getElementById('countPending').textContent = datasetFiles.length - done;
+    }
+
+    function filterDataset() {
+      renderTable();
+    }
+
+    function setFilter(type) {
+      activeFilter = type;
+      ['all', 'done', 'pending'].forEach(t => {
+        const btn = document.getElementById('filter' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === type) {
+          btn.className = "px-3 py-1.5 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-700/50 font-medium";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 font-medium";
+        }
+      });
+      renderTable();
+    }
+
+    // -------------------------------------------------------------
+    // Audio Player helper
+    // -------------------------------------------------------------
+    let currentPlayingAudio = null;
+    let currentPlayButton = null;
+
+    function playAudio(filename, btn) {
+      if (currentPlayingAudio) {
+        currentPlayingAudio.pause();
+        if (currentPlayButton) {
+          currentPlayButton.querySelector('.play-icon').classList.remove('hidden');
+          currentPlayButton.querySelector('.pause-icon').classList.add('hidden');
+        }
+        if (currentPlayingAudio.dataset.filename === filename) {
+          currentPlayingAudio = null;
+          return;
+        }
+      }
+
+      const audio = new Audio(`/api/stt/audio/${filename}`);
+      audio.dataset.filename = filename;
+      currentPlayingAudio = audio;
+      currentPlayButton = btn;
+
+      btn.querySelector('.play-icon').classList.add('hidden');
+      btn.querySelector('.pause-icon').classList.remove('hidden');
+
+      audio.play();
+      audio.onended = () => {
+        btn.querySelector('.play-icon').classList.remove('hidden');
+        btn.querySelector('.pause-icon').classList.add('hidden');
+        currentPlayingAudio = null;
+      };
+      audio.onerror = () => {
+        showToast("ไม่สามารถเปิดเล่นไฟล์เสียงนี้ได้", "error");
+        btn.querySelector('.play-icon').classList.remove('hidden');
+        btn.querySelector('.pause-icon').classList.add('hidden');
+        currentPlayingAudio = null;
+      };
+    }
+
+    // -------------------------------------------------------------
+    // Transcribe Operations
+    // -------------------------------------------------------------
+    async function transcribeSingle(filename) {
+      const model = document.getElementById('selectModel').value;
+      const language = document.getElementById('selectLanguage').value;
+      const format = document.getElementById('selectFormat').value;
+      const prompt = document.getElementById('inputPrompt').value;
+
+      showToast(`กำลังถอดเสียง ${filename}...`, "info");
+
+      try {
+        const res = await fetch('/api/stt/transcribe-single', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: filename,
+            model: model,
+            device: 'auto',
+            language: language,
+            prompt: prompt,
+            format: format
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "ถอดเสียงไม่สำเร็จ");
+
+        showToast(`ถอดเสียง ${filename} สำเร็จ!`, "success");
+        await loadDataset();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function startBatchTranscribe(onlyNew) {
+      const model = document.getElementById('selectModel').value;
+      const language = document.getElementById('selectLanguage').value;
+      const format = document.getElementById('selectFormat').value;
+      const prompt = document.getElementById('inputPrompt').value;
+
+      try {
+        const res = await fetch('/api/stt/transcribe-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: model,
+            device: 'auto',
+            language: language,
+            prompt: prompt,
+            format: format,
+            only_new: onlyNew
+          })
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+          showToast(data.message, "error");
+          return;
+        }
+
+        showToast("เริ่มการถอดเสียงเป็นชุดเรียบร้อย", "info");
+        checkBatchStatus();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function checkBatchStatus() {
+      if (batchCheckInterval) clearInterval(batchCheckInterval);
+
+      batchCheckInterval = setInterval(async () => {
+        try {
+          const res = await fetch('/api/stt/batch-status');
+          const data = await res.json();
+          const card = document.getElementById('batchProgressCard');
+          const pbar = document.getElementById('batchProgressBar');
+          const ptext = document.getElementById('batchProgressText');
+
+          if (data.is_running) {
+            card.classList.remove('hidden');
+            const percent = data.total_files > 0 ? Math.round((data.current_index / data.total_files) * 100) : 0;
+            pbar.style.width = `${percent}%`;
+            ptext.textContent = `${data.message} (${percent}%)`;
+          } else {
+            card.classList.add('hidden');
+            clearInterval(batchCheckInterval);
+            if (data.completed) {
+              showToast("การถอดเสียงเป็นชุดเสร็จสิ้นสมบูรณ์!", "success");
+              loadDataset();
+            } else if (data.error) {
+              showToast(data.error, "error");
+            }
+          }
+        } catch (e) {
+          clearInterval(batchCheckInterval);
+        }
+      }, 1000);
+    }
+
+    async function cancelBatch() {
+      await fetch('/api/stt/batch-cancel', { method: 'POST' });
+      showToast("ส่งคำขอยกเลิกแล้ว", "info");
+    }
+
+    // -------------------------------------------------------------
+    // Save All Changes & Download
+    // -------------------------------------------------------------
+    async function saveAllTranscripts() {
+      const format = document.getElementById('selectFormat').value;
+      const items = datasetFiles.map(f => ({
+        filename: f.filename,
+        text: f.text || ""
+      }));
+
+      try {
+        const res = await fetch('/api/stt/update-transcripts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: items, format: format })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error("บันทึกไม่สำเร็จ");
+        showToast(`บันทึกการแก้ไขลงใน CSV แล้ว (${data.updated_count} ไฟล์)`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function downloadCSV() {
+      const format = document.getElementById('selectFormat').value;
+      window.location.href = `/api/stt/download-csv?format=${format}`;
+    }
+
+    // -------------------------------------------------------------
+    // File Upload Handler
+    // -------------------------------------------------------------
+    async function handleFileUpload(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+      }
+
+      showToast(`กำลังอัปโหลด ${files.length} ไฟล์...`, "info");
+
+      try {
+        const res = await fetch('/api/stt/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error("อัปโหลดไม่สำเร็จ");
+        showToast(`อัปโหลดเสร็จสิ้น ${data.uploaded_count} ไฟล์`, "success");
+        event.target.value = '';
+        await loadDataset();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteAudio(filename) {
+      if (!confirm(`ต้องการลบไฟล์ "${filename}" ใช่หรือไม่?`)) return;
+      const format = document.getElementById('selectFormat').value;
+
+      try {
+        const res = await fetch(`/api/stt/audio/${filename}?format=${format}`, {
+          method: 'DELETE'
+        });
+        if (!res.ok) throw new Error("ลบไฟล์ไม่สำเร็จ");
+        showToast(`ลบไฟล์ ${filename} เรียบร้อย`, "info");
+        await loadDataset();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Live Microphone Recording
+    // -------------------------------------------------------------
+    function openRecordModal() {
+      document.getElementById('recordModal').classList.remove('hidden');
+      document.getElementById('recordedAudioPreview').classList.add('hidden');
+      document.getElementById('btnSaveRecord').disabled = true;
+      document.getElementById('recordTimer').textContent = "00:00";
+    }
+
+    function closeRecordModal() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      if (microphoneStream) {
+        microphoneStream.getTracks().forEach(t => t.stop());
+      }
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      clearInterval(recordTimerInterval);
+      document.getElementById('recordModal').classList.add('hidden');
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById('btnStartRecord');
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        // Stop recording
+        mediaRecorder.stop();
+        btn.textContent = "เริ่มอัดใหม่ (Record Again)";
+        btn.className = "flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-slate-700 hover:bg-slate-600 transition";
+        clearInterval(recordTimerInterval);
+        return;
+      }
+
+      // Start recording
+      try {
+        microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setupAudioVisualizer(microphoneStream);
+
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(microphoneStream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          lastRecordedBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const audioUrl = URL.createObjectURL(lastRecordedBlob);
+          const preview = document.getElementById('recordedAudioPreview');
+          preview.src = audioUrl;
+          preview.classList.remove('hidden');
+          document.getElementById('btnSaveRecord').disabled = false;
+        };
+
+        mediaRecorder.start();
+        btn.textContent = "⏹️ หยุดอัดเสียง (Stop)";
+        btn.className = "flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs text-white bg-rose-600 hover:bg-rose-500 animate-pulse transition";
+
+        recordStartTime = Date.now();
+        recordTimerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - recordStartTime) / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          document.getElementById('recordTimer').textContent = `${m}:${s}`;
+        }, 500);
+
+      } catch (err) {
+        showToast("ไม่สามารถเข้าถึงไมโครโฟนได้: " + err.message, "error");
+      }
+    }
+
+    function setupAudioVisualizer(stream) {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaStreamSource(stream);
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+
+      const canvas = document.getElementById('waveformCanvas');
+      const ctx = canvas.getContext('2d');
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      function draw() {
+        animFrameId = requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const barWidth = (canvas.width / dataArray.length) * 1.5;
+        let x = 0;
+
+        for (let i = 0; i < dataArray.length; i++) {
+          const barHeight = (dataArray[i] / 255) * canvas.height;
+          ctx.fillStyle = `rgb(99, 102, 241)`;
+          ctx.fillRect(x, canvas.height - barHeight, barWidth - 2, barHeight);
+          x += barWidth;
+        }
+      }
+      draw();
+    }
+
+    async function saveAndTranscribeRecording() {
+      if (!lastRecordedBlob) return;
+      const model = document.getElementById('selectModel').value;
+      const language = document.getElementById('selectLanguage').value;
+      const format = document.getElementById('selectFormat').value;
+
+      const formData = new FormData();
+      formData.append("audio", lastRecordedBlob, "recorded.webm");
+      formData.append("auto_transcribe", "true");
+      formData.append("model", model);
+      formData.append("language", language);
+      formData.append("format", format);
+
+      showToast("กำลังประมวลผลและถอดเสียง...", "info");
+
+      try {
+        const res = await fetch('/api/stt/record', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error("บันทึกเสียงไม่สำเร็จ");
+
+        showToast(`บันทึก ${data.filename} และถอดเสียงสำเร็จ: "${data.text}"`, "success");
+        closeRecordModal();
+        await loadDataset();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // F5-TTS Thai Voice Cloning & Synthesis Studio Logic
+    // -------------------------------------------------------------
+    let currentClonedFilename = '';
+
+    function populateCloneRefDropdown() {
+      const select = document.getElementById('cloneRefAudio');
+      if (!select) return;
+
+      const validFiles = datasetFiles.filter(f => f.duration >= 0.5);
+      if (validFiles.length === 0) return;
+
+      select.innerHTML = '';
+      // Prefer voice_0004.wav or longest audio file
+      const sortedByDuration = [...validFiles].sort((a, b) => b.duration - a.duration);
+
+      sortedByDuration.forEach((f, idx) => {
+        const opt = document.createElement('option');
+        opt.value = f.filename;
+        const snippet = f.text ? ` (${f.text.substring(0, 30)}...)` : '';
+        opt.textContent = `${f.filename} [${f.duration}s]${snippet}`;
+        if (f.filename === 'voice_0004.wav' || (idx === 0 && !sortedByDuration.some(x => x.filename === 'voice_0004.wav'))) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function setCloneSamplePrompt(text) {
+      document.getElementById('cloneTextInput').value = text;
+    }
+
+    function previewCurrentRefAudio() {
+      const ref = document.getElementById('cloneRefAudio').value;
+      if (!ref) {
+        showToast("กรุณาเลือกไฟล์เสียงต้นฉบับก่อน", "error");
+        return;
+      }
+      const audio = new Audio(`/api/stt/audio/${ref}`);
+      audio.play();
+      showToast(`กำลังเล่นเสียงอ้างอิง: ${ref}`, "info");
+    }
+
+    async function synthesizeClonedVoice() {
+      const text = document.getElementById('cloneTextInput').value.trim();
+      if (!text) {
+        showToast("กรุณาพิมพ์ข้อความภาษาไทยที่ต้องการให้สังเคราะห์เสียง", "error");
+        document.getElementById('cloneTextInput').focus();
+        return;
+      }
+
+      const refAudio = document.getElementById('cloneRefAudio').value;
+      const speed = parseFloat(document.getElementById('cloneSpeed').value) || 1.0;
+      const step = parseInt(document.getElementById('cloneStep').value) || 32;
+      const cfg = parseFloat(document.getElementById('cloneCfg').value) || 2.0;
+
+      const btn = document.getElementById('btnSynthesize');
+      const btnText = document.getElementById('btnSynthesizeText');
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+      btnText.textContent = "⏳ กำลังสังเคราะห์เสียงบน RTX 5060 Ti (ประมาณ 2-3 วินาที)...";
+
+      const startTime = Date.now();
+      showToast("เริ่มการสังเคราะห์เสียงด้วย F5-TTS Thai...", "info");
+
+      try {
+        const res = await fetch('/api/stt/synthesize-clone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            ref_audio: refAudio,
+            speed: speed,
+            step: step,
+            cfg: cfg,
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "สังเคราะห์เสียงไม่สำเร็จ");
+
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+        currentClonedFilename = data.filename;
+
+        // Update Player
+        const player = document.getElementById('cloneAudioResult');
+        player.src = data.audio_url + `?t=${Date.now()}`;
+        player.play();
+
+        // Update Badges & Download
+        const badge = document.getElementById('cloneDurationBadge');
+        badge.textContent = `ความยาว ${data.duration}s (ประมวลผลเสร็จใน ${elapsed}s)`;
+        badge.classList.remove('hidden');
+
+        const actions = document.getElementById('cloneResultActions');
+        actions.classList.remove('hidden');
+
+        const dlBtn = document.getElementById('btnDownloadClone');
+        dlBtn.href = data.audio_url;
+        dlBtn.download = data.filename;
+
+        showToast(`🎉 สังเคราะห์เสียงสำเร็จใน ${elapsed} วินาที!`, "success");
+        await loadClonedVoicesHistory();
+      } catch (err) {
+        showToast("เกิดข้อผิดพลาดในการสังเคราะห์: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+        btnText.textContent = "🚀 สังเคราะห์เสียงพูดทันที (Synthesize Speech)";
+      }
+    }
+
+    async function loadClonedVoicesHistory() {
+      try {
+        const res = await fetch('/api/stt/cloned-voices');
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = document.getElementById('clonedHistoryList');
+        const countBadge = document.getElementById('clonedHistoryCount');
+        const items = data.cloned_voices || [];
+
+        countBadge.textContent = `${items.length} ไฟล์`;
+        if (items.length === 0) {
+          list.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-4">ยังไม่มีไฟล์เสียงที่สังเคราะห์</div>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        items.forEach(item => {
+          const el = document.createElement('div');
+          el.className = "flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs hover:border-indigo-800/80 transition";
+          const isSec = item.is_main_secretary;
+          el.innerHTML = `
+            <div class="flex items-center space-x-2 overflow-hidden">
+              <button onclick="playClonedAudio('${item.audio_url}')" class="p-1.5 rounded-lg bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600 hover:text-white transition">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.5 3.5v13l11-6.5-11-6.5z"/></svg>
+              </button>
+              <div class="overflow-hidden">
+                <div class="font-mono text-[11px] text-slate-200 truncate ${isSec ? 'text-emerald-300 font-bold' : ''}">
+                  ${isSec ? '⭐ ' : ''}${item.filename}
+                </div>
+                <div class="text-[9px] text-slate-500">${item.duration}s · ${item.size_kb} KB</div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-1">
+              ${!isSec ? `
+                <button onclick="setAsSecretaryVoice('${item.filename}')" title="ตั้งเป็นเสียงหลักของเลขา AI" class="p-1 text-slate-400 hover:text-emerald-300 rounded transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                </button>
+                <button onclick="deleteClonedAudio('${item.filename}')" title="ลบไฟล์" class="p-1 text-slate-400 hover:text-rose-400 rounded transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              ` : `
+                <span class="text-[9px] text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-800">เสียงหลัก</span>
+              `}
+            </div>
+          `;
+          list.appendChild(el);
+        });
+      } catch (e) {
+        console.error("loadClonedVoicesHistory error", e);
+      }
+    }
+
+    function playClonedAudio(url) {
+      const audio = new Audio(url);
+      audio.play();
+    }
+
+    async function setAsSecretaryVoice(filename) {
+      if (!filename) return;
+      try {
+        const res = await fetch(`/api/stt/set-secretary-voice/${filename}`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "ไม่สามารถตั้งค่าได้");
+        showToast(`⭐ ตั้ง ${filename} เป็นเสียงหลักของเลขา AI เรียบร้อย!`, "success");
+        await loadClonedVoicesHistory();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteClonedAudio(filename) {
+      if (!confirm(`ต้องการลบไฟล์เสียง "${filename}" ใช่หรือไม่?`)) return;
+      try {
+        const res = await fetch(`/api/stt/cloned-voice/${filename}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error("ลบไฟล์ไม่สำเร็จ");
+        showToast(`ลบไฟล์ ${filename} เรียบร้อย`, "info");
+        await loadClonedVoicesHistory();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Toast Helper
+    // -------------------------------------------------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const bg = type === 'success' ? 'bg-emerald-950 border-emerald-800 text-emerald-200'
+               : type === 'error' ? 'bg-rose-950 border-rose-800 text-rose-200'
+               : 'bg-indigo-950 border-indigo-800 text-indigo-200';
+
+      toast.className = `${bg} border pointer-events-auto px-4 py-3 rounded-xl shadow-2xl text-xs flex items-center space-x-2 transition-all transform duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+        <span class="font-medium">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  </script>
+</body>
+</html>

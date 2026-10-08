@@ -1,9 +1,9 @@
 # Gate report: P07 / G07
 
 - Source blueprint hash: `9A0C33B34C0FA56D3FB6A9FFD72EF831FFAFD211404B4CCBDEE4205CE88ECD43`
-- Plan revision / accepted ADRs: `AI_Secretary_Execution_Plan_TH.md`, [ADR-0005](../../adr/0005-home-ai-gateway.md)
+- Plan revision / accepted ADRs: `AI_Secretary_Execution_Plan_TH.md`, [ADR-0005](../../adr/0005-home-ai-gateway.md), [ADR-0006](../../adr/0006-home-ai-queue-worker.md)
 - Date: 2026-10-08 (Asia/Bangkok)
-- Status: **PASSED (Local Gateway & Inference Implementation)** / **G07 Cloud Route Pending User Tunnel Choice**
+- Status: **PASSED (Local Gateway & Inference Implementation)** / **G07 CLOSED BY USER — NOT PASSED**
 - Working directory: `D:\GF_web_APP`
 
 ## Scope completed
@@ -34,7 +34,7 @@
    - Thai Persona Engine (`POST /v1/persona/speak`): Grounded synthesis over verified tool execution results, tagging outputs with `emotion`, `intent`, `intensity`, and `conversation_state`.
    - Memory Embeddings (`POST /v1/embeddings/embed`): Generates 768-dimensional vectors using `nomic-embed-text` for pgvector retrieval.
    - Unified Assistant Chat Pipeline (`POST /v1/assistant/chat`): Seamless end-to-end orchestration endpoint.
-   - Full API Contract documented for n8n orchestrator in `docs/contracts/home-ai-gateway-api.md`.
+   - Gateway API contract documented for the local queue worker and future cloud API in `docs/contracts/home-ai-gateway-api.md`.
 
 ## Automated test results
 
@@ -79,8 +79,43 @@
 - `REQUEST_TIMEOUT_MS`
 - `MAX_BODY_BYTES`
 - `MAX_CONCURRENT_REQUESTS`
+- `OLLAMA_NUM_CTX` / `CONTEXT_LIMIT` (added for context budgeting: default 8192)
+- `OLLAMA_NUM_PREDICT` / `MAX_TOKENS` (added for output token bounding: default 1024)
 
-## Remaining boundary for full G07 closure
+## Architecture decision and G07 evidence boundary
 
-- The gateway implementation, security guards, tool calling, structured output, and local loopback integration are completely passed and verified.
-- For the full cloud gate of G07 ("เรียก model จาก cloud runtime ได้จริงผ่าน gateway"), an outbound secure tunnel (such as Cloudflare Tunnel or Tailscale) must be provisioned with user-approved cloud credentials to route cloud n8n traffic securely to port 3002.
+- On 2026-10-08 the user accepted ADR-0006: replace the cloud-initiated tunnel with a host-pull Supabase Queue worker. The gateway implementation, security guards, tool calling, structured output, and local loopback integration remain passed.
+- This route removes the need for a public home endpoint: the host polls Supabase over outbound HTTPS and invokes the loopback gateway.
+- At the time of the original gate review, G07 was blocked pending a hosted Supabase project/queue and a live enqueue → host poll → gateway inference → result/status round trip. The configured local Supabase stack is not cloud-route evidence.
+- The worker identity must have queue-only permissions; a Supabase service-role/secret key must remain on the trusted cloud API side and must not be installed on the home host.
+- P08 remains on hold. This ADR does not start conversation/message schema, the Chat UI, or application chat integration.
+
+## Host-pull worker implementation (2026-10-08)
+
+- Implemented a zero-dependency Node worker in `infra/home-ai-worker`. It authenticates with a dedicated Auth identity carrying the protected `app_metadata.ai_queue_worker` claim, calls only `127.0.0.1:3002`, publishes a bounded result before acknowledging the request, and does not store a service-role key.
+- Added migration `20261008063938_p07_home_ai_queue_worker.sql`; it is applied to the local Supabase stack. Queue access is exposed through fixed RPCs with explicit role/claim checks and bounded payloads.
+- `npm test --prefix infra/home-ai-worker`: **6/6 passed**. `supabase db advisors --local --type all --fail-on error`: no issues found.
+- A live worker → local gateway round trip was not run. These checks cover worker unit behavior and local schema/security advice only; they do **not** prove the deployed worker can authenticate, consume a queue message, or return model output.
+- Finite expiry/retention behavior and duplicate-result protection across redelivery are not implemented or verified yet. Those guarantees must be specified and tested before G07 can pass; P08 remains on hold and no chat/run schema was started here.
+- Queue expiry/retention and redelivery behavior remain unverified. The user later directed that G07 be closed; its current status is **CLOSED BY USER — NOT PASSED**, not a technical pass.
+- n8n remains installed as an optional local workflow tool; no n8n workflow is required for this architecture. Do not remove its local state without a separate request.
+
+## Verification recheck (2026-10-08)
+
+- Inspected G7 & G8 model layer implementation per user request:
+  - Context budgeting: added bounded `num_ctx` (default 8192; 16384 for persona) and `num_predict` (512 for fast planner, 1024 for persona) to prevent RAM/VRAM exhaustion and excessive latency.
+  - Aligned tool definitions with Blueprint (`get_tasks`, `update_task`, `get_events` with backward compatibility aliases).
+  - Aligned persona emotion enums with canonical `@secretary/behavior-planner` (`EMOTION_NAMES`).
+  - Added bounded Schema Repair Layer (`parseAndRepairPersonaResponse`) to strip markdown fences, repair JSON, clamp intensity (0.0-1.0), and map emotion synonyms (fulfilling test case AI04).
+  - Added sanitized tool results filtering and multi-turn conversation turn bounding (fulfilling test case AI02).
+- Ran `npm test` from `infra/home-ai-gateway`: **14/14 passed (100%)** across 4 test suites, including live Ollama chat, tool calling, structured JSON, 768-dim embeddings, planner endpoint, live Persona synthesis over verified tool results (G08), and live multi-turn assistant chat (G08).
+- Listener inspection confirmed Ollama bound to `127.0.0.1:11434`; no unauthenticated public exposure.
+- The hosted Supabase Queue and a live enqueue → host poll → gateway inference → result/status round trip were not verified. Local tests do not prove the cloud route.
+
+## Selected local workflow runtime (2026-10-08)
+
+- The user selected Node-RED instead of n8n for the local queue flow. Node-RED `5.0.7` is installed project-locally under `infra/node-red` on D:; the flow is `infra/node-red/flows/p07-supabase-queue-worker.json`.
+- Runtime booted on `127.0.0.1:1880`. An unauthenticated Admin API request returned HTTP `401`; a local admin token request and authenticated flow inventory returned HTTP `200`. The flow was loaded by the runtime.
+- The flow environment still has placeholder values. It reports that it is waiting for worker credentials; no hosted Supabase queue was polled and no worker → Gateway → result roundtrip was run.
+- Node-RED local boot/auth evidence does not close any G07 acceptance criteria. G07 is **CLOSED BY USER — NOT PASSED**. Expiry/retention and duplicate-result protection are absent/unverified.
+- P08 remains on hold; G08 remains not passed. No chat schema, API, or UI work is authorized by this runtime change.

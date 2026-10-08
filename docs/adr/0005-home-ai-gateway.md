@@ -1,6 +1,6 @@
 # ADR-0005: Home AI Gateway architecture and security boundary
 
-- Status: Accepted for P07
+- Status: Accepted for local gateway security; cloud-to-home tunnel superseded by ADR-0006
 - Date: 2026-10-08
 - Source: `AI_Personal_Secretary_Complete_Blueprint.md`, `AI_Secretary_Execution_Plan_TH.md`
 

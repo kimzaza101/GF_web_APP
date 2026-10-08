@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { routeIntent } from "../src/router.mjs";
 import { getDynamicToolSchemas, ALL_TOOLS } from "../src/tools-registry.mjs";
-import { buildPersonaPayload, PERSONA_RESPONSE_SCHEMA } from "../src/persona-engine.mjs";
+import {
+  buildPersonaPayload,
+  PERSONA_RESPONSE_SCHEMA,
+  parseAndRepairPersonaResponse,
+  normalizeEmotion,
+  sanitizeIntensity,
+  sanitizeToolResults,
+  sanitizeConversationHistory,
+} from "../src/persona-engine.mjs";
 import { createGatewayApp } from "../src/app.mjs";
 
 test("Intent Router: correctly classifies conversational, simple tool, and complex tool intents", () => {
@@ -45,7 +53,7 @@ test("Dynamic Tool Schemas: loads domain-specific schemas to minimize context", 
   const all = getDynamicToolSchemas([]);
   assert.equal(
     all.length,
-    ALL_TOOLS.tasks.length + ALL_TOOLS.calendar.length + ALL_TOOLS.notes.length,
+    ALL_TOOLS.tasks.length + ALL_TOOLS.calendar.length + ALL_TOOLS.notes.length + (ALL_TOOLS.reminders?.length || 0),
   );
 });
 
@@ -98,4 +106,76 @@ test("Pipeline HTTP Endpoints: /v1/router/intent responds with classification", 
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("Persona Engine: schema repair strips markdown fences and repairs malformed JSON (AI04)", () => {
+  // 1. JSON wrapped in markdown code fence with unknown emotion
+  const rawMarkdown = "```json\n{\n  \"text\": \"สร้างงานเสร็จแล้วค่ะ!\",\n  \"emotion\": \"cheerful\",\n  \"intent\": \"confirm\",\n  \"intensity\": 1.4,\n  \"conversation_state\": \"normal\"\n}\n```";
+  const repaired1 = parseAndRepairPersonaResponse(rawMarkdown);
+  assert.equal(repaired1.text, "สร้างงานเสร็จแล้วค่ะ!");
+  assert.equal(repaired1.emotion, "happy"); // cheerful mapped to happy
+  assert.equal(repaired1.intent, "confirm");
+  assert.equal(repaired1.intensity, 1.0); // clamped to 1.0
+  assert.equal(repaired1.conversation_state, "normal");
+
+  // 2. Extraneous text before and after JSON
+  const withPreamble = "นี่คือผลลัพธ์: {\"text\": \"เข้าใจแล้วค่ะ\", \"emotion\": \"focused\", \"intent\": \"inform\", \"intensity\": 0.6, \"conversation_state\": \"focused\"} ขอบคุณค่ะ";
+  const repaired2 = parseAndRepairPersonaResponse(withPreamble);
+  assert.equal(repaired2.text, "เข้าใจแล้วค่ะ");
+  assert.equal(repaired2.emotion, "thinking"); // focused mapped to thinking
+  assert.equal(repaired2.intensity, 0.6);
+
+  // 3. Complete non-JSON garbage fallback
+  const nonJson = "สวัสดี ขอโทษด้วยนะระบบมีปัญหา";
+  const repaired3 = parseAndRepairPersonaResponse(nonJson);
+  assert.equal(repaired3.text, "สวัสดี ขอโทษด้วยนะระบบมีปัญหา");
+  assert.equal(repaired3.emotion, "neutral");
+  assert.equal(repaired3.intensity, 0.5);
+});
+
+test("Persona Engine: normalizes emotions to canonical list matching Behavior Planner", () => {
+  assert.equal(normalizeEmotion("happy"), "happy");
+  assert.equal(normalizeEmotion("thinking"), "thinking");
+  assert.equal(normalizeEmotion("annoyed"), "annoyed");
+  assert.equal(normalizeEmotion("cheerful"), "happy");
+  assert.equal(normalizeEmotion("angry"), "annoyed");
+  assert.equal(normalizeEmotion("relaxed"), "neutral");
+  assert.equal(normalizeEmotion("apologetic"), "worried");
+  assert.equal(normalizeEmotion("unknown_emotion_xyz"), "neutral");
+  assert.equal(normalizeEmotion(null), "neutral");
+});
+
+test("Persona Engine: sanitizes intensity and clamps between 0.0 and 1.0", () => {
+  assert.equal(sanitizeIntensity(0.75), 0.75);
+  assert.equal(sanitizeIntensity("0.8"), 0.8);
+  assert.equal(sanitizeIntensity(2.5), 1.0);
+  assert.equal(sanitizeIntensity(-0.3), 0.0);
+  assert.equal(sanitizeIntensity("invalid"), 0.5);
+});
+
+test("Persona Engine: sanitizes tool results and drops fabricated items (AI02)", () => {
+  const mixedResults = [
+    { tool: "create_task", success: true, data: { id: "1" } },
+    "fabricated_string_not_an_object",
+    null,
+    {},
+    { name: "get_events", data: [] },
+  ];
+  const sanitized = sanitizeToolResults(mixedResults);
+  assert.equal(sanitized.length, 2);
+  assert.equal(sanitized[0].tool, "create_task");
+  assert.equal(sanitized[1].name, "get_events");
+});
+
+test("Persona Engine: sanitizes conversation history turns and limits lengths", () => {
+  const history = [
+    { role: "user", content: "สวัสดี" },
+    { role: "assistant", content: "สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ" },
+    { role: "system", content: "ignored role" }, // normalized to user or handled
+    { role: "user", content: "x".repeat(2000) }, // truncated to 1000
+    null,
+  ];
+  const sanitized = sanitizeConversationHistory(history, 6, 1000);
+  assert.equal(sanitized.length, 4);
+  assert.ok(sanitized[3].content.length <= 1000);
 });

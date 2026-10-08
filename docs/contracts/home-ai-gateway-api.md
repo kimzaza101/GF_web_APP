@@ -2,8 +2,8 @@
 
 **Version:** 1.0.0  
 **Phase:** P07 (Home AI Gateway) & Architecture v1  
-**Target Consumers:** n8n Workflow Orchestrator, NestJS API Gateway, Local Edge Clients  
-**Default Base URL:** `http://127.0.0.1:3002` (or via secure local tunnel)  
+**Target Consumers:** Home AI Queue Worker, NestJS API, Local Development Clients  
+**Default Base URL:** `http://127.0.0.1:3002` (loopback only; no tunnel required)  
 **Authentication:** HTTP Authorization header: `Bearer <GATEWAY_TOKEN>` (timing-safe verification)
 
 ---
@@ -225,7 +225,7 @@ Generates Thai natural language replies conditioned on **verified tool execution
 {
   "assistant": {
     "text": "สร้างงาน 'ส่งรายงานยอดขาย' เรียบร้อยแล้วค่ะ ตั้งความสำคัญไว้ระดับ high ให้เรียบร้อยแล้วนะคะ",
-    "emotion": "cheerful",
+    "emotion": "happy",
     "intent": "confirm",
     "intensity": 0.8,
     "conversation_state": "normal"
@@ -233,9 +233,12 @@ Generates Thai natural language replies conditioned on **verified tool execution
 }
 ```
 
-*Valid `emotion` values:* `"neutral"`, `"cheerful"`, `"focused"`, `"caring"`, `"thinking"`, `"apologetic"`  
-*Valid `intent` values:* `"greet"`, `"inform"`, `"confirm"`, `"clarify"`, `"action"`  
-*Intensity range:* `0.0` to `1.0`
+*Canonical `emotion` values (aligned with `@secretary/behavior-planner` and CharacterController):*  
+`"neutral"`, `"happy"`, `"excited"`, `"thinking"`, `"worried"`, `"annoyed"`, `"shy"`, `"sad"`, `"sleepy"`, `"surprised"`  
+*(Synonyms like `"cheerful"`, `"caring"`, `"angry"`, `"relaxed"` are automatically normalized by the Schema Repair Layer AI04)*  
+*Valid `intent` values:* `"greet"`, `"inform"`, `"confirm"`, `"question"`, `"encourage"`, `"tease"`, `"comfort"`, `"clarify"`, `"action"`  
+*Intensity range:* `0.0` to `1.0` (strictly clamped)  
+*Conversation states:* `"normal"`, `"casual"`, `"focused"`, `"playful"`
 
 ---
 
@@ -330,7 +333,7 @@ Single endpoint coordinating Intent Routing, Tool Planning, or Persona Synthesis
 }
 ```
 
-**Scenario C: Client/n8n feeds executed tool results back for synthesis**
+**Scenario C: Queue worker or API feeds verified tool results back for synthesis**
 **Request:**
 ```json
 {

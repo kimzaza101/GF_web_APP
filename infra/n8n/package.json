@@ -1,0 +1,13 @@
+{
+  "name": "@secretary/local-n8n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local n8n runtime for AI Secretary workflow development and verification",
+  "scripts": {
+    "start": "n8n start",
+    "audit": "n8n audit"
+  },
+  "dependencies": {
+    "n8n": "2.42.4"
+  }
+}

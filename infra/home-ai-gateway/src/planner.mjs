@@ -49,6 +49,8 @@ export class PlannerEngine {
       messages,
       tools,
       temperature: 0.1,
+      numCtx: 8192,
+      numPredict: 512,
       signal,
     });
 
@@ -91,6 +93,8 @@ export class PlannerEngine {
       messages,
       tools,
       temperature: 0.2,
+      numCtx: 16384,
+      numPredict: 1024,
       signal,
     });
 

@@ -6,7 +6,11 @@ import { EmbeddingClient } from "./embedding-client.mjs";
 import { PlannerEngine } from "./planner.mjs";
 import { routeIntent } from "./router.mjs";
 import { getDynamicToolSchemas } from "./tools-registry.mjs";
-import { buildPersonaPayload } from "./persona-engine.mjs";
+import {
+  buildPersonaPayload,
+  parseAndRepairPersonaResponse,
+  sanitizeToolResults,
+} from "./persona-engine.mjs";
 
 export function createGatewayApp(config) {
   const ollama = new OllamaClient(config);
@@ -17,6 +21,7 @@ export function createGatewayApp(config) {
   const startedAt = Date.now();
 
   function sendJson(res, statusCode, body, extraHeaders = {}) {
+    if (res.writableEnded || res.headersSent || res.destroyed) return;
     const data = JSON.stringify(body);
     res.writeHead(statusCode, {
       "Content-Type": "application/json; charset=utf-8",
@@ -145,25 +150,44 @@ export function createGatewayApp(config) {
           return;
         }
 
-        const body = await readBody(req, config.maxBodyBytes);
-        const input = body.input ?? body.text ?? body.prompt;
-        if (!input) {
-          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'input' (string or array of strings) is required." } });
+        if (activeInferences >= config.maxConcurrentRequests) {
+          sendJson(
+            res,
+            429,
+            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            { "Retry-After": "3" },
+          );
           return;
         }
 
+        activeInferences += 1;
         try {
+          const abortController = new AbortController();
+          res.on("close", () => {
+            if (!res.writableEnded) abortController.abort();
+          });
+          req.on("aborted", () => abortController.abort());
+
+          const body = await readBody(req, config.maxBodyBytes);
+          const input = body.input ?? body.text ?? body.prompt;
+          if (!input) {
+            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'input' (string or array of strings) is required." } });
+            return;
+          }
+
           if (Array.isArray(input)) {
-            const batchResult = await embeddingClient.embedBatch(input, body.model);
+            const batchResult = await embeddingClient.embedBatch(input, body.model, abortController.signal);
             sendJson(res, 200, batchResult);
           } else {
-            const singleResult = await embeddingClient.embed(String(input), body.model);
+            const singleResult = await embeddingClient.embed(String(input), body.model, abortController.signal);
             sendJson(res, 200, singleResult);
           }
         } catch (err) {
           sendJson(res, err.status || 500, {
             error: { code: err.code || "EMBEDDING_ERROR", message: err.message },
           });
+        } finally {
+          activeInferences = Math.max(0, activeInferences - 1);
         }
         return;
       }
@@ -186,18 +210,19 @@ export function createGatewayApp(config) {
           return;
         }
 
-        const body = await readBody(req, config.maxBodyBytes);
-        if (!body.message || typeof body.message !== "string") {
-          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
-          return;
-        }
-
         activeInferences += 1;
         try {
           const abortController = new AbortController();
-          req.on("close", () => {
+          res.on("close", () => {
             if (!res.writableEnded) abortController.abort();
           });
+          req.on("aborted", () => abortController.abort());
+
+          const body = await readBody(req, config.maxBodyBytes);
+          if (!body.message || typeof body.message !== "string") {
+            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
+            return;
+          }
 
           const planResult = await plannerEngine.planFast({
             message: body.message,
@@ -236,18 +261,19 @@ export function createGatewayApp(config) {
           return;
         }
 
-        const body = await readBody(req, config.maxBodyBytes);
-        if (!body.message || typeof body.message !== "string") {
-          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
-          return;
-        }
-
         activeInferences += 1;
         try {
           const abortController = new AbortController();
-          req.on("close", () => {
+          res.on("close", () => {
             if (!res.writableEnded) abortController.abort();
           });
+          req.on("aborted", () => abortController.abort());
+
+          const body = await readBody(req, config.maxBodyBytes);
+          if (!body.message || typeof body.message !== "string") {
+            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
+            return;
+          }
 
           const deepResult = await plannerEngine.planDeep({
             message: body.message,
@@ -286,15 +312,16 @@ export function createGatewayApp(config) {
           return;
         }
 
-        const body = await readBody(req, config.maxBodyBytes);
-        const userMsg = body.user_message || body.message || "";
         activeInferences += 1;
-
         try {
           const abortController = new AbortController();
-          req.on("close", () => {
+          res.on("close", () => {
             if (!res.writableEnded) abortController.abort();
           });
+          req.on("aborted", () => abortController.abort());
+
+          const body = await readBody(req, config.maxBodyBytes);
+          const userMsg = body.user_message || body.message || "";
 
           const personaPayload = buildPersonaPayload({
             userMessage: userMsg,
@@ -309,25 +336,12 @@ export function createGatewayApp(config) {
             messages: personaPayload.messages,
             responseSchema: personaPayload.response_schema,
             temperature: body.temperature ?? 0.5,
+            numCtx: 16384,
+            numPredict: 1024,
             signal: abortController.signal,
           });
 
-          let assistantOutput = {
-            text: result.message?.content || "",
-            emotion: "neutral",
-            intent: "inform",
-            intensity: 0.5,
-            conversation_state: "normal",
-          };
-
-          try {
-            if (result.message?.content) {
-              const parsed = JSON.parse(result.message.content);
-              assistantOutput = { ...assistantOutput, ...parsed };
-            }
-          } catch {
-            // fallback
-          }
+          const assistantOutput = parseAndRepairPersonaResponse(result.message?.content, userMsg);
 
           sendJson(res, 200, {
             user_message: userMsg,
@@ -363,28 +377,31 @@ export function createGatewayApp(config) {
           return;
         }
 
-        const body = await readBody(req, config.maxBodyBytes);
-        const userText = (body.message || "").trim();
-        if (!userText && (!body.tool_results || body.tool_results.length === 0)) {
-          sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' or 'tool_results' is required." } });
-          return;
-        }
-
         activeInferences += 1;
-        const requestId = body.request_id || crypto.randomUUID();
-
         try {
           const abortController = new AbortController();
-          req.on("close", () => {
+          res.on("close", () => {
             if (!res.writableEnded) abortController.abort();
           });
+          req.on("aborted", () => abortController.abort());
 
-          const hasToolResults = Array.isArray(body.tool_results) && body.tool_results.length > 0;
+          const body = await readBody(req, config.maxBodyBytes);
+          const userText = (body.message || "").trim();
+          if (!userText && (!body.tool_results || body.tool_results.length === 0)) {
+            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' or 'tool_results' is required." } });
+            return;
+          }
+
+          const requestId = body.request_id || crypto.randomUUID();
+
+          const rawToolResults = body.tool_results || [];
+          const sanitizedTools = sanitizeToolResults(rawToolResults);
+          const hasToolResults = sanitizedTools.length > 0;
 
           if (hasToolResults) {
             const personaPayload = buildPersonaPayload({
               userMessage: userText,
-              toolResults: body.tool_results,
+              toolResults: sanitizedTools,
               memories: body.memories || [],
               conversationHistory: body.conversation_history || [],
             });
@@ -394,32 +411,19 @@ export function createGatewayApp(config) {
               messages: personaPayload.messages,
               responseSchema: personaPayload.response_schema,
               temperature: personaPayload.temperature,
+              numCtx: 16384,
+              numPredict: 1024,
               signal: abortController.signal,
             });
 
-            let assistantData = {
-              text: personaRes.message?.content || "",
-              emotion: "neutral",
-              intent: "inform",
-              intensity: 0.5,
-              conversation_state: "normal",
-            };
-
-            try {
-              if (personaRes.message?.content) {
-                const parsed = JSON.parse(personaRes.message.content);
-                assistantData = { ...assistantData, ...parsed };
-              }
-            } catch {
-              // Plain text fallback
-            }
+            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content, userText);
 
             sendJson(res, 200, {
               request_id: requestId,
               user_text: userText,
               intent: "tool_resolved",
               tool_calls: [],
-              tool_results: body.tool_results,
+              tool_results: sanitizedTools,
               memories: body.memories || [],
               assistant: assistantData,
             });
@@ -441,25 +445,12 @@ export function createGatewayApp(config) {
               messages: personaPayload.messages,
               responseSchema: personaPayload.response_schema,
               temperature: 0.6,
+              numCtx: 16384,
+              numPredict: 1024,
               signal: abortController.signal,
             });
 
-            let assistantData = {
-              text: personaRes.message?.content || "",
-              emotion: "cheerful",
-              intent: "greet",
-              intensity: 0.6,
-              conversation_state: "casual",
-            };
-
-            try {
-              if (personaRes.message?.content) {
-                const parsed = JSON.parse(personaRes.message.content);
-                assistantData = { ...assistantData, ...parsed };
-              }
-            } catch {
-              // Plain text fallback
-            }
+            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content, userText);
 
             sendJson(res, 200, {
               request_id: requestId,
@@ -494,7 +485,7 @@ export function createGatewayApp(config) {
               text: planResult.requires_tool_execution
                 ? "กำลังดำเนินการตามคำขอของคุณ..."
                 : planResult.raw_content || "",
-              emotion: "focused",
+              emotion: "thinking",
               intent: "action",
               intensity: 0.5,
               conversation_state: "focused",
@@ -528,55 +519,49 @@ export function createGatewayApp(config) {
           return;
         }
 
-        let body;
-        try {
-          body = await readBody(req, config.maxBodyBytes);
-        } catch (err) {
-          sendJson(res, err.status || 400, { error: { code: err.code || "BAD_REQUEST", message: err.message } });
-          return;
-        }
-
-        if (!body || typeof body !== "object") {
-          sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
-          return;
-        }
-
-        if (!Array.isArray(body.messages) || body.messages.length === 0) {
-          sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
-          return;
-        }
-
-        for (const msg of body.messages) {
-          if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
-            sendJson(res, 400, {
-              error: {
-                code: "INVALID_MESSAGE_SHAPE",
-                message: "Each message must have 'role' and 'content'.",
-              },
-            });
-            return;
-          }
-        }
-
-        if (body.temperature !== undefined) {
-          const temp = Number(body.temperature);
-          if (Number.isNaN(temp) || temp < 0 || temp > 2) {
-            sendJson(res, 400, {
-              error: {
-                code: "INVALID_TEMPERATURE",
-                message: "Temperature must be a number between 0.0 and 2.0.",
-              },
-            });
-            return;
-          }
-        }
-
         activeInferences += 1;
         try {
           const abortController = new AbortController();
-          req.on("close", () => {
+          res.on("close", () => {
             if (!res.writableEnded) abortController.abort();
           });
+          req.on("aborted", () => abortController.abort());
+
+          const body = await readBody(req, config.maxBodyBytes);
+          if (!body || typeof body !== "object") {
+            sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
+            return;
+          }
+
+          if (!Array.isArray(body.messages) || body.messages.length === 0) {
+            sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
+            return;
+          }
+
+          for (const msg of body.messages) {
+            if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
+              sendJson(res, 400, {
+                error: {
+                  code: "INVALID_MESSAGE_SHAPE",
+                  message: "Each message must have 'role' and 'content'.",
+                },
+              });
+              return;
+            }
+          }
+
+          if (body.temperature !== undefined) {
+            const temp = Number(body.temperature);
+            if (Number.isNaN(temp) || temp < 0 || temp > 2) {
+              sendJson(res, 400, {
+                error: {
+                  code: "INVALID_TEMPERATURE",
+                  message: "Temperature must be a number between 0.0 and 2.0.",
+                },
+              });
+              return;
+            }
+          }
 
           const result = await ollama.chat({
             model: body.model,
@@ -584,6 +569,8 @@ export function createGatewayApp(config) {
             tools: body.tools,
             responseSchema: body.response_schema || body.format,
             temperature: body.temperature,
+            numCtx: body.num_ctx ?? body.options?.num_ctx ?? config.numCtx,
+            numPredict: body.num_predict ?? body.options?.num_predict ?? config.numPredict,
             signal: abortController.signal,
           });
 

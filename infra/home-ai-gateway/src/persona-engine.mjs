@@ -1,7 +1,149 @@
 /**
  * Companion Persona Engine (Section 2.3 & 18 of ai_assistant_architecture_v1.md)
  * Synthesizes natural Thai conversation and structured emotion/intent for Live2D & TTS
+ * Aligned with @secretary/behavior-planner EMOTION_NAMES and G08 schema validation
  */
+
+export const CANONICAL_EMOTIONS = Object.freeze([
+  "neutral",
+  "happy",
+  "excited",
+  "thinking",
+  "worried",
+  "annoyed",
+  "shy",
+  "sad",
+  "sleepy",
+  "surprised",
+]);
+
+export const EMOTION_SYNONYMS = Object.freeze({
+  cheerful: "happy",
+  caring: "happy",
+  playful: "happy",
+  angry: "annoyed",
+  frustrated: "annoyed",
+  relaxed: "neutral",
+  calm: "neutral",
+  focused: "thinking",
+  curious: "thinking",
+  apologetic: "worried",
+  concerned: "worried",
+  nervous: "shy",
+  tired: "sleepy",
+  shocked: "surprised",
+});
+
+export const CANONICAL_INTENTS = Object.freeze([
+  "greet",
+  "inform",
+  "confirm",
+  "question",
+  "encourage",
+  "tease",
+  "comfort",
+  "clarify",
+  "action",
+]);
+
+export const CANONICAL_STATES = Object.freeze(["normal", "casual", "focused", "playful"]);
+
+export function normalizeEmotion(rawEmotion) {
+  if (typeof rawEmotion !== "string") return "neutral";
+  const lower = rawEmotion.trim().toLowerCase();
+  if (CANONICAL_EMOTIONS.includes(lower)) return lower;
+  if (EMOTION_SYNONYMS[lower]) return EMOTION_SYNONYMS[lower];
+  return "neutral";
+}
+
+export function normalizeIntent(rawIntent) {
+  if (typeof rawIntent !== "string") return "inform";
+  const lower = rawIntent.trim().toLowerCase();
+  if (CANONICAL_INTENTS.includes(lower)) return lower;
+  return "inform";
+}
+
+export function sanitizeIntensity(rawIntensity) {
+  const num = typeof rawIntensity === "number" ? rawIntensity : parseFloat(String(rawIntensity));
+  if (Number.isNaN(num) || !Number.isFinite(num)) return 0.5;
+  return Math.max(0.0, Math.min(1.0, Math.round(num * 100) / 100));
+}
+
+export function normalizeConversationState(rawState) {
+  if (typeof rawState !== "string") return "normal";
+  const lower = rawState.trim().toLowerCase();
+  if (CANONICAL_STATES.includes(lower)) return lower;
+  return "normal";
+}
+
+export function sanitizeToolResults(rawToolResults) {
+  if (!Array.isArray(rawToolResults)) return [];
+  return rawToolResults.filter((tr) => {
+    if (!tr || typeof tr !== "object") return false;
+    const identifier = tr.tool || tr.name || tr.title || tr.action;
+    return typeof identifier === "string" && identifier.trim().length > 0;
+  });
+}
+
+export function sanitizeConversationHistory(history, maxTurns = 6, maxCharsPerTurn = 1000) {
+  if (!Array.isArray(history)) return [];
+  const valid = [];
+  for (const item of history.slice(-maxTurns)) {
+    if (!item || typeof item !== "object") continue;
+    const role = item.role === "assistant" ? "assistant" : "user";
+    const content = typeof item.content === "string" ? item.content.slice(0, maxCharsPerTurn).trim() : "";
+    if (content) {
+      valid.push({ role, content });
+    }
+  }
+  return valid;
+}
+
+export function parseAndRepairPersonaResponse(content, fallbackText = "") {
+  let parsed = null;
+  if (typeof content === "string" && content.trim()) {
+    const trimmed = content.trim();
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      // 1. Try markdown code block extraction
+      const codeBlockMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+      if (codeBlockMatch) {
+        try {
+          parsed = JSON.parse(codeBlockMatch[1].trim());
+        } catch {}
+      }
+      // 2. Try outermost braces
+      if (!parsed) {
+        const first = trimmed.indexOf("{");
+        const last = trimmed.lastIndexOf("}");
+        if (first !== -1 && last > first) {
+          try {
+            parsed = JSON.parse(trimmed.slice(first, last + 1));
+          } catch {}
+        }
+      }
+    }
+  }
+
+  if (parsed && typeof parsed === "object") {
+    return {
+      text: typeof parsed.text === "string" && parsed.text.trim() ? parsed.text.trim() : (fallbackText || content || ""),
+      emotion: normalizeEmotion(parsed.emotion),
+      intent: normalizeIntent(parsed.intent),
+      intensity: sanitizeIntensity(parsed.intensity),
+      conversation_state: normalizeConversationState(parsed.conversation_state),
+    };
+  }
+
+  return {
+    text: (fallbackText || content || "").replace(/```(?:json)?[\s\S]*?```/g, "").trim(),
+    emotion: "neutral",
+    intent: "inform",
+    intensity: 0.5,
+    conversation_state: "normal",
+  };
+}
 
 export const PERSONA_RESPONSE_SCHEMA = {
   type: "object",
@@ -9,12 +151,12 @@ export const PERSONA_RESPONSE_SCHEMA = {
     text: { type: "string", description: "คำตอบบทสนทนาภาษาไทยที่เป็นธรรมชาติ ไพเราะ ไม่เป็นทางการเกินไป" },
     emotion: {
       type: "string",
-      enum: ["neutral", "happy", "cheerful", "sad", "angry", "surprised", "relaxed"],
-      description: "อารมณ์ของตัวละคร",
+      enum: CANONICAL_EMOTIONS,
+      description: "อารมณ์ของตัวละครตามมาตรฐาน Behavior Planner",
     },
     intent: {
       type: "string",
-      enum: ["greet", "inform", "confirm", "question", "encourage", "tease", "comfort"],
+      enum: CANONICAL_INTENTS,
       description: "เจตนาในการสื่อสาร",
     },
     intensity: {
@@ -25,7 +167,7 @@ export const PERSONA_RESPONSE_SCHEMA = {
     },
     conversation_state: {
       type: "string",
-      enum: ["normal", "casual", "focused", "playful"],
+      enum: CANONICAL_STATES,
       description: "สถานะของบทสนทนา",
     },
   },
@@ -35,9 +177,10 @@ export const PERSONA_RESPONSE_SCHEMA = {
 export const DEFAULT_PERSONA_PROMPT = `คุณคือ "สปาร์กส์" (Sparks) เลขาส่วนตัว AI ที่มีความสดใส อ่อนโยน กระตือรือร้น และเอาใจใส่ผู้ใช้
 กฎสำคัญ:
 1. ตอบกลับเป็นภาษาไทยที่สุภาพ เป็นกันเอง และสละสลวย
-2. ห้ามมโน (Fabricate) ผลลัพธ์: ถ้ามีข้อมูลใน tool_results ให้สรุปผลตามความจริง หากไม่มี ให้ตอบตามการสนทนาปกติ
+2. ห้ามมโน (Fabricate) ผลลัพธ์: ถ้ามีข้อมูลใน tool_results ให้สรุปผลตามความจริง หากไม่มี ให้ตอบตามการสนทนาปกติ อย่าอ้างว่าทำสำเร็จถ้าไม่มีใน tool_results
 3. อย่าคืนชื่อท่าทาง Live2D หรือชื่อไฟล์โดยตรง ให้สะท้อนความรู้สึกผ่านฟิลด์ emotion, intent, intensity
-4. ตอบกลับในรูปแบบ JSON ตาม Schema ที่กำหนดเสมอ`;
+4. ฟิลด์ emotion ต้องเป็นหนึ่งใน: neutral, happy, excited, thinking, worried, annoyed, shy, sad, sleepy, surprised
+5. ตอบกลับในรูปแบบ JSON ตาม Schema ที่กำหนดเสมอ`;
 
 export function buildPersonaPayload({
   userMessage,
@@ -46,15 +189,18 @@ export function buildPersonaPayload({
   conversationHistory = [],
   personaPrompt = DEFAULT_PERSONA_PROMPT,
 }) {
+  const sanitizedTools = sanitizeToolResults(toolResults);
+  const sanitizedHistory = sanitizeConversationHistory(conversationHistory, 6);
+
   const contextData = {
     user_message: userMessage,
-    tool_results: toolResults,
+    tool_results: sanitizedTools,
     memories: memories,
   };
 
   const messages = [
     { role: "system", content: personaPrompt },
-    ...conversationHistory.slice(-6),
+    ...sanitizedHistory,
     {
       role: "user",
       content: `ข้อมูลบริบทจริง:\n${JSON.stringify(contextData, null, 2)}\n\nกรุณาตอบกลับเป็น JSON ที่มี text, emotion, intent, intensity, conversation_state`,

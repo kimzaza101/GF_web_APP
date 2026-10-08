@@ -202,9 +202,78 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     const planData = await planRes.json();
     assert.ok(planData.tool_calls.length > 0);
     assert.equal(planData.tool_calls[0].function.name, "create_task");
-    console.log("Fast Planner endpoint verified successfully:", planData.tool_calls[0].function.name);
+    // 8. Live Persona Synthesis over Verified Tool Results (G08 requirement)
+    const personaRes = await fetch(`${baseUrl}/v1/persona/speak`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        user_message: "ช่วยสร้างงาน ส่งรายงานยอดขาย ให้หน่อย",
+        tool_results: [
+          {
+            tool: "create_task",
+            success: true,
+            data: { id: "t-1", title: "ส่งรายงานยอดขาย", priority: "high" },
+          },
+        ],
+        memories: ["ผู้ใช้ชอบข้อความสั้นกระชับ"],
+      }),
+    });
+    assert.equal(personaRes.status, 200);
+    const personaData = await personaRes.json();
+    assert.ok(personaData.assistant);
+    assert.ok(personaData.assistant.text.length > 0);
+    assert.ok(
+      [
+        "neutral",
+        "happy",
+        "excited",
+        "thinking",
+        "worried",
+        "annoyed",
+        "shy",
+        "sad",
+        "sleepy",
+        "surprised",
+      ].includes(personaData.assistant.emotion),
+      `Emotion '${personaData.assistant.emotion}' must be canonical`,
+    );
+    assert.ok(typeof personaData.assistant.intensity === "number" && personaData.assistant.intensity >= 0 && personaData.assistant.intensity <= 1);
+    console.log("Live Persona output verified successfully (G08):", personaData.assistant);
 
-    console.log("All Live G07 Home AI Gateway checks PASSED successfully!");
+    // 9. Live Multi-turn Conversation & Assistant Pipeline (G08 requirement)
+    const chatPipelineRes = await fetch(`${baseUrl}/v1/assistant/chat`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        message: "วันนี้เหนื่อยจังเลย",
+        conversation_history: [
+          { role: "user", content: "สวัสดี สปาร์กส์" },
+          { role: "assistant", content: "สวัสดีค่ะ วันนี้มีอะไรให้สปาร์กส์ช่วยไหมคะ" },
+        ],
+      }),
+    });
+    assert.equal(chatPipelineRes.status, 200);
+    const chatPipelineData = await chatPipelineRes.json();
+    assert.equal(chatPipelineData.intent, "conversation");
+    assert.ok(chatPipelineData.assistant.text.length > 0);
+    assert.ok(
+      [
+        "neutral",
+        "happy",
+        "excited",
+        "thinking",
+        "worried",
+        "annoyed",
+        "shy",
+        "sad",
+        "sleepy",
+        "surprised",
+      ].includes(chatPipelineData.assistant.emotion),
+      `Emotion '${chatPipelineData.assistant.emotion}' must be canonical`,
+    );
+    console.log("Live Multi-turn Assistant Chat verified successfully (G08):", chatPipelineData.assistant.text);
+
+    console.log("All Live G07 & G08 Home AI Gateway checks PASSED successfully!");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

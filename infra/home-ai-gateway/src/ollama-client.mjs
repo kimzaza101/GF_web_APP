@@ -1,10 +1,22 @@
+import crypto from "node:crypto";
+
 export class OllamaClient {
   constructor(config) {
     this.baseUrl = config.ollamaBaseUrl.replace(/\/+$/, "");
     this.defaultModel = config.defaultModel;
     this.allowedModels = new Set(config.allowedModels);
     this.numGpu = config.numGpu;
+    this.numCtx = config.numCtx || 8192;
+    this.numPredict = config.numPredict || 1024;
     this.timeoutMs = config.timeoutMs;
+  }
+
+  isModelAllowed(modelName) {
+    if (!modelName) return false;
+    if (this.allowedModels.has(modelName)) return true;
+    if (!modelName.includes(":") && this.allowedModels.has(`${modelName}:latest`)) return true;
+    if (modelName.endsWith(":latest") && this.allowedModels.has(modelName.replace(/:latest$/, ""))) return true;
+    return false;
   }
 
   async checkHealth(timeoutMs = 4000) {
@@ -58,11 +70,13 @@ export class OllamaClient {
     tools,
     responseSchema,
     temperature,
+    numCtx,
+    numPredict,
     signal,
   }) {
     const targetModel = model || this.defaultModel;
 
-    if (!this.allowedModels.has(targetModel)) {
+    if (!this.isModelAllowed(targetModel)) {
       const error = new Error(
         `Model '${targetModel}' is not in the allowed models whitelist: [${Array.from(this.allowedModels).join(", ")}]`,
       );
@@ -77,8 +91,15 @@ export class OllamaClient {
       stream: false,
       options: {
         num_gpu: this.numGpu,
+        num_ctx: numCtx !== undefined ? Number(numCtx) : this.numCtx,
       },
     };
+
+    if (numPredict !== undefined && numPredict !== null) {
+      payload.options.num_predict = Number(numPredict);
+    } else if (this.numPredict) {
+      payload.options.num_predict = this.numPredict;
+    }
 
     if (temperature !== undefined && temperature !== null) {
       payload.options.temperature = Number(temperature);
@@ -111,6 +132,12 @@ export class OllamaClient {
         timeoutErr.code = "GATEWAY_TIMEOUT";
         throw timeoutErr;
       }
+      if (err.name === "AbortError" || signal?.aborted) {
+        const cancelErr = new Error("Inference request was aborted by client disconnect.");
+        cancelErr.status = 499;
+        cancelErr.code = "CLIENT_CLOSED_REQUEST";
+        throw cancelErr;
+      }
       const netErr = new Error(`Failed to communicate with Ollama: ${err.message}`);
       netErr.status = 503;
       netErr.code = "OLLAMA_UNAVAILABLE";
@@ -141,13 +168,18 @@ export class OllamaClient {
         if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
           const parsed = JSON.parse(trimmed);
           if (parsed.name && (parsed.arguments || parsed.parameters)) {
+            const rawArgs = parsed.arguments ?? parsed.parameters ?? {};
+            let argsObj = rawArgs;
+            if (typeof rawArgs === "string") {
+              try { argsObj = JSON.parse(rawArgs); } catch { argsObj = {}; }
+            }
             message.tool_calls = [
               {
                 id: `call_${crypto.randomUUID()}`,
                 type: "function",
                 function: {
                   name: parsed.name,
-                  arguments: typeof parsed.arguments === "object" ? JSON.stringify(parsed.arguments) : (parsed.arguments || JSON.stringify(parsed.parameters || {})),
+                  arguments: argsObj,
                 },
               },
             ];
@@ -155,6 +187,19 @@ export class OllamaClient {
         }
       } catch {
         // Not a JSON tool call string, leave as plain content
+      }
+    }
+
+    // Ensure all tool call arguments are normalized objects when valid JSON
+    if (Array.isArray(message.tool_calls)) {
+      for (const call of message.tool_calls) {
+        if (call?.function && typeof call.function.arguments === "string") {
+          try {
+            call.function.arguments = JSON.parse(call.function.arguments);
+          } catch {
+            // Keep original if not JSON
+          }
+        }
       }
     }
 

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "a2c7d96a4b9447b0",
+    "type": "tab",
+    "label": "P07 Supabase Queue Worker",
+    "disabled": false,
+    "info": "Host-pull worker. Uses queue-only Auth identity and fixed loopback Gateway."
+  },
+  {
+    "id": "f01483fb1a37ea11",
+    "type": "inject",
+    "z": "a2c7d96a4b9447b0",
+    "name": "Poll queue every 5s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 140,
+    "wires": [
+      [
+        "c0c6efc9fd6f732a"
+      ]
+    ]
+  },
+  {
+    "id": "c0c6efc9fd6f732a",
+    "type": "function",
+    "z": "a2c7d96a4b9447b0",
+    "name": "Queue → loopback Gateway",
+    "func": "const fetcher = global.get(\"fetch\");\nconst AbortSignalApi = global.get(\"AbortSignal\");\nconst BufferApi = global.get(\"Buffer\");\nconst URLApi = global.get(\"URL\");\n\nconst supabaseUrlValue = (env.get(\"SUPABASE_URL\") || \"\").trim();\nconst publishableKey = (env.get(\"SUPABASE_PUBLISHABLE_KEY\") || \"\").trim();\nconst workerEmail = (env.get(\"SUPABASE_WORKER_EMAIL\") || \"\").trim();\nconst workerPassword = env.get(\"SUPABASE_WORKER_PASSWORD\") || \"\";\nconst gatewayToken = env.get(\"GATEWAY_TOKEN\") || \"\";\nconst gatewayUrl = \"http://127.0.0.1:3002\";\nconst gatewayTimeoutMs = 90000;\nconst queueVisibilitySeconds = 180;\nconst maxAttempts = 3;\nconst maxResultBytes = 65536;\n\nfunction updateStatus(fill, text) {\n  node.status({ fill: fill, shape: \"dot\", text: text });\n}\n\nfunction emit(status, requestId) {\n  const payload = { event: \"home_queue_worker\", status: status };\n  if (requestId) payload.request_id = requestId;\n  node.send({ payload: payload });\n}\n\nif (!fetcher || !AbortSignalApi || !BufferApi || !URLApi ||\n    !supabaseUrlValue || !publishableKey || !workerEmail ||\n    !workerPassword || !gatewayToken) {\n  updateStatus(\"yellow\", \"waiting for worker credentials\");\n  return null;\n}\n\nlet supabaseUrl;\ntry {\n  supabaseUrl = new URLApi(supabaseUrlValue);\n  const loopback = [\"127.0.0.1\", \"localhost\", \"[::1]\"].includes(supabaseUrl.hostname);\n  if ((supabaseUrl.protocol !== \"https:\" &&\n       !(supabaseUrl.protocol === \"http:\" && loopback)) ||\n      supabaseUrl.username || supabaseUrl.password ||\n      supabaseUrl.search || supabaseUrl.hash) {\n    throw new Error(\"invalid_url\");\n  }\n  supabaseUrl.pathname = supabaseUrl.pathname.replace(/\\/+$/, \"\");\n} catch {\n  updateStatus(\"red\", \"invalid Supabase URL\");\n  return null;\n}\n\nif (flow.get(\"queueCycleBusy\") === true) return null;\nflow.set(\"queueCycleBusy\", true);\n\nfunction endpoint(path) {\n  return supabaseUrl.origin + supabaseUrl.pathname + path;\n}\n\nasync function fetchJson(url, options, timeoutMs) {\n  const response = await fetcher(url, {\n    ...options,\n    signal: AbortSignalApi.timeout(timeoutMs)\n  });\n  const raw = await response.text();\n  return { ok: response.ok, status: response.status, raw: raw };\n}\n\nasync function authWith(grant, body) {\n  const authUrl = endpoint(\"/auth/v1/token?grant_type=\" + grant);\n  const response = await fetchJson(authUrl, {\n    method: \"POST\",\n    headers: {\n      apikey: publishableKey,\n      \"content-type\": \"application/json\"\n    },\n    body: JSON.stringify(body)\n  }, 15000);\n  if (!response.ok || BufferApi.byteLength(response.raw, \"utf8\") > 32768) {\n    throw new Error(\"worker_auth_failed\");\n  }\n  let session;\n  try {\n    session = JSON.parse(response.raw);\n  } catch {\n    throw new Error(\"worker_auth_invalid_response\");\n  }\n  if (!session.access_token || !session.refresh_token) {\n    throw new Error(\"worker_auth_invalid_response\");\n  }\n  let claims;\n  try {\n    const part = session.access_token.split(\".\")[1];\n    claims = JSON.parse(BufferApi.from(part, \"base64url\").toString(\"utf8\"));\n  } catch {\n    throw new Error(\"worker_auth_invalid_token\");\n  }\n  if (claims?.app_metadata?.ai_queue_worker !== true) {\n    throw new Error(\"worker_identity_not_authorized\");\n  }\n  const expiresAt = Number(session.expires_at) > 0\n    ? Number(session.expires_at) * 1000\n    : Date.now() + Math.max(60, Number(session.expires_in) || 3600) * 1000;\n  const nextSession = {\n    accessToken: session.access_token,\n    refreshToken: session.refresh_token,\n    expiresAt: expiresAt\n  };\n  flow.set(\"queueWorkerSession\", nextSession);\n  return nextSession.accessToken;\n}\n\nasync function getAccessToken() {\n  const current = flow.get(\"queueWorkerSession\");\n  if (current && current.accessToken && current.expiresAt > Date.now() + 60000) {\n    return current.accessToken;\n  }\n  if (current && current.refreshToken) {\n    try {\n      return await authWith(\"refresh_token\", { refresh_token: current.refreshToken });\n    } catch (error) {\n      if (error.message === \"worker_identity_not_authorized\") throw error;\n    }\n  }\n  return await authWith(\"password\", {\n    email: workerEmail,\n    password: workerPassword\n  });\n}\n\nasync function rpc(name, body, token, timeoutMs) {\n  const response = await fetchJson(endpoint(\"/rest/v1/rpc/\" + name), {\n    method: \"POST\",\n    headers: {\n      apikey: publishableKey,\n      authorization: \"Bearer \" + token,\n      \"content-type\": \"application/json\",\n      \"accept-profile\": \"public\",\n      \"content-profile\": \"public\"\n    },\n    body: JSON.stringify(body)\n  }, timeoutMs);\n  if (!response.ok || BufferApi.byteLength(response.raw, \"utf8\") > maxResultBytes) {\n    throw new Error(\"queue_rpc_failed\");\n  }\n  try {\n    return JSON.parse(response.raw);\n  } catch {\n    throw new Error(\"queue_rpc_invalid_response\");\n  }\n}\n\nasync function ackJob(messageId, token) {\n  const deleted = await rpc(\"ai_queue_worker_ack_job\", {\n    p_message_id: Number(messageId)\n  }, token, 15000);\n  if (deleted !== true) throw new Error(\"queue_ack_failed\");\n}\n\nfunction errorCodeForStatus(status) {\n  if (status === 429) return \"gateway_busy\";\n  if ([408, 502, 503, 504].includes(status)) return \"gateway_unavailable\";\n  return \"gateway_rejected\";\n}\n\nasync function runOneCycle() {\n  const token = await getAccessToken();\n  const jobs = await rpc(\"ai_queue_worker_read_job\", {\n    p_visibility_seconds: queueVisibilitySeconds\n  }, token, 20000);\n  if (!Array.isArray(jobs)) throw new Error(\"queue_read_invalid_response\");\n  if (jobs.length === 0) {\n    updateStatus(\"green\", \"queue idle\");\n    emit(\"idle\");\n    return;\n  }\n\n  const job = jobs[0];\n  const message = job && job.message;\n  const messageId = job && String(job.msg_id || \"\");\n  const requestId = message && typeof message.request_id === \"string\"\n    ? message.request_id\n    : null;\n  if (!/^\\d+$/.test(messageId)) {\n    updateStatus(\"red\", \"invalid queue message\");\n    emit(\"rejected\");\n    return;\n  }\n\n  const validJob = requestId &&\n    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId) &&\n    message.version === 1 &&\n    message.gateway_request &&\n    typeof message.gateway_request === \"object\" &&\n    !Array.isArray(message.gateway_request);\n\n  if (!validJob) {\n    await ackJob(messageId, token);\n    updateStatus(\"yellow\", \"rejected malformed queue message\");\n    emit(\"rejected\");\n    return;\n  }\n\n  let resultMessage;\n  let retryable = false;\n  try {\n    const response = await fetchJson(gatewayUrl + \"/v1/assistant/chat\", {\n      method: \"POST\",\n      headers: {\n        authorization: \"Bearer \" + gatewayToken,\n        \"content-type\": \"application/json\"\n      },\n      body: JSON.stringify(message.gateway_request)\n    }, gatewayTimeoutMs);\n\n    if (!response.ok) {\n      const transient = [408, 429, 502, 503, 504].includes(response.status);\n      retryable = transient;\n      resultMessage = {\n        version: 1,\n        request_id: requestId,\n        status: \"failed\",\n        error_code: errorCodeForStatus(response.status)\n      };\n    } else if (BufferApi.byteLength(response.raw, \"utf8\") > maxResultBytes) {\n      resultMessage = {\n        version: 1,\n        request_id: requestId,\n        status: \"failed\",\n        error_code: \"gateway_result_too_large\"\n      };\n    } else {\n      let gatewayResponse;\n      try {\n        gatewayResponse = JSON.parse(response.raw);\n      } catch {\n        resultMessage = {\n          version: 1,\n          request_id: requestId,\n          status: \"failed\",\n          error_code: \"gateway_invalid_response\"\n        };\n      }\n      if (gatewayResponse !== undefined) {\n        resultMessage = {\n          version: 1,\n          request_id: requestId,\n          status: \"succeeded\",\n          response: gatewayResponse\n        };\n      }\n    }\n  } catch {\n    retryable = true;\n    resultMessage = {\n      version: 1,\n      request_id: requestId,\n      status: \"failed\",\n      error_code: \"gateway_unavailable\"\n    };\n  }\n\n  const readCount = Number(job.read_ct) || 1;\n  if (retryable && readCount < maxAttempts) {\n    updateStatus(\"yellow\", \"gateway retry pending\");\n    emit(\"retry\", requestId);\n    return;\n  }\n  if (retryable) {\n    resultMessage.error_code = \"retry_exhausted\";\n  }\n\n  const resultBytes = BufferApi.byteLength(JSON.stringify(resultMessage), \"utf8\");\n  if (resultBytes > maxResultBytes) {\n    resultMessage = {\n      version: 1,\n      request_id: requestId,\n      status: \"failed\",\n      error_code: \"gateway_result_too_large\"\n    };\n  }\n\n  await rpc(\"ai_queue_worker_publish_result\", {\n    p_message: resultMessage\n  }, token, 20000);\n  await ackJob(messageId, token);\n  updateStatus(resultMessage.status === \"succeeded\" ? \"green\" : \"red\",\n    \"job \" + resultMessage.status);\n  emit(resultMessage.status, requestId);\n}\n\n(async function () {\n  try {\n    await runOneCycle();\n  } catch {\n    updateStatus(\"red\", \"worker request failed; retrying\");\n    emit(\"error\");\n  } finally {\n    flow.set(\"queueCycleBusy\", false);\n    node.done();\n  }\n})();\n\nreturn null;",
+    "outputs": 1,
+    "timeout": 120,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 480,
+    "y": 140,
+    "wires": [
+      [
+        "b864afc6d682438b"
+      ]
+    ]
+  },
+  {
+    "id": "b864afc6d682438b",
+    "type": "debug",
+    "z": "a2c7d96a4b9447b0",
+    "name": "Sanitized status only",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "payload.status",
+    "statusType": "msg",
+    "x": 760,
+    "y": 140,
+    "wires": []
+  }
+]
