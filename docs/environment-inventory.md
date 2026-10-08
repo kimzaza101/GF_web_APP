@@ -68,5 +68,5 @@ Supabase CLI แสดง hosted projects ที่สถานะ inactive แ�
 - Supabase local stack ยัง start ไม่ได้จนกว่า Docker daemon ที่เก็บข้อมูลบน D: จะพร้อม
 - ไม่มี Supabase project สำหรับแอปนี้ที่ถูกกำหนด/อนุญาตให้ใช้; ห้าม link/deploy ใด ๆ โดยอนุมาน
 - สิทธิ์เผยแพร่ model/SDK Live2D ยังไม่ตรวจ; review terms ก่อน public release
-- Current Live2D model มี 9 distinct motion files/groups; count ผ่านเกณฑ์ G05 แต่ app-route/failure/lifecycle และ Android WebView evidence ยังรอ
+- Current Live2D model มี 9 distinct motion files/groups; G05 ผ่านแล้วพร้อมหลักฐาน web authenticated rendering, WebGL resource lifecycle, และ Android WebView asset-failure fallback & recovery (ดู `docs/evidence/P05/report.md`)
 - Home AI Gateway, n8n, cloud route, auth providers, physical-device install, authenticated Live2D Android rendering และ model tool-calling ยังไม่ผ่านการทดสอบ

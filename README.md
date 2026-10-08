@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P04/G04 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 includes an auth-guarded Live2D debug route, SDK-backed renderer, and passing direct WebGL model smoke; the supplied 9 motion groups meet the three-motion minimum. G05 remains blocked pending authenticated app-route/failure/lifecycle evidence and Live2D rendering smoke in Android WebView. Review model/SDK rights before public release; see [P05 evidence](docs/evidence/P05/report.md). Do not start P06 before G05 passes.
+P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). Review model/SDK rights before public release. P08 is currently on hold.
 
 ## Architecture
 

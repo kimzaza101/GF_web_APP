@@ -6,11 +6,11 @@
  */
 // @ts-nocheck
 
-import { CubismFramework, Option } from '@framework/live2dcubismframework';
-import * as LAppDefine from './lappdefine';
-import { LAppPal } from './lapppal';
-import { LAppSubdelegate } from './lappsubdelegate';
-import { CubismLogError } from '@framework/utils/cubismdebug';
+import { CubismFramework, Option } from "@framework/live2dcubismframework";
+import * as LAppDefine from "./lappdefine";
+import { LAppPal } from "./lapppal";
+import { LAppSubdelegate } from "./lappsubdelegate";
+import { CubismLogError } from "@framework/utils/cubismdebug";
 
 export let s_instance: LAppDelegate = null;
 
@@ -36,9 +36,9 @@ export class LAppDelegate {
   /**
    * クラスのインスタンス（シングルトン）を解放する。
    */
-  public static releaseInstance(): void {
+  public static releaseInstance(preserveFramework = false): void {
     if (s_instance != null) {
-      s_instance.release();
+      s_instance.release(preserveFramework);
     }
 
     s_instance = null;
@@ -133,17 +133,19 @@ export class LAppDelegate {
   /**
    * 解放する。
    */
-  private release(): void {
+  private release(preserveFramework = false): void {
     this.pause();
     this.releaseEventListener();
     this.releaseSubdelegates();
 
     // Cubism SDKの解放
-    if (CubismFramework.isInitialized()) {
-      CubismFramework.dispose();
-    }
-    if (CubismFramework.isStarted()) {
-      CubismFramework.cleanUp();
+    if (!preserveFramework) {
+      if (CubismFramework.isInitialized()) {
+        CubismFramework.dispose();
+      }
+      if (CubismFramework.isStarted()) {
+        CubismFramework.cleanUp();
+      }
     }
 
     this._cubismOption = null;
@@ -153,13 +155,16 @@ export class LAppDelegate {
    * イベントリスナーを解除する。
    */
   private releaseEventListener(): void {
-    document.removeEventListener('pointerdown', this.pointBeganEventListener);
+    document.removeEventListener("pointerdown", this.pointBeganEventListener);
     this.pointBeganEventListener = null;
-    document.removeEventListener('pointermove', this.pointMovedEventListener);
+    document.removeEventListener("pointermove", this.pointMovedEventListener);
     this.pointMovedEventListener = null;
-    document.removeEventListener('pointerup', this.pointEndedEventListener);
+    document.removeEventListener("pointerup", this.pointEndedEventListener);
     this.pointEndedEventListener = null;
-    document.removeEventListener('pointercancel', this.pointCancelEventListener);
+    document.removeEventListener(
+      "pointercancel",
+      this.pointCancelEventListener,
+    );
     this.pointCancelEventListener = null;
   }
 
@@ -185,34 +190,21 @@ export class LAppDelegate {
    * APPに必要な物を初期化する。
    */
   public initialize(canvas?: HTMLCanvasElement): boolean {
-    if (CubismFramework.isInitialized()) {
-      return false;
-    }
     try {
-      this.initializeCubism();
+      if (!CubismFramework.isInitialized()) {
+        this.initializeCubism();
+      }
       if (!this.initializeSubdelegates(canvas)) {
         this.releaseSubdelegates();
-        if (CubismFramework.isInitialized()) {
-          CubismFramework.dispose();
-        }
-        if (CubismFramework.isStarted()) {
-          CubismFramework.cleanUp();
-        }
         return false;
       }
       this.initializeEventListener();
       return true;
     } catch (error) {
       CubismLogError(
-        `Failed to initialize Cubism: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to initialize Cubism: ${error instanceof Error ? error.message : String(error)}`,
       );
       this.releaseSubdelegates();
-      if (CubismFramework.isInitialized()) {
-        CubismFramework.dispose();
-      }
-      if (CubismFramework.isStarted()) {
-        CubismFramework.cleanUp();
-      }
       return false;
     }
   }
@@ -231,17 +223,17 @@ export class LAppDelegate {
     this.pointCancelEventListener = this.onPointerCancel.bind(this);
 
     // ポインタ関連コールバック関数登録
-    document.addEventListener('pointerdown', this.pointBeganEventListener, {
-      passive: true
+    document.addEventListener("pointerdown", this.pointBeganEventListener, {
+      passive: true,
     });
-    document.addEventListener('pointermove', this.pointMovedEventListener, {
-      passive: true
+    document.addEventListener("pointermove", this.pointMovedEventListener, {
+      passive: true,
     });
-    document.addEventListener('pointerup', this.pointEndedEventListener, {
-      passive: true
+    document.addEventListener("pointerup", this.pointEndedEventListener, {
+      passive: true,
     });
-    document.addEventListener('pointercancel', this.pointCancelEventListener, {
-      passive: true
+    document.addEventListener("pointercancel", this.pointCancelEventListener, {
+      passive: true,
     });
   }
 
@@ -254,12 +246,17 @@ export class LAppDelegate {
     // setup cubism
     this._cubismOption.logFunction = LAppPal.printMessage;
     this._cubismOption.loggingLevel = LAppDefine.CubismLoggingLevel;
-    if (!CubismFramework.startUp(this._cubismOption)) {
-      throw new Error('Cubism Core could not start');
+    if (
+      !CubismFramework.isStarted() &&
+      !CubismFramework.startUp(this._cubismOption)
+    ) {
+      throw new Error("Cubism Core could not start");
     }
 
     // initialize cubism
-    CubismFramework.initialize();
+    if (!CubismFramework.isInitialized()) {
+      CubismFramework.initialize();
+    }
   }
 
   /**
@@ -283,7 +280,7 @@ export class LAppDelegate {
     this._canvases.length = LAppDefine.CanvasNum;
     this._subdelegates.length = LAppDefine.CanvasNum;
     for (let i = 0; i < LAppDefine.CanvasNum; i++) {
-      const canvas = targetCanvas ?? document.createElement('canvas');
+      const canvas = targetCanvas ?? document.createElement("canvas");
       this._canvases[i] = canvas;
       if (!targetCanvas) {
         canvas.style.width = `${width}vw`;
@@ -304,7 +301,7 @@ export class LAppDelegate {
     for (let i = 0; i < LAppDefine.CanvasNum; i++) {
       if (this._subdelegates[i].isContextLost()) {
         CubismLogError(
-          `The context for Canvas at index ${i} was lost, possibly because the acquisition limit for WebGLRenderingContext was reached.`
+          `The context for Canvas at index ${i} was lost, possibly because the acquisition limit for WebGLRenderingContext was reached.`,
         );
       }
     }

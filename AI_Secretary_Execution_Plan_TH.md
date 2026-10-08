@@ -4,7 +4,7 @@
 
 ## 1. วัตถุประสงค์และวิธีใช้เอกสาร
 
-สร้างเลขานุการ AI พร้อม Virtual Companion บน Web และ Android ตาม `AI_Personal_Secretary_Complete_Blueprint.md` โดยรักษา Ionic + Angular + Capacitor + NestJS + Supabase + n8n + Home AI Gateway + Ollama + Live2D
+สร้างเลขานุการ AI พร้อม Virtual Companion บน Web และ Android ตาม `AI_Personal_Secretary_Complete_Blueprint.md` โดยใช้ Ionic + Angular + Capacitor + NestJS + Supabase Queues + Node-RED local queue flow + Home AI Gateway + Ollama + Live2D; n8n เป็น optional fallback ตาม ADR-0006
 
 เอกสารนี้เป็น **แผนงาน ไม่ใช่หลักฐานว่าระบบถูกพัฒนาหรือทดสอบแล้ว** ข้อความ Master Prompt ใน blueprint เป็นเนื้อหาสำหรับ agent ที่จะลงมือพัฒนา ไม่ใช่คำสั่งให้ผู้ร่างแผนเริ่มสร้างระบบในรอบนี้
 
@@ -24,7 +24,7 @@
 - **[เสนอเพิ่ม]** ข้อกำหนดหรือค่าตั้งต้นที่แผนนี้เพิ่มเพื่อให้ agent ทำงานได้แน่นอน ใช้เป็น baseline เมื่อผู้ใช้มอบหมายให้ทำตามแผน
 - **[ต้องยืนยัน]** เรื่องที่ยังไม่มีหลักฐาน/สิทธิ์/ทรัพยากรพอจะสรุป ห้ามรายงานว่าเสร็จ
 
-### สถานะและบันทึกความคืบหน้า (2026-10-07)
+### สถานะและบันทึกความคืบหน้า (2026-10-08)
 
 ผู้ใช้ระบุให้หลีกเลี่ยงการเขียน/ติดตั้ง/เปลี่ยน config บน `C:` ให้มากที่สุด จึงเพิ่ม D15 และข้อกำหนด storage ในหัวข้อ 15.3 แล้ว งาน source, dependencies, cache, temp และ build outputs รอบนี้อยู่บน `D:\GF_web_APP`; ตั้ง cache/temp/user paths แบบ process-scoped ไป D: และใช้ Android SDK เดิมที่ `E:\AndroidSDK` แบบ read-only ไม่ทำ global install หรือเปลี่ยน persistent environment/config บน C: หาก tool บังคับเขียน C: ให้หยุดขั้นนั้นและบันทึกเป็น blocker
 
@@ -38,9 +38,12 @@ P05 storage note: emulator vendor gRPC เขียน temporary runtime files �
 | P02 / G02 | ผ่านครบทั้ง Live DB/Auth และ native Android smoke | profiles migration replay, Angular Auth/session/callback, NestJS profile API, RLS User A/B isolation, live Gotrue/Mailpit verification, password reset, session refresh; APK ติดตั้งและ login สำเร็จบนมือถือจริง `DNP_NX9` | Docker data บน D:; `supabase db reset` ผ่าน; `npm run test:live` ผ่าน; `DNP_NX9` ทดสอบ Auth UI บนเครื่องจริงผ่านแล้ว |
 | P03 / G03 | ผ่านและปิด gate ครบ Web และ native Android | tasks migration/constraints/indexes/RLS, bounded cursor pagination, HTTP idempotency, optimistic concurrency, NestJS HTTP CRUD, Angular Tasks UI, live web/device artifact evidence, หน้างานของฉัน และฟอร์มสร้างงานบนมือถือจริง | `npm run ci` ผ่าน (17 tests), `npm run test:live` ผ่าน (G02/G03), `npm run test:live:http` ผ่าน, Web UI CRUD/reload ผ่าน, migration replay ผ่าน, APK ทดสอบบน `DNP_NX9` ผ่าน; ดู `docs/evidence/P03/report.md` |
 | P04 / G04 | ผ่านและปิด gate | events/notes migration, RLS, NestJS CRUD/search/overlap API, Angular month+agenda/notes UI, dashboard summaries, profile timezone and DST behavior; authenticated Calendar/Notes browser smoke ผ่าน | `npm run ci` (64 tests), live G02/G03/G04 DB and G03/G04 HTTP checks, Supabase advisors with no issues, authenticated browser smoke: Calendar loaded and create form opened; Notes create/delete verified; Home summaries loaded without API errors. ดู `docs/evidence/P04/report.md`; P04 Android rendering ยังไม่ได้ตรวจ |
-| P05 / G05 | P05 implementation delivered; G05 ยัง BLOCKED รอ authenticated model-route evidence | Cubism Web SDK 5-r.5, direct browser model/physics/motion/expression smoke, 9 motion groups, CI/debug APK, Android install/launch และ sign-in-page WebView render ผ่าน | `/debug/live2d` ยังรอผู้ใช้ sign in เพื่อตรวจ route/fallback/lifecycle ทั้ง browser และ Android WebView; สิทธิ์ public release ให้ review แยก ดู `docs/evidence/P05/report.md` |
+| P05 / G05 | ผ่านและปิด gate | Web/Android render และ controls มีหลักฐาน; Web authenticated screenshot, WebGL resource release/re-entry บน web runtime, และ Android asset-failure fallback พร้อม recovery ผ่านครบถ้วน | `docs/evidence/P05/report.md`; G05 ปิดแล้ว |
+| P06 / G06 | ผ่านและปิด | Controller tests, Android six-state visual matrix, hide/app-shell/Tasks CRUD, repeated route re-entry และ background resume ผ่าน; `npm run ci` ผ่าน 79 tests | `docs/evidence/P06/report.md`; Chat AI จริงอยู่ P08 และยังพักไว้ |
+| P07 / G07 | Local Gateway ผ่าน; **G07 ปิดตามคำสั่ง — NOT PASSED** | Node-RED local runtime/flow ติดตั้งและตรวจ auth แล้ว; hosted queue roundtrip, expiry/retention, duplicate safety ยังขาด | `docs/evidence/P07/report.md` |
+| P08 | พักไว้ตามคำสั่งผู้ใช้ | ยังไม่เริ่ม AI Chat implementation/migration | รอผู้ใช้ยกเลิก hold |
 
-P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, and P04 Calendar/Notes G04 are closed with saved evidence. P04 database/API live tests pass for Thai note search, time overlap/DST and User A/B isolation; production build and test suites pass; authenticated Calendar/Notes browser smoke is recorded in `docs/evidence/P04/report.md`. P05 model rendering has direct SDK/browser evidence, while authenticated app-route failure/lifecycle checks and Android WebView smoke remain; do not enter P06 before G05 closes. AI/n8n/home gateway and notifications remain later phases. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, `docs/evidence/P05/report.md`, and the current handoff.
+P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, P04 Calendar/Notes G04, P05 Live2D loader G05, and P06 CharacterController G06 are closed with saved evidence. G05 PASSED on 2026-10-08: web authenticated route screenshot (`web-live2d-debug.png`), WebGL resource release and re-entry on web runtime, and Android asset-failure fallback (`android-live2d-asset-fallback.png`) and recovery (`android-live2d-recovered.png`) are verified. The compiled `.moc3` stays unchanged because its authoring project is unavailable. Both G05 and G06 are closed; P08 is on hold. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, `docs/evidence/P05/report.md`, `docs/evidence/P06/report.md`, and the current handoff.
 
 ## 2. สิ่งที่ตรวจพบจริงก่อนร่างแผน
 
@@ -58,7 +61,7 @@ P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native s
 | LipSync group | `Ids` เป็นอาร์เรย์ว่าง | ยังรับรอง lip sync ไม่ได้; voice อยู่นอก MVP |
 | ใบอนุญาตโมเดล | ยังไม่มีหลักฐานยืนยันจากการตรวจครั้งนี้ | ต้องขอข้อมูลสิทธิ์ก่อนเผยแพร่ assets สู่ public |
 
-ข้อความนี้เป็นผลตรวจ P00 เท่านั้น; P05 ตรวจเพิ่มแล้วว่า SDK 5-r.5 render model/physics และ motions/expressions ตัวอย่างได้ใน browser harness, Android SDK สร้าง APK ได้ และ full CI ผ่าน. Authenticated app route, Android WebView, Supabase project สำหรับแอป, n8n, cloud hosting, domain และ tunnel ยังไม่มีหลักฐานตาม gate ของแต่ละรายการ
+ข้อความนี้เป็นผลตรวจ P00 เท่านั้น; P05 ตรวจเพิ่มแล้วว่า SDK 5-r.5 render model/physics และ motions/expressions ตัวอย่างได้ใน browser harness, Android SDK สร้าง APK ได้ และ full CI ผ่าน. Authenticated app route, Android WebView, hosted Supabase project/queue และ cloud hosting ยังไม่มีหลักฐานตาม gate ของแต่ละรายการ; tunnel ไม่ใช่ prerequisite หลัง ADR-0006
 
 ## 3. ขอบเขตส่งมอบและขอบเขตที่ต้องเลื่อน
 
@@ -70,7 +73,7 @@ P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native s
 - Calendar event CRUD และ Notes CRUD/search
 - RLS แยกข้อมูลผู้ใช้จริง
 - Live2D loader, CharacterController, 4–6 character states, fallback
-- NestJS → n8n → Home Gateway → Ollama ทำงานจริง
++ Cloud API → Supabase Queue → Home Worker → loopback Gateway → Ollama ทำงานจริง
 - Chat แบบ structured output, อ่านและสร้าง task ภาษาไทย
 - UI sync ผ่าน Realtime หรือ HTTP refetch
 - ปิด Home AI แล้ว Auth และ CRUD ยังใช้ได้
@@ -100,24 +103,24 @@ Calendar ในรอบนี้คือ calendar ภายในแอป ไ
 Device: Ionic / Angular / Capacitor / Live2D
   ├─ Supabase Auth: sign in / refresh session
   ├─ Supabase Realtime: subscribe ข้อมูลที่มีสิทธิ์
-  └─ HTTPS → NestJS: business API ทุก feature
-                 ├─ Supabase: application data
-                 └─ n8n: AI orchestration
-                         └─ authenticated secure route → Home Gateway
-                                                        └─ Ollama บน loopback/private network
+  └─ HTTPS → NestJS: user-scoped business API and bounded AI enqueue
+                 ├─ Supabase: application data + durable AI job/result queues
+                 └─ AI run returns run_id; client checks status/results later
 
-n8n → NestJS internal tool/context/finalize endpoints → application services → database
+Home host worker --outbound HTTPS poll/result--> Supabase Queue
+Home host worker --loopback only--> Home Gateway --> Ollama
+NestJS tool/context/finalize APIs --> application services --> database
 ```
 
-1. [ต้นฉบับ] LLM ไม่มี database credential และไม่มี SQL tool
-2. [ต้นฉบับ] n8n ไม่เขียน application tables โดยตรง แม้ขั้น “persist assistant message” ก็ต้องเรียก NestJS
-3. [ต้นฉบับ] `user_id` มาจาก verified identity เท่านั้น ห้ามรับค่าจาก LLM/body มาเชื่อทันที
-4. [ต้นฉบับ] ห้ามเปิด Ollama `11434` ออก Internet
-5. [ต้นฉบับ] CharacterController ไม่ผูกกับ vendor/model output และไม่เป็น dependency ของ CRUD
-6. [เสนอเพิ่ม] CRUD route ไม่เรียก n8n, gateway หรือ AI health แบบ blocking
-7. [เสนอเพิ่ม] แยก core readiness กับ AI availability; AI ล่มต้องไม่ทำให้ cloud load balancer ถอด core API
-8. [เสนอเพิ่ม] Client ติดต่อ Supabase โดยตรงเฉพาะ Auth/Realtime ตาม scope; business API ผ่าน NestJS
-9. [เสนอเพิ่ม] สิทธิ์ใน database ต้องทดสอบทาง Data API ด้วย เพราะการซ่อนปุ่ม UI ไม่ใช่การควบคุมสิทธิ์
+1. LLM ไม่มี database credential และไม่มี SQL tool
+2. Home Queue Worker ไม่เขียน application tables โดยตรง; รับงานจาก queue และส่งผลผ่าน owner-scoped NestJS API
+3. `user_id` มาจาก verified identity เท่านั้น ห้ามรับค่าจาก LLM/body มาเชื่อทันที
+4. ห้ามเปิด Ollama `11434` หรือ Home Gateway `3002` ออก Internet
+5. CharacterController ไม่ผูกกับ vendor/model output และไม่เป็น dependency ของ CRUD
+6. CRUD route ไม่รอ worker, gateway หรือ AI health แบบ blocking
+7. แยก core readiness กับ AI availability; AI/host ล่มต้องไม่ทำให้ core API ล่ม
+8. Client ติดต่อ Supabase โดยตรงเฉพาะ Auth/Realtime ตาม scope; business API ผ่าน NestJS
+9. สิทธิ์ queue worker ต้องจำกัดเฉพาะ queue operations และตรวจด้วย RLS/role claim; ห้ามติดตั้ง service-role key บน host
 
 ## 5. Decision register: ตัดสินใจให้ครบก่อนงานที่เกี่ยวข้อง
 
@@ -125,8 +128,8 @@ n8n → NestJS internal tool/context/finalize endpoints → application services
 |---|---|---|---|
 | D01 | Root ของ repo | ใช้ `D:\GF_web_APP` เป็น repo root ไม่สร้าง `ai-secretary/` ซ้อนโดยไม่จำเป็น | P00 |
 | D02 | Toolchain | Node LTS ที่เข้ากันได้กับ Angular/Ionic/Nest/Capacitor, npm workspaces, exact lockfile | P01 ตรวจ official compatibility แล้วบันทึก versions |
-| D03 | Cloud | Static HTTPS frontend + long-running NestJS + n8n + managed Supabase | ก่อน P07 เลือกผู้ให้บริการ/region/budget; ไม่สมมติ serverless timeout รองรับ |
-| D04 | Cloud→Home | outbound secure tunnel/private network ที่มี authentication; ไม่มี public Ollama | P07 เลือกตาม host จริงและทดสอบ route |
+| D03 | Cloud | Static HTTPS frontend + cloud API + managed Supabase | Provider/region/budget และ hosted project ยังต้องเลือกก่อน deploy; API ทำเฉพาะ bounded enqueue/status requests |
+| D04 | Cloud→Home | Home-pull Supabase Queue ผ่าน Node-RED; no inbound route/tunnel | Accepted under ADR-0006; G07 ปิดตามคำสั่งแต่ NOT PASSED จนกว่าจะมี hosted roundtrip และ retry/retention evidence |
 | D05 | Local model | เลือกจาก VRAM/RAM จริงและทดสอบภาษาไทย+tools+JSON | P07 ห้ามเลือกเพราะชื่อ model เพียงอย่างเดียว |
 | D06 | Timezone | `Asia/Bangkok` เป็นค่าตั้งต้นของผู้ใช้นี้; เก็บ IANA timezone ต่อ profile | P02/P04 |
 | D07 | Date-only task | เพิ่ม `due_date` สำหรับวันล้วน และ `due_at` สำหรับวัน+เวลา; ไม่ตั้งเที่ยงคืนเงียบ ๆ | ก่อน migration P03 เป็นส่วนขยาย schema |
@@ -151,7 +154,8 @@ apps/api/                            NestJS
 packages/contracts/                  Shared schemas/types ที่ไม่มี server secrets
 infra/supabase/migrations/            Versioned schema/RLS/functions
 infra/supabase/tests/                 RLS/integrity tests
-infra/n8n/                           Workflow exports + import/run instructions
+infra/node-red/                      Selected local queue flow runtime; loopback-only editor
+infra/n8n/                           Optional fallback; not a production dependency
 infra/home-ai-gateway/                Authenticated gateway + tests
 infra/docker/                        Development/deployment manifests
 model/                               Original supplied assets: preserve
@@ -217,7 +221,7 @@ AI tools: NestJS resolve run-bound verified user context → เรียก bus
 
 **Baseline สำหรับ atomic tool writes [เสนอเพิ่ม]:** ใช้ server-only operation-specific database functions ที่ execute ได้เฉพาะ backend credential ที่แยกจาก user client; Nest ส่ง actor ที่ derive จาก verified run เท่านั้น function ต้องอ่าน run/tool step ที่ server สร้าง ตรวจ actor/owner/deadline/args hash/expected version แล้วทำ mutation + ledger ใน transaction เดียว ล็อกเฉพาะ run/step/entity ที่เกี่ยวข้อง จำกัด search_path และใช้ parameterized SQL ไม่รับ dynamic SQL จาก caller privileged function path นี้ต้องยอมรับชัดว่าไม่อาศัย user RLS เป็นตัวกันเพียงชั้นเดียว จึงต้องมี cross-user integration tests ของ function จริงด้วย ส่วน CRUD ปกติยังใช้ user JWT/RLS หากเลือกกลไกอื่นต้องพิสูจน์ guarantees เดียวกันผ่าน ADR ก่อน P09A
 
-**Migration sequencing:** P02 สร้าง profiles โดยยังไม่เพิ่ม FK ไป personas ที่ยังไม่สร้าง; P03 tasks; P04 events/notes; P08 conversations/messages/personas/run/ledger/audit และ active_persona_id FK; P10B reminder preferences ทุกชุดต้อง replay จาก empty DB ได้ และเพิ่ม constraints พร้อม grants/policies ใน migration เดียวกัน
+**Migration sequencing:** P02 สร้าง profiles โดยยังไม่เพิ่ม FK ไป personas ที่ยังไม่สร้าง; P03 tasks; P04 events/notes; P07 Supabase Queue และ worker RPC; P08 conversations/messages/personas/run/ledger/audit และ active_persona_id FK; P10B reminder preferences ทุกชุดต้อง replay จาก empty DB ได้ และเพิ่ม constraints พร้อม grants/policies ใน migration เดียวกัน
 
 ## 8. API / Tool / AI contracts
 
@@ -247,7 +251,7 @@ AI tools: NestJS resolve run-bound verified user context → เรียก bus
 
 Server เติม user context, now, locale, timezone และ persona ที่ผ่าน owner check; client/LLM ไม่มีสิทธิ์กำหนด user_id, tool success, privileged prompt หรือ allowed tool set
 
-[เสนอเพิ่ม] `POST /ai/chat` แบบรอผลใน V1 ภายใน deadline; สร้าง run ก่อนเรียก n8n และคืน run_id สำหรับตรวจสถานะเมื่อเกิด timeout สามารถค้น run ด้วย client_request_id ที่ผูกกับ user ได้ด้วย ห้ามบังคับ client สร้างคำสั่งใหม่เมื่อ connection หลุด
+ตาม ADR-0006 `POST /ai/chat` จะสร้าง run แบบ idempotent, enqueue งาน และคืน `202 + run_id`; client อ่าน status/result ผ่าน owner-scoped API หรือ Realtime แทนการรอ inference ใน request เดียว สามารถค้น run ด้วย client_request_id ที่ผูกกับ user ได้ ห้ามบังคับ client สร้างคำสั่งใหม่เมื่อ connection หลุด
 
 ### 8.3 AI response baseline
 
@@ -279,11 +283,11 @@ LLM เลือกชื่อ tool ได้จาก allow-list เท่า�
 
 1. NestJS verify Supabase JWT ด้วย supported library; ตรวจ issuer/audience/algorithm/expiry ตาม project config ไม่ใช้ decode-only [Supabase JWT](https://supabase.com/docs/guides/auth/jwts)
 2. สร้าง ai_run ผูก user/conversation/client_request_id/deadline และ snapshot timezone/now
-3. เก็บ verified user access token เฉพาะ memory ของ API ใน V1 ตลอด bounded run; ไม่ส่ง refresh token ไป n8n/gateway/LLM
-4. NestJS ออก short-lived signed capability ให้ n8n ผูก run_id, sub, audience, scope, jti, expiry, max tools
-5. n8n→Nest ต้องมีทั้ง service authentication และ capability ของ run; shared secret เพียงตัวเดียวไม่ใช่ user authorization
+3. ไม่ส่ง user refresh/access token ไป Home Worker, Gateway หรือ LLM; worker ใช้ identity แยกที่จำกัดสิทธิ์เฉพาะ queue
+4. NestJS ออก short-lived signed capability ให้ Home Worker ผูก run_id, sub, audience, scope, jti, expiry, max tools
+5. Worker→Nest ต้องมี worker service authentication และ capability ของ run; shared secret เพียงตัวเดียวไม่ใช่ user authorization
 6. Nest ตรวจ token signature + run record + active state + scope + sequence; user_id ที่แทรกใน body ไม่มีผล
-7. capability ไม่เข้ารวม prompt และไม่ส่งไป Home Gateway; Gateway ใช้ service credential แยกเฉพาะ inference
+7. capability ไม่เข้ารวม prompt; Home Gateway รับเฉพาะ gateway credential แยกและไม่รับ user/queue credentials
 8. Logout/cancel/expiry ปิด run และปฏิเสธ tool ใหม่; write ที่ commit ไปแล้วต้องแสดงตาม ledger ไม่อ้างว่าถูกยกเลิกย้อนหลัง
 9. JWT ใกล้หมดอายุต่ำกว่า run budget ให้ client refresh ก่อนเริ่ม; ถ้าหมดอายุระหว่าง run ให้หยุด user action ไม่ยกระดับสิทธิ์
 10. API restart ทำให้ context สูญหาย: fail closed, reconcile run จาก ledger, ห้าม execute ต่อโดยเดา user context; client อ่านสถานะด้วย JWT ใหม่ได้
@@ -298,7 +302,7 @@ V1 single replica เป็นข้อจำกัดที่ต้องเ�
 - Write + recorded result/receipt ต้อง commit แบบ atomic; เกิด crash หลัง commit แล้ว retry ต้องได้ entity เดิม
 - claim/lock step ภายใน DB transaction เพื่อกัน concurrent callbacks; transaction ต้องสั้น ห้ามถือ lock ระหว่างรอ LLM
 - Result ledger เชื่อถือได้เฉพาะ server; user ต้องไม่สามารถ insert “success” ผ่าน Data API
-- retry n8n ทั้ง workflow ต้องเข้าทาง resume/reconcile เดิม ไม่ generate แผนแล้ว replay writes ตั้งแต่ต้น
++ Queue redelivery/retry ต้องเข้าทาง resume/reconcile เดิม ไม่ generate แผนแล้ว replay writes ตั้งแต่ต้น
 - หาก deadline หมดและมี transaction in flight ให้ใช้สถานะ reconciling จนยืนยันผล ไม่รีบสรุป failed; tool ใหม่ถูกปฏิเสธ
 - ไม่มี automatic retry ที่สร้าง request_id ใหม่; network retry กับคำสั่งใหม่จากผู้ใช้เป็นคนละกรณี
 
@@ -340,7 +344,7 @@ Android: ขอ permission ในจังหวะผู้ใช้เปิ�
 11. ทดลอง WebGL context loss, orientation/resize, canvas DPI cap, Android WebView และ low-memory fallback
 12. `speaking` เป็น state abstraction; ไม่ประกาศ lip sync ผ่านเพราะ original manifest ไม่มี LipSync parameter IDs
 
-**สถานะปัจจุบัน (2026-10-07):** SDK 5-r.5 พร้อมใช้บน D: และ current model มี 9 distinct motion files/groups จึงผ่านเกณฑ์จำนวน 3 motions โดยไม่ต้องแก้ gate. Direct browser harness ยืนยันการ render และ physics พร้อมเลือก Sleep/HappyBounce และ `03_angry`; G05 ยังไม่ผ่านจนกว่าจะยืนยัน authenticated app route, asset-failure fallback, lifecycle cleanup และ Android WebView smoke บนอุปกรณ์จริง พร้อมบันทึกภาพหลักฐาน. สิทธิ์เผยแพร่ model/SDK ให้ review ก่อน public release.
+**สถานะปัจจุบัน (2026-10-08):** SDK 5-r.5 พร้อมใช้บน D: และ current model มี 9 distinct motion files/groups จึงผ่านเกณฑ์จำนวน 3 motions. Authenticated web route render/control และ asset-failure fallback ผ่านการ recheck; Android WebView render และ route re-entry มี screenshot evidence. G05 ยังไม่ผ่าน: ต้องบันทึก web screenshot, ยืนยันการหยุด RAF พร้อมคืน WebGL resources เมื่อออก route, และทดสอบ fallback/cleanup ใน Android WebView. สิทธิ์เผยแพร่ model/SDK ให้ review ก่อน public release.
 
 SDK Core มีเงื่อนไขการแจกจ่ายแยกจาก framework ให้ตรวจจาก [Cubism SDK for Web](https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/) และ [SDK license](https://www.live2d.com/en/sdk/license/) โดยใช้เงื่อนไขที่ตรงกับการเผยแพร่จริง ไม่สรุปสิทธิ์จากแผนนี้
 
@@ -437,11 +441,11 @@ SDK Core มีเงื่อนไขการแจกจ่ายแยก�
 
 ทำตามหัวข้อ 10: load original manifest ก่อน, validate render/physics/idle, debug asset selection, failure fallback และ Android WebView smoke
 
-**ส่งมอบ:** loader, debug page, asset map draft, screenshots/video evidence และ resource cleanup test. Loader/debug page และ draft มีแล้ว; saved app screenshots/video, authenticated route/failure/lifecycle evidence และ Android WebView smoke ยัง pending.
+**ส่งมอบ:** loader, debug page, asset map draft, screenshot evidence และ resource lifecycle/recovery checks ครบถ้วน. โมเดลแสดงผล 9 motion groups/12 expressions, watermark hiding, web authenticated screenshot (`web-live2d-debug.png`), WebGL resource release/re-entry บน Web runtime, Android rendering, และ Android asset-failure fallback (`android-live2d-asset-fallback.png`) พร้อม recovery (`android-live2d-recovered.png`) ผ่านครบ 100%. ดู `docs/evidence/P05/report.md`.
 
-**G05:** model/texture/physics/idle/expressions ถูกต้อง, app ไม่ crash เมื่อ asset fail, motions ≥3 ตามต้นฉบับ หรือมี user-approved gate amendment แนบไว้
+**G05 — PASSED (2026-10-08):** ปิด Gate G05 ครบถ้วนตาม Technical Acceptance Criteria ทั้ง 3 ข้อที่เคยค้างอยู่. ดูหลักฐานและ SHA-256 ใน `docs/evidence/P05/report.md`.
 
-**Known blocker:** ยังขาด authenticated app-route/failure/lifecycle evidence และ Live2D rendering smoke ใน Android WebView (ตอนนี้ยืนยันเฉพาะ APK install/launch และหน้า sign-in). ห้ามเริ่ม P06 ก่อนปิด G05; การรีวิวสิทธิ์เผยแพร่ยังเป็น gate ก่อน public release.
+P06 started on the user's direct instruction on 2026-10-08 as a phase-sequencing amendment, and **G06 PASSED on 2026-10-08**: controller tests and CI passed; the Android six-state matrix, character hide, app-shell navigation, Tasks CRUD, repeated route re-entry, and background resume are documented in `docs/evidence/P06/report.md`. “Chat shell” means the existing authenticated tab/route; its P01 placeholder is expected until P08. ทั้ง G05 และ G06 ปิดผ่านแล้ว (PASSED); P08 ยังพักไว้ตามคำสั่งผู้ใช้. การรีวิวสิทธิ์เผยแพร่ยังเป็น gate ก่อน public release.
 
 ### P06 — CharacterController (Step 6)
 
@@ -456,36 +460,39 @@ SDK Core มีเงื่อนไขการแจกจ่ายแยก�
 
 **G06:** controller tests + visual state matrix + mobile lifecycle ผ่าน; ปิด character แล้ว CRUD/chat shell ยังทำงาน
 
-### P07 — Home AI และ secure route (Step 7)
+### P07 — Home AI และ host-pull secure queue (Step 7)
 
-**เข้าได้เมื่อ:** G06 ผ่าน; cloud/home access พร้อม; ไม่ซื้อ/เปิดบริการเกินสิทธิ์ที่ผู้ใช้ให้
+**เข้าได้เมื่อ:** G06 ผ่าน; ADR-0006 รับรอง route แล้ว; ใช้ local stack ทำงานได้โดยไม่ deploy หรือซื้อบริการ
 
 งาน:
 
-- ตรวจ/ติดตั้ง Ollama และ model ที่เหมาะกับ hardware; บันทึก model tag/digest/quantization
-- Gateway `/health`, `/v1/chat`, request schema, auth, body/context limits, timeout, cancellation
-- Ollama bind loopback; หากอยู่ containers ใช้ private service network แบบไม่ publish public port
-- Authenticated tunnel/network route; ปิด arbitrary upstream URL/model download จาก API input
-- Cold/warm latency measurement, single-request concurrency baseline, queue/busy response
-- ทดสอบ tool-calling และ structured output กับ model จริงตาม [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling)
+- ตรวจ Ollama/model บนเครื่องจริง; บันทึก model tag/digest/quantization โดยไม่แก้ model layer ที่ agent อื่นรับผิดชอบ
+- คง Gateway `/health`, inference schemas/auth/body/context limits/timeout และ loopback-only binding
+- เพิ่ม Home Queue Worker ที่ poll Supabase Queues ผ่าน outbound HTTPS และเรียก Gateway บน `127.0.0.1` เท่านั้น
+- จำกัด worker identity ไว้ที่ queue operations; ห้ามติดตั้ง Supabase service-role/secret key บน host
+- กำหนด queue schema, visibility timeout, bounded retry/failure handling, job expiry และ privacy-safe retention; queue payload มี run ID เท่าที่ทำได้
+- วัด cold/warm inference, single-request concurrency, offline-host backlog/resume และ busy handling
+- ทดสอบ Thai/tool/schema fixtures กับ model ที่ติดตั้ง โดย route test ไม่เปลี่ยน model implementation
 
-**G07:** เรียก model จาก cloud runtime ได้จริงผ่าน gateway, ไม่มี credential ได้ reject, public 11434 ไม่เปิด, Thai/tool/schema fixture ผ่าน; LAN test อย่างเดียวไม่ผ่าน cloud gate
+**G07:** hosted API enqueue → Supabase Queue → host polls outbound HTTPS → loopback Gateway/Ollama → result/status กลับ cloud; worker credential มีเฉพาะสิทธิ์คิว, host ไม่มี public listener, invalid identity ถูกปฏิเสธ, retry/expiry มีผลตามสัญญา และ Thai/tool/schema fixtures ผ่าน. Local queue tests alone do not pass G07.
 
-### P08 — AI chat + n8n + conversation (Step 8)
+**สถานะปัจจุบัน:** ผู้ใช้สั่งปิด G07 ก่อนมี hosted evidence จึงบันทึก **CLOSED BY USER — NOT PASSED**; acceptance criteria ข้างต้นยังไม่ครบและห้ามรายงานว่า technical pass. Node-RED local boot/auth ไม่ใช่ hosted roundtrip. P08 ยังคง ON HOLD และห้ามเริ่มจนผู้ใช้ปลด hold และ G07 ผ่านจริง.
 
-**เข้าได้เมื่อ:** G07 ผ่าน; schema/auth/retention/run contracts freeze
+### P08 — AI chat + conversation (Step 8)
+
+**เข้าได้เมื่อ:** G07 ผ่าน; ผู้ใช้ปลด P08 hold; schema/auth/retention/run contracts freeze
 
 งาน:
 
 - Conversations/messages/personas/ai_runs/ledger/audit migrations และ ownership policies
-- n8n workflow รับ authenticated request → fetch context จาก Nest → gateway → bounded loop/finalize ผ่าน Nest
-- Export workflow ไม่มี credential จริง; version config/model/prompt/tools
+- NestJS ตรวจ JWT/ownership, สร้าง run แบบ idempotent, enqueue เฉพาะ run ID และคืน `202 + run_id`
+- Home Worker รับ run-bound capability ชั่วคราว, ขอ context ที่จำเป็นจาก Nest, เรียก Gateway และส่งผลกลับ Nest แบบจำกัดขอบเขต
+- ไม่เก็บ service-role key, user refresh token หรือ raw capability ใน worker logs/queue exports; n8n ไม่ใช่ runtime requirement
 - Core prompt fixed; persona เป็น lower-trust config; context retrieval มี token budget
-- Implement scoped capability, in-memory user context, deadline, run state/status endpoint
-- Finalize assistant message ผ่าน Nest แบบ idempotent; n8n ไม่เขียน Supabase ตรง
-- เริ่ม no-write chat ด้วยจริง; ทดสอบ malformed JSON, schema invalid, persona injection และ conversation ID ของคนอื่น
+- Implement deadline, expiry, run state/status endpoint และ HTTP/Realtime result retrieval
+- Finalize assistant message ผ่าน Nest แบบ idempotent; ทดสอบ malformed JSON, schema invalid, persona injection และ conversation ID ของคนอื่น
 
-**G08:** persisted multi-turn chat จริง, structured response validated, user isolation ผ่าน, n8n retry ไม่เพิ่ม assistant message ซ้ำ, raw tokens ไม่อยู่ logs, fabricated tool_results ถูกทิ้ง
+**G08:** persisted multi-turn chat จริง, structured response validated, user isolation ผ่าน, queue redelivery ไม่เพิ่ม assistant message ซ้ำ, raw tokens ไม่อยู่ logs, fabricated tool_results ถูกทิ้ง
 
 ### P09A — Tools แรก: read/create task (Step 9 ช่วงแรก)
 
@@ -494,7 +501,7 @@ SDK Core มีเงื่อนไขการแจกจ่ายแยก�
 งาน:
 
 - Register get_tasks/create_task schemas; route validated tools ไป business services
-- Full loop: user→Nest→n8n→gateway→model→Nest tool→DB→model/fallback→Nest finalize→client
+- Full loop: user→Nest enqueue→Supabase Queue→Home Worker→Gateway/model→Nest tool/finalize→DB→client status/result
 - Server receipts, transaction/dedupe, bounded tool loop และ ambiguous date clarification
 - Test Thai fixtures และ prompt injection จาก note/task content
 - Failure injection: timeout หลัง commit, callback ซ้ำพร้อมกัน, JWT expiry, model text อ้าง success ปลอม
@@ -582,7 +589,7 @@ P00 → P01 → P02 → P03 → P04 → P05 → P06 → P07 → P08 → P09A
 | Integration owner | contract, ADR, merge, gate decisions, final evidence | ไม่รับงานจากรายงานปากเปล่าอย่างเดียว |
 | Backend/data | API, schema/RLS, atomic tools, audit | shared schema เปลี่ยนต้องแจ้ง frontend/orchestration |
 | Client/character | Ionic, Capacitor, UI/store, Live2D | ไม่ฝัง mock success เพื่อให้ demo ดูผ่าน |
-| AI/infra | gateway, Ollama, n8n, route, operational config | ไม่เพิ่ม DB credentials ให้ workflow |
+| AI/infra | gateway, Ollama, host queue worker, Supabase Queue route, operational config | ไม่เพิ่ม service-role key ให้ host worker |
 | QA/reviewer | threat/failure/E2E evidence, traceability | ไม่แก้ acceptance เพื่อลบ failing test |
 
 ไม่จำเป็นต้องใช้ห้า agents; agent เดียวทำทีละ packet ได้ หากหลาย agents ต้องมี branch/worktree หรือ file ownership ชัด โดยเฉพาะ migration numbers, lockfile และ contracts ให้ผู้รับผิดชอบคนเดียวจัด integration
@@ -613,7 +620,7 @@ P00 → P01 → P02 → P03 → P04 → P05 → P06 → P07 → P08 → P09A
 | AUTH03 | capability expired/replay/wrong scope/user | reject ไม่มี DB mutation | G08/G09 |
 | RT01 | HTTP success + realtime echo | แสดง row เดียว | G10A |
 | RT02 | Realtime down/reconnect | HTTP refetch ได้ state จริง | G10A |
-| FAIL01 | Home PC/Ollama/n8n ปิดแยกกัน | Auth/Tasks/Events/Notes ใช้ได้; AI degraded | G11 |
+| FAIL01 | Home PC/Ollama/worker ปิดแยกกัน | Auth/Tasks/Events/Notes ใช้ได้; AI jobs queued/degraded แล้วหมดอายุตาม policy | G11 |
 | FAIL02 | Supabase unavailable | data error; ไม่อ้าง Auth/CRUD สำเร็จ | G11 |
 | FAIL03 | commit แล้ว model response timeout | receipt แสดง write ที่สำเร็จ ไม่ execute ซ้ำ | G11 |
 | FAIL04 | API restart ระหว่าง run | fail closed/reconcile; ไม่ทำ tool ใหม่ | G11 |
@@ -655,22 +662,22 @@ P00 → P01 → P02 → P03 → P04 → P05 → P06 → P07 → P08 → P09A
 | Core rate limit | เริ่ม 120 requests/min/user; auth มี IP/account policy แยก |
 | Circuit breaker | เริ่มเปิดหลัง dependency errors ต่อเนื่อง 3 ครั้ง; probe หลัง 30 วินาที |
 
-overall deadline ครอบทุก model calls/tools/retries ไม่ใช่ 90 วินาทีใหม่ในทุก node ต้องส่ง remaining budget ตลอด pipeline และตรวจ reverse-proxy/n8n/hosting timeout ให้รองรับ
+overall deadline ครอบ model calls/tools/retries โดย job expiry เริ่มจากเวลาที่ server สร้าง run; queue visibility timeout ต้องยาวพอสำหรับ inference และ retry ห้ามรีเซ็ต deadline หรือยืดอายุ run โดยอัตโนมัติ
 
 เป้าหมายวัดเริ่มต้น: CRUD p95 <1 วินาทีจาก region/device ทดสอบ, UI sync <2 วินาทีหลัง committed receipt, core ยังตอบสนองขณะ AI busy, Live2D ≥30 FPS บนอุปกรณ์อ้างอิงหรือ fallback เมื่อต่ำกว่า พร้อมระบุ hardware/data size/sample count ทุกครั้ง ค่าเหล่านี้ต้องยืนยันด้วย baseline ไม่ใช่คำรับประกัน
 
 Metrics: request/run correlation, per-stage latency, queue depth, auth/validation failure counts, tool commits/dedup hits, circuit status, character load errors, memory trends ห้าม log raw Authorization, capability, note body, full chat context หรือ secret
 
-n8n ต้องลดการเก็บ execution payload, prune และตรวจทั้ง success/error/manual execution ตาม [n8n execution data](https://docs.n8n.io/hosting/scaling/execution-data/) ไม่ถือว่าเปิด pruning แล้วเท่ากับ redact secrets แล้ว
+Supabase Queue messages ควรเก็บเฉพาะ run ID/metadata ที่จำเป็น; กำหนด finite expiry, purge/retention ของ request/result และห้ามบันทึก prompt, model output, token หรือ secret ใน worker logs
 
 ## 15. Deployment, environment และ rollback
 
 ### 15.1 Environment separation
 
-- Local development, staging และ production แยก Supabase project/credentials และ n8n workflows
+- Local development, staging และ production แยก Supabase project/credentials และ worker identities/queue policies
 - Client env มีเฉพาะ Supabase URL/publishable key/API base URL; legacy anon key ใช้เมื่อ project ใช้อยู่จริง
-- API env: Supabase URL/public key, isolated privileged credential เมื่อจำเป็น, n8n webhook auth, internal capability signing key, allowed origins, environment flags, request limits
-- n8n env/credential store: gateway credential, Nest service credential; capability เป็น ephemeral input ห้าม persist ใน workflow export
+- API env: Supabase URL/public key, isolated privileged credential only on trusted cloud API, queue auth, internal capability signing key, allowed origins, environment flags, request limits
+- Home worker env: Supabase URL/publishable key, dedicated queue-only worker identity, gateway URL fixed to loopback, gateway credential; no service-role key or user refresh token
 - Gateway env: Ollama URL/model pin, gateway credential, allowed request limits
 - `.env.example` แยกตาม component; validate env on startup โดยไม่ print values
 - Native origin/CORS/deep links ตรวจจาก Capacitor configuration จริง ห้ามใส่ wildcard เพื่อแก้ปัญหาเฉพาะหน้า
@@ -679,14 +686,14 @@ n8n ต้องลดการเก็บ execution payload, prune และ�
 
 1. Freeze release commit/config/workflow/model identifiers และสำรอง DB/config
 2. Apply additive backward-compatible migrations ใน staging → test → production ตามสิทธิ์ที่ได้รับ
-3. Deploy compatible API และ n8n workflow ก่อน client ที่ใช้ fields ใหม่
+3. Deploy compatible API, Supabase queue policies, and signed/versioned Home Worker before enabling clients to enqueue AI runs
 4. Smoke auth→CRUD→AI tool→sync→character และจำลอง AI unavailable
 5. ปล่อย client/Android artifact พร้อม hash; production publish ตาม scope ที่ผู้ใช้มอบหมาย
 6. เฝ้าดู error/latency/tool outcomes และ log retention
 
 Rollback ใช้ previous app/API/workflow artifacts; database ใช้ expand/contract และ forward fix เป็นหลัก ห้าม drop column/table เพื่อย้อน code โดยไม่ประเมินข้อมูล ห้าม reset production เพื่อให้ tests ผ่าน
 
-Backups ต้องครอบ application DB, n8n configuration/credential recovery material ตามวิธีที่ provider รองรับ และ source/versioned assets; restore บน isolated environment แล้ว verify counts/owners/invariants ก่อนเรียกว่าใช้งานได้จริง
+Backups ต้องครอบ application DB, queue policies/configuration, worker source/release and recovery instructions, and versioned assets; restore on an isolated target and verify ownership/retention invariants before calling it usable
 
 ### 15.3 ขอบเขตการเขียนไฟล์ในเครื่อง [คำสั่งผู้ใช้ล่าสุด]
 
@@ -778,7 +785,8 @@ Agent ถัดไปต้องอ่าน handoff+ADR+git diff และต�
 - [Supabase JWT verification](https://supabase.com/docs/guides/auth/jwts)
 - [Supabase RLS / grants / role behavior](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Supabase server adapter deprecation](https://supabase.com/changelog/supabase-server-adapters-deprecated)
-- [n8n execution data retention](https://docs.n8n.io/hosting/scaling/execution-data/)
+- [Supabase Queues](https://supabase.com/docs/guides/queues)
+- [Supabase Queue API](https://supabase.com/docs/guides/queues/api)
 - [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling)
 - [Live2D Cubism Web SDK](https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/)
 - [Live2D SDK release licensing](https://www.live2d.com/en/sdk/license/)
@@ -801,7 +809,7 @@ Agent ถัดไปต้องอ่าน handoff+ADR+git diff และต�
 | 7 | API endpoints/JWT | G02–G04, G08 |
 | 8 | AI response contract | G08–G09 |
 | 9 | Tools | G09A–G09B |
-| 10 | n8n workflow | G08–G09 |
+| 10 | AI job queue/worker contract | G07–G09 |
 | 11 | Home gateway/Ollama/security | G07/G11 |
 | 12 | Persona/core prompt | G08/G10B |
 | 13 | Authentication/security | G02, G08–G09, G11 |

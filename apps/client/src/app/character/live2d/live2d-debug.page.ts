@@ -1,6 +1,12 @@
-import { Component, ElementRef, ViewChild, signal } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  inject,
+  signal,
+} from "@angular/core";
 import type { AfterViewInit, OnDestroy } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { NavigationStart, Router, RouterLink } from "@angular/router";
 import {
   IonBackButton,
   IonButton,
@@ -12,139 +18,11 @@ import {
   IonToolbar,
 } from "@ionic/angular";
 
-import type { LAppDelegate } from "@live2d-sample/lappdelegate";
-import type { LAppModel } from "@live2d-sample/lappmodel";
-
-type RuntimeState = "checking" | "loading" | "ready" | "unavailable";
-
-type ModelManifest = {
-  FileReferences?: {
-    Moc?: string;
-    Textures?: string[];
-    Physics?: string;
-    Pose?: string;
-    UserData?: string;
-    DisplayInfo?: string;
-    Expressions?: Array<{ Name?: string; File?: string }>;
-    Motions?: Record<string, Array<{ File?: string }>>;
-  };
-};
-
-type CubismCoreGlobal = {
-  Version?: { csmGetVersion?: () => number };
-};
-
-const MODEL_DIRECTORY = new URL(
-  "assets/live2d/model/sparks/",
-  document.baseURI,
-);
-const MODEL_MANIFEST_URL = new URL("sparks.model3.json", MODEL_DIRECTORY);
-let coreLoadPromise: Promise<void> | null = null;
-
-function getCubismCore(): CubismCoreGlobal | null {
-  return (
-    (
-      window as Window & {
-        Live2DCubismCore?: CubismCoreGlobal;
-      }
-    ).Live2DCubismCore ?? null
-  );
-}
-
-function loadCubismCore(): Promise<void> {
-  if (getCubismCore()) {
-    return Promise.resolve();
-  }
-  if (coreLoadPromise) {
-    return coreLoadPromise;
-  }
-
-  coreLoadPromise = new Promise<void>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = new URL(
-      "assets/live2d/core/live2dcubismcore.min.js",
-      document.baseURI,
-    ).href;
-    script.async = true;
-    script.setAttribute("data-live2d-core", "true");
-    script.onload = () => {
-      if (getCubismCore()) {
-        resolve();
-      } else {
-        reject(new Error("ไฟล์ Cubism Core โหลดแล้วแต่ไม่พบ runtime API"));
-      }
-    };
-    script.onerror = () =>
-      reject(
-        new Error(
-          "ไม่พบ Cubism Core ใน assets/live2d/core; ตรวจ SDK path D: แล้ว build ใหม่",
-        ),
-      );
-    document.head.append(script);
-  }).catch((error: unknown) => {
-    coreLoadPromise = null;
-    throw error;
-  });
-
-  return coreLoadPromise;
-}
-
-function listManifestFiles(manifest: ModelManifest): string[] {
-  const refs = manifest.FileReferences;
-  if (!refs?.Moc || !refs.Textures?.length) {
-    throw new Error("manifest ขาดไฟล์ moc หรือ texture");
-  }
-
-  const files = [
-    refs.Moc,
-    ...refs.Textures,
-    refs.Physics,
-    refs.Pose,
-    refs.UserData,
-    refs.DisplayInfo,
-    ...(refs.Expressions ?? []).map((expression) => expression.File),
-    ...Object.values(refs.Motions ?? {}).flatMap((motions) =>
-      motions.map((motion) => motion.File),
-    ),
-  ].filter((file): file is string => Boolean(file));
-
-  for (const file of files) {
-    const segments = file.replaceAll("\\", "/").split("/");
-    if (
-      file.startsWith("/") ||
-      /^[a-z][a-z\d+.-]*:/i.test(file) ||
-      segments.some((segment) => segment === ".." || segment === ".")
-    ) {
-      throw new Error(`manifest มี path ที่อยู่นอก model folder: ${file}`);
-    }
-  }
-  return [...new Set(files)];
-}
-
-async function checkModelAssets(): Promise<ModelManifest> {
-  const manifestResponse = await fetch(MODEL_MANIFEST_URL, {
-    cache: "no-store",
-  });
-  if (!manifestResponse.ok) {
-    throw new Error(
-      `โหลด sparks.model3.json ไม่สำเร็จ (HTTP ${manifestResponse.status})`,
-    );
-  }
-
-  const manifest = (await manifestResponse.json()) as ModelManifest;
-  const files = listManifestFiles(manifest);
-  await Promise.all(
-    files.map(async (file) => {
-      const url = new URL(file, MODEL_DIRECTORY);
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`${file} โหลดไม่สำเร็จ (HTTP ${response.status})`);
-      }
-      await response.body?.cancel();
-    }),
-  );
-  return manifest;
-}
+import type { Emotion } from "../character-controller.contract";
+import {
+  CharacterControllerService,
+  DEFAULT_CHARACTER_MODEL_URL,
+} from "../character-controller.service";
 
 @Component({
   selector: "app-live2d-debug-page",
@@ -193,7 +71,11 @@ async function checkModelAssets(): Promise<ModelManifest> {
               <span class="stage-index">WEBGL2 · ALPHA CANVAS</span>
             </div>
             <div class="stage">
-              <canvas #modelCanvas aria-label="โมเดล Live2D Sparks"></canvas>
+              <canvas
+                #modelCanvas
+                aria-label="โมเดล Live2D Sparks"
+                [hidden]="!characterVisible()"
+              ></canvas>
               @if (state() === "unavailable") {
                 <div class="stage-fallback" role="status">
                   <div class="fallback-mark" aria-hidden="true">✳</div>
@@ -251,6 +133,45 @@ async function checkModelAssets(): Promise<ModelManifest> {
                 [disabled]="state() !== 'ready' || !selectedMotion()"
                 (click)="playMotion()"
                 >เล่น motion</ion-button
+              >
+            </section>
+
+            <section class="control-block emotion-block">
+              <p class="section-tag">EMOTION</p>
+              <h2>อารมณ์</h2>
+              <label for="emotion-choice">สถานะตัวละคร</label>
+              <select
+                id="emotion-choice"
+                [value]="selectedEmotion()"
+                [disabled]="state() !== 'ready'"
+                (change)="onEmotionChange($event)"
+              >
+                @for (emotion of mappedEmotions; track emotion) {
+                  <option [value]="emotion">{{ emotion }}</option>
+                }
+              </select>
+              <ion-button
+                expand="block"
+                [disabled]="state() !== 'ready'"
+                (click)="applyEmotion()"
+                >ใช้สถานะ</ion-button
+              >
+              <ion-button
+                expand="block"
+                fill="outline"
+                [disabled]="state() !== 'ready'"
+                [attr.aria-pressed]="speaking()"
+                (click)="toggleSpeaking()"
+                >{{ speaking() ? "หยุดสถานะพูด" : "ลองสถานะพูด" }}</ion-button
+              >
+              <ion-button
+                expand="block"
+                fill="clear"
+                [disabled]="state() !== 'ready'"
+                (click)="toggleCharacter()"
+                >{{
+                  characterVisible() ? "ซ่อนตัวละคร" : "แสดงตัวละคร"
+                }}</ion-button
               >
             </section>
 
@@ -313,6 +234,15 @@ async function checkModelAssets(): Promise<ModelManifest> {
               </dl>
               @if (lastAction()) {
                 <p class="last-action" aria-live="polite">{{ lastAction() }}</p>
+              }
+              @if (warningMessage()) {
+                <ion-note
+                  color="warning"
+                  class="failure-note"
+                  aria-live="polite"
+                >
+                  {{ warningMessage() }}
+                </ion-note>
               }
               @if (state() === "unavailable") {
                 <ion-note
@@ -488,6 +418,9 @@ async function checkModelAssets(): Promise<ModelManifest> {
       width: 100%;
       height: 100%;
     }
+    canvas[hidden] {
+      display: none;
+    }
     .stage-corner {
       position: absolute;
       z-index: 2;
@@ -604,6 +537,9 @@ async function checkModelAssets(): Promise<ModelManifest> {
       font-weight: 650;
     }
     .expression-block ion-button {
+      --background: transparent;
+      --background-hover: #11787812;
+      --background-activated: #11787824;
       --color: var(--teal);
       --border-color: #b7cfc7;
     }
@@ -694,59 +630,79 @@ async function checkModelAssets(): Promise<ModelManifest> {
   `,
 })
 export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
+  private readonly router = inject(Router);
+  private readonly controller = inject(CharacterControllerService);
+  private readonly routeChangeSubscription = this.router.events.subscribe(
+    (event) => {
+      if (
+        event instanceof NavigationStart &&
+        event.url.split(/[?#]/u, 1)[0] !== "/debug/live2d"
+      ) {
+        this.activeView = false;
+        this.controller.pause();
+      }
+    },
+  );
+
   @ViewChild("modelCanvas", { static: true })
   private readonly modelCanvas!: ElementRef<HTMLCanvasElement>;
+  private activeCanvas!: HTMLCanvasElement;
 
-  readonly state = signal<RuntimeState>("checking");
-  readonly errorMessage = signal("");
-  readonly coreReady = signal(false);
-  readonly physicsReady = signal(false);
-  readonly textureCount = signal(0);
-  readonly expressions = signal<string[]>([]);
-  readonly motionGroups = signal<string[]>([]);
+  readonly state = this.controller.state;
+  readonly errorMessage = this.controller.errorMessage;
+  readonly warningMessage = this.controller.warningMessage;
+  readonly coreReady = this.controller.coreReady;
+  readonly physicsReady = this.controller.physicsReady;
+  readonly textureCount = this.controller.textureCount;
+  readonly expressions = this.controller.expressions;
+  readonly motionGroups = this.controller.motionGroups;
+  readonly speaking = this.controller.speaking;
+  readonly mappedEmotions: Emotion[] = [
+    "neutral",
+    "happy",
+    "excited",
+    "thinking",
+    "annoyed",
+    "sleepy",
+  ];
+  readonly selectedEmotion = signal<Emotion>("neutral");
   readonly selectedMotion = signal("");
   readonly selectedExpression = signal("");
+  readonly characterVisible = signal(true);
   readonly lastAction = signal("");
 
-  private delegate: LAppDelegate | null = null;
-  private delegateClass: typeof LAppDelegate | null = null;
-  private pollTimer: ReturnType<typeof setInterval> | null = null;
-  private loadTimeout: ReturnType<typeof setTimeout> | null = null;
   private initializedView = false;
+  private activeView = false;
   private runtimeEpoch = 0;
   private startingEpoch: number | null = null;
 
   private readonly onVisibilityChange = (): void => {
     if (document.hidden) {
-      this.delegate?.pause();
+      this.controller.pause();
     } else if (this.state() === "ready") {
-      this.delegate?.resume();
+      this.controller.resume();
     }
   };
 
   private readonly onContextLost = (event: Event): void => {
     event.preventDefault();
-    this.fail("WebGL context หยุดทำงาน โมเดลถูกปล่อย resource แล้ว");
+    this.controller.reportUnavailable(
+      "WebGL context หยุดทำงาน โมเดลถูกปล่อย resource แล้ว",
+    );
   };
 
   private readonly onContextRestored = (): void => {
-    if (this.initializedView) {
+    if (this.initializedView && this.activeView) {
       void this.startRuntime();
     }
   };
 
   ngAfterViewInit(): void {
     this.initializedView = true;
-    this.modelCanvas.nativeElement.addEventListener(
-      "webglcontextlost",
-      this.onContextLost,
-      false,
-    );
-    this.modelCanvas.nativeElement.addEventListener(
-      "webglcontextrestored",
-      this.onContextRestored,
-      false,
-    );
+    this.activeView = true;
+    this.activeCanvas = this.modelCanvas.nativeElement;
+    this.controller.attachCanvas(this.activeCanvas);
+    this.attachCanvasListeners(this.activeCanvas);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
     void this.startRuntime();
   }
@@ -757,47 +713,11 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
     }
     const epoch = ++this.runtimeEpoch;
     this.startingEpoch = epoch;
-    this.state.set("checking");
-    this.errorMessage.set("");
+    this.controller.attachCanvas(this.activeCanvas);
     try {
-      await loadCubismCore();
-      if (!this.isCurrentRuntime(epoch)) {
-        return;
-      }
-      this.coreReady.set(true);
-      const { LAppDelegate: Live2DDelegate } =
-        await import("@live2d-sample/lappdelegate");
-      if (!this.isCurrentRuntime(epoch)) {
-        return;
-      }
-      const manifest = await checkModelAssets();
-      if (!this.isCurrentRuntime(epoch)) {
-        return;
-      }
-      this.textureCount.set(manifest.FileReferences?.Textures?.length ?? 0);
-      this.physicsReady.set(false);
-
-      this.delegateClass = Live2DDelegate;
-      const delegate = Live2DDelegate.getInstance();
-      this.delegate = delegate;
-      if (!delegate.initialize(this.modelCanvas.nativeElement)) {
-        throw new Error("WebGL2 หรือ Cubism Framework เริ่มต้นไม่สำเร็จ");
-      }
-
-      this.state.set("loading");
-      delegate.run();
-      this.pollTimer = setInterval(() => this.syncModelState(), 120);
-      this.loadTimeout = setTimeout(() => {
-        if (this.state() === "loading") {
-          this.fail(
-            "โมเดลใช้เวลาโหลดนานเกินไป ตรวจไฟล์ model, texture และ physics",
-          );
-        }
-      }, 30_000);
-    } catch (error) {
-      if (this.isCurrentRuntime(epoch)) {
-        this.fail(error instanceof Error ? error.message : String(error));
-      }
+      await this.controller.load(DEFAULT_CHARACTER_MODEL_URL);
+    } catch {
+      // Runtime status and the static fallback are owned by the controller.
     } finally {
       if (this.startingEpoch === epoch) {
         this.startingEpoch = null;
@@ -806,34 +726,40 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
   }
 
   ionViewDidEnter(): void {
-    if (this.initializedView && !this.delegate && this.startingEpoch === null) {
+    this.activeView = true;
+    this.attachCanvasListeners(this.activeCanvas);
+    if (
+      this.initializedView &&
+      this.state() !== "ready" &&
+      this.startingEpoch === null
+    ) {
       void this.startRuntime();
     } else if (this.state() === "ready") {
-      this.delegate?.resume();
+      this.controller.resume();
     }
   }
 
   ionViewWillLeave(): void {
-    this.stopRuntime();
-    this.state.set("checking");
+    this.activeView = false;
+    this.stopRuntime(true);
   }
 
   ngOnDestroy(): void {
     this.initializedView = false;
+    this.activeView = false;
+    this.routeChangeSubscription.unsubscribe();
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
-    this.modelCanvas.nativeElement.removeEventListener(
-      "webglcontextlost",
-      this.onContextLost,
-    );
-    this.modelCanvas.nativeElement.removeEventListener(
-      "webglcontextrestored",
-      this.onContextRestored,
-    );
-    this.stopRuntime();
+    this.stopRuntime(true);
   }
 
   onMotionChange(event: Event): void {
     this.selectedMotion.set((event.target as HTMLSelectElement).value);
+  }
+
+  onEmotionChange(event: Event): void {
+    this.selectedEmotion.set(
+      (event.target as HTMLSelectElement).value as Emotion,
+    );
   }
 
   onExpressionChange(event: Event): void {
@@ -841,27 +767,44 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
   }
 
   playMotion(): void {
-    const model = this.activeModel();
     const group = this.selectedMotion();
-    if (model && group && model.playMotionGroup(group)) {
+    if (group) {
+      void this.controller.playMotion(group);
       this.lastAction.set(`กำลังเล่น ${group}`);
-    } else if (group) {
-      this.lastAction.set(`เริ่ม ${group} ไม่สำเร็จ`);
     }
   }
 
   applyExpression(): void {
-    const model = this.activeModel();
-    if (!model) {
-      return;
-    }
     const expression = this.selectedExpression();
     if (expression) {
-      model.setExpression(expression);
+      void this.controller.applyExpressionByName(expression);
       this.lastAction.set(`ใช้ expression: ${expression}`);
     } else {
-      model.clearExpression();
+      void this.controller.applyExpressionByName(null);
       this.lastAction.set("คืนสีหน้าเป็น neutral");
+    }
+  }
+
+  applyEmotion(): void {
+    const emotion = this.selectedEmotion();
+    void this.controller.setEmotion(emotion);
+    this.lastAction.set(`ใช้สถานะ: ${emotion}`);
+  }
+
+  toggleSpeaking(): void {
+    this.controller.setSpeaking(!this.speaking());
+    this.lastAction.set(
+      this.speaking() ? "เปิดสถานะ speaking" : "ปิดสถานะ speaking",
+    );
+  }
+
+  toggleCharacter(): void {
+    const visible = !this.characterVisible();
+    this.characterVisible.set(visible);
+    if (visible) {
+      this.controller.resume();
+    } else {
+      this.controller.pause();
     }
   }
 
@@ -878,69 +821,30 @@ export class Live2dDebugPageComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private activeModel(): LAppModel | null {
-    return (
-      this.delegate?.getSubdelegate()?.getLive2DManager().getActiveModel() ??
-      null
+  private attachCanvasListeners(canvas: HTMLCanvasElement): void {
+    canvas.addEventListener("webglcontextlost", this.onContextLost, false);
+    canvas.addEventListener(
+      "webglcontextrestored",
+      this.onContextRestored,
+      false,
     );
   }
 
-  private isCurrentRuntime(epoch: number): boolean {
-    return this.initializedView && this.runtimeEpoch === epoch;
+  private detachCanvasListeners(canvas: HTMLCanvasElement): void {
+    canvas.removeEventListener("webglcontextlost", this.onContextLost, false);
+    canvas.removeEventListener(
+      "webglcontextrestored",
+      this.onContextRestored,
+      false,
+    );
   }
 
-  private syncModelState(): void {
-    const model = this.activeModel();
-    if (!model) {
-      return;
-    }
-    if (model.getLoadState() === "error") {
-      this.fail(model.getLoadError() ?? "Cubism โหลดโมเดลไม่สำเร็จ");
-      return;
-    }
-    if (model.getLoadState() !== "ready") {
-      return;
-    }
-
-    this.expressions.set(model.getExpressionNames());
-    this.motionGroups.set(model.getMotionGroups());
-    this.physicsReady.set(model.isPhysicsLoaded());
-    if (!this.selectedMotion() && model.getMotionGroups().length) {
-      this.selectedMotion.set(model.getMotionGroups()[0]);
-    }
-    if (!this.selectedExpression() && model.getExpressionNames().length) {
-      this.selectedExpression.set(model.getExpressionNames()[0]);
-    }
-    this.state.set("ready");
-    this.clearTimers();
-  }
-
-  private fail(message: string): void {
-    this.errorMessage.set(message);
-    this.state.set("unavailable");
-    this.stopRuntime();
-  }
-
-  private stopRuntime(): void {
+  private stopRuntime(detachCanvasListeners = false): void {
     this.runtimeEpoch += 1;
     this.startingEpoch = null;
-    this.clearTimers();
-    if (this.delegate) {
-      this.delegate.pause();
-      this.delegateClass?.releaseInstance();
-      this.delegate = null;
-      this.delegateClass = null;
-    }
-  }
-
-  private clearTimers(): void {
-    if (this.pollTimer) {
-      clearInterval(this.pollTimer);
-      this.pollTimer = null;
-    }
-    if (this.loadTimeout) {
-      clearTimeout(this.loadTimeout);
-      this.loadTimeout = null;
+    void this.controller.unload();
+    if (detachCanvasListeners && this.activeCanvas) {
+      this.detachCanvasListeners(this.activeCanvas);
     }
   }
 }

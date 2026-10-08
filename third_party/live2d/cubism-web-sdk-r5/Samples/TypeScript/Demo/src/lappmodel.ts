@@ -52,6 +52,8 @@ import { CubismMoc } from '@framework/model/cubismmoc';
 import { LAppDelegate } from './lappdelegate';
 import { LAppSubdelegate } from './lappsubdelegate';
 
+const HIDDEN_MODEL_PART_IDS = new Set(['Part19', 'Part20']);
+
 enum LoadStep {
   LoadAssets,
   LoadModel,
@@ -673,6 +675,13 @@ export class LAppModel extends CubismUserModel {
     this._updateScheduler.onLateUpdate(this._model, deltaTimeSeconds);
 
     this._model.update();
+
+    const coreModel = this._model.getModel();
+    for (let partIndex = 0; partIndex < coreModel.parts.count; partIndex++) {
+      if (HIDDEN_MODEL_PART_IDS.has(coreModel.parts.ids[partIndex])) {
+        this._model.setPartOpacityByIndex(partIndex, 0);
+      }
+    }
   }
 
   /**

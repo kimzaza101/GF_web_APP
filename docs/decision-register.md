@@ -6,13 +6,13 @@ Status at P00/P01; unresolved decisions retain their planned entry phase.
 |---|---|---|---|
 | D01 | Workspace root is `D:\GF_web_APP`; no nested app root | Accepted | Existing documents/assets are already here; Git initialized locally |
 | D02 | npm workspaces; Angular 22.2.1, Ionic 9.0.6, Capacitor 8.5.2, NestJS 12.1.2, TypeScript 6.0.3 | Accepted for bootstrap | Registry peers and official compatibility sources checked 2026-10-07; revisit only on dependency change |
-| D03 | Static HTTPS client + long-running Nest + managed Supabase | Proposed | Provider, region, pricing and project not selected; decide before P07 |
-| D04 | Authenticated outbound private route from cloud to home gateway | Proposed | No route configured; decide/test before P07 |
+| D03 | Static HTTPS client + cloud API + managed Supabase | Proposed | Cloud provider, region, pricing and hosted project remain unselected; decide before deployment |
+| D04 | Home-pull Supabase Queue with a local Node-RED consumer; no inbound home route | Accepted by user 2026-10-08; runtime selected 2026-10-08; see ADR-0006 | Node-RED flow is installed on loopback. G07 was closed at the user's direction but is **NOT PASSED**; no hosted queue round trip or expiry/redelivery proof exists. |
 | D05 | Local model selected based on current GPU and Thai tool-calling benchmark | Proposed | Available models inventoried; no candidate benchmark yet; P07 |
 | D06 | User default timezone `Asia/Bangkok`, stored per profile | Accepted baseline | Matches workspace client timezone; implement/confirm in P02 |
 | D07 | Task date-only uses `due_date`; exact datetime uses `due_at` | Accepted schema baseline | Prevents silent midnight assumptions; freeze before P03 migration |
 | D08 | Live2D runtime/asset distribution rights | Local SDK installed; public-release rights open | User-supplied Cubism Web SDK 5-r.5 is used locally from D:; review SDK and model terms for intended distribution before public release |
-| D09 | Require at least 3 distinct motions | Met by current supplied assets | Current model has 9 distinct motion files/groups; G05 still awaits authenticated app-route and Android WebView evidence |
+| D09 | Require at least 3 distinct motions | Accepted / Met | Current model has 9 distinct motion files/groups; G05 passed with web and Android evidence in `docs/evidence/P05/report.md` |
 | D10 | Web in-app reminders + Android local reminders; no closed-web push promise | Proposed baseline | Confirm before P10B |
 | D11 | Email/password, confirmation and reset policy | Proposed baseline | Requires selected Supabase project/email redirect before P02 |
 | D12 | Single API replica with bounded in-memory AI context for V1 | Proposed | Validate before P08; multi-replica requires shared context store design |
