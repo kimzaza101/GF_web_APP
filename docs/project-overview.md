@@ -178,7 +178,7 @@ User Message
 | **ADR-0003** | Supabase Local Layout                     | Accepted                  | รัน Supabase CLI ผ่าน `--workdir infra`, Docker volumes อยู่บนไดรฟ์ D:                                                                       |
 | **ADR-0004** | Calendar & Notes Interaction              | Accepted                  | Calendar ใช้ Monday-first พร้อม Agenda รายวัน, Notes แสดง Markdown เป็น Escaped text                                                         |
 | **ADR-0005** | Home AI Gateway & Local Loopback          | Superseded บางส่วน        | ตั้ง Loopback Gateway ด้านหน้า Ollama (การต่อคลาวด์เดิมใช้ Tunnel ถูกแทนที่โดย ADR-0006)                                                     |
-| **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ให้ Home Worker ใช้ Outbound HTTPS ดึง Job จาก Supabase Queues; ปลด n8n จาก Required Runtime ให้เป็น Optional Tool |
+| **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ใช้ Node-RED local flow ดึง Job ผ่าน Outbound HTTPS; n8n เป็น optional fallback |
 
 ---
 
@@ -194,8 +194,9 @@ User Message
 | **BP01–BP03** | (Parallel) Behavior Planner: pure-TS package `@secretary/behavior-planner`              | ✅ **PASSED**                          | `docs/evidence/BP/report.md`, 37 unit tests, latency ~0.007ms                                                      |
 | **P05 / G05** | Live2D Loader: Cubism Web SDK 5-r.5, Sparks model (9 motions, 12 expressions)           | ✅ **PASSED**                          | `docs/evidence/P05/report.md`, Web authenticated screenshot, WebGL cleanup/re-entry, และ Android fallback/recovery ผ่านครบ |
 | **P06 / G06** | CharacterController: 6 visual states, motion allowlist, route lifecycle, hide character | ✅ **PASSED**                          | `docs/evidence/P06/report.md`, Android visual matrix ผ่าน 6 อารมณ์, CI 79/79 ผ่าน                                  |
-| **P07 / G07** | Gateway, model layer, and host-pull queue worker                                        | 🟡 **LOCAL PASS** / 🔶 **CLOUD BLOCK** | `docs/evidence/P07/report.md`, Gateway 15/15 และ worker 6/6; local queue migration/advisors ผ่าน; hosted roundtrip ยังไม่ยืนยัน |
-| **n8n Local** | ติดตั้ง n8n v2.42.4 ใน `infra/n8n`, script `start-local.ps1` รันบน `127.0.0.1:5678`     | 🟡 **OPTIONAL**                        | เป็นเครื่องมือเสริมสำหรับ Prototyping (ไม่เป็น Dependency ของ Core Production ตาม ADR-0006)                        |
+| **P07 / G07** | Gateway, model layer, and host-pull queue flow                                            | 🟡 **LOCAL GATEWAY PASS** / ⛔ **CLOSED BY USER — NOT PASSED** | `docs/evidence/P07/report.md`; Node-RED boot/auth ผ่าน local; ไม่มี hosted queue roundtrip, expiry/retention, duplicate-safety evidence |
+| **Node-RED Local** | Node-RED `5.0.7` ใน `infra/node-red`, editor `127.0.0.1:1880`                      | ✅ **RUNNING / AUTHENTICATED**          | flow consumer เตรียมแล้ว; hosted worker credentials ยังเป็น placeholder |
+| **n8n Local** | ติดตั้ง n8n v2.42.4 ใน `infra/n8n`                                                        | 🟡 **OPTIONAL FALLBACK**               | เก็บ runtime/state ไว้ แต่ไม่ใช่ orchestrator ที่เลือกใช้ตาม ADR-0006 |
 | **P08 / G08** | AI Chat Multi-turn, Conversation schema, Asynchronous Request/Status Handling           | ⏸️ **ON HOLD**                         | พักไว้ตามคำสั่งผู้ใช้ (`docs/evidence/P08/report.md`)                                                              |
 | **P09–P12**   | Realtime Sync, Proactive Reminders, Resilience, Production Packaging                    | ⬜ **NOT STARTED**                     | รอตามลำดับ Phase                                                                                                   |
 
@@ -286,10 +287,13 @@ D:\GF_web_APP\
 │  ├─ home-ai-gateway/                           # Home AI Gateway Server (:3002)
 │  │  ├─ src/                                    # Router, Planner, Persona, Embeddings, Ollama Client
 │  │  └─ test/                                   # Unit & Live Ollama Integration Test Suites
-│  ├─ home-ai-worker/                            # Host-pull Supabase Queue Worker (P07)
+│  ├─ node-red/                                  # Node-RED 5.0.7 local P07 consumer (:1880, loopback)
+│  │  ├─ flows/p07-supabase-queue-worker.json    # Supabase Queue → local Gateway flow
+│  │  ├─ settings.js, start-local.ps1, stop-local.ps1
+│  ├─ home-ai-worker/                            # Earlier worker reference implementation (6 unit tests)
 │  │  ├─ src/                                    # Queue auth, polling, gateway call, result publish/ack
 │  │  └─ test/                                   # Worker unit tests
-│  ├─ n8n/                                       # Local n8n 2.42.4 Runtime (:5678, Optional Tool)
+│  ├─ n8n/                                       # Local n8n 2.42.4 (optional fallback)
 │  │  ├─ package.json, start-local.ps1, README.md
 │  └─ tts-service/                               # Thai TTS Engine Draft (:8090, FastAPI)
 │
@@ -337,7 +341,8 @@ D:\GF_web_APP\
 | **Live2D Runtime**       | Cubism Web SDK            | `5-r.5`                       | User-supplied, Core binary ignored            |
 | **AI Gateway Runtime**   | Standalone Node.js ESM    | Pure ESM (`24.18.0`)          | Zero runtime dependency                       |
 | **Local LLM Runner**     | Ollama                    | `0.35.1`                      | Loopback `127.0.0.1:11434`                    |
-| **Orchestrator Tool**    | n8n                       | `2.42.4`                      | Local instance บน D: (`:5678`), Optional Tool |
+| **Local Queue Flow**     | Node-RED                  | `5.0.7`                       | D:; authenticated editor bound to `127.0.0.1:1880` |
+| **Optional Fallback**    | n8n                       | `2.42.4`                      | Retained under `infra/n8n`; not the selected runtime |
 
 ---
 
@@ -366,20 +371,18 @@ npm --workspace @secretary/client start
 # 7. ซิงค์โค้ดไปยัง Android Capacitor Project
 npm --workspace @secretary/client run cap:sync:android
 
-# 8. สตาร์ท Local n8n Server (พอร์ต 5678 - สำหรับทดสอบ)
-powershell -ExecutionPolicy Bypass -File infra/n8n/start-local.ps1
+# 8. สตาร์ท / หยุด Node-RED Local Queue Flow
+powershell -ExecutionPolicy Bypass -File infra/node-red/start-local.ps1
+powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1
 ```
 
 ---
 
 ## 10. สรุปประเด็นคั่งค้างและลำดับงานถัดไป (Blockers & Next Steps)
 
-1. **Gate G05 (P05 - Live2D):** ยังคง **BLOCKED** เนื่องจากขาดหลักฐาน 3 ข้อ:
-   - บันทึกภาพ Screenshot ของ Web Authenticated Route
-   - บันทึกหลักฐาน WebGL Resource Release และ Re-entry บน Web Runtime
-   - ทดสอบ Asset-failure Fallback บน Android
-2. **Gate G07 (P07 - Home AI Gateway):** Local Gateway และ Model Layer ผ่านการทดสอบทั้งหมด (15/15) แต่เส้นทาง **Cloud-to-Home ยังคง BLOCKED** รอการเชื่อมต่อกับ Hosted Supabase Queue ตาม ADR-0006
-3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ เมื่อผู้ใช้สั่งปลด Hold จะเริ่มสร้าง:
+1. **Gate G05 (P05 - Live2D):** **PASSED**; authenticated Web screenshot, WebGL release/re-entry, Android asset-failure fallback/recovery มีหลักฐานครบ ดู `docs/evidence/P05/report.md`.
+2. **Gate G07 (P07 - Home AI Gateway):** ผู้ใช้สั่งปิด จึงบันทึก **CLOSED BY USER — NOT PASSED**. Node-RED local boot/auth ผ่าน แต่ยังไม่มี hosted Supabase credentials, queue roundtrip, expiry/retention หรือ duplicate-result evidence.
+3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ และ G08 ยัง **NOT PASSED**. เมื่อผู้ใช้ปลด Hold และ G07 ผ่านจริงจึงเริ่มสร้าง:
    - Supabase Schema: `conversations`, `messages`, `personas`, `ai_runs`
    - NestJS Chat & AI Run Finalization Endpoints
    - Home Worker ดึงงานจาก Supabase Queues ส่งเข้า Home AI Gateway
