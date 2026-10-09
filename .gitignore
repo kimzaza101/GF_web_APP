@@ -33,6 +33,13 @@ infra/**/.env.*
 # Supabase local runtime state
 infra/supabase/.temp/
 infra/supabase/.branches/
+supabase/.temp/
+
+# Local TTS service caches, venv and generated clone outputs
+infra/tts-service/.venv/
+infra/tts-service/.pytest_cache/
+infra/tts-service/cache/
+infra/tts-service/voices/cloned_*.wav
 
 # Local n8n database, encrypted credentials, and runtime logs
 infra/n8n/.n8n/
@@ -44,3 +51,4 @@ infra/n8n/logs/
 !.vscode/extensions.json
 Thumbs.db
 Desktop.ini
+
