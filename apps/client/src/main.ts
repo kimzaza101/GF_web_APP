@@ -29,6 +29,14 @@ async function bootstrap(): Promise<void> {
         parsedApi.hostname = window.location.hostname;
         runtimeConfig.apiBaseUrl = parsedApi.origin;
       }
+      const parsedSupa = new URL(runtimeConfig.supabaseUrl);
+      if (
+        parsedSupa.hostname === "127.0.0.1" ||
+        parsedSupa.hostname === "localhost"
+      ) {
+        parsedSupa.hostname = window.location.hostname;
+        runtimeConfig.supabaseUrl = parsedSupa.origin;
+      }
     } catch {}
   }
 
