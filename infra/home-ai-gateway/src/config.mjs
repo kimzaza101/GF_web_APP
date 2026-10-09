@@ -4,8 +4,12 @@ export function loadConfig(env = process.env) {
   const gatewayToken = env.GATEWAY_TOKEN || "";
   const ollamaBaseUrl = env.OLLAMA_BASE_URL || "http://127.0.0.1:11434";
   const defaultModel = env.OLLAMA_MODEL || "qwen2.5-coder:7b";
-  const numGpu = env.OLLAMA_NUM_GPU !== undefined ? parseInt(env.OLLAMA_NUM_GPU, 10) : 0;
-  const timeoutMs = parseInt(env.REQUEST_TIMEOUT_MS || "90000", 10);
+  // Leave placement to Ollama by default so compatible GPU backends are used.
+  // Set OLLAMA_NUM_GPU=0 only when CPU-only inference is intentional.
+  const numGpu = env.OLLAMA_NUM_GPU !== undefined && String(env.OLLAMA_NUM_GPU).trim() !== ""
+    ? parseInt(env.OLLAMA_NUM_GPU, 10)
+    : undefined;
+  const timeoutMs = parseInt(env.REQUEST_TIMEOUT_MS || "300000", 10);
   const maxBodyBytes = parseInt(env.MAX_BODY_BYTES || "262144", 10);
   const maxConcurrentRequests = parseInt(env.MAX_CONCURRENT_REQUESTS || "1", 10);
 

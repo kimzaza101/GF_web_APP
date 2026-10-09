@@ -3,7 +3,7 @@
 - Source blueprint hash: `9A0C33B34C0FA56D3FB6A9FFD72EF831FFAFD211404B4CCBDEE4205CE88ECD43`
 - Plan revision / accepted ADRs: `AI_Secretary_Execution_Plan_TH.md`, [ADR-0005](../../adr/0005-home-ai-gateway.md), [ADR-0006](../../adr/0006-home-ai-queue-worker.md)
 - Date: 2026-10-08 (Asia/Bangkok)
-- Status: **PASSED (Local Gateway & Inference Implementation)** / **G07 CLOSED BY USER — NOT PASSED**
+- Status: **PASSED (Local Gateway & Inference Implementation)** / **G07 PASSED — hosted synthetic queue roundtrip and lifecycle fault checks**
 - Working directory: `D:\GF_web_APP`
 
 ## Scope completed
@@ -95,9 +95,8 @@
 - Implemented a zero-dependency Node worker in `infra/home-ai-worker`. It authenticates with a dedicated Auth identity carrying the protected `app_metadata.ai_queue_worker` claim, calls only `127.0.0.1:3002`, publishes a bounded result before acknowledging the request, and does not store a service-role key.
 - Added migration `20261008063938_p07_home_ai_queue_worker.sql`; it is applied to the local Supabase stack. Queue access is exposed through fixed RPCs with explicit role/claim checks and bounded payloads.
 - `npm test --prefix infra/home-ai-worker`: **6/6 passed**. `supabase db advisors --local --type all --fail-on error`: no issues found.
-- A live worker → local gateway round trip was not run. These checks cover worker unit behavior and local schema/security advice only; they do **not** prove the deployed worker can authenticate, consume a queue message, or return model output.
-- Finite expiry/retention behavior and duplicate-result protection across redelivery are not implemented or verified yet. Those guarantees must be specified and tested before G07 can pass; P08 remains on hold and no chat/run schema was started here.
-- Queue expiry/retention and redelivery behavior remain unverified. The user later directed that G07 be closed; its current status is **CLOSED BY USER — NOT PASSED**, not a technical pass.
+- At this initial implementation checkpoint, a hosted worker → Gateway round trip had not yet run. The later completion and fault evidence is recorded below and in [hosted roundtrip evidence](hosted-roundtrip.md).
+- The initial queue migration had no expiry, retention, or durable-result behavior. These were added in the hosted run-lifecycle migration and verified before G07 was passed.
 - n8n remains installed with its local state preserved as an optional fallback; its runtime process was stopped when Node-RED was selected. No n8n workflow is required for this architecture.
 
 ## Verification recheck (2026-10-08)
@@ -110,16 +109,18 @@
   - Added sanitized tool results filtering and multi-turn conversation turn bounding (fulfilling test case AI02).
 - Ran `npm test` from `infra/home-ai-gateway`: **14/14 passed (100%)** across 4 test suites, including live Ollama chat, tool calling, structured JSON, 768-dim embeddings, planner endpoint, live Persona synthesis over verified tool results (G08), and live multi-turn assistant chat (G08).
 - Listener inspection confirmed Ollama bound to `127.0.0.1:11434`; no unauthenticated public exposure.
-- The hosted Supabase Queue and a live enqueue → host poll → gateway inference → result/status round trip were not verified. Local tests do not prove the cloud route.
+- At this verification checkpoint, the hosted Supabase Queue and live round trip were not yet verified. Local tests alone do not prove the cloud route; the subsequent hosted evidence below does.
 
 ## Selected local workflow runtime (2026-10-08)
 
 - The user selected Node-RED instead of n8n for the local queue flow. Node-RED `5.0.7` is installed project-locally under `infra/node-red` on D:; the flow is `infra/node-red/flows/p07-supabase-queue-worker.json`.
 - Runtime booted on `127.0.0.1:1880`. An unauthenticated Admin API request returned HTTP `401`; a local admin token request and authenticated flow inventory returned HTTP `200`. The flow was loaded by the runtime.
-- The flow environment still has placeholder values. It reports that it is waiting for worker credentials; no hosted Supabase queue was polled and no worker → Gateway → result roundtrip was run.
-- Node-RED local boot/auth evidence does not close any G07 acceptance criteria. G07 is **CLOSED BY USER — NOT PASSED**. Expiry/retention and duplicate-result protection are absent/unverified.
+- At the initial Node-RED boot/auth checkpoint, the flow was not yet wired to the hosted credentials and no hosted queue poll had run. That historical blocker was resolved in the later G07 completion recorded below.
 
-## Subsequent direction update (2026-10-08)
+## Hosted G07 completion (2026-10-08)
 
-The user now requests completing G07 with the hosted roundtrip. The verdict above records the state at this report's check; current status remains **NOT PASSED** and the next work is to configure an approved hosted target and worker-only credentials, then collect hosted roundtrip/expiry/redelivery evidence.
-- P08 remains on hold; G08 remains not passed. No chat schema, API, or UI work is authorized by this runtime change.
+G07 implementation and verification are complete. The hosted target, worker identity, and local credentials were provisioned before the database and worker roundtrip work was performed.
+- **G07 PASSED for the synthetic, tool-free hosted queue slice.** The selected result path is NestJS `POST /internal/ai-runs/finalize`; the worker does not publish results to `assistant_ai_results`.
+- Applied all six migrations to hosted Supabase. Added owner-readable run receipts, atomic/idempotent enqueue, a short-lived HMAC capability, renewable worker lease, TTL, one-minute cleanup cron, metadata-only dead letters, 24-hour result retention, and seven-day receipt retention.
+- Completed the hosted user → queue → Node-RED worker → loopback Gateway/Ollama → NestJS durable receipt → status roundtrip. Verified enqueue replay, worker-claim enforcement, expiry cleanup/user message, three-attempt dead-letter, finalize/ack-loss redelivery deduplication, and accelerated retention predicates. See [hosted roundtrip evidence](hosted-roundtrip.md).
+- The G07 smoke used a local NestJS instance on `127.0.0.1:3003`; it does not prove public API hosting or Android reachability. P08 remains on hold, G08 remains not started/not passed, and no Chat UI, conversation schema, agenda tool, or write tool was implemented.

@@ -11,6 +11,7 @@ import {
 
 export interface ApiRequest {
   headers: Record<string, string | string[] | undefined>;
+  socket?: { remoteAddress?: string };
   authUser?: User;
   supabase?: SupabaseClient;
 }

@@ -26,7 +26,7 @@ P07 requires a secure Home AI Gateway that mediates requests between cloud servi
    Because home workstation hardware operates with dedicated VRAM/compute, concurrent inference requests beyond `MAX_CONCURRENT_REQUESTS` (default 1) are rejected immediately with HTTP 429 Too Many Requests and `Retry-After: 3`, protecting local hardware from memory overflow and thrashing.
 
 6. **Hardware Compatibility and CPU Fallback:**
-   Workstations featuring newer GPU architectures (e.g., NVIDIA Blackwell sm_120 / RTX 5060 Ti) may encounter CUDA kernel incompatibility with older pre-compiled Ollama runners. The gateway configures `num_gpu: 0` by default or per environment setting, ensuring robust inference fallback without process crashes.
+   GPU placement is left to Ollama by default; `OLLAMA_NUM_GPU=0` is an explicit CPU-only fallback. On the RTX 5060 Ti / Blackwell sm_120 host, the installed CUDA runner failed, while the official Ollama 0.35.1 Vulkan backend was verified for full-layer GPU inference. Keep Ollama on loopback and select the tested Vulkan runtime on this host.
 
 7. **Structured Output and Tool Calling Normalization:**
    The gateway accepts standard `tools` and `response_schema` parameters, forwarding them to Ollama, and normalizes output into standard structured function call envelopes (`create_task`, etc.) for seamless orchestration by n8n and NestJS in P08/P09.

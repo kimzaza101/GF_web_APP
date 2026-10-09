@@ -2,6 +2,15 @@
 
 > Current refresh (2026-10-07): user-supplied Cubism Web SDK 5-r.5 is installed at `D:\GF_web_APP\CubismSdkForWeb-5-r.5`; build preparation stages Core/model/shaders on D:. Direct browser runtime smoke and the client CI/Android APK build pass. With the user's temporary C: runtime-file authorization, APK install/launch and the Thai sign-in page were verified in Android WebView; screenshot is `docs/evidence/P05/android-startup.png`. The emulator is stopped, its exact C: runtime directory is empty, and no physical device is connected. Authenticated Live2D app-route/WebView smoke is pending. The original E: AVD baseline remains unchanged. The original inventory rows below preserve the P00 baseline snapshot.
 
+## Hosted Supabase target and credential setup (2026-10-08)
+
+- Created `gf-web-app` (project ref `urkhlsfhbxuwsdtshpfb`) in `kimzaza101's Org` (`kiezdwnkubqxoqfnlmiu`), region `ap-southeast-1`, Free plan ($0/month), with no paid add-ons, as explicitly authorized by the user.
+- Provisioned `ai-worker@gf-web-app.example.com` with protected `app_metadata.ai_queue_worker=true`; password login and the resulting worker claim were verified without printing or persisting an access token.
+- Project and worker credentials are in ignored local files under `infra/supabase/.local-user/`, `infra/node-red/.local-user/`, and `infra/home-ai-gateway/.local-user/`. Trusted API credentials, including the Supabase secret key and HMAC run-token secret, are in ignored `apps/api/.local-user/api.env`; ACLs are limited to the current Windows account and SYSTEM. The worker environment contains no Supabase secret/service-role key.
+- Applied all six migrations to hosted Supabase. Linked SQL verified six migration records, `pgmq 1.5.1`, `pg_cron 1.6.4`, and one cleanup job. G07 hosted synthetic queue roundtrip and lifecycle fault checks passed; see [P07 hosted roundtrip evidence](evidence/P07/hosted-roundtrip.md).
+- `infra/supabase` remains linked to this hosted project through the Supabase CLI. Hosted migrations and SQL checks were performed with that linked CLI identity.
+- The Supabase MCP connector remains authenticated to a different organization; this target was managed with the signed-in `kimzaza101` CLI session. The G07 NestJS API listener ran locally on loopback; public HTTPS hosting and Android reachability remain unverified.
+
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 
 ## สภาพตั้งต้นของ workspace ตอน P00 (ก่อน bootstrap)
@@ -23,14 +32,14 @@
 | Java | `21.0.10` LTS | ใช้กับ Android build ได้เมื่อกำหนด cache/temp ไป D: |
 | Android SDK | พบเดิมที่ `E:\AndroidSDK`; platforms `android-36`, `android-36.1`; build-tools `35.0.0`, `36.0.0`; ADB `37.0.1` | ใช้ได้โดยไม่ติดตั้งลง C:; `ANDROID_HOME`/`ANDROID_SDK_ROOT` ยังไม่ตั้งใน environment ปัจจุบัน |
 | RAM | 31.6 GB รวม, 9.7 GB ว่างขณะตรวจ | เพียงพอสำหรับ build; Supabase local ยังรอ Docker |
-| GPU | NVIDIA GeForce RTX 5060 Ti, 16,311 MiB VRAM, driver `610.62` | พร้อมสำหรับการประเมิน local model ภายหลัง; ยังไม่ benchmark |
+| GPU | NVIDIA GeForce RTX 5060 Ti, 16,311 MiB VRAM, driver `610.62` | ยืนยัน Vulkan discovery และ full-layer inference กับโมเดลตัวแทนแล้ว; D05 full matrix ยังต้อง benchmark บน GPU |
 | D: | NTFS, 240,046,305,280 bytes รวม, 92,076,449,792 bytes ว่าง | พื้นที่ว่างประมาณ 85.7 GiB; caches, dependencies, temp และ outputs ให้อยู่ที่นี่ |
 | Supabase CLI | `2.109.0` | อ่าน help และ projects list แล้ว; ยังไม่มี project config/link สำหรับ workspace |
 | Ollama | `0.35.1`, API `http://127.0.0.1:11434/api/tags` ตอบ HTTP 200; ไม่มี model กำลังทำงานใน `ollama ps` | Models ที่มี: `qwen3:4b`, `qwen3.5:9b`, `nomic-embed-text`, `qwen2.5-coder:1.5b`, `qwen2.5-coder:7b`, `scb10x/typhoon-ocr1.5-3b`; ยังไม่เลือกหรือทดสอบ tool calling |
 | n8n | ไม่พบ executable ใน PATH | ยังไม่เกี่ยวกับ P00/P01; blocker ของ phase AI ภายหลัง |
 | Network | มี non-loopback IPv4 interfaces และ default route | ยืนยันได้เพียง network route; ยังไม่ได้ทดสอบ tunnel, public exposure หรือ cloud-to-home |
 
-Supabase CLI แสดง hosted projects ที่สถานะ inactive และไม่ได้ link กับ workspace นี้ ไม่มี project ถูกเลือกหรือแก้ไข ชื่อและ refs ไม่บันทึกใน repository.
+P00 snapshot (2026-10-07): Supabase CLI แสดง hosted projects ที่สถานะ inactive และไม่ได้ link กับ workspace นี้ ไม่มี project ถูกเลือกหรือแก้ไขในเวลานั้น.
 
 ## ผลตรวจหลัง P01 bootstrap (2026-10-07)
 
