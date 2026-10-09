@@ -26,7 +26,7 @@
 3. **Home AI Server Layer (คอมพิวเตอร์ที่บ้าน):** ทำหน้าที่เป็นสมอง AI ประมวลผล Local LLM บน GPU
    - Home Queue Worker: ดึง Job จาก Supabase Queues ผ่าน HTTPS ขาออก (ไม่ต้องเปิดพอร์ต ไม่ต้องมี Public IP ไม่ต้องต่อ Tunnel)
    - Home AI Gateway (:3002): Standalone Node.js ESM Gateway ตรวจสอบความปลอดภัย ควบคุม Concurrency (1 งานต่อครั้ง) และรัน Dual-Model Architecture v1
-   - Local LLM Runner (Ollama 0.35.1 บน :11434): รันโมเดลบน GPU NVIDIA RTX 5060 Ti 16GB (พร้อมระบบสำรอง CPU Fallback)
+   - Local LLM Runner (Ollama 0.40.1 บน :11434): ยืนยัน Vulkan GPU inference บน RTX 5060 Ti 16GB (`OLLAMA_VULKAN=1`, `OLLAMA_LLM_LIBRARY=vulkan`, `GGML_VK_VISIBLE_DEVICES=0`); CUDA runner ยังล้มบน sm_120 และ CPU fallback ต้องตั้ง `OLLAMA_NUM_GPU=0` ดู `docs/evidence/D05/report.md`
    - Local TTS Service Draft (:8090): FastAPI สำหรับสร้างเสียงภาษาไทย (F5-TTS Thai / Vachana)
 
 ---
@@ -84,8 +84,8 @@
 |    |     |-- Memory Embedding Client: 768-dim vector embeddings (nomic-embed-text)                |
 |    |     +-- Assistant Pipeline: Unified end-to-end chat endpoint (/v1/assistant/chat)            |
 |                                                                                                   |
-|  [ Local Inference Runner (Ollama 0.35.1) ] (:11434, Loopback Only)                               |
-|    |-- Hardware: NVIDIA RTX 5060 Ti 16GB (CUDA 13.3) + CPU Fallback verified                      |
+|  [ Local Inference Runner (Ollama 0.40.1) ] (:11434, Loopback Only)                               |
+|    |-- Hardware: NVIDIA RTX 5060 Ti 16GB; Vulkan GPU verified; explicit CPU fallback available    |
 |    |-- Models in Storage (D:\OllamaModels):                                                       |
 |          * qwen2.5-coder:7b (Primary Tool Calling & Coding - Q4_K_M)                              |
 |          * qwen3.5:9b (Deep Planner & Persona Brain - Q4_K_M)                                     |
@@ -179,7 +179,7 @@ User Message
 | **ADR-0004** | Calendar & Notes Interaction              | Accepted                  | Calendar ใช้ Monday-first พร้อม Agenda รายวัน, Notes แสดง Markdown เป็น Escaped text                                                         |
 | **ADR-0005** | Home AI Gateway & Local Loopback          | Superseded บางส่วน        | ตั้ง Loopback Gateway ด้านหน้า Ollama (การต่อคลาวด์เดิมใช้ Tunnel ถูกแทนที่โดย ADR-0006)                                                     |
 | **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ใช้ Node-RED local flow ดึง Job ผ่าน Outbound HTTPS; n8n เป็น optional fallback |
-| **ADR-0007** | AI run identity, delivery, and tool safety | Proposed                  | ร่าง run capability, retry/idempotency, expiry, finalize path และ read-only-first rollout; ยังไม่ accepted |
+| **ADR-0007** | AI run identity, delivery, and tool safety | Proposed                  | ร่าง run capability, retry/idempotency, expiry, finalize path; P08 scope is read-only-first, writes/Reminders deferred; ยังไม่ accepted |
 
 ---
 
@@ -195,10 +195,10 @@ User Message
 | **BP01–BP03** | (Parallel) Behavior Planner: pure-TS package `@secretary/behavior-planner`              | ✅ **PASSED**                          | `docs/evidence/BP/report.md`, 37 unit tests, latency ~0.007ms                                                      |
 | **P05 / G05** | Live2D Loader: Cubism Web SDK 5-r.5, Sparks model (9 motions, 12 expressions)           | ✅ **PASSED**                          | `docs/evidence/P05/report.md`, Web authenticated screenshot, WebGL cleanup/re-entry, และ Android fallback/recovery ผ่านครบ |
 | **P06 / G06** | CharacterController: 6 visual states, motion allowlist, route lifecycle, hide character | ✅ **PASSED**                          | `docs/evidence/P06/report.md`, Android visual matrix ผ่าน 6 อารมณ์, CI 79/79 ผ่าน                                  |
-| **P07 / G07** | Gateway, model layer, and host-pull queue flow                                            | 🟡 **LOCAL GATEWAY PASS** / ⏳ **NOT PASSED — hosted roundtrip requested** | `docs/evidence/P07/report.md`; Node-RED boot/auth ผ่าน local; รอ hosted target/credentials, expiry/retention, duplicate-safety evidence |
-| **Node-RED Local** | Node-RED `5.0.7` ใน `infra/node-red`, editor `127.0.0.1:1880`                      | ✅ **RUNNING / AUTHENTICATED**          | flow consumer เตรียมแล้ว; hosted worker credentials ยังเป็น placeholder |
+| **P07 / G07** | Gateway, model layer, and host-pull queue flow                                            | ✅ **G07 PASSED — hosted synthetic roundtrip + lifecycle fault checks** | `docs/evidence/P07/hosted-roundtrip.md`; one result path through NestJS finalize; P08 still held |
+| **Node-RED Local** | Node-RED `5.0.7` ใน `infra/node-red`, editor `127.0.0.1:1880`                      | ✅ **HOSTED QUEUE WORKER VERIFIED**         | local worker identity and loopback Gateway completed hosted requests; credentials stay in ignored local env |
 | **n8n Local** | ติดตั้ง n8n v2.42.4 ใน `infra/n8n`                                                        | 🟡 **OPTIONAL FALLBACK / STOPPED**     | เก็บ package/runtime state ไว้ แต่หยุด process แล้วตามการเลือก Node-RED |
-| **P08 / G08** | AI Chat Multi-turn, Conversation schema, Asynchronous Request/Status Handling           | ⏸️ **ON HOLD**                         | พักไว้ตามคำสั่งผู้ใช้ (`docs/evidence/P08/report.md`)                                                              |
+| **P08 / G08** | Multi-turn AI Chat, persisted conversation/run/status, first read-only tool slice       | ⏸️ **ON HOLD**                         | Scope: `get_today_agenda` reads today's tasks/events; write tools and Reminders deferred; see `docs/evidence/P08/report.md` |
 | **P09–P12**   | Realtime Sync, Proactive Reminders, Resilience, Production Packaging                    | ⬜ **NOT STARTED**                     | รอตามลำดับ Phase                                                                                                   |
 
 ---
@@ -341,7 +341,7 @@ D:\GF_web_APP\
 | **Linter / Formatter**   | ESLint / Prettier         | `10.12.0` / `3.9.9`           | Flat config `eslint.config.mjs`               |
 | **Live2D Runtime**       | Cubism Web SDK            | `5-r.5`                       | User-supplied, Core binary ignored            |
 | **AI Gateway Runtime**   | Standalone Node.js ESM    | Pure ESM (`24.18.0`)          | Zero runtime dependency                       |
-| **Local LLM Runner**     | Ollama                    | `0.35.1`                      | Loopback `127.0.0.1:11434`                    |
+| **Local LLM Runner**     | Ollama                    | `0.40.1`                      | Loopback `127.0.0.1:11434`                    |
 | **Local Queue Flow**     | Node-RED                  | `5.0.7`                       | D:; authenticated editor bound to `127.0.0.1:1880` |
 | **Optional Fallback**    | n8n                       | `2.42.4`                      | Retained under `infra/n8n`; not the selected runtime |
 
@@ -350,13 +350,13 @@ D:\GF_web_APP\
 ## 9. คำสั่งที่ใช้ในการทดสอบและการทำงานจริง
 
 ```powershell
-# 1. รัน Full CI Suite ของ Workspace (Lint, Typecheck, Build, 79 Tests, Health Smoke)
+# 1. รัน Full CI Suite ของ Workspace (Lint, Typecheck, Build, 81 Tests, Health Smoke)
 npm run ci
 
-# 2. รันเฉพาะ Test Suites หลัก (Contracts, Auth, Tasks, Calendar, Behavior, Audio, Controller)
+# 2. รันเฉพาะ Test Suites หลัก (81/81 ผ่าน: Contracts, Auth, Tasks, Calendar, Behavior, Audio, Controller)
 npm test
 
-# 3. รัน Unit & Live Tests ของ Home AI Gateway (15/15 Tests - ต้องเปิด Ollama)
+# 3. รัน Unit & Live Tests ของ Home AI Gateway (15/15 ผ่าน - รันกับ live Ollama 0.40.1)
 npm test --prefix infra/home-ai-gateway
 
 # 4. ทดสอบ Live Supabase Database & HTTP Endpoints (ต้องเปิด Local Supabase Stack ก่อน)
@@ -382,9 +382,11 @@ powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1
 ## 10. สรุปประเด็นคั่งค้างและลำดับงานถัดไป (Blockers & Next Steps)
 
 1. **Gate G05 (P05 - Live2D):** **PASSED**; authenticated Web screenshot, WebGL release/re-entry, Android asset-failure fallback/recovery มีหลักฐานครบ ดู `docs/evidence/P05/report.md`.
-2. **Gate G07 (P07 - Home AI Gateway):** คำสั่งล่าสุดให้ทำ hosted roundtrip เพื่อปิด gate; ตอนนี้ยัง **NOT PASSED** เพราะไม่มี hosted Supabase target/worker credentials. Node-RED local boot/auth ผ่าน แต่ยังขาด queue roundtrip, expiry/retention และ duplicate-result evidence.
-3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ และ G08 ยัง **NOT PASSED**. เมื่อผู้ใช้ปลด Hold และ G07 ผ่านจริงจึงเริ่มสร้าง:
+2. **Gate G07 (P07 - Home AI Gateway):** **PASSED** สำหรับ synthetic tool-free hosted queue slice; migration, worker roundtrip, expiry, retry exhaustion, redelivery, retention และ user-visible failure มีหลักฐานใน `docs/evidence/P07/hosted-roundtrip.md`. NestJS smoke API ยังเป็น loopback local จึงไม่มีหลักฐาน public HTTPS hosting/Android reachability.
+3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ และ G08 ยัง **NOT PASSED**. เมื่อผู้ใช้ปลด Hold จึงเริ่มสร้าง:
    - Supabase Schema: `conversations`, `messages`, `personas`, `ai_runs`
-   - NestJS Chat & AI Run Finalization Endpoints
+   - NestJS chat integration and user-facing run/status contracts beyond the minimal P07 smoke receipt
    - Home Worker ดึงงานจาก Supabase Queues ส่งเข้า Home AI Gateway
+   - First tool path is read-only `get_today_agenda` (today's tasks and events, profile timezone, one call per run); no business-record mutation. Chat/messages/run status and execution metadata are still persisted in P08.
+   - Defer write tools until G09A and the write-safety contract pass (P09B); defer Reminders until their schema gate (currently P10B); delete tools remain out of scope.
 4. **License Review (D08):** ก่อนจะ Release สู่ Public ต้องตรวจสอบสิทธิ์และ License ของ Live2D Model Sparks และ Cubism SDK ให้ชัดเจน

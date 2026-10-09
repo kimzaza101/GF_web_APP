@@ -20,6 +20,25 @@ The Home AI Gateway acts as a hardened, high-performance orchestration gateway i
 6. **Unified Assistant Pipeline (`POST /v1/assistant/chat`)**: End-to-end route handling router -> tool planner -> persona response in a single call.
 7. **Direct Chat Proxy (`POST /v1/chat`)**: Raw message proxy with validation and concurrency protection.
 
+### P08 authorization boundary (proposal)
+
+This document describes Gateway inference/planning capability; its broad task/calendar/note/Reminder schemas do not grant permission to execute those operations. P08 is limited to `get_today_agenda`. NestJS supplies the exact one-tool schema from persisted run policy and validates the returned name, empty arguments, and one-call limit before any execution. The Gateway and Node-RED do not access application tables or execute model-proposed tools. See `p08-read-only-tool-contract.md`; it remains unaccepted until ADR-0007 and the P08 hold are resolved.
+
+For P08, the worker calls `/v1/planner/plan` with the current message, at most ten recent conversation messages, the single schema supplied by NestJS, and a server-selected model from the Gateway allow-list. Use an 8,192-token total context window with at most 1,024 output tokens. The planner uses a fixed system prompt; caller-provided system prompts, user IDs, run capabilities, and direct tool results are not accepted. Add bounded history handling and a P08 response validator to this route. Its public P08 envelope is:
+
+```json
+{
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "tool_calls": [
+    { "name": "get_today_agenda", "arguments": {} }
+  ],
+  "model_used": "<server-selected model>",
+  "duration_ms": 1234
+}
+```
+
+`tool_calls` is empty for ordinary conversation. The P08 envelope omits raw model content. NestJS executes a valid proposal through its internal executor and returns a server-authored receipt; only that receipt may be supplied to `/v1/persona/speak`. The worker then submits the persona output and receipt identity to NestJS finalization, which re-loads the receipt from the server-side ledger. Gateway `tool_results` fields and worker-supplied success flags are never authoritative. Do not route P08 through `/v1/assistant/chat`, because that endpoint selects from the broader dynamic tool catalog.
+
 ---
 
 ## 2. Security & Guardrails
@@ -75,7 +94,7 @@ Common status codes:
   },
   "ollama": {
     "ok": true,
-    "version": "0.35.1",
+    "version": "0.40.1",
     "installedModels": ["qwen2.5-coder:7b", "nomic-embed-text"]
   }
 }

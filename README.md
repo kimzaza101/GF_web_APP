@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). P07 local gateway/model checks passed, but G07 was closed at the user's direction as **CLOSED BY USER — NOT PASSED**: no hosted Supabase roundtrip or expiry/idempotency evidence exists. Node-RED is selected locally; see [P07 evidence](docs/evidence/P07/report.md). Review model/SDK rights before public release. P08/G08 are not started/not passed; P08 remains on hold.
+P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). **G07 PASSED** for the hosted, synthetic tool-free Supabase queue route with retry, expiry, redelivery, and retention evidence; see [P07 hosted roundtrip](docs/evidence/P07/hosted-roundtrip.md). The G07 NestJS API was loopback-only, so public HTTPS hosting and Android reachability remain future work. Review model/SDK rights before public release. P08/G08 are not started/not passed; P08 remains on hold.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ flowchart LR
   Client --> Character[Live2D via CharacterController, later phase]
 ```
 
-Core API health and future CRUD must remain independent of the AI services. Never expose service-role/secret credentials in the client or home host, or expose Ollama `11434` publicly. The local Node-RED editor binds to `127.0.0.1:1880`; the hosted queue/API route is not configured.
+Core API health and future CRUD must remain independent of the AI services. Never expose service-role/secret credentials in the client or home host, or expose Ollama `11434` publicly. The local Node-RED editor binds to `127.0.0.1:1880`; the Node-RED hosted queue worker flow has been verified against the hosted Supabase project `gf-web-app` (G07 passed; worker credentials stay in ignored local environment files).
 
 ## Requirements
 

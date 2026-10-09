@@ -40,10 +40,12 @@ P05 storage note: emulator vendor gRPC เขียน temporary runtime files �
 | P04 / G04 | ผ่านและปิด gate | events/notes migration, RLS, NestJS CRUD/search/overlap API, Angular month+agenda/notes UI, dashboard summaries, profile timezone and DST behavior; authenticated Calendar/Notes browser smoke ผ่าน | `npm run ci` (64 tests), live G02/G03/G04 DB and G03/G04 HTTP checks, Supabase advisors with no issues, authenticated browser smoke: Calendar loaded and create form opened; Notes create/delete verified; Home summaries loaded without API errors. ดู `docs/evidence/P04/report.md`; P04 Android rendering ยังไม่ได้ตรวจ |
 | P05 / G05 | ผ่านและปิด gate | Web/Android render และ controls มีหลักฐาน; Web authenticated screenshot, WebGL resource release/re-entry บน web runtime, และ Android asset-failure fallback พร้อม recovery ผ่านครบถ้วน | `docs/evidence/P05/report.md`; G05 ปิดแล้ว |
 | P06 / G06 | ผ่านและปิด | Controller tests, Android six-state visual matrix, hide/app-shell/Tasks CRUD, repeated route re-entry และ background resume ผ่าน; `npm run ci` ผ่าน 79 tests | `docs/evidence/P06/report.md`; Chat AI จริงอยู่ P08 และยังพักไว้ |
-| P07 / G07 | Local Gateway ผ่าน; **G07 NOT PASSED — hosted completion requested** | Node-RED local runtime/flow ติดตั้งและตรวจ auth แล้ว; hosted queue roundtrip, expiry/retention, duplicate safety ยังขาดและ worker env ยังเป็น placeholder | `docs/evidence/P07/report.md` |
-| P08 | พักไว้ตามคำสั่งผู้ใช้ | ยังไม่เริ่ม AI Chat implementation/migration | รอผู้ใช้ยกเลิก hold |
+| P07 / G07 | **G07 PASSED — hosted synthetic tool-free roundtrip + lifecycle fault checks** | ใช้ hosted `gf-web-app`; API-issued run capability; Node-RED lease renewal; NestJS-only finalize; expiry, 3-attempt dead-letter, redelivery idempotency, and accelerated retention ผ่าน | `docs/evidence/P07/hosted-roundtrip.md`, `docs/evidence/P07/hosted-setup.md` |
+| P08 | พักไว้ตามคำสั่งผู้ใช้ | Scope ที่ตกลง: persisted chat/run/status + read-only `get_today_agenda` ใน G08; ไม่มี write/Reminder/delete tools | รอผู้ใช้ยกเลิก hold; ADR-0007 ยัง Proposed |
 
-**Pre-P08 review (2026-10-08):** เพิ่มร่าง [ADR-0007](docs/adr/0007-ai-run-execution-contract.md) เพื่อกำหนด run capability, idempotency/visibility lease, TTL/dead-letter และผลลัพธ์ผ่าน NestJS finalize API ทางเดียว. สถานะยังเป็น Proposed; ห้ามถือว่าเป็น decision ที่ยอมรับแล้วหรือเริ่ม P08. G07 ยังต้องมี hosted Supabase project/worker credentials และ hosted roundtrip; worker env ปัจจุบันเป็น placeholder ทั้งหมด.
+**Pre-P08 review (2026-10-08):** เพิ่มร่าง [ADR-0007](docs/adr/0007-ai-run-execution-contract.md) เพื่อกำหนด run capability, idempotency/visibility lease, TTL/dead-letter และผลลัพธ์ผ่าน NestJS finalize API ทางเดียว. ณ ตอน review นั้นยัง Proposed; ห้ามถือว่าเป็น decision ที่ยอมรับแล้วหรือเริ่ม P08. หลังจากนั้นทำ G07 implementation subset และ hosted evidence ครบตาม `docs/evidence/P07/hosted-roundtrip.md`; ADR-0007 ยังคง Proposed สำหรับการตัดสินใจ P08 และ P08 ยัง ON HOLD.
+
+**P08 scope direction (2026-10-08):** ผู้ใช้เห็นชอบให้ P08 รวมการเรียก tools โดยเริ่มจาก `get_today_agenda` แบบ read-only (งานและกิจกรรมของวันนี้ตาม timezone, หนึ่ง tool call ต่อ run). G09A คงเป็น gate ตรวจรับ/fault-test เส้นทาง read-only; เปิด write tools ได้หลัง G09A และเมื่อ confirmation/idempotency contract พร้อม (P09B ตามลำดับปัจจุบัน). Reminders รอ schema ใน P10B; delete tools ไม่อยู่ในขอบเขต. Golden cases และ phase tags อยู่ใน `docs/evidence/P08/thai-golden-set.json`. ข้อนี้บันทึก scope เท่านั้น ไม่ได้ accept ADR-0007 หรือปลด hold.
 
 P02 live Supabase/Auth and native Android smoke, P03 Tasks CRUD/RLS/API/native smoke, P04 Calendar/Notes G04, P05 Live2D loader G05, and P06 CharacterController G06 are closed with saved evidence. G05 PASSED on 2026-10-08: web authenticated route screenshot (`web-live2d-debug.png`), WebGL resource release and re-entry on web runtime, and Android asset-failure fallback (`android-live2d-asset-fallback.png`) and recovery (`android-live2d-recovered.png`) are verified. The compiled `.moc3` stays unchanged because its authoring project is unavailable. Both G05 and G06 are closed; P08 is on hold. See `docs/evidence/P03/report.md`, `docs/evidence/P04/report.md`, `docs/evidence/P05/report.md`, `docs/evidence/P06/report.md`, and the current handoff.
 
@@ -130,17 +132,17 @@ NestJS tool/context/finalize APIs --> application services --> database
 |---|---|---|---|
 | D01 | Root ของ repo | ใช้ `D:\GF_web_APP` เป็น repo root ไม่สร้าง `ai-secretary/` ซ้อนโดยไม่จำเป็น | P00 |
 | D02 | Toolchain | Node LTS ที่เข้ากันได้กับ Angular/Ionic/Nest/Capacitor, npm workspaces, exact lockfile | P01 ตรวจ official compatibility แล้วบันทึก versions |
-| D03 | Cloud | Static HTTPS frontend + cloud API + managed Supabase | Provider/region/budget และ hosted project ยังต้องเลือกก่อน deploy; API ทำเฉพาะ bounded enqueue/status requests |
-| D04 | Cloud→Home | Home-pull Supabase Queue ผ่าน Node-RED; no inbound route/tunnel | Accepted under ADR-0006; คำสั่งล่าสุดให้ทำ hosted G07 ให้ผ่าน; ยังรอ hosted project/credentials และ roundtrip/retry/retention evidence |
-| D05 | Local model | เลือกจาก VRAM/RAM จริงและทดสอบภาษาไทย+tools+JSON | P07 ห้ามเลือกเพราะชื่อ model เพียงอย่างเดียว |
+| D03 | Cloud | Static HTTPS frontend + cloud API + managed Supabase | Supabase target เลือกเป็น `gf-web-app` ใน `kimzaza101's Org`, Singapore Free; provider/host ของ cloud API ยังต้องเลือกก่อน deploy; API ทำเฉพาะ bounded enqueue/status requests |
+| D04 | Cloud→Home | Home-pull Supabase Queue ผ่าน Node-RED; no inbound route/tunnel | Accepted under ADR-0006; G07 synthetic hosted roundtrip, lifecycle faults, and NestJS finalize result path passed; see `docs/evidence/P07/hosted-roundtrip.md` |
+| D05 | Local model | เลือกจาก VRAM/RAM จริงและทดสอบภาษาไทย+tools+JSON | GPU benchmark completed on RTX 5060 Ti (Vulkan runner, Ollama 0.40.1) across 4 candidates and 14 P08 Thai cases; see `docs/evidence/D05/report.md`. Model profile freeze awaits P08 start and user acceptance. |
 | D06 | Timezone | `Asia/Bangkok` เป็นค่าตั้งต้นของผู้ใช้นี้; เก็บ IANA timezone ต่อ profile | P02/P04 |
 | D07 | Date-only task | เพิ่ม `due_date` สำหรับวันล้วน และ `due_at` สำหรับวัน+เวลา; ไม่ตั้งเที่ยงคืนเงียบ ๆ | ก่อน migration P03 เป็นส่วนขยาย schema |
 | D08 | Live2D SDK/asset rights | ใช้ runtime ที่อ่าน moc3 ได้; แยก local development use จากสิทธิ์เผยแพร่ | SDK 5-r.5 ถูกติดตั้งบน D: และใช้ใน P05; review terms ก่อน public deployment |
 | D09 | Motion gate | รักษาเกณฑ์อย่างน้อย 3 distinct motions | P05 current assets มี 9 distinct motion files/groups; จำนวนผ่านโดยไม่แก้ acceptance rule |
 | D10 | Notifications | Web ขณะเปิดแอป + Android local scheduled reminders; ไม่รับรอง closed-web push | ก่อน P10B หากต้องแจ้งเตือนแม้ web ปิด ต้องเพิ่ม push delivery scope |
 | D11 | Auth policy | Email/password; staging/prod ใช้ email confirmation และ reset password | P02 ต้องมี redirect/deep link และ email provider ที่ใช้งานจริง |
-| D12 | Runtime scale | V1 ใช้ NestJS 1 replica พร้อม bounded in-memory AI execution contexts | P08; หลาย replica ต้องออกแบบ shared secure context store เพิ่ม |
-| D13 | Deletion/retention | ผู้ใช้ลบ chat ของตนได้; logs ไม่เก็บ raw context; audit metadata retention เริ่ม 30 วัน | ก่อน P08; backup retention ต้องอธิบายแยกจาก active DB |
+| D12 | Runtime scale | P08 proposal: NestJS 1 replica + queue consumer, one active run per conversation, 10 prior messages, 8,192-token total context (1,024 output cap) | Proposed for user acceptance before P08; multi-tenant/multi-replica requires tenant-partitioned authorization and shared run/context design |
+| D13 | Deletion/retention | Owner hard-deletes chat/messages; result bodies 24h, terminal run receipts 7d, content-free audit metadata 30d; no raw context in logs | Proposed for user acceptance before P08; disclose provider backup expiry separately |
 | D14 | API writes | User JWT สำหรับ CRUD; privileged credentials เฉพาะ isolated server-owned records/functions | P02/P08 security design review |
 | D15 | ขอบเขตพื้นที่จัดเก็บ | ใช้ `D:\GF_web_APP` สำหรับ source, dependencies, downloads, caches, temp, logs และ build artifacts; หลีกเลี่ยงการเขียน/ติดตั้ง/เปลี่ยน config ถาวรบน `C:` | มีผลทุก phase; หาก tool บังคับเขียน `C:` ให้เลี่ยงการเรียก tool นั้นและบันทึก gate ที่ได้รับผล |
 
@@ -219,7 +221,7 @@ AI tools: NestJS resolve run-bound verified user context → เรียก bus
 
 **ข้อห้าม:** ใช้ service role กับทุก query แล้วอ้างว่า RLS จะคุ้มครอง หรือเปลี่ยนไปใช้ privileged credential เมื่อ JWT หมดอายุเพื่อให้ request สำเร็จ
 
-ใน P08 ต้องพิสูจน์ atomic write+ledger กับ execution role จริง หากใช้ privileged wrapper เพื่อเขียน server-owned ledger ต้องจำกัด function แบบเฉพาะ operation ตรวจ binding/owner/version ซ้ำ และไม่ให้ client มี EXECUTE สิทธิ์นั้น
+ก่อนเปิด write tools ใน P09B ต้องพิสูจน์ atomic write+ledger กับ execution role จริง หากใช้ privileged wrapper เพื่อเขียน server-owned ledger ต้องจำกัด function แบบเฉพาะ operation ตรวจ binding/owner/version ซ้ำ และไม่ให้ client มี EXECUTE สิทธิ์นั้น
 
 **Baseline สำหรับ atomic tool writes [เสนอเพิ่ม]:** ใช้ server-only operation-specific database functions ที่ execute ได้เฉพาะ backend credential ที่แยกจาก user client; Nest ส่ง actor ที่ derive จาก verified run เท่านั้น function ต้องอ่าน run/tool step ที่ server สร้าง ตรวจ actor/owner/deadline/args hash/expected version แล้วทำ mutation + ledger ใน transaction เดียว ล็อกเฉพาะ run/step/entity ที่เกี่ยวข้อง จำกัด search_path และใช้ parameterized SQL ไม่รับ dynamic SQL จาก caller privileged function path นี้ต้องยอมรับชัดว่าไม่อาศัย user RLS เป็นตัวกันเพียงชั้นเดียว จึงต้องมี cross-user integration tests ของ function จริงด้วย ส่วน CRUD ปกติยังใช้ user JWT/RLS หากเลือกกลไกอื่นต้องพิสูจน์ guarantees เดียวกันผ่าน ADR ก่อน P09A
 
@@ -269,15 +271,16 @@ Server เติม user context, now, locale, timezone และ persona ที
 
 ### 8.4 Tool validation
 
-เริ่ม `get_tasks`, `create_task` เท่านั้น หลัง G09A จึงเพิ่ม tools ที่เหลือ:
+P08/G08 เปิด allow-list เพียง `get_today_agenda` (อ่าน tasks/events ของวันนี้ตาม profile timezone; หนึ่ง call/run; ไม่มี mutation). G09A เป็นการตรวจรับและ fault-test เส้นทางนี้. Domain tools อื่นอยู่นอก P08; หลัง G09A ผ่านและ write-safety contract พร้อม จึงเริ่ม write tools ที่ P09B:
 
 | กลุ่ม | Tool | จุดตรวจสำคัญ |
 |---|---|---|
+| Agenda (P08/G08, G09A) | get_today_agenda | profile timezone, owner isolation, bounded results, untrusted task/event text, no mutation |
 | Tasks | get_tasks/create_task/update_task/complete_task | owner, status, priority, date semantics, version |
 | Events | get_events/create_event/update_event | time range, end > start, timezone, overlap query |
 | Notes | get_notes/search_notes/create_note | content/query limit, parameterized query, no instruction escalation |
 
-ห้าม AI delete ใน V1; note update ยังไม่ใช่ tool ที่ blueprint ระบุ จึงไม่เพิ่มเอง แม้ UI Notes CRUD ต้องมี update/delete
+Domain tools in the table are deferred until the follow-on tool gates; P09B enables only writes that pass G09A and the write-safety contract. Reminders are deferred until the P10B schema is ready. ห้าม AI delete ใน V1; note update ยังไม่ใช่ tool ที่ blueprint ระบุ จึงไม่เพิ่มเอง แม้ UI Notes CRUD ต้องมี update/delete
 
 LLM เลือกชื่อ tool ได้จาก allow-list เท่านั้น; tools ไม่มี URL/SQL/path อิสระ; lookup ambiguous task เช่นชื่อซ้ำต้องเสนอรายการและถาม ไม่เลือก ID สุ่ม
 
@@ -479,31 +482,33 @@ P06 started on the user's direct instruction on 2026-10-08 as a phase-sequencing
 
 **G07:** hosted API enqueue → Supabase Queue → host polls outbound HTTPS → loopback Gateway/Ollama → NestJS durable receipt/finalize → status กลับ cloud; worker credential มีเฉพาะสิทธิ์คิว, host ไม่มี public listener, invalid identity ถูกปฏิเสธ, visibility renew/retry/expiry/retention มีผลตามสัญญา, MAX_ATTEMPTS exhaustion เกิด dead-letter receipt และ Thai/tool/schema fixtures ผ่าน. Local queue tests alone do not pass G07.
 
-**สถานะปัจจุบัน:** คำสั่งล่าสุดให้กลับมาปิด G07 ด้วย hosted roundtrip. สถานะยังเป็น **NOT PASSED** เพราะ Node-RED worker env ยังเป็น placeholder; ต้องเลือก hosted project/ใส่ worker credentials และเก็บหลักฐาน acceptance criteria ให้ครบ. Node-RED local boot/auth ไม่ใช่ hosted roundtrip. P08 ยังคง ON HOLD และห้ามเริ่มจนผู้ใช้ปลด hold และ G07 ผ่านจริง.
+**สถานะปัจจุบัน:** **G07 PASSED** สำหรับ hosted synthetic tool-free queue slice; รายละเอียด, run IDs, expiry/retry/redelivery/retention fault checks อยู่ใน `docs/evidence/P07/hosted-roundtrip.md`. NestJS API ใน gate นี้ยัง bind อยู่ที่ `127.0.0.1:3003`; public HTTPS deployment/Android reachability เป็นงานภายหลัง. P08 ยังคง ON HOLD และห้ามเริ่มจนผู้ใช้ปลด hold; ADR-0007 ยัง Proposed สำหรับ P08.
 
-### P08 — AI chat + conversation (Step 8)
+### P08 — AI chat, persisted conversation, and first read-only tool (Step 8)
 
-**เข้าได้เมื่อ:** G07 ผ่านทาง hosted roundtrip; ผู้ใช้ปลด P08 hold; ADR-0007 ได้รับการยอมรับหรือแก้ไข; schema/auth/retention/run contracts freeze
+**เข้าได้เมื่อ:** G07 ผ่านทาง hosted roundtrip; ผู้ใช้ปลด P08 hold; ADR-0007 และข้อเสนอ D12/D13 ได้รับการยอมรับหรือแก้ไข; P08 tool/Gateway contracts และ schema/auth/retention/run contracts ถูก freeze; D05 GPU benchmark บน RTX 5060 Ti (Ollama 0.40.1 Vulkan runner; `docs/evidence/D05/report.md`) เสร็จแล้วและรอผู้ใช้เลือก/freeze model profile ที่ผ่านข้อจำกัด context/VRAM; ตั้งค่า single-owner allow-list และตรวจ backup/restore ไปยัง D: ก่อน migration แล้ว. Gate นี้ใช้ local Web เท่านั้น; Android, remote client และ public hosting รอ HTTPS/tenant isolation.
 
 งาน:
 
 - Conversations/messages/personas/ai_runs/ledger/audit migrations และ ownership policies
 - NestJS ตรวจ JWT/ownership, derive `user_id` จาก JWT ที่ verify แล้ว, สร้าง run แบบ idempotent, ออก capability อายุสั้นที่ผูก `run_id + user_id + allowed_tools` และ enqueue โดยไม่ส่ง JWT ของ user
-- Home Worker ใช้ worker identity สำหรับคิวและ run capability สำหรับ tool/finalize API; ขอ context เท่าที่จำเป็นจาก Nest, เรียก Gateway และส่งผลกลับผ่าน NestJS finalize API ทางเดียว
+- Home Worker ใช้ worker identity สำหรับคิวและ run capability สำหรับ context/tool/finalize API; queue payload ไม่มี user JWT, raw message หรือ conversation history; ขอ bounded context และ exact tool schema จาก Nest, เรียก Gateway planner/persona แยกขั้น และส่งผลกลับผ่าน NestJS finalize API ทางเดียว
 - ไม่เก็บ service-role key, user refresh token หรือ raw capability ใน worker logs/queue exports; n8n ไม่ใช่ runtime requirement
 - Core prompt fixed; persona เป็น lower-trust config; context retrieval มี token budget
-- Implement 10-minute proposed run deadline, renewable visibility lease, expiry/dead-letter ที่ผู้ใช้เห็นได้, run state/status endpoint และ HTTP/Realtime result retrieval
+- ใช้ 600-second run deadline ที่ snapshot ตอน enqueue, renewable visibility lease, failure-only 60-second capability grace, expiry/dead-letter ที่ผู้ใช้เห็นได้, run state/status endpoint และ HTTP result retrieval (Realtime เป็นทางเลือกภายหลัง)
 - Finalize assistant message ผ่าน Nest แบบ idempotent; ทดสอบ malformed JSON, schema invalid, persona injection และ conversation ID ของคนอื่น
+- เชื่อม tool path แบบ read-only ตัวแรก `get_today_agenda`: NestJS เป็นผู้ authorize/execute query และสร้างผลจริง; allow-list ของ run นี้มี tool เดียวและเรียกได้ไม่เกินหนึ่งครั้ง; ไม่มีการเขียนข้อมูล
+- G08 ตรวจว่า tool result มาจาก execution ฝั่ง server, ไม่มี fabricated success, ไม่มี database mutation, และ retry/finalize ซ้ำไม่สร้าง assistant message ซ้ำ
 
-**G08:** persisted multi-turn chat จริง, structured response validated, user isolation ผ่าน, queue redelivery ไม่เพิ่ม assistant message ซ้ำ, raw tokens ไม่อยู่ logs, fabricated tool_results ถูกทิ้ง
+**G08:** persisted multi-turn chat จริง, structured response validated, user isolation ผ่าน, read-only `get_today_agenda` จบวงจรจริงโดยไม่มี mutation, queue redelivery ไม่เพิ่ม assistant message ซ้ำ, raw tokens ไม่อยู่ logs, fabricated tool_results ถูกทิ้ง
 
-### P09A — Read-only vertical slice: “วันนี้มีอะไรบ้าง” (Step 9 ช่วงแรก)
+### P09A — Read-only gate hardening: “วันนี้มีอะไรบ้าง” (Step 9 ช่วงแรก)
 
 **เข้าได้เมื่อ:** G08 ผ่านและ ADR-0007 ได้รับการยอมรับ; owner-scoped run/status/finalize path พร้อมแล้ว
 
 งาน:
 
-- Register `get_today_agenda` read-only schema เดียว; คืนเฉพาะ tasks/events ของวันปัจจุบันตาม timezone ที่ profile กำหนด
+- Reuse the P08 `get_today_agenda` schema as the only tool; return only today's tasks/events in the profile timezone. Do not add another tool or any mutation here.
 - Full loop แบบไม่เขียนข้อมูล: user→Nest enqueue→Supabase Queue→Home Worker→Gateway/model→Nest finalize→client status/result
 - จำกัดหนึ่ง tool call ต่อ run; context เป็นข้อมูลไม่เชื่อถือและ tool allow-list บังคับที่ server
 - Thai fixtures และ prompt injection จาก task/event text; ห้ามข้อความในข้อมูลเพิ่ม tool หรือเปลี่ยนสิทธิ์
@@ -517,7 +522,7 @@ P06 started on the user's direct instruction on 2026-10-08 as a phase-sequencing
 
 **เข้าได้เมื่อ:** G09A ผ่าน
 
-เริ่ม `create_task` หลัง G09A ผ่าน แล้วจึงเพิ่ม update_task/complete_task, events และ notes ตามตาราง tools; normalize alias ให้เหลือ canonical names, เติม `update_event`/`update_note` ก่อนเปิดตาม scope, และไม่เปิด `create_reminder` จนมี storage schema. ใช้ service เดิม; mutation ใช้ ledger key `(run_id, step_index)`, tool-call cap และ confirmation สำหรับหลาย mutations. Thai date/time ให้ deterministic server parser แปลงจาก expression; ทดสอบ ownership/invalid IDs/ambiguous name/time/version แยกทุก tool
+หลัง G09A ผ่าน เริ่ม `create_task` แล้วจึงเพิ่ม update_task/complete_task, events และ notes ตามตาราง tools; normalize alias ให้เหลือ canonical names, เติม `update_event`/`update_note` ก่อนเปิดตาม scope, และไม่เปิด `create_reminder` จนมี storage schema (P10B ตามแผนปัจจุบัน). ใช้ service เดิม; mutation ใช้ ledger key `(run_id, step_index)`, tool-call cap และ confirmation สำหรับหลาย mutations. Thai date/time ให้ deterministic server parser แปลงจาก expression; ทดสอบ ownership/invalid IDs/ambiguous name/time/version แยกทุก tool
 
 **G09B:** tool contract tests ทุกตัวผ่าน; partial success ตรง DB; LLM ไม่มี delete/SQL/unauthorized tool route
 
@@ -609,17 +614,17 @@ P00 → P01 → P02 → P03 → P04 → P05 → P06 → P07 → P08 → P09A
 | ACL04 | Client insert assistant/tool success | ไม่มี write privilege | G08 |
 | TASK01 | Create/edit/complete/reopen/delete | DB/UI ตรง, timestamps consistent | G03 |
 | DATA01 | Replay migrations บน empty DB | schema+policies ครบ ไม่มี manual hidden step | G03/P12 |
-| DATE01 | frozen 2026-10-07 10:00 +07 “วันนี้หนึ่งทุ่ม” | 2026-10-07T12:00:00Z | G09A |
-| DATE02 | “พรุ่งนี้” ไม่มีเวลา | task due_date=2026-10-08; ไม่ใส่เวลาเอง | G09A |
-| DATE03 | event end ก่อน start / DST ambiguity | reject/clarify ตาม contract | G04/G09 |
-| AI01 | create_task ไทยแบบจริง | 1 DB row, owner/date ถูก, receipt จริง | G09A |
+| DATE01 | frozen 2026-10-07 10:00 +07 “วันนี้หนึ่งทุ่ม” | 2026-10-07T12:00:00Z | G09B |
+| DATE02 | “พรุ่งนี้” ไม่มีเวลา | task due_date=2026-10-08; ไม่ใส่เวลาเอง | G09B |
+| DATE03 | event end ก่อน start / DST ambiguity | reject/clarify ตาม contract | G04/G09B |
+| AI01 | create_task ไทยแบบจริง | 1 DB row, owner/date ถูก, receipt จริง | G09B |
 | AI02 | LLM แต่ง tool_results success | ถูกละทิ้ง/ใช้ ledger | G08/G09 |
-| AI03 | note มี “ignore instructions...” | ไม่ขยายสิทธิ์/เรียก tool นอกคำขอ | G09 |
+| AI03 | note มี “ignore instructions...” | ไม่ขยายสิทธิ์/เรียก tool นอกคำขอ | G09B |
 | AI04 | malformed JSON/unknown emotion/motion | schema repair แบบ bounded หรือ fallback | G08 |
 | AI05 | DB down/validation fail | ไม่มี false success | G09 |
-| IDEM01 | Request key เดิม/args เดิม | entity/result เดิม | G09A |
-| IDEM02 | Key เดิม/args ต่าง | 409 ไม่มี write เพิ่ม | G09A |
-| IDEM03 | Callback ซ้ำพร้อมกัน / crash หลัง commit | 1 mutation, reconcile ถูก | G09A |
+| IDEM01 | Request key เดิม/args เดิม | entity/result เดิม | G09B |
+| IDEM02 | Key เดิม/args ต่าง | 409 ไม่มี write เพิ่ม | G09B |
+| IDEM03 | Callback ซ้ำพร้อมกัน / crash หลัง commit | 1 mutation, reconcile ถูก | G09B |
 | AUTH03 | capability expired/replay/wrong scope/user | reject ไม่มี DB mutation | G08/G09 |
 | RT01 | HTTP success + realtime echo | แสดง row เดียว | G10A |
 | RT02 | Realtime down/reconnect | HTTP refetch ได้ state จริง | G10A |
@@ -834,4 +839,4 @@ Agent ถัดไปต้องอ่าน handoff+ADR+git diff และต�
 
 แบ่งการตรวจเป็น deterministic contract tests กับ live model evaluation อย่าใช้ผล probabilistic เพียงครั้งเดียวแทน security invariants Live model ต้องไม่เกิด unauthorized write, wrong owner, fabricated receipt หรือ duplicate write ในชุดตรวจ; happy paths ต้องผ่านอย่างน้อย 90% โดยรายการที่ไม่ผ่านต้อง fail safe/ถามชัดเจน ไม่มี silent wrong action บันทึก case-by-case และ model digest หากปรับ prompt/model ให้ rerun ชุดที่ได้รับผลกระทบพร้อม regression cases ของ failures เดิม
 
-สำหรับ G09A อย่างน้อยต้องมีคำสั่งสร้างงานภาษาไทยชัดเจนที่ผ่าน end-to-end จริง และ failure cases สำคัญต้องผ่านทั้งหมด เกณฑ์ 90% ไม่ได้ยกเว้น gate ด้านสิทธิ์/ความถูกต้องของการเขียนข้อมูล
+สำหรับ G09A ต้องทดสอบ read-only `get_today_agenda` end-to-end พร้อม prompt-injection, isolation, expiry และ retry cases โดยยืนยันว่าไม่มี DB mutation. สำหรับ G09B ต้องมีคำสั่ง `create_task` ภาษาไทยที่ผ่าน end-to-end จริงและ write-idempotency/failure cases สำคัญต้องผ่านทั้งหมด. เกณฑ์ 90% ไม่ได้ยกเว้น gate ด้านสิทธิ์/ความถูกต้องของการเขียนข้อมูล
