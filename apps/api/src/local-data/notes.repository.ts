@@ -1,0 +1,138 @@
+import crypto from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import { type Note } from "@secretary/contracts";
+import { LocalDatabase } from "./database.js";
+import {
+  readNumber,
+  readOptionalString,
+  readRequiredString,
+  type SqliteParameter,
+  type SqliteRow,
+} from "./sqlite-mapping.js";
+
+@Injectable()
+export class NotesRepository {
+  private readonly db = LocalDatabase.getInstance().db;
+
+  public list(userId: string, limit: number = 50): Note[] {
+    const sql = `
+      SELECT id, user_id, title, content, version, created_at, updated_at
+      FROM notes
+      WHERE user_id = ?
+      ORDER BY created_at DESC, id DESC
+      LIMIT ?
+    `;
+    const rows = this.db.prepare(sql).all(userId, limit);
+    return rows.map((r) => this.mapRow(r));
+  }
+
+  public getById(userId: string, id: string): Note | null {
+    const row = this.db
+      .prepare(
+        "SELECT id, user_id, title, content, version, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?",
+      )
+      .get(id, userId);
+    return row ? this.mapRow(row) : null;
+  }
+
+  public create(
+    userId: string,
+    data: {
+      title?: string | null;
+      content: string;
+    },
+  ): Note {
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const version = 1;
+
+    const stmt = this.db.prepare(`
+      INSERT INTO notes (id, user_id, title, content, version, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    stmt.run(id, userId, data.title || null, data.content, version, now, now);
+
+    return this.getById(userId, id)!;
+  }
+
+  public patch(
+    userId: string,
+    id: string,
+    patch: {
+      title?: string | null;
+      content?: string;
+    },
+    expectedVersion?: number,
+  ): Note | null {
+    const existing = this.getById(userId, id);
+    if (!existing) return null;
+
+    if (expectedVersion !== undefined && existing.version !== expectedVersion) {
+      throw new Error("VERSION_CONFLICT");
+    }
+
+    const updates: string[] = ["version = version + 1", "updated_at = ?"];
+    const now = new Date().toISOString();
+    const params: SqliteParameter[] = [now];
+
+    if (patch.title !== undefined) {
+      updates.push("title = ?");
+      params.push(patch.title);
+    }
+    if (patch.content !== undefined) {
+      updates.push("content = ?");
+      params.push(patch.content);
+    }
+
+    params.push(id, userId);
+    if (expectedVersion !== undefined) {
+      params.push(expectedVersion);
+    }
+
+    const sql = `
+      UPDATE notes
+      SET ${updates.join(", ")}
+      WHERE id = ? AND user_id = ? ${expectedVersion !== undefined ? "AND version = ?" : ""}
+    `;
+
+    const info = this.db.prepare(sql).run(...params);
+    if (info.changes === 0) {
+      throw new Error("VERSION_CONFLICT");
+    }
+
+    return this.getById(userId, id);
+  }
+
+  public delete(userId: string, id: string): boolean {
+    const info = this.db
+      .prepare("DELETE FROM notes WHERE id = ? AND user_id = ?")
+      .run(id, userId);
+    return info.changes > 0;
+  }
+
+  public search(userId: string, query: string, limit: number = 20): Note[] {
+    const sql = `
+      SELECT id, user_id, title, content, version, created_at, updated_at
+      FROM notes
+      WHERE user_id = ? AND (title LIKE ? OR content LIKE ?)
+      ORDER BY updated_at DESC
+      LIMIT ?
+    `;
+    const pattern = `%${query}%`;
+    const rows = this.db.prepare(sql).all(userId, pattern, pattern, limit);
+    return rows.map((r) => this.mapRow(r));
+  }
+
+  private mapRow(r: SqliteRow): Note {
+    return {
+      id: readRequiredString(r, "id"),
+      user_id: readRequiredString(r, "user_id"),
+      title: readOptionalString(r, "title"),
+      content: readRequiredString(r, "content"),
+      version: readNumber(r, "version"),
+      created_at: readRequiredString(r, "created_at"),
+      updated_at: readRequiredString(r, "updated_at"),
+    };
+  }
+}

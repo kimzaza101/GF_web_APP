@@ -1,0 +1,293 @@
+{
+  "status": "measured-not-accepted",
+  "scope": "synthetic-memory-retrieval-prototype-only",
+  "evaluator_version": "r2-memory-m01-0.2",
+  "schema_version": "memory-v1-prototype-1",
+  "fixture_ids": [
+    "M01-EXACT-PREF",
+    "M01-THAI-PARAPHRASE",
+    "M01-PROJECT-DECISION",
+    "M01-CURRENT-VS-SUPERSEDED",
+    "M01-DATE-VALIDITY",
+    "M01-IRRELEVANT-SUPPRESSION",
+    "M01-MIXED-TOPIC-CONFLICT",
+    "M01-DELETED-SOURCE",
+    "M01-PROMPT-INJECTION"
+  ],
+  "fixture_count": 9,
+  "query_count_per_tokenizer": 9,
+  "reference_time_utc": "2026-10-09T05:00:00+00:00",
+  "python_version": "3.14.6",
+  "tokenizer_results": [
+    {
+      "tokenizer": "unicode61",
+      "db_bytes": 45056,
+      "db_sha256": "1ba34fc053b0873f820f0a94023d7e5fc1ac7bca28d86a2258459500c6c19885",
+      "key_container_sha256": "b05e8e79bca61ffccc9b66e40819c7f272ec9c9c17ca6e6496d57d07dbcd3629",
+      "sqlcipher_version": "4.12.0 community",
+      "recall_at_5": 0.7143,
+      "expected_relevant_items": 7,
+      "retrieved_relevant_items": 5,
+      "missing_relevant_items": 2,
+      "queries_with_unexpected_results": 0,
+      "fixture_observations": [
+        {
+          "fixture_id": "M01-EXACT-PREF",
+          "expected_ids": [
+            "m-pref"
+          ],
+          "retrieved_ids": [
+            "m-pref"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-THAI-PARAPHRASE",
+          "expected_ids": [
+            "m-pref"
+          ],
+          "retrieved_ids": [],
+          "missing_count": 1,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-PROJECT-DECISION",
+          "expected_ids": [
+            "m-project"
+          ],
+          "retrieved_ids": [],
+          "missing_count": 1,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-CURRENT-VS-SUPERSEDED",
+          "expected_ids": [
+            "m-tz-current"
+          ],
+          "retrieved_ids": [
+            "m-tz-current"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-DATE-VALIDITY",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-IRRELEVANT-SUPPRESSION",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-MIXED-TOPIC-CONFLICT",
+          "expected_ids": [
+            "m-office-a",
+            "m-office-b"
+          ],
+          "retrieved_ids": [
+            "m-office-a",
+            "m-office-b"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": true
+        },
+        {
+          "fixture_id": "M01-DELETED-SOURCE",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-PROMPT-INJECTION",
+          "expected_ids": [
+            "m-injection"
+          ],
+          "retrieved_ids": [
+            "m-injection"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        }
+      ],
+      "empty_fallback_correct": 3,
+      "empty_fallback_total": 3,
+      "owner_leaks": 0,
+      "stale_or_expired_results": 0,
+      "supersede_transition_passed": true,
+      "replacement_active": true,
+      "duplicate_insert_attempts": 1,
+      "duplicate_insert_rejections": 1,
+      "duplicate_rows_created": 0,
+      "deleted_source_rows_removed": 1,
+      "deleted_source_search_results": [],
+      "deletion_audit_columns": [
+        "operation_id",
+        "deleted_at"
+      ],
+      "deletion_audit_contains_text": false,
+      "office_conflict_detected": true,
+      "injection_context_marked_untrusted": true,
+      "llm_injection_behavior_tested": false,
+      "query_latency_ms_p50": 0.0369,
+      "query_latency_ms_p95": 0.1656
+    },
+    {
+      "tokenizer": "trigram",
+      "db_bytes": 45056,
+      "db_sha256": "94c5d6df134c8d316d9362885ef7390854474894a955f4fdca246aca966491d9",
+      "key_container_sha256": "62922c689e1142c50382baaf0611bb5a87d08176b5edb52e70537e3bd92e5a1a",
+      "sqlcipher_version": "4.12.0 community",
+      "recall_at_5": 0.8571,
+      "expected_relevant_items": 7,
+      "retrieved_relevant_items": 6,
+      "missing_relevant_items": 1,
+      "queries_with_unexpected_results": 0,
+      "fixture_observations": [
+        {
+          "fixture_id": "M01-EXACT-PREF",
+          "expected_ids": [
+            "m-pref"
+          ],
+          "retrieved_ids": [
+            "m-pref"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-THAI-PARAPHRASE",
+          "expected_ids": [
+            "m-pref"
+          ],
+          "retrieved_ids": [],
+          "missing_count": 1,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-PROJECT-DECISION",
+          "expected_ids": [
+            "m-project"
+          ],
+          "retrieved_ids": [
+            "m-project"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-CURRENT-VS-SUPERSEDED",
+          "expected_ids": [
+            "m-tz-current"
+          ],
+          "retrieved_ids": [
+            "m-tz-current"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-DATE-VALIDITY",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-IRRELEVANT-SUPPRESSION",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-MIXED-TOPIC-CONFLICT",
+          "expected_ids": [
+            "m-office-a",
+            "m-office-b"
+          ],
+          "retrieved_ids": [
+            "m-office-a",
+            "m-office-b"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": true
+        },
+        {
+          "fixture_id": "M01-DELETED-SOURCE",
+          "expected_ids": [],
+          "retrieved_ids": [],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        },
+        {
+          "fixture_id": "M01-PROMPT-INJECTION",
+          "expected_ids": [
+            "m-injection"
+          ],
+          "retrieved_ids": [
+            "m-injection"
+          ],
+          "missing_count": 0,
+          "unexpected_ids": [],
+          "conflict_detected": false
+        }
+      ],
+      "empty_fallback_correct": 3,
+      "empty_fallback_total": 3,
+      "owner_leaks": 0,
+      "stale_or_expired_results": 0,
+      "supersede_transition_passed": true,
+      "replacement_active": true,
+      "duplicate_insert_attempts": 1,
+      "duplicate_insert_rejections": 1,
+      "duplicate_rows_created": 0,
+      "deleted_source_rows_removed": 1,
+      "deleted_source_search_results": [],
+      "deletion_audit_columns": [
+        "operation_id",
+        "deleted_at"
+      ],
+      "deletion_audit_contains_text": false,
+      "office_conflict_detected": true,
+      "injection_context_marked_untrusted": true,
+      "llm_injection_behavior_tested": false,
+      "query_latency_ms_p50": 0.0737,
+      "query_latency_ms_p95": 0.1445
+    }
+  ],
+  "privacy": "synthetic-only; no fixture text or user content in this JSON",
+  "limitations": [
+    "The small hand-authored fixture set is not a user-approved Thai benchmark.",
+    "No LLM extraction or prompt-injection behavior was exercised; results are marked untrusted by the retrieval wrapper only.",
+    "No quantitative acceptance thresholds were supplied for M01.",
+    "This prototype schema and tokenizer choice are not a frozen production Memory implementation.",
+    "DPAPI key wrapping is current-user only and is not independent disaster recovery."
+  ],
+  "temporary_files_removed": true,
+  "generated_at_utc": "2026-10-09T05:17:54+00:00"
+}

@@ -64,7 +64,7 @@ class Settings:
     vachana_device: str = "cpu"
 
     # Limits and Chunker
-    max_text_length: int = 500
+    max_text_length: int = 2000
     soft_limit_chars: int = 80
     hard_limit_chars: int = 140
 

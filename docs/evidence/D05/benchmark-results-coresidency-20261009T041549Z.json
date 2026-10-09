@@ -1,0 +1,2258 @@
+{
+  "metadata": {
+    "benchmark_id": "D05-VRAM-CORESIDENCY-20261009T041549Z",
+    "started_at": "2026-10-09T04:15:49.800057+00:00",
+    "ollama_base_url": "http://127.0.0.1:11435",
+    "host_os": "Windows 11 (AMD64)",
+    "python_version": "3.14.6",
+    "models_tested": {
+      "qwen3.5:4b": {
+        "name": "qwen3.5:4b",
+        "model": "qwen3.5:4b",
+        "modified_at": "2026-10-09T11:00:20.9536427+07:00",
+        "size": 3324173934,
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "details": {
+          "parent_model": "model.gguf",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "4.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 2560,
+          "runner": "llamacpp"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools",
+          "thinking"
+        ]
+      },
+      "qwen3.5:9b": {
+        "name": "qwen3.5:9b",
+        "model": "qwen3.5:9b",
+        "modified_at": "2026-10-09T11:09:43.0496774+07:00",
+        "size": 6603314868,
+        "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35",
+            "clip"
+          ],
+          "parameter_size": "9.7B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 4096,
+          "runner": "llamacpp"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools",
+          "thinking"
+        ]
+      }
+    },
+    "completed_at": "2026-10-09T04:25:04.550923+00:00"
+  },
+  "single_model_profiles": [
+    {
+      "model": "qwen3.5:9b",
+      "profile": {
+        "num_ctx": 8192,
+        "num_predict": 1024,
+        "temperature": 0.1
+      },
+      "timestamps": {
+        "start": "2026-10-09T04:15:50.968999+00:00",
+        "end": "2026-10-09T04:16:18.755387+00:00"
+      },
+      "baseline": {
+        "gpu": {
+          "used_mib": 1273.0,
+          "total_mib": 16311.0,
+          "free_mib": 15038.0,
+          "free_gib": 14.686,
+          "utilization_percent": 3.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "host_memory": {
+          "total_bytes": 33980268544,
+          "available_bytes": 17101922304,
+          "used_bytes": 16878346240,
+          "free_gib": 15.93,
+          "total_gib": 31.65
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 72798208,
+          "total_working_set_mib": 69.43,
+          "total_private_bytes": 74465280,
+          "total_private_mib": 71.02,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 72798208,
+              "working_set_mib": 69.43,
+              "private_bytes": 74465280,
+              "private_mib": 71.02
+            }
+          ]
+        }
+      },
+      "cold_run": {
+        "perf": {
+          "wall_duration_ms": 27786.35,
+          "load_duration_ms": 7172.78,
+          "prompt_eval_duration_ms": 4313.94,
+          "eval_duration_ms": 16291.48,
+          "eval_count": 1008,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 61.87,
+          "response_chars": 539
+        },
+        "gpu": {
+          "used_mib": 7519.0,
+          "total_mib": 16311.0,
+          "free_mib": 8792.0,
+          "free_gib": 8.586,
+          "utilization_percent": 88.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 5394657280,
+          "total_working_set_mib": 5144.75,
+          "total_private_bytes": 8069365760,
+          "total_private_mib": 7695.55,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 75145216,
+              "working_set_mib": 71.66,
+              "private_bytes": 78909440,
+              "private_mib": 75.25
+            },
+            {
+              "pid": 31136,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 5311660032,
+              "working_set_mib": 5065.59,
+              "private_bytes": 7989194752,
+              "private_mib": 7619.09
+            },
+            {
+              "pid": 2468,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7852032,
+              "working_set_mib": 7.49,
+              "private_bytes": 1261568,
+              "private_mib": 1.2
+            }
+          ]
+        },
+        "ollama_ps": {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 5620398815,
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35",
+              "clip"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:26:18.7544715+07:00",
+          "size_vram": 5620398815,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        },
+        "vram_delta_mib": 6246.0
+      },
+      "warm_runs": [
+        {
+          "iteration": 1,
+          "perf": {
+            "wall_duration_ms": 16741.13,
+            "load_duration_ms": 7.24,
+            "prompt_eval_duration_ms": 57.46,
+            "eval_duration_ms": 16624.49,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 61.6,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 7506.0,
+            "total_mib": 16311.0,
+            "free_mib": 8805.0,
+            "free_gib": 8.599,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5520015360,
+            "total_working_set_mib": 5264.3,
+            "total_private_bytes": 8193794048,
+            "total_private_mib": 7814.21,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 75223040,
+                "working_set_mib": 71.74,
+                "private_bytes": 78929920,
+                "private_mib": 75.27
+              },
+              {
+                "pid": 31136,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5436940288,
+                "working_set_mib": 5185.07,
+                "private_bytes": 8113602560,
+                "private_mib": 7737.73
+              },
+              {
+                "pid": 2468,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7852032,
+                "working_set_mib": 7.49,
+                "private_bytes": 1261568,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "perf": {
+            "wall_duration_ms": 16622.08,
+            "load_duration_ms": 7.06,
+            "prompt_eval_duration_ms": 60.24,
+            "eval_duration_ms": 16505.93,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.04,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 7504.0,
+            "total_mib": 16311.0,
+            "free_mib": 8807.0,
+            "free_gib": 8.601,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5645176832,
+            "total_working_set_mib": 5383.66,
+            "total_private_bytes": 8318316544,
+            "total_private_mib": 7932.96,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 75239424,
+                "working_set_mib": 71.75,
+                "private_bytes": 78934016,
+                "private_mib": 75.28
+              },
+              {
+                "pid": 31136,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5562085376,
+                "working_set_mib": 5304.42,
+                "private_bytes": 8238120960,
+                "private_mib": 7856.48
+              },
+              {
+                "pid": 2468,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7852032,
+                "working_set_mib": 7.49,
+                "private_bytes": 1261568,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "perf": {
+            "wall_duration_ms": 13891.61,
+            "load_duration_ms": 6.36,
+            "prompt_eval_duration_ms": 54.1,
+            "eval_duration_ms": 13772.42,
+            "eval_count": 858,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.3,
+            "response_chars": 710
+          },
+          "gpu": {
+            "used_mib": 7504.0,
+            "total_mib": 16311.0,
+            "free_mib": 8807.0,
+            "free_gib": 8.601,
+            "utilization_percent": 90.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5770407936,
+            "total_working_set_mib": 5503.09,
+            "total_private_bytes": 8443469824,
+            "total_private_mib": 8052.32,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 75603968,
+                "working_set_mib": 72.1,
+                "private_bytes": 79335424,
+                "private_mib": 75.66
+              },
+              {
+                "pid": 31136,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5686951936,
+                "working_set_mib": 5423.5,
+                "private_bytes": 8362872832,
+                "private_mib": 7975.46
+              },
+              {
+                "pid": 2468,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7852032,
+                "working_set_mib": 7.49,
+                "private_bytes": 1261568,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        }
+      ],
+      "warm_summary": {
+        "avg_wall_duration_ms": 15751.61,
+        "avg_eval_duration_ms": 15634.28,
+        "avg_eval_tok_per_sec": 61.98,
+        "peak_gpu_used_mib": 7506.0,
+        "min_gpu_free_gib": 8.599
+      },
+      "recovery": {
+        "gpu": {
+          "used_mib": 1229.0,
+          "total_mib": 16311.0,
+          "free_mib": 15082.0,
+          "free_gib": 14.729,
+          "utilization_percent": 3.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 75780096,
+          "total_working_set_mib": 72.27,
+          "total_private_bytes": 81321984,
+          "total_private_mib": 77.55,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 75780096,
+              "working_set_mib": 72.27,
+              "private_bytes": 81321984,
+              "private_mib": 77.55
+            }
+          ]
+        },
+        "active_models": 0,
+        "delta_from_baseline_mib": -44.0
+      }
+    },
+    {
+      "model": "qwen3.5:9b",
+      "profile": {
+        "num_ctx": 16384,
+        "num_predict": 1024,
+        "temperature": 0.1
+      },
+      "timestamps": {
+        "start": "2026-10-09T04:17:10.611400+00:00",
+        "end": "2026-10-09T04:17:33.918429+00:00"
+      },
+      "baseline": {
+        "gpu": {
+          "used_mib": 1229.0,
+          "total_mib": 16311.0,
+          "free_mib": 15082.0,
+          "free_gib": 14.729,
+          "utilization_percent": 3.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "host_memory": {
+          "total_bytes": 33980268544,
+          "available_bytes": 17144963072,
+          "used_bytes": 16835305472,
+          "free_gib": 15.97,
+          "total_gib": 31.65
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 75780096,
+          "total_working_set_mib": 72.27,
+          "total_private_bytes": 81321984,
+          "total_private_mib": 77.55,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 75780096,
+              "working_set_mib": 72.27,
+              "private_bytes": 81321984,
+              "private_mib": 77.55
+            }
+          ]
+        }
+      },
+      "cold_run": {
+        "perf": {
+          "wall_duration_ms": 23307.0,
+          "load_duration_ms": 6638.26,
+          "prompt_eval_duration_ms": 96.97,
+          "eval_duration_ms": 16555.6,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 61.85,
+          "response_chars": 0
+        },
+        "gpu": {
+          "used_mib": 7650.0,
+          "total_mib": 16311.0,
+          "free_mib": 8661.0,
+          "free_gib": 8.458,
+          "utilization_percent": 90.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 5374324736,
+          "total_working_set_mib": 5125.36,
+          "total_private_bytes": 8228450304,
+          "total_private_mib": 7847.26,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 77389824,
+              "working_set_mib": 73.8,
+              "private_bytes": 84496384,
+              "private_mib": 80.58
+            },
+            {
+              "pid": 16320,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 5289091072,
+              "working_set_mib": 5044.07,
+              "private_bytes": 8142712832,
+              "private_mib": 7765.5
+            },
+            {
+              "pid": 30140,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7843840,
+              "working_set_mib": 7.48,
+              "private_bytes": 1241088,
+              "private_mib": 1.18
+            }
+          ]
+        },
+        "ollama_ps": {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 5779782367,
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35",
+              "clip"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:27:33.9180787+07:00",
+          "size_vram": 5779782367,
+          "context_length": 16384,
+          "runner": "llamacpp"
+        },
+        "vram_delta_mib": 6421.0
+      },
+      "warm_runs": [
+        {
+          "iteration": 1,
+          "perf": {
+            "wall_duration_ms": 14643.76,
+            "load_duration_ms": 8.68,
+            "prompt_eval_duration_ms": 54.51,
+            "eval_duration_ms": 14530.43,
+            "eval_count": 902,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.08,
+            "response_chars": 717
+          },
+          "gpu": {
+            "used_mib": 7674.0,
+            "total_mib": 16311.0,
+            "free_mib": 8637.0,
+            "free_gib": 8.435,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5497856000,
+            "total_working_set_mib": 5243.16,
+            "total_private_bytes": 8351518720,
+            "total_private_mib": 7964.63,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 75919360,
+                "working_set_mib": 72.4,
+                "private_bytes": 82894848,
+                "private_mib": 79.05
+              },
+              {
+                "pid": 16320,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5414092800,
+                "working_set_mib": 5163.28,
+                "private_bytes": 8267382784,
+                "private_mib": 7884.39
+              },
+              {
+                "pid": 30140,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7843840,
+                "working_set_mib": 7.48,
+                "private_bytes": 1241088,
+                "private_mib": 1.18
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "perf": {
+            "wall_duration_ms": 16592.03,
+            "load_duration_ms": 7.81,
+            "prompt_eval_duration_ms": 54.09,
+            "eval_duration_ms": 16474.78,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.16,
+            "response_chars": 301
+          },
+          "gpu": {
+            "used_mib": 7656.0,
+            "total_mib": 16311.0,
+            "free_mib": 8655.0,
+            "free_gib": 8.452,
+            "utilization_percent": 90.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5621211136,
+            "total_working_set_mib": 5360.8,
+            "total_private_bytes": 8474329088,
+            "total_private_mib": 8081.75,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 76070912,
+                "working_set_mib": 72.55,
+                "private_bytes": 83013632,
+                "private_mib": 79.17
+              },
+              {
+                "pid": 16320,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5537296384,
+                "working_set_mib": 5280.78,
+                "private_bytes": 8390074368,
+                "private_mib": 8001.4
+              },
+              {
+                "pid": 30140,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7843840,
+                "working_set_mib": 7.48,
+                "private_bytes": 1241088,
+                "private_mib": 1.18
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "perf": {
+            "wall_duration_ms": 16633.12,
+            "load_duration_ms": 7.08,
+            "prompt_eval_duration_ms": 58.77,
+            "eval_duration_ms": 16482.92,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.12,
+            "response_chars": 185
+          },
+          "gpu": {
+            "used_mib": 7673.0,
+            "total_mib": 16311.0,
+            "free_mib": 8638.0,
+            "free_gib": 8.436,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5745954816,
+            "total_working_set_mib": 5479.77,
+            "total_private_bytes": 8598859776,
+            "total_private_mib": 8200.51,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 76075008,
+                "working_set_mib": 72.55,
+                "private_bytes": 83046400,
+                "private_mib": 79.2
+              },
+              {
+                "pid": 16320,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5662035968,
+                "working_set_mib": 5399.74,
+                "private_bytes": 8514572288,
+                "private_mib": 8120.13
+              },
+              {
+                "pid": 30140,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7843840,
+                "working_set_mib": 7.48,
+                "private_bytes": 1241088,
+                "private_mib": 1.18
+              }
+            ]
+          }
+        }
+      ],
+      "warm_summary": {
+        "avg_wall_duration_ms": 15956.3,
+        "avg_eval_duration_ms": 15829.38,
+        "avg_eval_tok_per_sec": 62.12,
+        "peak_gpu_used_mib": 7674.0,
+        "min_gpu_free_gib": 8.435
+      },
+      "recovery": {
+        "gpu": {
+          "used_mib": 1239.0,
+          "total_mib": 16311.0,
+          "free_mib": 15072.0,
+          "free_gib": 14.719,
+          "utilization_percent": 3.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 76427264,
+          "total_working_set_mib": 72.89,
+          "total_private_bytes": 85082112,
+          "total_private_mib": 81.14,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 76427264,
+              "working_set_mib": 72.89,
+              "private_bytes": 85082112,
+              "private_mib": 81.14
+            }
+          ]
+        },
+        "active_models": 0,
+        "delta_from_baseline_mib": 10.0
+      }
+    },
+    {
+      "model": "qwen3.5:9b",
+      "profile": {
+        "num_ctx": 32768,
+        "num_predict": 1024,
+        "temperature": 0.1
+      },
+      "timestamps": {
+        "start": "2026-10-09T04:18:26.356622+00:00",
+        "end": "2026-10-09T04:18:47.170502+00:00"
+      },
+      "baseline": {
+        "gpu": {
+          "used_mib": 1246.0,
+          "total_mib": 16311.0,
+          "free_mib": 15065.0,
+          "free_gib": 14.712,
+          "utilization_percent": 2.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "host_memory": {
+          "total_bytes": 33980268544,
+          "available_bytes": 17471188992,
+          "used_bytes": 16509079552,
+          "free_gib": 16.27,
+          "total_gib": 31.65
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 76427264,
+          "total_working_set_mib": 72.89,
+          "total_private_bytes": 85082112,
+          "total_private_mib": 81.14,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 76427264,
+              "working_set_mib": 72.89,
+              "private_bytes": 85082112,
+              "private_mib": 81.14
+            }
+          ]
+        }
+      },
+      "cold_run": {
+        "perf": {
+          "wall_duration_ms": 20813.85,
+          "load_duration_ms": 6894.39,
+          "prompt_eval_duration_ms": 93.94,
+          "eval_duration_ms": 13819.43,
+          "eval_count": 859,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 62.16,
+          "response_chars": 610
+        },
+        "gpu": {
+          "used_mib": 7955.0,
+          "total_mib": 16311.0,
+          "free_mib": 8356.0,
+          "free_gib": 8.16,
+          "utilization_percent": 89.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 5410074624,
+          "total_working_set_mib": 5159.45,
+          "total_private_bytes": 8587362304,
+          "total_private_mib": 8189.55,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 77774848,
+              "working_set_mib": 74.17,
+              "private_bytes": 88051712,
+              "private_mib": 83.97
+            },
+            {
+              "pid": 31668,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 5324451840,
+              "working_set_mib": 5077.79,
+              "private_bytes": 8498053120,
+              "private_mib": 8104.38
+            },
+            {
+              "pid": 33512,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7847936,
+              "working_set_mib": 7.48,
+              "private_bytes": 1257472,
+              "private_mib": 1.2
+            }
+          ]
+        },
+        "ollama_ps": {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 6098549471,
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35",
+              "clip"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:28:47.1697055+07:00",
+          "size_vram": 6098549471,
+          "context_length": 32768,
+          "runner": "llamacpp"
+        },
+        "vram_delta_mib": 6709.0
+      },
+      "warm_runs": [
+        {
+          "iteration": 1,
+          "perf": {
+            "wall_duration_ms": 16616.45,
+            "load_duration_ms": 7.65,
+            "prompt_eval_duration_ms": 53.4,
+            "eval_duration_ms": 16511.67,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.02,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 7955.0,
+            "total_mib": 16311.0,
+            "free_mib": 8356.0,
+            "free_gib": 8.16,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5532733440,
+            "total_working_set_mib": 5276.43,
+            "total_private_bytes": 8709144576,
+            "total_private_mib": 8305.69,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77791232,
+                "working_set_mib": 74.19,
+                "private_bytes": 88080384,
+                "private_mib": 84.0
+              },
+              {
+                "pid": 31668,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5447094272,
+                "working_set_mib": 5194.75,
+                "private_bytes": 8619806720,
+                "private_mib": 8220.49
+              },
+              {
+                "pid": 33512,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1257472,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "perf": {
+            "wall_duration_ms": 13843.36,
+            "load_duration_ms": 6.62,
+            "prompt_eval_duration_ms": 54.72,
+            "eval_duration_ms": 13737.48,
+            "eval_count": 852,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 62.02,
+            "response_chars": 596
+          },
+          "gpu": {
+            "used_mib": 8062.0,
+            "total_mib": 16311.0,
+            "free_mib": 8249.0,
+            "free_gib": 8.056,
+            "utilization_percent": 90.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5657288704,
+            "total_working_set_mib": 5395.21,
+            "total_private_bytes": 8833372160,
+            "total_private_mib": 8424.16,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77475840,
+                "working_set_mib": 73.89,
+                "private_bytes": 87732224,
+                "private_mib": 83.67
+              },
+              {
+                "pid": 31668,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5571964928,
+                "working_set_mib": 5313.84,
+                "private_bytes": 8744382464,
+                "private_mib": 8339.29
+              },
+              {
+                "pid": 33512,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1257472,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "perf": {
+            "wall_duration_ms": 16825.6,
+            "load_duration_ms": 7.96,
+            "prompt_eval_duration_ms": 56.74,
+            "eval_duration_ms": 16696.44,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 61.33,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 7968.0,
+            "total_mib": 16311.0,
+            "free_mib": 8343.0,
+            "free_gib": 8.147,
+            "utilization_percent": 91.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 5779238912,
+            "total_working_set_mib": 5511.51,
+            "total_private_bytes": 8954994688,
+            "total_private_mib": 8540.15,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77602816,
+                "working_set_mib": 74.01,
+                "private_bytes": 87855104,
+                "private_mib": 83.79
+              },
+              {
+                "pid": 31668,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 5693788160,
+                "working_set_mib": 5430.02,
+                "private_bytes": 8865882112,
+                "private_mib": 8455.16
+              },
+              {
+                "pid": 33512,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1257472,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        }
+      ],
+      "warm_summary": {
+        "avg_wall_duration_ms": 15761.8,
+        "avg_eval_duration_ms": 15648.53,
+        "avg_eval_tok_per_sec": 61.79,
+        "peak_gpu_used_mib": 8062.0,
+        "min_gpu_free_gib": 8.056
+      },
+      "recovery": {
+        "gpu": {
+          "used_mib": 1230.0,
+          "total_mib": 16311.0,
+          "free_mib": 15081.0,
+          "free_gib": 14.728,
+          "utilization_percent": 4.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 76922880,
+          "total_working_set_mib": 73.36,
+          "total_private_bytes": 87175168,
+          "total_private_mib": 83.14,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 76922880,
+              "working_set_mib": 73.36,
+              "private_bytes": 87175168,
+              "private_mib": 83.14
+            }
+          ]
+        },
+        "active_models": 0,
+        "delta_from_baseline_mib": -16.0
+      }
+    },
+    {
+      "model": "qwen3.5:4b",
+      "profile": {
+        "num_ctx": 4096,
+        "num_predict": 1024,
+        "temperature": 0.1
+      },
+      "timestamps": {
+        "start": "2026-10-09T04:19:39.081695+00:00",
+        "end": "2026-10-09T04:20:00.643493+00:00"
+      },
+      "baseline": {
+        "gpu": {
+          "used_mib": 1252.0,
+          "total_mib": 16311.0,
+          "free_mib": 15059.0,
+          "free_gib": 14.706,
+          "utilization_percent": 3.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "host_memory": {
+          "total_bytes": 33980268544,
+          "available_bytes": 17409818624,
+          "used_bytes": 16570449920,
+          "free_gib": 16.21,
+          "total_gib": 31.65
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 76922880,
+          "total_working_set_mib": 73.36,
+          "total_private_bytes": 87175168,
+          "total_private_mib": 83.14,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 76922880,
+              "working_set_mib": 73.36,
+              "private_bytes": 87175168,
+              "private_mib": 83.14
+            }
+          ]
+        }
+      },
+      "cold_run": {
+        "perf": {
+          "wall_duration_ms": 21561.76,
+          "load_duration_ms": 10391.46,
+          "prompt_eval_duration_ms": 408.21,
+          "eval_duration_ms": 10755.95,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 95.2,
+          "response_chars": 0
+        },
+        "gpu": {
+          "used_mib": 4836.0,
+          "total_mib": 16311.0,
+          "free_mib": 11475.0,
+          "free_gib": 11.206,
+          "utilization_percent": 84.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 3021484032,
+          "total_working_set_mib": 2881.51,
+          "total_private_bytes": 4772159488,
+          "total_private_mib": 4551.09,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 77475840,
+              "working_set_mib": 73.89,
+              "private_bytes": 89432064,
+              "private_mib": 85.29
+            },
+            {
+              "pid": 10656,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 2936152064,
+              "working_set_mib": 2800.13,
+              "private_bytes": 4681474048,
+              "private_mib": 4464.6
+            },
+            {
+              "pid": 5588,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7856128,
+              "working_set_mib": 7.49,
+              "private_bytes": 1253376,
+              "private_mib": 1.2
+            }
+          ]
+        },
+        "ollama_ps": {
+          "name": "qwen3.5:4b",
+          "model": "qwen3.5:4b",
+          "size": 3072610794,
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "4.2B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:30:00.642854+07:00",
+          "size_vram": 3072610794,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        },
+        "vram_delta_mib": 3584.0
+      },
+      "warm_runs": [
+        {
+          "iteration": 1,
+          "perf": {
+            "wall_duration_ms": 11690.85,
+            "load_duration_ms": 9.86,
+            "prompt_eval_duration_ms": 55.27,
+            "eval_duration_ms": 11551.04,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 88.65,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5084.0,
+            "total_mib": 16311.0,
+            "free_mib": 11227.0,
+            "free_gib": 10.964,
+            "utilization_percent": 81.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3146223616,
+            "total_working_set_mib": 3000.47,
+            "total_private_bytes": 4897046528,
+            "total_private_mib": 4670.19,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77553664,
+                "working_set_mib": 73.96,
+                "private_bytes": 89460736,
+                "private_mib": 85.32
+              },
+              {
+                "pid": 10656,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3060813824,
+                "working_set_mib": 2919.02,
+                "private_bytes": 4806332416,
+                "private_mib": 4583.68
+              },
+              {
+                "pid": 5588,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7856128,
+                "working_set_mib": 7.49,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "perf": {
+            "wall_duration_ms": 12410.14,
+            "load_duration_ms": 20.74,
+            "prompt_eval_duration_ms": 63.27,
+            "eval_duration_ms": 12243.83,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 83.63,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5065.0,
+            "total_mib": 16311.0,
+            "free_mib": 11246.0,
+            "free_gib": 10.982,
+            "utilization_percent": 84.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3270688768,
+            "total_working_set_mib": 3119.17,
+            "total_private_bytes": 5021614080,
+            "total_private_mib": 4788.98,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77508608,
+                "working_set_mib": 73.92,
+                "private_bytes": 89358336,
+                "private_mib": 85.22
+              },
+              {
+                "pid": 10656,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3185324032,
+                "working_set_mib": 3037.76,
+                "private_bytes": 4931002368,
+                "private_mib": 4702.57
+              },
+              {
+                "pid": 5588,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7856128,
+                "working_set_mib": 7.49,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "perf": {
+            "wall_duration_ms": 12592.7,
+            "load_duration_ms": 18.75,
+            "prompt_eval_duration_ms": 59.74,
+            "eval_duration_ms": 12425.55,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 82.41,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5064.0,
+            "total_mib": 16311.0,
+            "free_mib": 11247.0,
+            "free_gib": 10.983,
+            "utilization_percent": 81.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3395289088,
+            "total_working_set_mib": 3238.0,
+            "total_private_bytes": 5146476544,
+            "total_private_mib": 4908.06,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77508608,
+                "working_set_mib": 73.92,
+                "private_bytes": 89358336,
+                "private_mib": 85.22
+              },
+              {
+                "pid": 10656,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3309924352,
+                "working_set_mib": 3156.59,
+                "private_bytes": 5055864832,
+                "private_mib": 4821.65
+              },
+              {
+                "pid": 5588,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7856128,
+                "working_set_mib": 7.49,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        }
+      ],
+      "warm_summary": {
+        "avg_wall_duration_ms": 12231.23,
+        "avg_eval_duration_ms": 12073.47,
+        "avg_eval_tok_per_sec": 84.9,
+        "peak_gpu_used_mib": 5084.0,
+        "min_gpu_free_gib": 10.964
+      },
+      "recovery": {
+        "gpu": {
+          "used_mib": 1454.0,
+          "total_mib": 16311.0,
+          "free_mib": 14857.0,
+          "free_gib": 14.509,
+          "utilization_percent": 14.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 77742080,
+          "total_working_set_mib": 74.14,
+          "total_private_bytes": 91344896,
+          "total_private_mib": 87.11,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 77742080,
+              "working_set_mib": 74.14,
+              "private_bytes": 91344896,
+              "private_mib": 87.11
+            }
+          ]
+        },
+        "active_models": 0,
+        "delta_from_baseline_mib": 202.0
+      }
+    },
+    {
+      "model": "qwen3.5:4b",
+      "profile": {
+        "num_ctx": 8192,
+        "num_predict": 1024,
+        "temperature": 0.1
+      },
+      "timestamps": {
+        "start": "2026-10-09T04:20:41.709637+00:00",
+        "end": "2026-10-09T04:21:06.125306+00:00"
+      },
+      "baseline": {
+        "gpu": {
+          "used_mib": 1454.0,
+          "total_mib": 16311.0,
+          "free_mib": 14857.0,
+          "free_gib": 14.509,
+          "utilization_percent": 15.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "host_memory": {
+          "total_bytes": 33980268544,
+          "available_bytes": 16283111424,
+          "used_bytes": 17697157120,
+          "free_gib": 15.16,
+          "total_gib": 31.65
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 77742080,
+          "total_working_set_mib": 74.14,
+          "total_private_bytes": 91344896,
+          "total_private_mib": 87.11,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 77742080,
+              "working_set_mib": 74.14,
+              "private_bytes": 91344896,
+              "private_mib": 87.11
+            }
+          ]
+        }
+      },
+      "cold_run": {
+        "perf": {
+          "wall_duration_ms": 24415.62,
+          "load_duration_ms": 11830.7,
+          "prompt_eval_duration_ms": 97.26,
+          "eval_duration_ms": 12474.15,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 82.09,
+          "response_chars": 0
+        },
+        "gpu": {
+          "used_mib": 5213.0,
+          "total_mib": 16311.0,
+          "free_mib": 11098.0,
+          "free_gib": 10.838,
+          "utilization_percent": 83.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 3033845760,
+          "total_working_set_mib": 2893.3,
+          "total_private_bytes": 5396754432,
+          "total_private_mib": 5146.75,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 78274560,
+              "working_set_mib": 74.65,
+              "private_bytes": 91729920,
+              "private_mib": 87.48
+            },
+            {
+              "pid": 34632,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 2947723264,
+              "working_set_mib": 2811.17,
+              "private_bytes": 5303771136,
+              "private_mib": 5058.07
+            },
+            {
+              "pid": 20124,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7847936,
+              "working_set_mib": 7.48,
+              "private_bytes": 1253376,
+              "private_mib": 1.2
+            }
+          ]
+        },
+        "ollama_ps": {
+          "name": "qwen3.5:4b",
+          "model": "qwen3.5:4b",
+          "size": 3228869589,
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "4.2B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:31:06.1246475+07:00",
+          "size_vram": 3228869589,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        },
+        "vram_delta_mib": 3759.0
+      },
+      "warm_runs": [
+        {
+          "iteration": 1,
+          "perf": {
+            "wall_duration_ms": 12555.25,
+            "load_duration_ms": 21.38,
+            "prompt_eval_duration_ms": 62.56,
+            "eval_duration_ms": 12394.65,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 82.62,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5213.0,
+            "total_mib": 16311.0,
+            "free_mib": 11098.0,
+            "free_gib": 10.838,
+            "utilization_percent": 83.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3157811200,
+            "total_working_set_mib": 3011.52,
+            "total_private_bytes": 5520760832,
+            "total_private_mib": 5265.01,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77692928,
+                "working_set_mib": 74.09,
+                "private_bytes": 91107328,
+                "private_mib": 86.89
+              },
+              {
+                "pid": 34632,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3072270336,
+                "working_set_mib": 2929.95,
+                "private_bytes": 5428400128,
+                "private_mib": 5176.93
+              },
+              {
+                "pid": 20124,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "perf": {
+            "wall_duration_ms": 12408.7,
+            "load_duration_ms": 16.51,
+            "prompt_eval_duration_ms": 61.61,
+            "eval_duration_ms": 12262.43,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 83.51,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5213.0,
+            "total_mib": 16311.0,
+            "free_mib": 11098.0,
+            "free_gib": 10.838,
+            "utilization_percent": 83.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3282292736,
+            "total_working_set_mib": 3130.24,
+            "total_private_bytes": 5645484032,
+            "total_private_mib": 5383.95,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 77692928,
+                "working_set_mib": 74.09,
+                "private_bytes": 91107328,
+                "private_mib": 86.89
+              },
+              {
+                "pid": 34632,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3196751872,
+                "working_set_mib": 3048.66,
+                "private_bytes": 5553123328,
+                "private_mib": 5295.87
+              },
+              {
+                "pid": 20124,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "perf": {
+            "wall_duration_ms": 12501.8,
+            "load_duration_ms": 20.96,
+            "prompt_eval_duration_ms": 64.91,
+            "eval_duration_ms": 12342.88,
+            "eval_count": 1024,
+            "prompt_eval_count": 63,
+            "eval_tok_per_sec": 82.96,
+            "response_chars": 0
+          },
+          "gpu": {
+            "used_mib": 5213.0,
+            "total_mib": 16311.0,
+            "free_mib": 11098.0,
+            "free_gib": 10.838,
+            "utilization_percent": 83.0,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "driver_version": "610.62"
+          },
+          "process": {
+            "server_pid": 16844,
+            "total_working_set_bytes": 3407310848,
+            "total_working_set_mib": 3249.46,
+            "total_private_bytes": 5770448896,
+            "total_private_mib": 5503.13,
+            "processes": [
+              {
+                "pid": 16844,
+                "name": "ollama.exe",
+                "role": "server",
+                "working_set_bytes": 78139392,
+                "working_set_mib": 74.52,
+                "private_bytes": 91574272,
+                "private_mib": 87.33
+              },
+              {
+                "pid": 34632,
+                "name": "llama-server.exe",
+                "role": "runner",
+                "working_set_bytes": 3321323520,
+                "working_set_mib": 3167.46,
+                "private_bytes": 5677621248,
+                "private_mib": 5414.6
+              },
+              {
+                "pid": 20124,
+                "name": "conhost.exe",
+                "role": "child",
+                "working_set_bytes": 7847936,
+                "working_set_mib": 7.48,
+                "private_bytes": 1253376,
+                "private_mib": 1.2
+              }
+            ]
+          }
+        }
+      ],
+      "warm_summary": {
+        "avg_wall_duration_ms": 12488.58,
+        "avg_eval_duration_ms": 12333.32,
+        "avg_eval_tok_per_sec": 83.03,
+        "peak_gpu_used_mib": 5213.0,
+        "min_gpu_free_gib": 10.838
+      },
+      "recovery": {
+        "gpu": {
+          "used_mib": 1454.0,
+          "total_mib": 16311.0,
+          "free_mib": 14857.0,
+          "free_gib": 14.509,
+          "utilization_percent": 13.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "process_memory": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 78438400,
+          "total_working_set_mib": 74.8,
+          "total_private_bytes": 93589504,
+          "total_private_mib": 89.25,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 78438400,
+              "working_set_mib": 74.8,
+              "private_bytes": 93589504,
+              "private_mib": 89.25
+            }
+          ]
+        },
+        "active_models": 0,
+        "delta_from_baseline_mib": 0.0
+      }
+    }
+  ],
+  "coresidency_benchmark": {
+    "profile": {
+      "num_ctx": 8192,
+      "num_predict": 1024,
+      "temperature": 0.1
+    },
+    "baseline": {
+      "gpu": {
+        "used_mib": 1454.0,
+        "total_mib": 16311.0,
+        "free_mib": 14857.0,
+        "free_gib": 14.509,
+        "utilization_percent": 13.0,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "driver_version": "610.62"
+      },
+      "host_memory": {
+        "total_bytes": 33980268544,
+        "available_bytes": 16319995904,
+        "used_bytes": 17660272640,
+        "free_gib": 15.2,
+        "total_gib": 31.65
+      },
+      "process_memory": {
+        "server_pid": 16844,
+        "total_working_set_bytes": 78450688,
+        "total_working_set_mib": 74.82,
+        "total_private_bytes": 93605888,
+        "total_private_mib": 89.27,
+        "processes": [
+          {
+            "pid": 16844,
+            "name": "ollama.exe",
+            "role": "server",
+            "working_set_bytes": 78450688,
+            "working_set_mib": 74.82,
+            "private_bytes": 93605888,
+            "private_mib": 89.27
+          }
+        ]
+      }
+    },
+    "initial_loads": {
+      "qwen3.5_4b": {
+        "perf": {
+          "wall_duration_ms": 23672.32,
+          "load_duration_ms": 11554.04,
+          "prompt_eval_duration_ms": 96.28,
+          "eval_duration_ms": 11990.16,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 85.4,
+          "response_chars": 0
+        },
+        "gpu": {
+          "used_mib": 5112.0,
+          "total_mib": 16311.0,
+          "free_mib": 11199.0,
+          "free_gib": 10.937,
+          "utilization_percent": 83.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "ps": [
+          {
+            "name": "qwen3.5:4b",
+            "model": "qwen3.5:4b",
+            "size": 3228869589,
+            "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "4.2B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-10-09T11:32:11.6130211+07:00",
+            "size_vram": 3228869589,
+            "context_length": 8192,
+            "runner": "llamacpp"
+          }
+        ]
+      },
+      "qwen3.5_9b": {
+        "perf": {
+          "wall_duration_ms": 27457.02,
+          "load_duration_ms": 7142.71,
+          "prompt_eval_duration_ms": 5714.03,
+          "eval_duration_ms": 14571.15,
+          "eval_count": 882,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 60.53,
+          "response_chars": 637
+        },
+        "gpu": {
+          "used_mib": 11356.0,
+          "total_mib": 16311.0,
+          "free_mib": 4955.0,
+          "free_gib": 4.839,
+          "utilization_percent": 86.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "ps": [
+          {
+            "name": "qwen3.5:9b",
+            "model": "qwen3.5:9b",
+            "size": 5620398815,
+            "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35",
+                "clip"
+              ],
+              "parameter_size": "9.7B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-10-09T11:32:39.1151431+07:00",
+            "size_vram": 5620398815,
+            "context_length": 8192,
+            "runner": "llamacpp"
+          },
+          {
+            "name": "qwen3.5:4b",
+            "model": "qwen3.5:4b",
+            "size": 3228869589,
+            "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "4.2B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-10-09T11:32:11.6130211+07:00",
+            "size_vram": 3228869589,
+            "context_length": 8192,
+            "runner": "llamacpp"
+          }
+        ],
+        "process": {
+          "server_pid": 16844,
+          "total_working_set_bytes": 8352645120,
+          "total_working_set_mib": 7965.7,
+          "total_private_bytes": 13388775424,
+          "total_private_mib": 12768.53,
+          "processes": [
+            {
+              "pid": 16844,
+              "name": "ollama.exe",
+              "role": "server",
+              "working_set_bytes": 79495168,
+              "working_set_mib": 75.81,
+              "private_bytes": 94531584,
+              "private_mib": 90.15
+            },
+            {
+              "pid": 32852,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 2947629056,
+              "working_set_mib": 2811.08,
+              "private_bytes": 5304528896,
+              "private_mib": 5058.79
+            },
+            {
+              "pid": 16992,
+              "name": "llama-server.exe",
+              "role": "runner",
+              "working_set_bytes": 5309829120,
+              "working_set_mib": 5063.85,
+              "private_bytes": 7987212288,
+              "private_mib": 7617.2
+            },
+            {
+              "pid": 36704,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7847936,
+              "working_set_mib": 7.48,
+              "private_bytes": 1249280,
+              "private_mib": 1.19
+            },
+            {
+              "pid": 6936,
+              "name": "conhost.exe",
+              "role": "child",
+              "working_set_bytes": 7843840,
+              "working_set_mib": 7.48,
+              "private_bytes": 1253376,
+              "private_mib": 1.2
+            }
+          ]
+        }
+      }
+    },
+    "coresidency_state": {
+      "loaded_models": [
+        "qwen3.5:9b",
+        "qwen3.5:4b"
+      ],
+      "vram_used_mib": 11356.0,
+      "vram_total_mib": 16311.0,
+      "vram_free_mib": 4955.0,
+      "vram_free_gib": 4.839,
+      "vram_headroom_pass": true,
+      "process_working_set_mib": 7965.7,
+      "process_private_mib": 12768.53
+    },
+    "alternating_requests": [
+      {
+        "step": 1,
+        "model": "qwen3.5:4b",
+        "perf": {
+          "wall_duration_ms": 11193.85,
+          "load_duration_ms": 15.57,
+          "prompt_eval_duration_ms": 61.2,
+          "eval_duration_ms": 11049.13,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 92.68,
+          "response_chars": 202
+        },
+        "gpu": {
+          "used_mib": 11351.0,
+          "total_mib": 16311.0,
+          "free_mib": 4960.0,
+          "free_gib": 4.844,
+          "utilization_percent": 78.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "resident_models": [
+          "qwen3.5:4b",
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "step": 2,
+        "model": "qwen3.5:9b",
+        "perf": {
+          "wall_duration_ms": 16582.25,
+          "load_duration_ms": 18.9,
+          "prompt_eval_duration_ms": 62.0,
+          "eval_duration_ms": 16444.3,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 62.27,
+          "response_chars": 238
+        },
+        "gpu": {
+          "used_mib": 11351.0,
+          "total_mib": 16311.0,
+          "free_mib": 4960.0,
+          "free_gib": 4.844,
+          "utilization_percent": 84.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "resident_models": [
+          "qwen3.5:9b",
+          "qwen3.5:4b"
+        ]
+      },
+      {
+        "step": 3,
+        "model": "qwen3.5:4b",
+        "perf": {
+          "wall_duration_ms": 11419.64,
+          "load_duration_ms": 17.72,
+          "prompt_eval_duration_ms": 61.03,
+          "eval_duration_ms": 11280.13,
+          "eval_count": 1024,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 90.78,
+          "response_chars": 0
+        },
+        "gpu": {
+          "used_mib": 11350.0,
+          "total_mib": 16311.0,
+          "free_mib": 4961.0,
+          "free_gib": 4.845,
+          "utilization_percent": 77.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "resident_models": [
+          "qwen3.5:4b",
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "step": 4,
+        "model": "qwen3.5:9b",
+        "perf": {
+          "wall_duration_ms": 16584.46,
+          "load_duration_ms": 17.88,
+          "prompt_eval_duration_ms": 62.95,
+          "eval_duration_ms": 16426.91,
+          "eval_count": 1009,
+          "prompt_eval_count": 63,
+          "eval_tok_per_sec": 61.42,
+          "response_chars": 640
+        },
+        "gpu": {
+          "used_mib": 11498.0,
+          "total_mib": 16311.0,
+          "free_mib": 4813.0,
+          "free_gib": 4.7,
+          "utilization_percent": 88.0,
+          "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+          "driver_version": "610.62"
+        },
+        "resident_models": [
+          "qwen3.5:9b",
+          "qwen3.5:4b"
+        ]
+      }
+    ],
+    "concurrent_requests": {
+      "total_wall_ms": 23444.81,
+      "request_4b": {
+        "model": "qwen3.5:4b",
+        "perf": {
+          "wall_duration_ms": 19969.04,
+          "load_duration_ms": 42.75,
+          "prompt_eval_duration_ms": 88.35,
+          "eval_duration_ms": 19761.03,
+          "eval_count": 1024,
+          "prompt_eval_count": 53,
+          "eval_tok_per_sec": 51.82,
+          "response_chars": 0
+        },
+        "total_wall_ms": 19969.06
+      },
+      "request_9b": {
+        "model": "qwen3.5:9b",
+        "perf": {
+          "wall_duration_ms": 23437.43,
+          "load_duration_ms": 38.95,
+          "prompt_eval_duration_ms": 122.08,
+          "eval_duration_ms": 23178.18,
+          "eval_count": 893,
+          "prompt_eval_count": 54,
+          "eval_tok_per_sec": 38.53,
+          "response_chars": 360
+        },
+        "total_wall_ms": 23437.47
+      },
+      "gpu": {
+        "used_mib": 11310.0,
+        "total_mib": 16311.0,
+        "free_mib": 5001.0,
+        "free_gib": 4.884,
+        "utilization_percent": 84.0,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "driver_version": "610.62"
+      },
+      "ps": [
+        {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 5620398815,
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35",
+              "clip"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:34:00.6416097+07:00",
+          "size_vram": 5620398815,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        },
+        {
+          "name": "qwen3.5:4b",
+          "model": "qwen3.5:4b",
+          "size": 3228869589,
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "4.2B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-10-09T11:33:57.1674547+07:00",
+          "size_vram": 3228869589,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ],
+      "process": {
+        "server_pid": 16844,
+        "total_working_set_bytes": 9104101376,
+        "total_working_set_mib": 8682.35,
+        "total_private_bytes": 14142205952,
+        "total_private_mib": 13487.06,
+        "processes": [
+          {
+            "pid": 16844,
+            "name": "ollama.exe",
+            "role": "server",
+            "working_set_bytes": 78819328,
+            "working_set_mib": 75.17,
+            "private_bytes": 93884416,
+            "private_mib": 89.54
+          },
+          {
+            "pid": 32852,
+            "name": "llama-server.exe",
+            "role": "runner",
+            "working_set_bytes": 3324248064,
+            "working_set_mib": 3170.25,
+            "private_bytes": 5682561024,
+            "private_mib": 5419.31
+          },
+          {
+            "pid": 16992,
+            "name": "llama-server.exe",
+            "role": "runner",
+            "working_set_bytes": 5685342208,
+            "working_set_mib": 5421.96,
+            "private_bytes": 8363257856,
+            "private_mib": 7975.82
+          },
+          {
+            "pid": 36704,
+            "name": "conhost.exe",
+            "role": "child",
+            "working_set_bytes": 7847936,
+            "working_set_mib": 7.48,
+            "private_bytes": 1249280,
+            "private_mib": 1.19
+          },
+          {
+            "pid": 6936,
+            "name": "conhost.exe",
+            "role": "child",
+            "working_set_bytes": 7843840,
+            "working_set_mib": 7.48,
+            "private_bytes": 1253376,
+            "private_mib": 1.2
+          }
+        ]
+      }
+    },
+    "recovery": {
+      "after_unload_gpu": {
+        "used_mib": 1273.0,
+        "total_mib": 16311.0,
+        "free_mib": 15038.0,
+        "free_gib": 14.686,
+        "utilization_percent": 1.0,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "driver_version": "610.62"
+      },
+      "after_unload_models": 0,
+      "recovery_delta_mib": -181.0,
+      "final_gpu": {
+        "used_mib": 1273.0,
+        "total_mib": 16311.0,
+        "free_mib": 15038.0,
+        "free_gib": 14.686,
+        "utilization_percent": 10.0,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "driver_version": "610.62"
+      }
+    }
+  }
+}

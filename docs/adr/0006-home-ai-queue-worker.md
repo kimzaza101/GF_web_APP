@@ -35,3 +35,7 @@ Supabase Queues is a durable, pull-based Postgres queue. A consumer can poll it 
 For G07, use one result path: the worker posts to NestJS `POST /internal/ai-runs/finalize`, which persists the receipt before returning. There is no `assistant_ai_results` publisher or consumer; the legacy queue remains inactive. The hosted request → worker → Gateway → NestJS receipt path and the expiry, retry, redelivery, and retention fault checks passed; see `docs/evidence/P07/hosted-roundtrip.md`.
 
 This clarifies the P07/G07 implementation path. ADR-0007 remains proposed for P08 decisions, and the user's P08 hold remains in force. The local G07 API listener does not establish public HTTPS hosting or Android reachability.
+
+## Network-direction amendment for Rev4 (2026-10-10)
+
+The user amended D03/D04 on 2026-10-10 to permit private-overlay ingress to the NestJS System API on the Home PC; see [ADR-0009](0009-private-overlay-ingress.md). This supersedes only ADR-0006's no-inbound rule as the **Rev4 target network direction**. The accepted G07 queue implementation and its evidence above remain historical evidence for the hosted synthetic tool-free queue path. No overlay provider/configuration or remote route is selected or verified, and the Node-RED queue worker must not be retired until a separate migration/rollback/retention decision is accepted. P08 remains on hold and R2 remains a mandatory pre-P08 gate.

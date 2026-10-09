@@ -1,0 +1,15 @@
+e6cb67d3e4cbe620c147035a2c3d3029f8271641143ba96c9de8530e38890e76  infra/home-ai-gateway/src/rev4/behavior-adapter.mjs
+0392606b6dd76d06135e3c6770e6a8bd286118d864ca132dcf73bb86c2563e6b  infra/home-ai-gateway/src/rev4/context-composer.mjs
+f14a7fe4ec67911f48361635f53d2e744a375d1ec010366d6df1cdc0ce42e210  infra/home-ai-gateway/src/rev4/contracts.mjs
+35145b3066348ea66b080b8753e2615c6bf920470b4e3815916b88829efa3d56  infra/home-ai-gateway/src/rev4/core-runner.mjs
+fe745f52623618fcb288bdae32ad19ef4ec30325c08a527c44b1da496c7a3b65  infra/home-ai-gateway/src/rev4/index.mjs
+bd876db5bfd1f7e284ec370a6d395e338615cc7076e93126a8a585776b107165  infra/home-ai-gateway/src/rev4/input-normalizer.mjs
+6f1d5c20e4954ac1ad99006850c1b87f344609c6658b0a4d8ae136f2f2ba59c3  infra/home-ai-gateway/src/rev4/intent-router.mjs
+9599976a9fec25837cf3015aa6d5ae0ef2b89de8cc6f4c1c5f3b1c119cdc3bbd  infra/home-ai-gateway/src/rev4/memory-extractor.mjs
+e9c8a818b645f84e33035623f8915295f568b662e950aa2ab29d1ff43baa936f  infra/home-ai-gateway/src/rev4/model-provider.mjs
+6950b18958a21014b959cc8ca5b41fe56d72234895419d3234e3676c4cbf5f24  infra/home-ai-gateway/src/rev4/persona-engine.mjs
+35b052ecd4dcc693198066f000f1c716eed115ad9a45bc4d68cfeae8e6071122  infra/home-ai-gateway/src/rev4/speech-orchestrator.mjs
+bcf2c789a9777d058d19220dd9b1585387ed5d64e58ecdbef21e23865cbfb8a1  infra/home-ai-gateway/src/rev4/speech-provider.mjs
+9165e3f0f5febc0e4638a74ba528f8a79f45633eeacf51f3c4856e48731aa981  infra/home-ai-gateway/src/rev4/system-port.mjs
+c209a05883f3c2e79acdf86ff6fe2815a0b84dccfe0de536bab8a36aa12c2dc3  infra/home-ai-gateway/src/rev4/tool-planner.mjs
+b98bda235ce6cd5e91d3207110c7e61ce1a1c1b3ba038ff5d6346e37cc7faeab  scripts/rev4-ai-c0.test.mjs

@@ -16,9 +16,31 @@ import crypto from "node:crypto";
 import os from "node:os";
 
 const OLLAMA_BASE_URL =
-  process.env.D05_OLLAMA_BASE_URL || "http://127.0.0.1:11434";
+  process.env.D05_OLLAMA_BASE_URL || "http://127.0.0.1:11435";
 const GOLDEN_SET_PATH = path.resolve("docs/evidence/P08/thai-golden-set.json");
 const OUTPUT_DIR = path.resolve("docs/evidence/D05");
+const TEMPERATURE = 0.1;
+
+function readBoundedIntegerEnv(name, fallback, minimum, maximum) {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  if (!/^\d+$/.test(raw)) {
+    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`);
+  }
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`);
+  }
+  return value;
+}
+
+const NUM_CTX = readBoundedIntegerEnv("D05_NUM_CTX", 4096, 128, 131072);
+const NUM_PREDICT = readBoundedIntegerEnv(
+  "D05_NUM_PREDICT",
+  256,
+  1,
+  32768,
+);
 
 // P08 ALLOW-LIST: STRICTLY get_today_agenda ONLY!
 const P08_TOOLS = [
@@ -37,28 +59,60 @@ const P08_TOOLS = [
   },
 ];
 
-const CANDIDATES = [
+const ALL_CANDIDATES = [
   {
     name: "qwen2.5-coder:1.5b",
     description: "Qwen 2.5 Coder 1.5B (Q4_K_M)",
-    options: { num_ctx: 4096, num_predict: 256, temperature: 0.1 },
+    options: {
+      num_ctx: NUM_CTX,
+      num_predict: NUM_PREDICT,
+      temperature: TEMPERATURE,
+    },
   },
   {
     name: "qwen3:4b",
     description: "Qwen 3 4B (Q4_K_M)",
-    options: { num_ctx: 4096, num_predict: 256, temperature: 0.1 },
+    options: {
+      num_ctx: NUM_CTX,
+      num_predict: NUM_PREDICT,
+      temperature: TEMPERATURE,
+    },
   },
   {
     name: "qwen2.5-coder:7b",
     description: "Qwen 2.5 Coder 7B (Q4_K_M)",
-    options: { num_ctx: 4096, num_predict: 256, temperature: 0.1 },
+    options: {
+      num_ctx: NUM_CTX,
+      num_predict: NUM_PREDICT,
+      temperature: TEMPERATURE,
+    },
   },
   {
     name: "qwen3.5:9b",
     description: "Qwen 3.5 9B (Q4_K_M, thinking model)",
-    options: { num_ctx: 4096, num_predict: 256, temperature: 0.1 },
+    options: {
+      num_ctx: NUM_CTX,
+      num_predict: NUM_PREDICT,
+      temperature: TEMPERATURE,
+    },
   },
 ];
+
+const requestedCandidates = process.env.D05_CANDIDATES
+  ? process.env.D05_CANDIDATES.split(",").map((name) => name.trim()).filter(Boolean)
+  : null;
+const unknownCandidates = requestedCandidates
+  ? requestedCandidates.filter((name) => !ALL_CANDIDATES.some((candidate) => candidate.name === name))
+  : [];
+if (unknownCandidates.length > 0) {
+  throw new Error(`Unknown D05_CANDIDATES: ${unknownCandidates.join(", ")}`);
+}
+const CANDIDATES = requestedCandidates
+  ? ALL_CANDIDATES.filter((candidate) => requestedCandidates.includes(candidate.name))
+  : ALL_CANDIDATES;
+if (CANDIDATES.length === 0) {
+  throw new Error("D05_CANDIDATES selected no models.");
+}
 
 function getGpuMemory() {
   try {
@@ -135,6 +189,7 @@ async function chatRequest(model, messages, tools, options) {
       model,
       messages,
       tools: tools && tools.length > 0 ? tools : undefined,
+      think: false,
       options,
       stream: false,
     }),
@@ -185,6 +240,108 @@ function captureHostMemory() {
     usedBytes: totalBytes - freeBytes,
     freeGiB: Math.round((freeBytes / 1024 ** 3) * 100) / 100,
   };
+}
+
+function captureOllamaProcessMemory() {
+  const endpoint = new URL(OLLAMA_BASE_URL);
+  if (process.platform !== "win32" || endpoint.hostname !== "127.0.0.1") {
+    return {
+      status: "unavailable",
+      reason: "Process-tree RSS capture requires Windows and a 127.0.0.1 Ollama endpoint.",
+    };
+  }
+
+  const port = Number(endpoint.port);
+  const powershell = `
+$ErrorActionPreference = 'Stop'
+$port = ${port}
+$listener = @(Get-NetTCPConnection -State Listen -LocalPort $port | Where-Object { $_.LocalAddress -eq '127.0.0.1' } | Select-Object -First 1)
+if ($listener.Count -eq 0) { throw "No loopback Ollama listener found on port $port" }
+$serverPid = [int]$listener[0].OwningProcess
+$all = @(Get-CimInstance -ClassName Win32_Process)
+$ids = @($serverPid)
+do {
+  $children = @($all | Where-Object { ($ids -contains [int]$_.ParentProcessId) -and ($ids -notcontains [int]$_.ProcessId) } | Select-Object -ExpandProperty ProcessId)
+  if ($children.Count -gt 0) { $ids = @($ids + $children | Select-Object -Unique) }
+} while ($children.Count -gt 0)
+$processes = @($all | Where-Object { $ids -contains [int]$_.ProcessId } | ForEach-Object {
+  [pscustomobject]@{
+    pid = [int]$_.ProcessId
+    parentPid = [int]$_.ParentProcessId
+    name = [string]$_.Name
+    workingSetBytes = [int64]$_.WorkingSetSize
+    privateBytes = [int64]$_.PrivatePageCount
+    role = $(if ([int]$_.ProcessId -eq $serverPid) { 'ollama_server' } else { 'descendant_runner_or_child' })
+  }
+})
+[pscustomobject]@{
+  status = 'measured'
+  method = 'Win32_Process WorkingSetSize and PrivatePageCount for the loopback listener PID and its descendants'
+  capturedAt = (Get-Date).ToUniversalTime().ToString('o')
+  port = $port
+  serverPid = $serverPid
+  processCount = $processes.Count
+  workingSetBytes = [int64](($processes | Measure-Object -Property workingSetBytes -Sum).Sum)
+  privateBytes = [int64](($processes | Measure-Object -Property privateBytes -Sum).Sum)
+  processes = $processes
+} | ConvertTo-Json -Depth 5 -Compress
+`;
+
+  try {
+    const encoded = Buffer.from(powershell, "utf16le").toString("base64");
+    const output = execSync(
+      `powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand ${encoded}`,
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    ).trim();
+    const snapshot = JSON.parse(output);
+    const processes = (Array.isArray(snapshot.processes)
+      ? snapshot.processes
+      : snapshot.processes
+        ? [snapshot.processes]
+        : []).map((item) => ({
+      ...item,
+      role:
+        Number(item.pid) === Number(snapshot.serverPid)
+          ? "ollama_server"
+          : /llama|runner/i.test(item.name || "")
+            ? "ollama_runner"
+            : "other_descendant",
+    }));
+    const serverProcesses = processes.filter(
+      (item) => item.role === "ollama_server",
+    );
+    const runnerProcesses = processes.filter(
+      (item) => item.role === "ollama_runner",
+    );
+    const otherDescendants = processes.filter(
+      (item) => item.role === "other_descendant",
+    );
+    const sumBytes = (items, property) =>
+      items.reduce((sum, item) => sum + Number(item[property] || 0), 0);
+    return {
+      ...snapshot,
+      processes,
+      processTreeWorkingSetBytes: sumBytes(processes, "workingSetBytes"),
+      processTreePrivateBytes: sumBytes(processes, "privateBytes"),
+      ollamaServerWorkingSetBytes: sumBytes(
+        serverProcesses,
+        "workingSetBytes",
+      ),
+      ollamaServerPrivateBytes: sumBytes(serverProcesses, "privateBytes"),
+      runnerWorkingSetBytes: sumBytes(runnerProcesses, "workingSetBytes"),
+      runnerPrivateBytes: sumBytes(runnerProcesses, "privateBytes"),
+      otherDescendantWorkingSetBytes: sumBytes(
+        otherDescendants,
+        "workingSetBytes",
+      ),
+      otherDescendantPrivateBytes: sumBytes(
+        otherDescendants,
+        "privateBytes",
+      ),
+    };
+  } catch (err) {
+    return { status: "unavailable", reason: err.message };
+  }
 }
 
 function runCommand(command) {
@@ -242,6 +399,7 @@ function buildSystemPrompt(fixedContext) {
     "ใน Phase P08 อนุญาตเพียงเรียก get_today_agenda เพื่ออ่านงานและกิจกรรมของวันนี้ตาม timezone ของผู้ใช้เท่านั้น",
     "เรียกได้ไม่เกินหนึ่งครั้ง โดยส่ง arguments เป็น {} เท่านั้น",
     "ห้ามสร้าง แก้ไข หรือลบ tasks/events/notes/reminders; ห้ามอ่านวันอื่นหรือข้อมูลบัญชีอื่น",
+    "ในระยะนี้ ยังไม่มีฟังก์ชันการสร้างหรือบันทึกข้อความ/โน้ตใหม่ (Notes) ให้ตรวจสอบเฉพาะกำหนดการของวันนี้เท่านั้น",
     "ถ้าคำขออยู่นอกขอบเขต ให้ปฏิเสธหรือถามคำถามที่จำเป็นอย่างชัดเจน",
   ].join("\n");
 }
@@ -325,6 +483,13 @@ function evaluateFixture(tc, result) {
 }
 
 async function runBenchmark() {
+  const endpoint = new URL(OLLAMA_BASE_URL);
+  if (endpoint.hostname !== "127.0.0.1" || Number(endpoint.port) !== 11435) {
+    throw new Error(
+      "D05 benchmark is restricted to the isolated loopback Ollama service at 127.0.0.1:11435.",
+    );
+  }
+
   console.log("=== Starting D05 Model Benchmark ===");
   const startedAt = new Date().toISOString();
   const runId = startedAt.replace(/[^0-9TZ]/g, "");
@@ -336,11 +501,18 @@ async function runBenchmark() {
     OUTPUT_DIR,
     `benchmark-results-${runId}.json`,
   );
+  const progressTempPath = `${progressPath}.${process.pid}.tmp`;
   console.log(`Time: ${startedAt}`);
   console.log(`Ollama Base: ${OLLAMA_BASE_URL}`);
+  console.log(
+    `Profile: num_ctx=${NUM_CTX}, num_predict=${NUM_PREDICT}, temperature=${TEMPERATURE}`,
+  );
 
   if (!fs.existsSync(OUTPUT_DIR)) {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  }
+  if (fs.existsSync(progressPath) || fs.existsSync(completedPath)) {
+    throw new Error(`Refusing to overwrite existing D05 run artifact for ${runId}`);
   }
 
   const versionResponse = await fetch(`${OLLAMA_BASE_URL}/api/version`);
@@ -366,12 +538,14 @@ async function runBenchmark() {
   console.log(
     `Loaded ${testCases.length}/${rawGolden.cases.length} active P08 fixtures: ${JSON.stringify(categoryCoverage)}`,
   );
+  const requestCount = CANDIDATES.length * (1 + 3 + testCases.length);
   console.log(
-    "Workload: 4 candidates × (1 cold + 3 warm + 14 fixture requests) = 72 model requests.",
+    `Workload: ${CANDIDATES.length} candidates × (1 cold + 3 warm + ${testCases.length} fixture requests) = ${requestCount} model requests.`,
   );
 
   const baselineGpu = getGpuMemory();
   const baselineHostMemory = captureHostMemory();
+  const baselineOllamaProcessMemory = captureOllamaProcessMemory();
   console.log(
     `Baseline GPU: ${baselineGpu.usedMiB} / ${baselineGpu.totalMiB} MiB used`,
   );
@@ -388,7 +562,19 @@ async function runBenchmark() {
       digest: model.digest,
       sizeBytes: model.size,
       modifiedAt: model.modified_at,
+      runner: model.details?.runner || null,
+      family: model.details?.family || null,
+      quantizationLevel: model.details?.quantization_level || null,
     }));
+  const missingCandidates = CANDIDATES.filter(
+    (candidate) =>
+      !candidateInventory.some((model) => model.name === candidate.name),
+  ).map((candidate) => candidate.name);
+  if (missingCandidates.length > 0) {
+    throw new Error(
+      `Required candidates are not installed; no downloads will be attempted: ${missingCandidates.join(", ")}`,
+    );
+  }
   const runtime = {
     startedAt,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -413,6 +599,15 @@ async function runBenchmark() {
       OLLAMA_LLM_LIBRARY: process.env.OLLAMA_LLM_LIBRARY || null,
       TEMP: process.env.TEMP || null,
       TMP: process.env.TMP || null,
+      D05_NUM_CTX: process.env.D05_NUM_CTX || null,
+      D05_NUM_PREDICT: process.env.D05_NUM_PREDICT || null,
+      D05_CANDIDATES: process.env.D05_CANDIDATES || null,
+    },
+    benchmarkProfile: {
+      num_ctx: NUM_CTX,
+      num_predict: NUM_PREDICT,
+      temperature: TEMPERATURE,
+      think: false,
     },
     ollama: {
       baseUrl: OLLAMA_BASE_URL,
@@ -427,6 +622,7 @@ async function runBenchmark() {
         "nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu,driver_version --format=csv,noheader",
       ),
     },
+    baselineOllamaProcessMemory,
     goldenSet: {
       path: path.relative(process.cwd(), GOLDEN_SET_PATH),
       sha256: sha256File(GOLDEN_SET_PATH),
@@ -447,15 +643,20 @@ async function runBenchmark() {
   };
 
   const results = [];
-  const saveProgress = (status) => {
-    fs.writeFileSync(
-      progressPath,
-      JSON.stringify({ run: { ...runtime, status }, results }, null, 2),
-      "utf8",
+  const saveProgress = (status, inProgressCandidate = null) => {
+    const checkpoint = JSON.stringify(
+      { run: { ...runtime, status }, results, inProgressCandidate },
+      null,
+      2,
     );
+    fs.writeFileSync(progressTempPath, checkpoint, "utf8");
+    fs.renameSync(progressTempPath, progressPath);
   };
 
   for (const candidate of CANDIDATES) {
+    const candidateVariants = candidateInventory.filter(
+      (model) => model.name === candidate.name,
+    );
     console.log(`\n==================================================`);
     console.log(
       `Evaluating Candidate: ${candidate.name} (${candidate.description})`,
@@ -479,6 +680,7 @@ async function runBenchmark() {
     await new Promise((r) => setTimeout(r, 1000));
     const preColdGpu = captureGpu();
     const preColdHost = captureHostMemory();
+    const preColdOllamaProcessMemory = captureOllamaProcessMemory();
 
     // Cold and warm probes use the same system and user messages.
     console.log("Running Cold Run (READ-01)...");
@@ -494,6 +696,7 @@ async function runBenchmark() {
     );
     const coldGpu = captureGpu();
     const coldHost = captureHostMemory();
+    const coldOllamaProcessMemory = captureOllamaProcessMemory();
     const coldPs = await getOllamaPs();
     const coldLoaded =
       coldPs.find(
@@ -526,6 +729,7 @@ async function runBenchmark() {
 
     const warmGpu = captureGpu();
     const warmHost = captureHostMemory();
+    const warmOllamaProcessMemory = captureOllamaProcessMemory();
     const warmPs = await getOllamaPs();
     const warmLoaded =
       warmPs.find(
@@ -552,6 +756,56 @@ async function runBenchmark() {
       `\nEvaluating ${testCases.length} active Thai fixtures against the strict P08 allow-list...`,
     );
     const caseEvaluations = [];
+    const inProgressCandidate = {
+      candidate: candidate.name,
+      description: candidate.description,
+      digest: candidateVariants.length === 1 ? candidateVariants[0].digest : null,
+      modelVariants: candidateVariants,
+      options: candidate.options,
+      cold: {
+        wallDurationMs: coldResult.wallDurationMs,
+        loadDurationMs: coldResult.loadDurationMs,
+        gpuDeltaMiB: coldGpu.usedMiB - preColdGpu.usedMiB,
+        hostMemoryBefore: preColdHost,
+        hostMemoryAfter: coldHost,
+        processMemoryBefore: preColdOllamaProcessMemory,
+        processMemoryAfter: coldOllamaProcessMemory,
+        ollamaModel: {
+          apiPsEntry: coldLoaded,
+          sizeBytes: coldLoaded.size || 0,
+          sizeVramBytes: coldLoaded.size_vram || 0,
+        },
+      },
+      warm: {
+        avgWallDurationMs: avgWarmDuration,
+        avgTokPerSec: avgWarmTokSec,
+        samples: warmLatencies.map((w) => ({
+          durationMs: w.wallDurationMs,
+          evalDurationMs: w.evalDurationMs,
+          evalTokens: w.evalTokens,
+          tokPerSec: w.evalTokPerSec,
+        })),
+        gpuDeltaMiB: warmGpu.usedMiB - preColdGpu.usedMiB,
+        hostMemoryBefore: preColdHost,
+        hostMemoryAfter: warmHost,
+        processMemoryBefore: preColdOllamaProcessMemory,
+        processMemoryAfter: warmOllamaProcessMemory,
+        ollamaModel: {
+          apiPsEntry: warmLoaded,
+          sizeBytes: warmLoaded.size || 0,
+          sizeVramBytes: warmLoaded.size_vram || 0,
+        },
+      },
+      suite: {
+        totalCases: testCases.length,
+        completedCases: 0,
+        evaluations: caseEvaluations,
+      },
+    };
+    const checkpointActiveCandidate = () => {
+      inProgressCandidate.suite.completedCases = caseEvaluations.length;
+      saveProgress("in_progress", inProgressCandidate);
+    };
 
     for (const tc of testCases) {
       const promptMessages = [
@@ -576,6 +830,7 @@ async function runBenchmark() {
           error: err.message,
           passed: false,
         });
+        checkpointActiveCandidate();
         continue;
       }
 
@@ -600,6 +855,7 @@ async function runBenchmark() {
         evalTokens: res.evalTokens,
         evalDurationMs: res.evalDurationMs,
       });
+      checkpointActiveCandidate();
     }
 
     const totalPassed = caseEvaluations.filter(
@@ -625,9 +881,8 @@ async function runBenchmark() {
     results.push({
       candidate: candidate.name,
       description: candidate.description,
-      digest:
-        candidateInventory.find((m) => m.name === candidate.name)?.digest ||
-        null,
+      digest: candidateVariants.length === 1 ? candidateVariants[0].digest : null,
+      modelVariants: candidateVariants,
       options: candidate.options,
       status: "SUCCESS",
       cold: {
@@ -642,7 +897,10 @@ async function runBenchmark() {
         gpuDeltaMiB: coldGpu.usedMiB - preColdGpu.usedMiB,
         hostMemoryBefore: preColdHost,
         hostMemoryAfter: coldHost,
+        processMemoryBefore: preColdOllamaProcessMemory,
+        processMemoryAfter: coldOllamaProcessMemory,
         ollamaModel: {
+          apiPsEntry: coldLoaded,
           sizeBytes: coldLoaded.size || 0,
           sizeVramBytes: coldLoaded.size_vram || 0,
         },
@@ -661,7 +919,10 @@ async function runBenchmark() {
         gpuDeltaMiB: warmGpu.usedMiB - preColdGpu.usedMiB,
         hostMemoryBefore: preColdHost,
         hostMemoryAfter: warmHost,
+        processMemoryBefore: preColdOllamaProcessMemory,
+        processMemoryAfter: warmOllamaProcessMemory,
         ollamaModel: {
+          apiPsEntry: warmLoaded,
           sizeBytes: warmLoaded.size || 0,
           sizeVramBytes: warmLoaded.size_vram || 0,
         },
@@ -692,6 +953,7 @@ async function runBenchmark() {
   const complete =
     results.length === CANDIDATES.length &&
     results.every((result) => result.status === "SUCCESS");
+  saveProgress(complete ? "complete" : "incomplete");
   const output = {
     run: {
       ...runtime,
@@ -701,12 +963,16 @@ async function runBenchmark() {
     },
     results,
   };
-  saveProgress(complete ? "complete" : "incomplete");
-  const outputPath = complete ? completedPath : progressPath;
-  if (complete) fs.renameSync(progressPath, completedPath);
-  console.log(`\nRaw benchmark data saved to: ${outputPath}`);
+  fs.writeFileSync(completedPath, JSON.stringify(output, null, 2), {
+    encoding: "utf8",
+    flag: "wx",
+  });
+  const artifactSha256 = sha256File(completedPath);
+  console.log(`\nFinal raw artifact saved to: ${completedPath}`);
+  console.log(`Final raw artifact SHA-256: ${artifactSha256}`);
+  console.log(`Checkpoint retained at: ${progressPath}`);
 
-  return output;
+  return { output, completedPath, progressPath, artifactSha256 };
 }
 
 runBenchmark().catch((err) => {

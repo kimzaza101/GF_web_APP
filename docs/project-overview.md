@@ -1,6 +1,6 @@
 # สรุปภาพรวมสถาปัตยกรรมระบบ: AI Personal Secretary
 
-> **สถานะเอกสาร:** อัปเดตล่าสุด 2026-10-08 (Asia/Bangkok) • **Workspace:** `D:\GF_web_APP` • **Active Branch:** `codex/p05-live2d-loader`  
+> **สถานะเอกสาร:** อัปเดตล่าสุด 2026-10-10 (Asia/Bangkok) • **Workspace:** `D:\GF_web_APP` • **Active Branch:** `codex/p05-live2d-loader`
 > **วัตถุประสงค์:** เอกสารหลักสำหรับทีมพัฒนาและ Coding Agents เพื่อใช้อ้างอิงภาพรวมสถาปัตยกรรมทั้งระบบ (End-to-End System Architecture), การเชื่อมต่อระหว่าง Component, ความคืบหน้าของแต่ละ Phase/Gate, การตัดสินใจสำคัญทางสถาปัตยกรรม (ADRs) และข้อกำหนด Boundary Rules
 
 ---
@@ -9,9 +9,13 @@
 
 โครงการ **AI Personal Secretary with Virtual Companion** เป็นระบบเลขานุการ AI ส่วนบุคคลแบบ Local-first & Hybrid Cloud ใช้งานได้ทั้งบน **Web Browser** และ **Mobile (Android APK)** มีตัวละครเสมือน Live2D ทำหน้าที่เป็นผู้ช่วยโต้ตอบ จัดการข้อมูลจริงของผู้ใช้ (Tasks, Calendar Events, Notes) ด้วยภาษาไทยผ่าน Tool Calling ที่มีการตรวจสอบสิทธิ์และข้อมูลอย่างรัดกุม
 
-### 1.1 แนวคิดการแบ่งเลเยอร์ (Hybrid Cloud & Home-Pull Architecture)
+**User-approved target direction (PC-first 2026-10-09; private-overlay ingress and Node Gateway runtime amendments 2026-10-10):** the Home PC is the primary AI/runtime host and target source of truth for most personal data on D:. Rev4 targets client → private overlay → NestJS System API on the Home PC (ADR-0009), with Node Gateway selected as the single Core orchestrator (D21). Overlay provider, certificates/routing/firewall, application session/device authorization, and remote reachability remain unselected/unverified; overlay membership is not app authorization. The fake System `Rev4RunsService` ↔ Node Gateway stream cross-check passed 1/1; end-to-end SystemPort/controller/executor/grant-auth/local-DB integration and the R4-IPC freeze remain open. No public listener/Funnel is in scope, and model/Core/Gateway/database ports stay loopback-only. R2 still proposes one pre-P08 migration/cutover of profile/preferences, Tasks, Events, and Notes to PC-local SQLite; R2 has not passed. Queue/Auth/relay ownership and D20 encryption scope require reconciliation against the new route. No dual-write. P08 remains on hold. See [ADR-0007](adr/0007-ai-run-execution-contract.md), [ADR-0008](adr/0008-pc-first-data-and-memory.md), [ADR-0009](adr/0009-private-overlay-ingress.md), and the [Memory V1 contract](contracts/personal-memory-v1.md).
 
-ระบบแบ่งออกเป็น 3 เลเยอร์หลักตาม **ADR-0001** และการปรับปรุงสถาปัตยกรรมล่าสุดใน **ADR-0006 (Home-pull AI jobs through Supabase Queues)**:
+The architecture diagram below records the existing P04/P07 implementation baseline, including its historical G07 Home-pull queue. Rev4's proposed target after R2 uses the private-overlay path in ADR-0009 to reach the NestJS System on PC and local SQLite for durable data. Do not read the P04/P07 diagram as the Rev4 target or as proof of deployment.
+
+### 1.1 แนวคิดการแบ่งเลเยอร์ (P04/P07 baseline และ Rev4 target)
+
+รายละเอียด Cloud/Home-pull ด้านล่างคือ implementation baseline ของ P04/P07. Rev4 target หลัง R2 เปลี่ยน client request path เป็น private overlay ไปยัง NestJS System บน PC ตาม ADR-0009; G07 queue evidence ยังคงเป็นผลของ P07 เท่านั้น:
 
 1. **User Edge Device Layer (อุปกรณ์ผู้ใช้):** ทำหน้าที่เป็นหน้าตา ร่างกาย และเสียงของ AI
    - UI Shell: Ionic 9 + Angular 22 + Capacitor 8
@@ -20,13 +24,13 @@
    - Live2D Engine: Cubism Web SDK 5-r.5 แสดงผลโมเดล "Sparks" (9 motions, 12 expressions)
    - Audio & Lip Sync: AudioQueueService (FIFO Queue) + LipSyncService (คำนวณการขยับปากจากสัญญาณเสียง)
 2. **Cloud Application & Data Layer (คลาวด์):** ดูแลเรื่องระบบ ข้อมูล และความปลอดภัย
-   - NestJS API Server (:3001 ใน Dev): ตรวจสอบ JWT Token, จัดการ Core CRUD (Tasks, Events, Notes, Profiles), เอนคิวงาน AI, มี Tool API ให้ AI เรียกกลับมาแก้ไขข้อมูล
-   - Supabase Stack (PostgreSQL 17, GoTrue Auth, Realtime): ฐานข้อมูลแยกข้อมูลผู้ใช้ด้วย Row Level Security (RLS) อย่างเด็ดขาด
-   - Supabase Queues (ตาม ADR-0006): คิวดักรับคำขอประมวลผล AI แบบ Asynchronous โดยเครื่องคอมพิวเตอร์ที่บ้านจะ Pull งานออกไปทำผ่าน Outbound HTTPS
+   - NestJS API Server (:3001 ใน Dev): ปัจจุบันตรวจ JWT และจัดการ Core CRUD กับ Supabase; Rev4 target ย้าย System API ไป PC และรับ client เฉพาะผ่าน private overlay (ADR-0009)
+   - Supabase Stack (PostgreSQL 17, GoTrue Auth, Realtime): ปัจจุบันเก็บ business rows ด้วย RLS; Auth/queue/control/relay roles หลัง D03/D04 amendment ยังต้อง reconcile
+   - Supabase Queues (ADR-0006): G07 implementation ใช้ Home PC poll งานผ่าน outbound HTTPS; คงหลักฐานนี้เป็น P07 history จนมี cutover decision แยก ไม่ใช่ Rev4 client request path
 3. **Home AI Server Layer (คอมพิวเตอร์ที่บ้าน):** ทำหน้าที่เป็นสมอง AI ประมวลผล Local LLM บน GPU
-   - Home Queue Worker: ดึง Job จาก Supabase Queues ผ่าน HTTPS ขาออก (ไม่ต้องเปิดพอร์ต ไม่ต้องมี Public IP ไม่ต้องต่อ Tunnel)
+   - Home Queue Worker: Node-RED ดึง Job จาก Supabase Queues ผ่าน HTTPS ขาออกสำหรับ G07; Rev4 target ให้ NestJS System รับ client ผ่าน private overlay โดยไม่ expose Core/model/DB/executor
    - Home AI Gateway (:3002): Standalone Node.js ESM Gateway ตรวจสอบความปลอดภัย ควบคุม Concurrency (1 งานต่อครั้ง) และรัน Dual-Model Architecture v1
-   - Local LLM Runner (Ollama 0.40.1 บน :11434): ยืนยัน Vulkan GPU inference บน RTX 5060 Ti 16GB (`OLLAMA_VULKAN=1`, `OLLAMA_LLM_LIBRARY=vulkan`, `GGML_VK_VISIBLE_DEVICES=0`); CUDA runner ยังล้มบน sm_120 และ CPU fallback ต้องตั้ง `OLLAMA_NUM_GPU=0` ดู `docs/evidence/D05/report.md`
+   - Local LLM Runner (Ollama บน :11434, loopback): D05 ยืนยัน Vulkan GPU inference แยกบนพอร์ต `11435` เท่านั้น; ตอน benchmark service เดิม `11434` รายงานโมเดลที่โหลดอยู่เป็น CPU placement. CUDA runner ยังล้มบน sm_120; candidate/profile ยังไม่ถูกเลือก เพราะ D05 ไม่มีรุ่นผ่าน fixture ดู `docs/evidence/D05/report.md`
    - Local TTS Service Draft (:8090): FastAPI สำหรับสร้างเสียงภาษาไทย (F5-TTS Thai / Vachana)
 
 ---
@@ -107,7 +111,7 @@
 4. **ความปลอดภัยของ Secrets และ Network:**
    - Client (Web/Android) ห้ามบรรจุ Supabase Service Role Key เป็นอันขาด
    - Ollama (`:11434`) และ Home AI Gateway (`:3002`) ต้อง Bind เฉพาะ Loopback `127.0.0.1` ภายในเครื่อง ห้ามเปิดพอร์ตสู่ภายนอก
-   - ตาม **ADR-0006**: ไม่ต้องเปิด Tunnel ขาเข้า (No Inbound Tunnel) แต่ใช้ Home Worker เชื่อมต่อ Outbound HTTPS เพื่อดึงงาน
+   - G07 ที่มีหลักฐานแล้วเป็น Home-pull queue ตาม ADR-0006; Rev4 target อนุญาตเฉพาะ private-overlay ingress มายัง NestJS System API ตาม ADR-0009. ต้องมี app authentication/owner/device checks แยกจาก overlay; ห้าม public listener/Funnel และห้ามเปิด Ollama, Core/Gateway, DB หรือ executor port
 5. **Decoupled Character Control:** ตัวละคร Live2D ต้องแยกตัวออกจาก AI ผ่าน `CharacterControllerService` และ `BehaviorIntent` ห้ามสั่งชื่อ Motion ตรงๆ จาก AI
 6. **กฎการจัดเก็บไฟล์ (D15 Rule):** Source code, Caches, Build outputs, Temp files, Docker volumes, Gradle และ Android SDK ต้องอยู่บนไดรฟ์ `D:` (หรือ `E:` สำหรับ SDK แบบ Read-only) **ห้ามเขียนหรือติดตั้ง Global Package บน `C:`**
 
@@ -180,6 +184,7 @@ User Message
 | **ADR-0005** | Home AI Gateway & Local Loopback          | Superseded บางส่วน        | ตั้ง Loopback Gateway ด้านหน้า Ollama (การต่อคลาวด์เดิมใช้ Tunnel ถูกแทนที่โดย ADR-0006)                                                     |
 | **ADR-0006** | Home-pull AI jobs through Supabase Queues | **Accepted (2026-10-08)** | **ยกเลิก Inbound Tunnel** ใช้ Node-RED local flow ดึง Job ผ่าน Outbound HTTPS; n8n เป็น optional fallback |
 | **ADR-0007** | AI run identity, delivery, and tool safety | Proposed                  | ร่าง run capability, retry/idempotency, expiry, finalize path; P08 scope is read-only-first, writes/Reminders deferred; ยังไม่ accepted |
+| **ADR-0008** | PC-first data plane and private assistant memory | Proposed | เสนอ R2 cutover ไป SQLite บน D: และ Memory V1; hosted E2E relay ยังต้อง reconcile กับ D20 หลัง private-overlay amendment; migration/cutover และ acceptance evidence ยังไม่ผ่าน |
 
 ---
 
@@ -321,7 +326,7 @@ D:\GF_web_APP\
 │  ├─ requirements-traceability.md               # แผนผังตรวจสอบความสอดคล้องกับ Blueprint
 │  ├─ risk-register.md                           # ทะเบียนความเสี่ยง R01–R07
 │  ├─ contracts/                                 # API Contracts (Client, NestJS, Home Gateway)
-│  ├─ adr/                                       # Architecture Decision Records (ADR-0001 ถึง 0007; ADR-0007 proposed)
+│  ├─ adr/                                       # Architecture Decision Records (ADR-0001 ถึง 0008; ADR-0007/0008 proposed)
 │  └─ evidence/                                  # รายงานหลักฐานผลการทดสอบ P00–P08, BP
 └─ third_party/live2d/cubism-web-sdk-r5/         # Live2D Cubism Web SDK Framework vendored
 ```
@@ -384,9 +389,9 @@ powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1
 1. **Gate G05 (P05 - Live2D):** **PASSED**; authenticated Web screenshot, WebGL release/re-entry, Android asset-failure fallback/recovery มีหลักฐานครบ ดู `docs/evidence/P05/report.md`.
 2. **Gate G07 (P07 - Home AI Gateway):** **PASSED** สำหรับ synthetic tool-free hosted queue slice; migration, worker roundtrip, expiry, retry exhaustion, redelivery, retention และ user-visible failure มีหลักฐานใน `docs/evidence/P07/hosted-roundtrip.md`. NestJS smoke API ยังเป็น loopback local จึงไม่มีหลักฐาน public HTTPS hosting/Android reachability.
 3. **Phase P08 (AI Chat Integration):** อยู่ในสถานะ **ON HOLD** ตามคำสั่งของผู้ใช้ และ G08 ยัง **NOT PASSED**. เมื่อผู้ใช้ปลด Hold จึงเริ่มสร้าง:
-   - Supabase Schema: `conversations`, `messages`, `personas`, `ai_runs`
-   - NestJS chat integration and user-facing run/status contracts beyond the minimal P07 smoke receipt
-   - Home Worker ดึงงานจาก Supabase Queues ส่งเข้า Home AI Gateway
-   - First tool path is read-only `get_today_agenda` (today's tasks and events, profile timezone, one call per run); no business-record mutation. Chat/messages/run status and execution metadata are still persisted in P08.
+   - Local PC schema: `conversations`, `messages`, `personas`, and the idempotent tool ledger; Supabase holds run/control metadata only
+   - NestJS verifies the mobile JWT, checks the configured single owner, creates an encrypted-payload reference/run, and provides user-facing status; no transcript body is stored in Supabase
+   - Home Worker polls outbound, decrypts only on the paired PC, calls local FastAPI and the typed local executor, then relays encrypted result plus bounded status through NestJS/Supabase
+   - R2 must first migrate profile/preferences and Tasks/Events/Notes to PC-local SQLite. P08's `get_today_agenda` reads the local canonical store (today's tasks/events, profile timezone, one call per run); no business-record mutation. Conversation/message content and tool receipt stay local.
    - Defer write tools until G09A and the write-safety contract pass (P09B); defer Reminders until their schema gate (currently P10B); delete tools remain out of scope.
 4. **License Review (D08):** ก่อนจะ Release สู่ Public ต้องตรวจสอบสิทธิ์และ License ของ Live2D Model Sparks และ Cubism SDK ให้ชัดเจน

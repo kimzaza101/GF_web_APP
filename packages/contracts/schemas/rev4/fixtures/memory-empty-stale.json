@@ -1,0 +1,33 @@
+{
+  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "id": "memory-empty-stale",
+  "schema": {
+    "version": "r4-ipc/0.1",
+    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+  },
+  "schemaRefs": {
+    "searchContextResponse": "#/$defs/SearchContextResponse",
+    "staleCandidate": "#/$defs/ContextCandidate"
+  },
+  "description": "Empty retrieval is valid; a candidate outside its temporal validity window is not returned as current context.",
+  "searchContextResponse": {
+    "items": [],
+    "tokenBudget": 0
+  },
+  "staleCandidate": {
+    "id": "70000000-0000-4000-8000-000000000001",
+    "source": "memory",
+    "text": "ข้อมูลจำลองที่หมดอายุแล้ว",
+    "sourceIds": [
+      "70000000-0000-4000-8000-000000000002"
+    ],
+    "validFrom": "2026-10-01T00:00:00Z",
+    "validUntil": "2026-10-09T00:00:00Z"
+  },
+  "referenceNow": "2026-10-10T02:00:00Z",
+  "expected": {
+    "emptyResultAccepted": true,
+    "staleCandidateIncluded": false,
+    "memoryScopeEnabledInV0_1": false
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "id": "agenda-read-01",
+  "schema": {
+    "version": "r4-ipc/0.1",
+    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+  },
+  "schemaRefs": {
+    "coreInput": "#/$defs/CoreInput",
+    "grant": "#/$defs/RunGrant",
+    "events[*]": "#/$defs/CoreEvent",
+    "toolReceipt": "#/$defs/ToolReceipt"
+  },
+  "description": "Synthetic READ-01 returns two owner-scoped agenda rows through the one allow-listed operation.",
+  "coreInput": {
+    "contractVersion": "r4-ipc/0.1",
+    "runId": "20000000-0000-4000-8000-000000000001",
+    "requestId": "20000000-0000-4000-8000-000000000002",
+    "conversationId": "20000000-0000-4000-8000-000000000003",
+    "messageId": "20000000-0000-4000-8000-000000000004",
+    "epoch": 1,
+    "principal": {
+      "ownerId": "20000000-0000-4000-8000-000000000010",
+      "deviceId": "20000000-0000-4000-8000-000000000011"
+    },
+    "input": {
+      "text": "วันนี้มีอะไรบ้าง",
+      "source": "text"
+    },
+    "referenceNow": "2026-10-10T02:00:00Z",
+    "timezone": "Asia/Bangkok",
+    "locale": "th-TH",
+    "deadlineAt": "2026-10-10T02:10:00Z",
+    "grantId": "20000000-0000-4000-8000-000000000005",
+    "allowedTools": [
+      {
+        "publicName": "get_today_agenda",
+        "executorKey": "agenda.today.read",
+        "schemaVersion": "1",
+        "effect": "read",
+        "argumentsSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "history": [],
+    "personaKey": "default"
+  },
+  "grant": {
+    "issuer": "rev4-system",
+    "audience": "rev4-ai-core",
+    "runId": "20000000-0000-4000-8000-000000000001",
+    "requestId": "20000000-0000-4000-8000-000000000002",
+    "ownerId": "20000000-0000-4000-8000-000000000010",
+    "deviceId": "20000000-0000-4000-8000-000000000011",
+    "epoch": 1,
+    "tools": [
+      "agenda.today.read"
+    ],
+    "serviceScopes": [
+      "agenda.today.read"
+    ],
+    "issuedAt": "2026-10-10T02:00:00Z",
+    "expiresAt": "2026-10-10T02:10:00Z",
+    "jti": "20000000-0000-4000-8000-000000000006",
+    "keyId": "draft-key-1",
+    "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "events": [
+    {
+      "contractVersion": "r4-ipc/0.1",
+      "runId": "20000000-0000-4000-8000-000000000001",
+      "epoch": 1,
+      "seq": 1,
+      "type": "run.state",
+      "data": {
+        "state": "accepted"
+      }
+    },
+    {
+      "contractVersion": "r4-ipc/0.1",
+      "runId": "20000000-0000-4000-8000-000000000001",
+      "epoch": 1,
+      "seq": 2,
+      "type": "run.state",
+      "data": {
+        "state": "running"
+      }
+    },
+    {
+      "contractVersion": "r4-ipc/0.1",
+      "runId": "20000000-0000-4000-8000-000000000001",
+      "epoch": 1,
+      "seq": 3,
+      "type": "tool.proposal",
+      "data": {
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "stepId": "20000000-0000-4000-8000-000000000007",
+        "executorKey": "agenda.today.read",
+        "schemaVersion": "1",
+        "arguments": {}
+      }
+    },
+    {
+      "contractVersion": "r4-ipc/0.1",
+      "runId": "20000000-0000-4000-8000-000000000001",
+      "epoch": 1,
+      "seq": 4,
+      "type": "text.final",
+      "data": {
+        "text": "วันนี้มีงานและกิจกรรมตามรายการ"
+      }
+    },
+    {
+      "contractVersion": "r4-ipc/0.1",
+      "runId": "20000000-0000-4000-8000-000000000001",
+      "epoch": 1,
+      "seq": 5,
+      "type": "run.state",
+      "data": {
+        "state": "completed"
+      }
+    }
+  ],
+  "toolReceipt": {
+    "runId": "20000000-0000-4000-8000-000000000001",
+    "stepId": "20000000-0000-4000-8000-000000000007",
+    "receiptId": "20000000-0000-4000-8000-000000000008",
+    "status": "succeeded",
+    "effect": "read",
+    "data": {
+      "agenda_date": "2026-10-10",
+      "timezone": "Asia/Bangkok",
+      "tasks": [
+        {
+          "title": "ส่งรายงาน",
+          "status": "doing",
+          "priority": "high",
+          "due_date": "2026-10-10",
+          "due_at_local": null
+        }
+      ],
+      "events": [
+        {
+          "title": "ประชุมทีม",
+          "start_at_local": "2026-10-10T10:00:00+07:00",
+          "end_at_local": "2026-10-10T11:00:00+07:00"
+        }
+      ],
+      "truncated": {
+        "tasks": false,
+        "events": false
+      }
+    }
+  },
+  "expected": {
+    "outcome": "completed",
+    "executedToolCount": 1,
+    "receiptBytesMaximum": 16384,
+    "ownerScoped": true
+  }
+}

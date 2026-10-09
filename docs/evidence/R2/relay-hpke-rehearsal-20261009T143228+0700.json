@@ -1,0 +1,67 @@
+{
+  "status": "measured-not-accepted",
+  "scope": "synthetic-hpke-envelope-and-policy-prototype-only",
+  "evaluator_version": "r2-e2e-hpke-rehearsal-0.1",
+  "suite": "HPKE-v1-BASE-X25519-HKDF-SHA256-HKDF-SHA256-AES-256-GCM",
+  "suite_parameters": {
+    "kem": "DHKEM(X25519,HKDF-SHA256)",
+    "kdf": "HKDF-SHA256",
+    "aead": "AES-256-GCM",
+    "mode": "base"
+  },
+  "library": "@hpke/core@1.9.0",
+  "library_license": "MIT",
+  "runtime": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "runtime": "Node WebCrypto; no app/browser/native keystore"
+  },
+  "context_fields_bound_in_hpke_info_and_aad": [
+    "schema",
+    "run_id",
+    "request_id",
+    "owner_id",
+    "direction",
+    "expires_at",
+    "recipient_device_id",
+    "recipient_key_id"
+  ],
+  "cases_passed": 15,
+  "cases_total": 15,
+  "checks": {
+    "request_roundtrip": true,
+    "response_roundtrip": true,
+    "ciphertext_contains_no_plaintext_marker": true,
+    "wrong_run_context_rejected": true,
+    "wrong_owner_context_rejected": true,
+    "wrong_direction_context_rejected": true,
+    "wrong_private_key_rejected": true,
+    "tampered_ciphertext_rejected": true,
+    "expired_before_decrypt_rejected": true,
+    "revoked_key_rejected": true,
+    "rotated_key_roundtrip": true,
+    "queue_projection_matches_metadata_allowlist": true,
+    "queue_projection_is_metadata_only": true,
+    "synthetic_expiry_purge": true,
+    "synthetic_key_recovery_roundtrip": true
+  },
+  "evidence": {
+    "request_envelope_sha256": "2949ad48f3dcb518ca9337ae5aacdbdbe3ac63886470b1716c21b4694f67bfed",
+    "response_envelope_sha256": "2c9285104505d139afe432140a3312e3502fd4b9fccd713595c05573947cdc1b",
+    "rotated_response_sha256": "c9c124331b95b329f870f62f8593ea4c9acc04d193002b58d02bae1fec70a0ee",
+    "queue_metadata_sha256": "8be72b0f98e767dd98d6dd1d1c48b568d4404b8c47aa0ad108a8def96cb3191d",
+    "request_plaintext_in_artifact": false,
+    "response_plaintext_in_artifact": false,
+    "private_key_in_artifact": false,
+    "recovery_key_in_artifact": false
+  },
+  "limitations": [
+    "No real phone or PC platform keystore, QR pairing, or user-confirmed pairing was exercised.",
+    "Recovery key was generated in-process and is not evidence of a separately protected offline recovery copy.",
+    "Rotation/revocation, TTL, and purge were local policy simulations, not a remote relay integration.",
+    "No public HTTPS host, Supabase queue/storage, external network, app API, or production run capability was used.",
+    "No Android WebView or native Android keystore interoperability was tested."
+  ],
+  "generated_at_utc": "2026-10-09T07:32:35.718Z"
+}

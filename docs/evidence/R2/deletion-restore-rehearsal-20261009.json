@@ -1,0 +1,48 @@
+{
+  "status": "measured-not-accepted",
+  "scope": "synthetic-sqlcipher-deletion-offline-ack-and-restore-replay-only",
+  "evaluator_version": "r2-deletion-restore-rehearsal-0.1",
+  "runtime": {
+    "python": "3.14.6",
+    "platform": "nt"
+  },
+  "checks_passed": 13,
+  "checks_total": 13,
+  "checks": {
+    "offline_delete_remains_pending_until_pc_ack": true,
+    "offline_pc_still_has_content_before_delivery": true,
+    "local_transaction_deleted_message_memory_and_relay": true,
+    "pc_acknowledged_after_commit": true,
+    "local_delete_is_idempotent": true,
+    "other_conversation_and_owner_are_untouched": true,
+    "content_free_receipts_expire_by_policy": true,
+    "deletion_receipt_has_no_content_body": true,
+    "restore_replays_pending_deletion_before_serving": true,
+    "restore_preserves_unrelated_owner_data": true,
+    "deletion_tombstone_outlives_backup_retention": true,
+    "encrypted_files_and_wal_contain_no_plaintext_markers": true,
+    "encrypted_files_do_not_have_plaintext_sqlite_header": true
+  },
+  "deletion_counts": {
+    "already_applied": false,
+    "messages": 2,
+    "memories": 1,
+    "relay_objects": 1
+  },
+  "offline_ack_state": "acknowledged",
+  "tombstone_retention_days": 31,
+  "content_free_receipt_ttls_days": {
+    "run_status": 1,
+    "terminal_receipt": 7,
+    "audit": 30
+  },
+  "plaintext_markers_in_output": false,
+  "keys_persisted": false,
+  "limitations": [
+    "Synthetic SQLCipher tables and in-process control ledger; no production app schema or user data.",
+    "Offline signaling and hosted relay purge are policy simulations, not a Supabase/Vercel integration.",
+    "No Android client, real network, production backup key management, or separately protected recovery copy was tested.",
+    "D13 still needs user review and implementation against the accepted production schema before acceptance."
+  ],
+  "generated_at_utc": "2026-10-09T07:12:34+00:00"
+}

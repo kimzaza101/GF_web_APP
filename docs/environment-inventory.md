@@ -9,7 +9,7 @@
 - Project and worker credentials are in ignored local files under `infra/supabase/.local-user/`, `infra/node-red/.local-user/`, and `infra/home-ai-gateway/.local-user/`. Trusted API credentials, including the Supabase secret key and HMAC run-token secret, are in ignored `apps/api/.local-user/api.env`; ACLs are limited to the current Windows account and SYSTEM. The worker environment contains no Supabase secret/service-role key.
 - Applied all six migrations to hosted Supabase. Linked SQL verified six migration records, `pgmq 1.5.1`, `pg_cron 1.6.4`, and one cleanup job. G07 hosted synthetic queue roundtrip and lifecycle fault checks passed; see [P07 hosted roundtrip evidence](evidence/P07/hosted-roundtrip.md).
 - `infra/supabase` remains linked to this hosted project through the Supabase CLI. Hosted migrations and SQL checks were performed with that linked CLI identity.
-- The Supabase MCP connector remains authenticated to a different organization; this target was managed with the signed-in `kimzaza101` CLI session. The G07 NestJS API listener ran locally on loopback; public HTTPS hosting and Android reachability remain unverified.
+- The Supabase MCP connector remains authenticated to a different organization; this target was managed with the signed-in `kimzaza101` CLI session. The G07 NestJS API listener ran locally on loopback. Rev4 now targets private-overlay access to NestJS System on PC; no overlay route is configured or verified, and public HTTPS hosting is not part of that target direction.
 
 ตรวจเมื่อ 7 ตุลาคม 2026 ที่ `D:\GF_web_APP` สำหรับ P00 โดยอ่านค่าเครื่องและเรียก CLI แบบ read-only; ไม่พิมพ์ secret/token และไม่เปลี่ยนการตั้งค่าบน C:.
 
@@ -32,7 +32,7 @@
 | Java | `21.0.10` LTS | ใช้กับ Android build ได้เมื่อกำหนด cache/temp ไป D: |
 | Android SDK | พบเดิมที่ `E:\AndroidSDK`; platforms `android-36`, `android-36.1`; build-tools `35.0.0`, `36.0.0`; ADB `37.0.1` | ใช้ได้โดยไม่ติดตั้งลง C:; `ANDROID_HOME`/`ANDROID_SDK_ROOT` ยังไม่ตั้งใน environment ปัจจุบัน |
 | RAM | 31.6 GB รวม, 9.7 GB ว่างขณะตรวจ | เพียงพอสำหรับ build; Supabase local ยังรอ Docker |
-| GPU | NVIDIA GeForce RTX 5060 Ti, 16,311 MiB VRAM, driver `610.62` | ยืนยัน Vulkan discovery และ full-layer inference กับโมเดลตัวแทนแล้ว; D05 full matrix ยังต้อง benchmark บน GPU |
+| GPU | NVIDIA GeForce RTX 5060 Ti, 16,311 MiB VRAM, driver `610.62` | P00 snapshot: ยืนยัน Vulkan discovery และ full-layer inference กับโมเดลตัวแทนแล้ว; D05 full matrix ยังต้อง benchmark บน GPU |
 | D: | NTFS, 240,046,305,280 bytes รวม, 92,076,449,792 bytes ว่าง | พื้นที่ว่างประมาณ 85.7 GiB; caches, dependencies, temp และ outputs ให้อยู่ที่นี่ |
 | Supabase CLI | `2.109.0` | อ่าน help และ projects list แล้ว; ยังไม่มี project config/link สำหรับ workspace |
 | Ollama | `0.35.1`, API `http://127.0.0.1:11434/api/tags` ตอบ HTTP 200; ไม่มี model กำลังทำงานใน `ollama ps` | Models ที่มี: `qwen3:4b`, `qwen3.5:9b`, `nomic-embed-text`, `qwen2.5-coder:1.5b`, `qwen2.5-coder:7b`, `scb10x/typhoon-ocr1.5-3b`; ยังไม่เลือกหรือทดสอบ tool calling |

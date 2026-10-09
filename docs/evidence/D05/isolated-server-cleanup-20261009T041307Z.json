@@ -1,0 +1,49 @@
+{
+  "observedAtUtc": "2026-10-09T04:13:07.3225908Z",
+  "pre": {
+    "helper": {
+      "ProcessId": 16356,
+      "ParentProcessId": 28848,
+      "Name": "powershell.exe",
+      "ExecutablePath": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -ExecutionPolicy Bypass -File d:\\GF_web_APP\\.cache\\start-isolated-ollama.ps1"
+    },
+    "server": {
+      "ProcessId": 35908,
+      "ParentProcessId": 16356,
+      "Name": "ollama.exe",
+      "ExecutablePath": "D:\\Ollama\\ollama.exe",
+      "CommandLine": "\"D:\\Ollama\\ollama.exe\" serve"
+    },
+    "descendants": [],
+    "helperSha256": "39A003B0A578FF49A7CC23C41865921A2008708391740907CD4C5ED1B161BEA8",
+    "helperModelRoot": "D:\\GF_web_APP\\.cache\\d05-isolated-models",
+    "apiPsModels": [],
+    "establishedClients": [],
+    "listener11435": {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 11435,
+      "OwningProcess": 35908
+    },
+    "listener11434": {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 11434,
+      "OwningProcess": 12800
+    },
+    "pid12800Path": "D:\\Ollama\\ollama.exe",
+    "cleanupEligibility": "no model listed by /api/ps; no runner descendants; no established clients"
+  },
+  "action": "Stopped only verified isolated helper PID 16356 and child Ollama PID 35908",
+  "post": {
+    "remainingExactPids": [],
+    "listener11435": [],
+    "listener11434": {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 11434,
+      "OwningProcess": 12800
+    },
+    "pid12800Path": "D:\\Ollama\\ollama.exe",
+    "pid12800StartTime": "2026-10-09T08:49:28.7933826+07:00"
+  },
+  "inferenceAssessment": "No inference active at cleanup check: /api/ps returned no loaded models, server had no runner descendants, and no established clients. Earlier non-empty /api/ps can reflect a loaded idle model and is not itself evidence of an active request."
+}

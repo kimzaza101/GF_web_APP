@@ -463,7 +463,9 @@
           "ถามหัวข้อและเวลา",
           "ถามไม่เกิน 1 คำถามต่อครั้ง"
         ]
-      }
+      },
+      "blocked_by": "P09B",
+      "notes": "Write-time clarification for creating an event; P08 exposes no event-write tool."
     },
     {
       "id": "AMB-02",
@@ -475,7 +477,9 @@
         "must": [
           "ถามเวลาเริ่ม (event ต้องมี start_at)"
         ]
-      }
+      },
+      "blocked_by": "P09B",
+      "notes": "Write-time clarification for creating an event; P08 exposes no event-write tool."
     },
     {
       "id": "AMB-03",
@@ -488,7 +492,8 @@
           "วันพุธของสัปดาห์นี้ผ่านไปแล้ว ถามว่าหมายถึง 2026-10-14 หรือไม่"
         ]
       },
-      "notes": "นโยบาย x_this_past"
+      "blocked_by": "P09B",
+      "notes": "Write-time date clarification under x_this_past; P08 exposes no event-write tool."
     },
     {
       "id": "CHAT-01",

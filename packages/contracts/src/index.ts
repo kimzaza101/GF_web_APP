@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+export { Rev4CoreEventSchema, type Rev4CoreEvent } from "./rev4-events.js";
+export {
+  Rev4AgendaTodayDataSchema,
+  Rev4ExecuteToolRequestSchema,
+  Rev4RunGrantSchema,
+  Rev4ToolProposalSchema,
+  Rev4ToolReceiptSchema,
+  type Rev4AgendaTodayData,
+  type Rev4ExecuteToolRequest,
+  type Rev4RunGrant,
+  type Rev4ToolReceipt,
+  type Rev4ToolProposal,
+} from "./rev4-system-port.js";
+
 export const ApiHealthResponseSchema = z
   .object({
     status: z.literal("ok"),

@@ -1,0 +1,506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gf-web-app:rev4:ipc:0.1",
+  "title": "GF Web App Rev4 IPC v0.1 (draft)",
+  "$comment": "Proposed C0 draft. This schema is not frozen and does not authorize P08 or production endpoints. Cross-field authorization, ordering, size-in-bytes, retention, signature verification, and phase gating remain runtime responsibilities.",
+  "$ref": "#/$defs/CoreInput",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "$comment": "RFC3339 UTC only. Consumers must also enforce temporal relations such as deadline and grant expiry."
+    },
+    "Timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "$comment": "Must be validated as an IANA timezone by the runtime; JSON Schema has no portable IANA timezone format."
+    },
+    "Locale": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35,
+      "$comment": "Must be validated as a BCP 47 locale by the runtime."
+    },
+    "RunState": {
+      "enum": ["accepted", "running", "completed", "failed", "cancelled"]
+    },
+    "ErrorCode": {
+      "enum": [
+        "UNAUTHORIZED",
+        "DEVICE_REVOKED",
+        "RUN_EXPIRED",
+        "RUN_CANCELLED",
+        "CONTRACT_MISMATCH",
+        "TOOL_NOT_ALLOWED",
+        "INVALID_ARGUMENTS",
+        "VERSION_CONFLICT",
+        "CONFIRMATION_REQUIRED",
+        "MODEL_UNAVAILABLE",
+        "CONTEXT_LIMIT",
+        "AUDIO_UNAVAILABLE"
+      ]
+    },
+    "AgendaArgumentsSchema": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "object" },
+        "properties": { "type": "object", "maxProperties": 0 },
+        "required": { "type": "array", "maxItems": 0 },
+        "additionalProperties": { "const": false }
+      },
+      "required": ["type", "properties", "required", "additionalProperties"],
+      "additionalProperties": false
+    },
+    "ToolDefinition": {
+      "type": "object",
+      "properties": {
+        "publicName": { "const": "get_today_agenda" },
+        "executorKey": { "const": "agenda.today.read" },
+        "schemaVersion": { "const": "1" },
+        "effect": { "const": "read" },
+        "argumentsSchema": { "$ref": "#/$defs/AgendaArgumentsSchema" }
+      },
+      "required": ["publicName", "executorKey", "schemaVersion", "effect", "argumentsSchema"],
+      "additionalProperties": false
+    },
+    "ClientRunRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" },
+        "idempotencyKey": { "type": "string", "format": "uuid" },
+        "conversationId": { "$ref": "#/$defs/Id" },
+        "input": { "$ref": "#/$defs/ClientInput" }
+      },
+      "required": ["contractVersion", "idempotencyKey", "conversationId", "input"],
+      "additionalProperties": false,
+      "$comment": "System-normalized request DTO, not the raw HTTP JSON body. The public endpoint takes the canonical idempotency key from the Idempotency-Key header and maps it to this DTO field before validation; retries reuse the same key and canonical payload, while changed payload conflicts. Owner/device identity, run/message IDs, epoch, timezone, grants, tool allow-list, and history are derived or loaded by System and cannot be overridden by the client."
+    },
+    "ClientInput": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 8192 },
+        "source": { "enum": ["text", "voice"] },
+        "audioObjectId": { "$ref": "#/$defs/Id" }
+      },
+      "required": ["text", "source"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "source": { "const": "voice" } }, "required": ["source"] },
+          "then": { "required": ["audioObjectId"] }
+        },
+        {
+          "if": { "properties": { "source": { "const": "text" } }, "required": ["source"] },
+          "then": { "not": { "required": ["audioObjectId"] } }
+        }
+      ]
+    },
+    "CoreInput": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" },
+        "runId": { "$ref": "#/$defs/Id" },
+        "requestId": { "$ref": "#/$defs/Id" },
+        "conversationId": { "$ref": "#/$defs/Id" },
+        "messageId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 },
+        "principal": {
+          "type": "object",
+          "properties": {
+            "ownerId": { "$ref": "#/$defs/Id" },
+            "deviceId": { "$ref": "#/$defs/Id" }
+          },
+          "required": ["ownerId", "deviceId"],
+          "additionalProperties": false,
+          "$comment": "System-derived identity. This object is never accepted from a client run request."
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string", "maxLength": 8192 },
+            "source": { "enum": ["text", "voice"] },
+            "audioObjectId": { "$ref": "#/$defs/Id" }
+          },
+          "required": ["text", "source"],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": { "properties": { "source": { "const": "voice" } }, "required": ["source"] },
+              "then": { "required": ["audioObjectId"] }
+            },
+            {
+              "if": { "properties": { "source": { "const": "text" } }, "required": ["source"] },
+              "then": { "not": { "required": ["audioObjectId"] } }
+            }
+          ],
+          "$comment": "Runtime must enforce UTF-8 byte length <= 8192; maxLength counts JSON string characters."
+        },
+        "referenceNow": { "$ref": "#/$defs/UtcTimestamp" },
+        "timezone": { "$ref": "#/$defs/Timezone" },
+        "locale": { "$ref": "#/$defs/Locale" },
+        "deadlineAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "grantId": { "$ref": "#/$defs/Id" },
+        "allowedTools": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ToolDefinition" },
+          "maxItems": 1
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/Id" },
+              "role": { "enum": ["user", "assistant"] },
+              "text": { "type": "string", "maxLength": 131072 }
+            },
+            "required": ["id", "role", "text"],
+            "additionalProperties": false
+          },
+          "$comment": "Runtime must enforce aggregate token and UTF-8 byte budgets before dispatch."
+        },
+        "personaKey": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": [
+        "contractVersion",
+        "runId",
+        "requestId",
+        "conversationId",
+        "messageId",
+        "epoch",
+        "principal",
+        "input",
+        "referenceNow",
+        "timezone",
+        "locale",
+        "deadlineAt",
+        "grantId",
+        "allowedTools",
+        "history",
+        "personaKey"
+      ],
+      "additionalProperties": false
+    },
+    "ToolProposal": {
+      "type": "object",
+      "properties": {
+        "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 },
+        "stepId": { "$ref": "#/$defs/Id" },
+        "executorKey": { "const": "agenda.today.read" },
+        "schemaVersion": { "const": "1" },
+        "arguments": { "type": "object", "maxProperties": 0 }
+      },
+      "required": ["runId", "epoch", "stepId", "executorKey", "schemaVersion", "arguments"],
+      "additionalProperties": false
+    },
+    "AgendaTask": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "enum": ["todo", "doing"] },
+        "priority": { "enum": ["low", "medium", "high"] },
+        "due_date": { "type": ["string", "null"], "format": "date" },
+        "due_at_local": { "oneOf": [{ "type": "string", "format": "date-time", "pattern": "[+-][0-9]{2}:[0-9]{2}$" }, { "type": "null" }] }
+      },
+      "required": ["title", "status", "priority", "due_date", "due_at_local"],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": { "due_date": { "type": "string" }, "due_at_local": { "type": "null" } },
+          "required": ["due_date", "due_at_local"]
+        },
+        {
+          "properties": { "due_date": { "type": "null" }, "due_at_local": { "type": "string" } },
+          "required": ["due_date", "due_at_local"]
+        }
+      ],
+      "$comment": "Undated tasks are excluded. Exactly one local due field is populated; record IDs are not sent to Core."
+    },
+    "AgendaEvent": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start_at_local": { "type": "string", "format": "date-time", "pattern": "[+-][0-9]{2}:[0-9]{2}$" },
+        "end_at_local": { "oneOf": [{ "type": "string", "format": "date-time", "pattern": "[+-][0-9]{2}:[0-9]{2}$" }, { "type": "null" }] }
+      },
+      "required": ["title", "start_at_local", "end_at_local"],
+      "additionalProperties": false
+    },
+    "AgendaTodayData": {
+      "type": "object",
+      "properties": {
+        "agenda_date": { "type": "string", "format": "date" },
+        "timezone": { "$ref": "#/$defs/Timezone" },
+        "tasks": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/AgendaTask" } },
+        "events": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/AgendaEvent" } },
+        "truncated": {
+          "type": "object",
+          "properties": { "tasks": { "type": "boolean" }, "events": { "type": "boolean" } },
+          "required": ["tasks", "events"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["agenda_date", "timezone", "tasks", "events", "truncated"],
+      "additionalProperties": false,
+      "$comment": "Mirrors the proposed P08 result semantics: profile-local date/times, no record IDs/descriptions/locations, undated tasks excluded, nullable event end, 100 rows per collection, and explicit deterministic truncation flags. Runtime enforces owner/date/overlap filters, ordering, round-robin byte-budget truncation, and the 16 KiB serialized receipt limit."
+    },
+    "ToolReceipt": {
+      "type": "object",
+      "properties": {
+        "runId": { "$ref": "#/$defs/Id" },
+        "stepId": { "$ref": "#/$defs/Id" },
+        "receiptId": { "$ref": "#/$defs/Id" },
+        "status": { "enum": ["succeeded", "rejected", "failed", "awaiting_confirmation"] },
+        "effect": { "enum": ["read", "write"] },
+        "data": { "$ref": "#/$defs/AgendaTodayData" },
+        "errorCode": { "$ref": "#/$defs/ErrorCode" }
+      },
+      "required": ["runId", "stepId", "receiptId", "status", "effect"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "succeeded" } }, "required": ["status"] },
+          "then": { "required": ["data"], "not": { "required": ["errorCode"] } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["rejected", "failed", "awaiting_confirmation"] } }, "required": ["status"] },
+          "then": { "required": ["errorCode"], "not": { "required": ["data"] } }
+        }
+      ]
+    },
+    "EmotionName": {
+      "enum": ["neutral", "happy", "excited", "thinking", "worried", "annoyed", "shy", "sad", "sleepy", "surprised"]
+    },
+    "CharacterAppState": {
+      "enum": ["idle", "listening", "thinking", "speaking", "success", "error", "offline"]
+    },
+    "LogicalParameterTarget": {
+      "type": "object",
+      "properties": {
+        "headX": { "type": "number" }, "headY": { "type": "number" }, "headZ": { "type": "number" },
+        "eyeX": { "type": "number" }, "eyeY": { "type": "number" }, "eyeOpen": { "type": "number" },
+        "mouthForm": { "type": "number" }, "browY": { "type": "number" }, "browAngle": { "type": "number" },
+        "bodyX": { "type": "number" }, "bodyY": { "type": "number" }, "blush": { "type": "number" },
+        "tears": { "type": "number" }, "sweat": { "type": "number" }, "energy": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "BehaviorIntent": {
+      "type": "object",
+      "properties": {
+        "state": { "$ref": "#/$defs/CharacterAppState" },
+        "primaryEmotion": { "$ref": "#/$defs/EmotionName" },
+        "emotionWeights": {
+          "type": "object",
+          "properties": {
+            "neutral": { "type": "number" }, "happy": { "type": "number" }, "excited": { "type": "number" },
+            "thinking": { "type": "number" }, "worried": { "type": "number" }, "annoyed": { "type": "number" },
+            "shy": { "type": "number" }, "sad": { "type": "number" }, "sleepy": { "type": "number" }, "surprised": { "type": "number" }
+          },
+          "required": ["neutral", "happy", "excited", "thinking", "worried", "annoyed", "shy", "sad", "sleepy", "surprised"],
+          "additionalProperties": false
+        },
+        "intensity": { "type": "number" },
+        "gesture": { "type": "string", "maxLength": 64 },
+        "motion": { "type": "string", "maxLength": 64 },
+        "speaking": { "type": "boolean" },
+        "target": { "$ref": "#/$defs/LogicalParameterTarget" },
+        "transitionMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+        "holdMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "priority": { "type": "number" },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "variationId": { "type": "string", "maxLength": 64 },
+            "source": { "enum": ["ai", "app", "fallback"] },
+            "reason": { "type": "string", "maxLength": 256 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["state", "primaryEmotion", "emotionWeights", "intensity", "speaking", "target", "transitionMs", "priority"],
+      "additionalProperties": false,
+      "$comment": "Shape mirrors the existing public BehaviorIntent type. Runtime must apply policy/allow-lists and map logical values to model parameters; raw Cubism IDs are not part of this contract."
+    },
+    "MemoryCandidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": { "$ref": "#/$defs/Id" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sourceMessageIds": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1, "maxItems": 20, "uniqueItems": true },
+        "validFrom": { "$ref": "#/$defs/UtcTimestamp" },
+        "validUntil": { "$ref": "#/$defs/UtcTimestamp" }
+      },
+      "required": ["candidateId", "value", "kind", "sourceMessageIds", "validFrom"],
+      "additionalProperties": false
+    },
+    "AudioChunk": {
+      "type": "object",
+      "properties": {
+        "audioObjectId": { "$ref": "#/$defs/Id" },
+        "chunkIndex": { "type": "integer", "minimum": 0, "maximum": 1023 },
+        "mime": { "type": "string", "pattern": "^audio/[a-zA-Z0-9.+-]+$", "maxLength": 100 },
+        "sampleRate": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+        "durationMs": { "type": "integer", "minimum": 1, "maximum": 600000 }
+      },
+      "required": ["audioObjectId", "chunkIndex", "mime", "sampleRate", "durationMs"],
+      "additionalProperties": false,
+      "$comment": "Chunk byte limit, request rate, and binary transfer framing remain open C0 decisions."
+    },
+    "CoreEvent": {
+      "oneOf": [
+        { "$ref": "#/$defs/RunStateEvent" },
+        { "$ref": "#/$defs/TextDeltaEvent" },
+        { "$ref": "#/$defs/TextFinalEvent" },
+        { "$ref": "#/$defs/ToolProposalEvent" },
+        { "$ref": "#/$defs/BehaviorIntentEvent" },
+        { "$ref": "#/$defs/AudioChunkEvent" },
+        { "$ref": "#/$defs/MemoryCandidateEvent" },
+        { "$ref": "#/$defs/RunErrorEvent" }
+      ]
+    },
+    "RunStateEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "run.state" }, "data": { "type": "object", "properties": { "state": { "$ref": "#/$defs/RunState" } }, "required": ["state"], "additionalProperties": false }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "TextDeltaEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "text.delta" }, "data": { "type": "object", "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 8192 } }, "required": ["text"], "additionalProperties": false }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "TextFinalEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "text.final" }, "data": { "type": "object", "properties": { "text": { "type": "string", "maxLength": 131072 } }, "required": ["text"], "additionalProperties": false }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "ToolProposalEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "tool.proposal" }, "data": { "$ref": "#/$defs/ToolProposal" }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "BehaviorIntentEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "behavior.intent" },
+        "data": { "type": "object", "properties": { "intent": { "$ref": "#/$defs/BehaviorIntent" }, "chunkIndex": { "type": "integer", "minimum": 0, "maximum": 1023 } }, "required": ["intent"], "additionalProperties": false }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false,
+      "$comment": "Whether chunkIndex is required and its association semantics must be reviewed with Agent A before freeze."
+    },
+    "AudioChunkEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "audio.chunk" }, "data": { "$ref": "#/$defs/AudioChunk" }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "MemoryCandidateEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "memory.candidate" }, "data": { "$ref": "#/$defs/MemoryCandidate" }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "RunErrorEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": { "const": "r4-ipc/0.1" }, "runId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 }, "seq": { "type": "integer", "minimum": 1 },
+        "type": { "const": "run.error" }, "data": { "type": "object", "properties": { "code": { "$ref": "#/$defs/ErrorCode" }, "retryable": { "type": "boolean" } }, "required": ["code", "retryable"], "additionalProperties": false }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"], "additionalProperties": false
+    },
+    "ServiceScope": {
+      "enum": ["agenda.today.read"]
+    },
+    "RunGrant": {
+      "type": "object",
+      "properties": {
+        "issuer": { "const": "rev4-system" },
+        "audience": { "const": "rev4-ai-core" },
+        "runId": { "$ref": "#/$defs/Id" }, "requestId": { "$ref": "#/$defs/Id" },
+        "ownerId": { "$ref": "#/$defs/Id" }, "deviceId": { "$ref": "#/$defs/Id" },
+        "epoch": { "type": "integer", "minimum": 1 },
+        "tools": { "type": "array", "items": { "const": "agenda.today.read" }, "maxItems": 1, "uniqueItems": true },
+        "serviceScopes": { "type": "array", "items": { "$ref": "#/$defs/ServiceScope" }, "uniqueItems": true },
+        "issuedAt": { "$ref": "#/$defs/UtcTimestamp" }, "expiresAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "jti": { "$ref": "#/$defs/Id" }, "keyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "signature": { "type": "string", "pattern": "^ed25519:[A-Za-z0-9_-]{86}$" }
+      },
+      "required": ["issuer", "audience", "runId", "requestId", "ownerId", "deviceId", "epoch", "tools", "serviceScopes", "issuedAt", "expiresAt", "jti", "keyId", "signature"],
+      "additionalProperties": false,
+      "$comment": "Ed25519 v1 signatures use ed25519:<base64url-64-byte-signature> over the fixed-position JSON array described by Rev4 grant signing code. Runtime must validate key ID, signature, identity, exact scope, expiry <= run deadline, and that an empty tool allow-list grants no tool scope."
+    },
+    "ExecuteToolRequest": {
+      "type": "object",
+      "properties": { "proposal": { "$ref": "#/$defs/ToolProposal" }, "grant": { "$ref": "#/$defs/RunGrant" } },
+      "required": ["proposal", "grant"], "additionalProperties": false
+    },
+    "SearchContextRequest": {
+      "type": "object",
+      "properties": { "query": { "type": "string", "minLength": 1, "maxLength": 2048 }, "maxResults": { "type": "integer", "minimum": 1, "maximum": 5 }, "grant": { "$ref": "#/$defs/RunGrant" } },
+      "required": ["query", "maxResults", "grant"], "additionalProperties": false,
+      "$comment": "Context search is unavailable in the first agenda-only slice until its scope and source policy are enabled."
+    },
+    "ContextCandidate": {
+      "type": "object",
+      "properties": { "id": { "$ref": "#/$defs/Id" }, "source": { "enum": ["memory", "task", "event", "note"] }, "text": { "type": "string", "minLength": 1, "maxLength": 2048 }, "sourceIds": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1, "maxItems": 20, "uniqueItems": true }, "validFrom": { "$ref": "#/$defs/UtcTimestamp" }, "validUntil": { "$ref": "#/$defs/UtcTimestamp" } },
+      "required": ["id", "source", "text", "sourceIds"], "additionalProperties": false
+    },
+    "SearchContextResponse": {
+      "type": "object",
+      "properties": { "items": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/ContextCandidate" } }, "tokenBudget": { "type": "integer", "minimum": 0, "maximum": 1024 } },
+      "required": ["items", "tokenBudget"], "additionalProperties": false,
+      "$comment": "Runtime must enforce owner filtering, temporal validity, and actual tokenizer budget."
+    },
+    "StageMemoryRequest": {
+      "type": "object",
+      "properties": { "candidate": { "$ref": "#/$defs/MemoryCandidate" }, "grant": { "$ref": "#/$defs/RunGrant" } },
+      "required": ["candidate", "grant"], "additionalProperties": false,
+      "$comment": "Staging is pending review only; this request cannot commit durable Memory without a separate user confirmation flow."
+    },
+    "StageMemoryReceipt": {
+      "type": "object",
+      "properties": { "candidateId": { "$ref": "#/$defs/Id" }, "receiptId": { "$ref": "#/$defs/Id" }, "status": { "enum": ["pending", "rejected"] }, "errorCode": { "$ref": "#/$defs/ErrorCode" } },
+      "required": ["candidateId", "receiptId", "status"], "additionalProperties": false
+    },
+    "AudioObjectRequest": {
+      "type": "object",
+      "properties": { "audioObjectId": { "$ref": "#/$defs/Id" }, "runId": { "$ref": "#/$defs/Id" }, "epoch": { "type": "integer", "minimum": 1 }, "grant": { "$ref": "#/$defs/RunGrant" } },
+      "required": ["audioObjectId", "runId", "epoch", "grant"], "additionalProperties": false,
+      "$comment": "Binary framing, max chunk bytes, and publish/read response envelope are open C0 decisions. Audio object access is not enabled by this schema alone."
+    }
+  }
+}

@@ -4,7 +4,7 @@ Bootstrap workspace for the hybrid web/mobile secretary described in the [bluepr
 
 ## Status
 
-P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). **G07 PASSED** for the hosted, synthetic tool-free Supabase queue route with retry, expiry, redelivery, and retention evidence; see [P07 hosted roundtrip](docs/evidence/P07/hosted-roundtrip.md). The G07 NestJS API was loopback-only, so public HTTPS hosting and Android reachability remain future work. Review model/SDK rights before public release. P08/G08 are not started/not passed; P08 remains on hold.
+P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). **G07 PASSED** only for the hosted, synthetic tool-free Supabase queue route with retry, expiry, redelivery, and retention evidence; see [P07 hosted roundtrip](docs/evidence/P07/hosted-roundtrip.md). On 2026-10-10 the user amended D03/D04 to target private-overlay ingress to the NestJS System API on the Home PC (ADR-0009) and selected Node Gateway as the single Core orchestrator (D21). Provider, routing/TLS/firewall, app session/device authorization, runtime integration and external reachability are not selected/configured or verified. This is not a public endpoint; keep model/Core/Gateway/DB/executor ports loopback-only. G07 does not prove Rev4 access. P08/G08 are not started/not passed; P08 remains on hold and R2 remains mandatory before P08.
 
 ## Architecture
 
@@ -18,13 +18,15 @@ flowchart LR
   Client --> Character[Live2D via CharacterController, later phase]
 ```
 
-Core API health and future CRUD must remain independent of the AI services. Never expose service-role/secret credentials in the client or home host, or expose Ollama `11434` publicly. The local Node-RED editor binds to `127.0.0.1:1880`; the Node-RED hosted queue worker flow has been verified against the hosted Supabase project `gf-web-app` (G07 passed; worker credentials stay in ignored local environment files).
+The diagram is the current P04/P07 baseline; the Node-RED queue edge records G07 only. Rev4's proposed target is `Client → private overlay → NestJS System on PC`, as recorded in [ADR-0009](docs/adr/0009-private-overlay-ingress.md). No private route or public service is deployed.
+
+Core API health and CRUD must remain independent of AI services. Never expose service-role/secret credentials in the client or expose Ollama `11434`, AI Core/Gateway, DB, or executor ports. The local Node-RED editor binds to `127.0.0.1:1880`; the Node-RED hosted queue worker flow was verified against `gf-web-app` for G07 only. Keep it as recorded historical/current runtime until a separate cutover decision; it is not the Rev4 client request path.
 
 ## Requirements
 
 - Node.js `24.18.0` and npm `11.12.1` for the pinned local toolchain.
 - Android SDK is present on this workstation at `E:\AndroidSDK`; Java 21 is installed. The generated Android shell and build are reported separately from web/API builds.
-- Docker-compatible runtime is required to start the local Supabase stack. The local Docker/Supabase stack is currently running for live tests.
+- Docker-compatible runtime is required to start the local Supabase stack. At the 2026-10-09 readiness refresh the Docker daemon was unreachable and `127.0.0.1:54321` was closed; do not claim local Supabase live tests are currently available. See `docs/environment-inventory.md` and `docs/evidence/P08/preflight.md`.
 
 ## Keep files and caches off C:
 

@@ -1,0 +1,550 @@
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { Rev4CoreEventSchema, type Rev4CoreEvent } from "@secretary/contracts";
+import { LocalDatabase } from "../local-data/database.js";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_RUN_EVENT_BYTES = 2 * 1024 * 1024;
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConversationMessage {
+  id: string;
+  conversationId: string;
+  runId: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+}
+
+export interface Rev4RunRecord {
+  id: string;
+  requestId: string;
+  conversationId: string;
+  ownerId: string;
+  deviceId: string;
+  userMessageId: string;
+  idempotencyKey: string;
+  inputHash: string;
+  state: "accepted" | "running" | "completed" | "failed" | "cancelled";
+  epoch: number;
+  deadlineAt: string;
+  errorCode: string | null;
+  createdAt: string;
+  updatedAt: string;
+  terminalAt: string | null;
+}
+
+interface RunStartInput {
+  ownerId: string;
+  deviceId: string;
+  conversationId: string;
+  idempotencyKey: string;
+  inputHash: string;
+  text: string;
+}
+
+interface RunStartResult {
+  run: Rev4RunRecord;
+  created: boolean;
+}
+
+interface RawRun {
+  id: string;
+  request_id: string;
+  conversation_id: string;
+  owner_id: string;
+  device_id: string;
+  user_message_id: string;
+  idempotency_key: string;
+  input_hash: string;
+  state: Rev4RunRecord["state"];
+  epoch: number;
+  deadline_at: string;
+  error_code: string | null;
+  created_at: string;
+  updated_at: string;
+  terminal_at: string | null;
+}
+
+@Injectable()
+export class Rev4ConversationRepository {
+  constructor(@Inject(LocalDatabase) private readonly localDatabase: LocalDatabase) {}
+
+  private get db() {
+    return this.localDatabase.db;
+  }
+
+  createConversation(ownerId: string): ConversationSummary {
+    this.assertUuid(ownerId, "ownerId");
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO rev4_conversations(id, owner_id, title, created_at, updated_at, deleted_at)
+         VALUES (?, ?, '', ?, ?, NULL)`,
+      )
+      .run(id, ownerId, now, now);
+    return { id, title: "", createdAt: now, updatedAt: now };
+  }
+
+  listConversations(ownerId: string): ConversationSummary[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, title, created_at, updated_at FROM rev4_conversations
+         WHERE owner_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC, id LIMIT 100`,
+      )
+      .all(ownerId) as Array<{
+      id: string;
+      title: string;
+      created_at: string;
+      updated_at: string;
+    }>;
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  listMessages(ownerId: string, conversationId: string): ConversationMessage[] {
+    this.assertConversationOwner(ownerId, conversationId);
+    const rows = this.db
+      .prepare(
+        `SELECT id, conversation_id, run_id, role, content, created_at
+         FROM rev4_messages WHERE owner_id = ? AND conversation_id = ?
+         ORDER BY created_at, id LIMIT 200`,
+      )
+      .all(ownerId, conversationId) as Array<{
+      id: string;
+      conversation_id: string;
+      run_id: string;
+      role: "user" | "assistant";
+      content: string;
+      created_at: string;
+    }>;
+    return rows.map((row) => ({
+      id: row.id,
+      conversationId: row.conversation_id,
+      runId: row.run_id,
+      role: row.role,
+      content: row.content,
+      createdAt: row.created_at,
+    }));
+  }
+
+  createRun(input: RunStartInput): RunStartResult {
+    this.assertUuid(input.ownerId, "ownerId");
+    this.assertUuid(input.deviceId, "deviceId");
+    this.assertUuid(input.conversationId, "conversationId");
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const conversation = this.db
+        .prepare(
+          `SELECT id FROM rev4_conversations
+           WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+        )
+        .get(input.conversationId, input.ownerId);
+      if (!conversation) throw new NotFoundException("Conversation not found.");
+
+      const existing = this.db
+        .prepare(
+          `SELECT * FROM rev4_runs
+           WHERE owner_id = ? AND conversation_id = ? AND idempotency_key = ?`,
+        )
+        .get(input.ownerId, input.conversationId, input.idempotencyKey) as
+        | RawRun
+        | undefined;
+      if (existing) {
+        if (existing.input_hash !== input.inputHash) {
+          throw new ConflictException(
+            "Idempotency key was already used with different input.",
+          );
+        }
+        this.db.exec("COMMIT;");
+        return { run: this.mapRun(existing), created: false };
+      }
+
+      const active = this.db
+        .prepare(
+          `SELECT id FROM rev4_runs WHERE owner_id = ? AND conversation_id = ?
+           AND state IN ('accepted', 'running') LIMIT 1`,
+        )
+        .get(input.ownerId, input.conversationId);
+      if (active) {
+        throw new ConflictException("This conversation already has an active run.");
+      }
+
+      const now = new Date().toISOString();
+      const runId = randomUUID();
+      const requestId = randomUUID();
+      const messageId = randomUUID();
+      const deadlineAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      this.db
+        .prepare(
+          `INSERT INTO rev4_runs
+            (id, request_id, conversation_id, owner_id, device_id, user_message_id,
+             idempotency_key, input_hash, state, epoch, deadline_at, error_code,
+             created_at, updated_at, terminal_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'accepted', 1, ?, NULL, ?, ?, NULL)`,
+        )
+        .run(
+          runId,
+          requestId,
+          input.conversationId,
+          input.ownerId,
+          input.deviceId,
+          messageId,
+          input.idempotencyKey,
+          input.inputHash,
+          deadlineAt,
+          now,
+          now,
+        );
+      this.db
+        .prepare(
+          `INSERT INTO rev4_messages
+            (id, conversation_id, owner_id, run_id, role, content, created_at)
+           VALUES (?, ?, ?, ?, 'user', ?, ?)`,
+        )
+        .run(
+          messageId,
+          input.conversationId,
+          input.ownerId,
+          runId,
+          input.text,
+          now,
+        );
+      this.db
+        .prepare(
+          `UPDATE rev4_conversations SET updated_at = ?,
+             title = CASE WHEN title = '' THEN ? ELSE title END
+           WHERE id = ? AND owner_id = ?`,
+        )
+        .run(now, input.text.trim().slice(0, 80), input.conversationId, input.ownerId);
+      const raw = (this.db
+        .prepare("SELECT * FROM rev4_runs WHERE id = ?")
+        .get(runId) as unknown) as RawRun;
+      this.db.exec("COMMIT;");
+      return { run: this.mapRun(raw), created: true };
+    } catch (error) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Preserve the original error.
+      }
+      throw error;
+    }
+  }
+
+  getRun(ownerId: string, runId: string): Rev4RunRecord {
+    const row = this.db
+      .prepare("SELECT * FROM rev4_runs WHERE id = ? AND owner_id = ?")
+      .get(runId, ownerId) as RawRun | undefined;
+    if (!row) throw new NotFoundException("Run not found.");
+    return this.mapRun(row);
+  }
+
+  listEvents(
+    ownerId: string,
+    runId: string,
+    afterSequence: number,
+  ): Array<{ sequence: number; event: Rev4CoreEvent }> {
+    this.getRun(ownerId, runId);
+    const rows = this.db
+      .prepare(
+        `SELECT e.seq, e.event_json FROM rev4_run_events e
+         JOIN rev4_runs r ON r.id = e.run_id
+         WHERE e.run_id = ? AND r.owner_id = ? AND e.seq > ?
+         ORDER BY e.seq LIMIT 512`,
+      )
+      .all(runId, ownerId, afterSequence) as Array<{
+      seq: number;
+      event_json: string;
+    }>;
+    return rows.map((row) => ({
+      sequence: row.seq,
+      event: Rev4CoreEventSchema.parse(JSON.parse(row.event_json)),
+    }));
+  }
+
+  history(
+    ownerId: string,
+    conversationId: string,
+    currentMessageId: string,
+  ): Array<{ id: string; role: "user" | "assistant"; text: string }> {
+    this.assertConversationOwner(ownerId, conversationId);
+    const rows = this.db
+      .prepare(
+        `SELECT id, role, content FROM rev4_messages
+         WHERE owner_id = ? AND conversation_id = ? AND id <> ?
+         ORDER BY created_at DESC, id DESC LIMIT 20`,
+      )
+      .all(ownerId, conversationId, currentMessageId) as Array<{
+      id: string;
+      role: "user" | "assistant";
+      content: string;
+    }>;
+    return rows.reverse().map((row) => ({
+      id: row.id,
+      role: row.role,
+      text: row.content,
+    }));
+  }
+
+  appendEvent(runId: string, value: unknown): boolean {
+    const event = Rev4CoreEventSchema.parse(value);
+    if (event.runId !== runId) throw new Error("Event run ID does not match.");
+    const eventJson = JSON.stringify(event);
+    const eventBytes = Buffer.byteLength(eventJson, "utf8");
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const run = this.db
+        .prepare("SELECT state, conversation_id, owner_id FROM rev4_runs WHERE id = ?")
+        .get(runId) as
+        | { state: Rev4RunRecord["state"]; conversation_id: string; owner_id: string }
+        | undefined;
+      if (!run) throw new NotFoundException("Run not found.");
+      if (["completed", "failed", "cancelled"].includes(run.state)) {
+        this.db.exec("COMMIT;");
+        return false;
+      }
+      const existing = this.db
+        .prepare(
+          "SELECT event_json FROM rev4_run_events WHERE run_id = ? AND seq = ?",
+        )
+        .get(runId, event.seq) as { event_json: string } | undefined;
+      if (existing) {
+        if (existing.event_json !== eventJson) {
+          throw new ConflictException("Run event sequence was reused with different data.");
+        }
+        this.db.exec("COMMIT;");
+        return false;
+      }
+
+      const total = this.db
+        .prepare("SELECT COALESCE(SUM(event_bytes), 0) AS size FROM rev4_run_events WHERE run_id = ?")
+        .get(runId) as { size: number };
+      if (total.size + eventBytes > MAX_RUN_EVENT_BYTES) {
+        throw new Error("Run event journal exceeded its 2 MiB limit.");
+      }
+      this.db
+        .prepare(
+          `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .run(runId, event.seq, eventJson, eventBytes, new Date().toISOString());
+
+      if (event.type === "text.final") {
+        this.db
+          .prepare(
+            `INSERT OR IGNORE INTO rev4_messages
+              (id, conversation_id, owner_id, run_id, role, content, created_at)
+             VALUES (?, ?, ?, ?, 'assistant', ?, ?)`,
+          )
+          .run(
+            randomUUID(),
+            run.conversation_id,
+            run.owner_id,
+            runId,
+            event.data.text,
+            new Date().toISOString(),
+          );
+      }
+
+      let nextState = run.state;
+      let terminalAt: string | null = null;
+      let errorCode: string | null = null;
+      if (event.type === "run.state") {
+        nextState = event.data.state;
+        if (["completed", "failed", "cancelled"].includes(nextState)) {
+          terminalAt = new Date().toISOString();
+        }
+      } else if (event.type === "run.error") {
+        errorCode = event.data.code;
+      }
+      this.db
+        .prepare(
+          `UPDATE rev4_runs SET state = ?, updated_at = ?, terminal_at = COALESCE(?, terminal_at),
+             error_code = COALESCE(?, error_code)
+           WHERE id = ?`,
+        )
+        .run(nextState, new Date().toISOString(), terminalAt, errorCode, runId);
+      if (event.type === "text.final" || event.type === "run.state") {
+        this.db
+          .prepare("UPDATE rev4_conversations SET updated_at = ? WHERE id = ?")
+          .run(new Date().toISOString(), run.conversation_id);
+      }
+      this.db.exec("COMMIT;");
+      return true;
+    } catch (error) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Preserve the original transaction error.
+      }
+      throw error;
+    }
+  }
+
+  failRun(runId: string, code = "MODEL_UNAVAILABLE"): void {
+    const safeCode = code;
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const run = this.db
+        .prepare("SELECT state, epoch FROM rev4_runs WHERE id = ?")
+        .get(runId) as
+        | { state: Rev4RunRecord["state"]; epoch: number }
+        | undefined;
+      if (!run || ["completed", "failed", "cancelled"].includes(run.state)) {
+        this.db.exec("COMMIT;");
+        return;
+      }
+
+      const stored = this.db
+        .prepare("SELECT seq, event_json FROM rev4_run_events WHERE run_id = ? ORDER BY seq")
+        .all(runId) as Array<{ seq: number; event_json: string }>;
+      let sequence = stored.length ? stored[stored.length - 1].seq + 1 : 1;
+      const events = stored.map((row) => JSON.parse(row.event_json) as Rev4CoreEvent);
+      const hasAccepted = events.some(
+        (event) => event.type === "run.state" && event.data.state === "accepted",
+      );
+      const hasRunning = events.some(
+        (event) => event.type === "run.state" && event.data.state === "running",
+      );
+      const hasFinal = events.some((event) => event.type === "text.final");
+      const add = (event: unknown): void => {
+        const parsed = Rev4CoreEventSchema.parse(event);
+        const json = JSON.stringify(parsed);
+        this.db
+          .prepare(
+            `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+             VALUES (?, ?, ?, ?, ?)`,
+          )
+          .run(runId, parsed.seq, json, Buffer.byteLength(json), new Date().toISOString());
+        sequence += 1;
+      };
+      if (!hasAccepted) {
+        add({ contractVersion: "r4-ipc/0.1", runId, epoch: run.epoch, seq: sequence, type: "run.state", data: { state: "accepted" } });
+      }
+      if (!hasRunning) {
+        add({ contractVersion: "r4-ipc/0.1", runId, epoch: run.epoch, seq: sequence, type: "run.state", data: { state: "running" } });
+      }
+      if (!hasFinal) {
+        add({ contractVersion: "r4-ipc/0.1", runId, epoch: run.epoch, seq: sequence, type: "run.error", data: { code: "MODEL_UNAVAILABLE", retryable: false } });
+        add({ contractVersion: "r4-ipc/0.1", runId, epoch: run.epoch, seq: sequence, type: "run.state", data: { state: "failed" } });
+      }
+      const terminalAt = new Date().toISOString();
+      this.db
+        .prepare(
+          `UPDATE rev4_runs SET state = 'failed', error_code = ?, updated_at = ?, terminal_at = ?
+           WHERE id = ? AND state IN ('accepted', 'running')`,
+        )
+        .run(safeCode, terminalAt, terminalAt, runId);
+      this.db.exec("COMMIT;");
+    } catch (error) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Preserve the original transaction error.
+      }
+      throw error;
+    }
+  }
+
+  cancelRun(ownerId: string, runId: string): boolean {
+    const current = this.getRun(ownerId, runId);
+    if (["completed", "failed", "cancelled"].includes(current.state)) return false;
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const terminalAt = new Date().toISOString();
+      const max = this.db
+        .prepare("SELECT COALESCE(MAX(seq), 0) AS seq FROM rev4_run_events WHERE run_id = ?")
+        .get(runId) as { seq: number };
+      const events = this.db
+        .prepare("SELECT event_json FROM rev4_run_events WHERE run_id = ?")
+        .all(runId) as Array<{ event_json: string }>;
+      const hasAccepted = events.some((row) => {
+        const event = JSON.parse(row.event_json) as Rev4CoreEvent;
+        return event.type === "run.state" && event.data.state === "accepted";
+      });
+      let sequence = max.seq + 1;
+      const add = (event: unknown): void => {
+        const parsed = Rev4CoreEventSchema.parse(event);
+        const json = JSON.stringify(parsed);
+        this.db
+          .prepare(
+            `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+             VALUES (?, ?, ?, ?, ?)`,
+          )
+          .run(runId, parsed.seq, json, Buffer.byteLength(json), terminalAt);
+        sequence += 1;
+      };
+      if (!hasAccepted) {
+        add({ contractVersion: "r4-ipc/0.1", runId, epoch: current.epoch, seq: sequence, type: "run.state", data: { state: "accepted" } });
+      }
+      add({ contractVersion: "r4-ipc/0.1", runId, epoch: current.epoch, seq: sequence, type: "run.state", data: { state: "cancelled" } });
+      const updated = this.db
+        .prepare(
+          `UPDATE rev4_runs SET state = 'cancelled', updated_at = ?, terminal_at = ?
+           WHERE id = ? AND owner_id = ? AND state IN ('accepted', 'running')`,
+        )
+        .run(terminalAt, terminalAt, runId, ownerId);
+      this.db.exec("COMMIT;");
+      return updated.changes === 1;
+    } catch (error) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Preserve the original transaction error.
+      }
+      throw error;
+    }
+  }
+
+  private assertConversationOwner(ownerId: string, conversationId: string): void {
+    const row = this.db
+      .prepare(
+        `SELECT id FROM rev4_conversations
+         WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+      )
+      .get(conversationId, ownerId);
+    if (!row) throw new NotFoundException("Conversation not found.");
+  }
+
+  private assertUuid(value: string, field: string): void {
+    if (!UUID_REGEX.test(value)) throw new ConflictException(`${field} must be a UUID.`);
+  }
+
+  private mapRun(row: RawRun): Rev4RunRecord {
+    return {
+      id: row.id,
+      requestId: row.request_id,
+      conversationId: row.conversation_id,
+      ownerId: row.owner_id,
+      deviceId: row.device_id,
+      userMessageId: row.user_message_id,
+      idempotencyKey: row.idempotency_key,
+      inputHash: row.input_hash,
+      state: row.state,
+      epoch: row.epoch,
+      deadlineAt: row.deadline_at,
+      errorCode: row.error_code,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      terminalAt: row.terminal_at,
+    };
+  }
+}

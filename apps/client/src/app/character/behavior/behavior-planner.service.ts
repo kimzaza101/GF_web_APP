@@ -20,14 +20,14 @@ export interface BehaviorPlannerOptions {
 @Injectable({ providedIn: "root" })
 export class BehaviorPlannerService {
   private policy = new RuleBasedBehaviorPolicy({ random: Math.random });
-  private lastIntent: BehaviorIntent = this.policy.predict({});
+  private lastIntent: BehaviorIntent = this.policy.predict({ appState: "idle" });
 
   configure(options: BehaviorPlannerOptions): void {
     this.policy = new RuleBasedBehaviorPolicy({
       random: options.random ?? Math.random,
       bias: options.bias,
     });
-    this.lastIntent = this.policy.predict({});
+    this.lastIntent = this.policy.predict({ appState: "idle" });
   }
 
   plan(input: SemanticBehaviorInput | null | undefined): BehaviorIntent {
@@ -41,7 +41,7 @@ export class BehaviorPlannerService {
 
   reset(): BehaviorIntent {
     this.policy.reset();
-    this.lastIntent = this.policy.predict({});
+    this.lastIntent = this.policy.predict({ appState: "idle" });
     return this.lastIntent;
   }
 

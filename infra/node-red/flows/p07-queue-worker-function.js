@@ -9,7 +9,7 @@ const workerEmail = (env.get("SUPABASE_WORKER_EMAIL") || "").trim();
 const workerPassword = env.get("SUPABASE_WORKER_PASSWORD") || "";
 const gatewayToken = env.get("GATEWAY_TOKEN") || "";
 const gatewayUrl = (env.get("GATEWAY_URL") || "http://127.0.0.1:3002").trim();
-const finalizerUrl = (env.get("API_FINALIZER_URL") || "http://127.0.0.1:3003/internal/ai-runs/finalize").trim();
+const finalizerUrlValue = (env.get("API_FINALIZER_URL") || "http://127.0.0.1:3003/internal/ai-runs/finalize").trim();
 const gatewayTimeoutMs = 300000;
 const queueVisibilitySeconds = Number(env.get("P07_QUEUE_VISIBILITY_SECONDS") || 60);
 const leaseSeconds = 180;
@@ -64,6 +64,23 @@ try {
   supabaseUrl.pathname = supabaseUrl.pathname.replace(/\/+$/, "");
 } catch {
   updateStatus("red", "invalid Supabase URL");
+  return null;
+}
+
+let finalizerUrl;
+try {
+  finalizerUrl = new URLApi(finalizerUrlValue);
+  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(finalizerUrl.hostname);
+  if ((finalizerUrl.protocol !== "https:" &&
+       !(finalizerUrl.protocol === "http:" && loopback)) ||
+      finalizerUrl.username || finalizerUrl.password ||
+      finalizerUrl.search || finalizerUrl.hash ||
+      finalizerUrl.pathname !== "/internal/ai-runs/finalize") {
+    throw new Error("invalid_url");
+  }
+  finalizerUrl = finalizerUrl.toString();
+} catch {
+  updateStatus("red", "invalid API finalizer URL");
   return null;
 }
 

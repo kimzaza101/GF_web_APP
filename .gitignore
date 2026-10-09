@@ -3,6 +3,7 @@ node_modules/
 .cache/
 .gradle/
 .local-user/
+.local-data/
 .angular/
 apps/**/dist/
 packages/**/dist/
@@ -36,6 +37,8 @@ infra/supabase/.branches/
 supabase/.temp/
 
 # Local TTS service caches, venv and generated clone outputs
+__pycache__/
+*.py[cod]
 infra/tts-service/.venv/
 infra/tts-service/.pytest_cache/
 infra/tts-service/cache/

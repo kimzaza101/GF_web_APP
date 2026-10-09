@@ -7,7 +7,6 @@ import {
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
-  // eslint-disable-next-line @angular-eslint/prefer-inject -- NestJS providers use constructor injection.
   constructor(private readonly authenticator: SupabaseRequestAuthenticator) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

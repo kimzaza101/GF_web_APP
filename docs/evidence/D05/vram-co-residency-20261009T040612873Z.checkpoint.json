@@ -1,0 +1,84 @@
+{
+  "schema": "d05-vram-co-residency-v1",
+  "runId": "20261009T040612873Z",
+  "status": "blocked-or-incomplete",
+  "startedUtc": "2026-10-09T04:06:12.9279704Z",
+  "startedLocal": "2026-10-09T11:06:12.9554070+07:00",
+  "endpoint": "http://127.0.0.1:11435",
+  "ollamaVersion": "0.40.1",
+  "server": {
+    "pid": 36320,
+    "executable": "D:\\Ollama\\ollama.exe",
+    "commandLine": "\"D:\\Ollama\\ollama.exe\" serve",
+    "startupLog": "D:\\GF_web_APP\\.cache\\d05-vram-ollama-20261009T105819.stderr.log"
+  },
+  "startup": {
+    "gcRemovedBlobs": 0,
+    "visibleDeviceOverrideWarning": true,
+    "ollamaLlmLibraryVulkan": true,
+    "ollamaNumGpuSet": false,
+    "modelRoot": "D:\\GF_web_APP\\.cache\\d05-isolated-models"
+  },
+  "environment": {
+    "temp": "D:\\GF_web_APP\\.cache",
+    "tmp": "D:\\GF_web_APP\\.cache",
+    "models": "D:\\GF_web_APP\\.cache\\d05-isolated-models",
+    "runnerTempAndModelsStayOnD": true,
+    "runnerPowerShellPid": 19656
+  },
+  "host": {
+    "os": "Microsoft Windows 11 Pro",
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "totalMiB": 16311,
+      "usedMiB": 4798,
+      "freeMiB": 11253
+    },
+    "ram": {
+      "freeGiB": 14.11,
+      "totalGiB": 31.65,
+      "freeBytes": 15152402432,
+      "totalBytes": 33980268544
+    },
+    "volumeD": {
+      "DriveLetter": "D",
+      "FileSystem": "NTFS",
+      "HealthStatus": "Healthy",
+      "SizeRemaining": 43775029248,
+      "Size": 240046305280
+    }
+  },
+  "manifests": [],
+  "baseline": null,
+  "singleProfiles": [],
+  "coResident": null,
+  "final": {
+    "actions": [
+      {
+        "tag": "qwen3.5:4b",
+        "status": "unloaded",
+        "apiPs": null
+      }
+    ],
+    "apiPsAfter": [],
+    "gpuAfter": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "totalMiB": 16311,
+      "usedMiB": 1192,
+      "freeMiB": 14859
+    }
+  },
+  "limitations": [
+    "Hardware/runtime measurements only; no semantic score or P08 model selection.",
+    "A deliberate OOM/VRAM exhaustion test is not run; recovery evidence is bounded to unload/reload at safe headroom."
+  ],
+  "blocker": "qwen3.5:4b API digest does not match its manifest config digest.",
+  "artifacts": {
+    "rawPath": "D:\\GF_web_APP\\docs\\evidence\\D05\\vram-co-residency-20261009T040612873Z.json",
+    "checkpointPath": "D:\\GF_web_APP\\docs\\evidence\\D05\\vram-co-residency-20261009T040612873Z.checkpoint.json",
+    "scriptPath": "D:\\GF_web_APP\\docs\\evidence\\D05\\benchmark-vram-co-residency-20261009.ps1",
+    "scriptSha256": "bb2b978577ebbbd52083621bdc0cbfd32b476ae30efb5566a2f260bafd9137fc"
+  },
+  "completedUtc": "2026-10-09T04:06:22.7798679Z",
+  "updatedUtc": "2026-10-09T04:06:23.2288169Z"
+}

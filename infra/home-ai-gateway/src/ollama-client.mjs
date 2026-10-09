@@ -69,6 +69,7 @@ export class OllamaClient {
     messages,
     tools,
     responseSchema,
+    think,
     temperature,
     numCtx,
     numPredict,
@@ -111,6 +112,10 @@ export class OllamaClient {
 
     if (responseSchema) {
       payload.format = responseSchema;
+    }
+
+    if (think !== undefined) {
+      payload.think = think;
     }
 
     // Merge caller signal with timeout signal

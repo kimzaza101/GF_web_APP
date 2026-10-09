@@ -1,0 +1,36 @@
+{
+  "status": "measured-not-accepted",
+  "scope": "synthetic-memory-review-edit-reject-and-sqlcipher-backup-restore-only",
+  "evaluator_version": "r2-memory-review-restore-0.1",
+  "schema_version": "memory-v1-synthetic-review-1",
+  "runtime": {
+    "python": "3.14.6",
+    "sqlcipher": "3.51.1"
+  },
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks": {
+    "pending_candidate_is_not_searchable": true,
+    "caller_cannot_review_other_owner_candidate": true,
+    "approval_activates_and_indexes_candidate": true,
+    "edit_keeps_history_and_searches_only_current_value": true,
+    "rejection_discards_text_and_search_entry": true,
+    "review_audit_contains_metadata_only": true,
+    "encrypted_backup_restore_preserves_schema_state_and_fts": true,
+    "encrypted_db_backup_restore_have_no_plaintext_markers": true
+  },
+  "memory_rows_after_review": 3,
+  "active_search_rows_after_review": 1,
+  "review_audit_content_free": true,
+  "encrypted_backup_sha256": "a408c0df40074c22d927186e7f71ebf741a181791d195f62f3af2db0e36ea27a",
+  "restored_database_sha256": "4ac54b4e8b98c069c530151e13ec0b69411da8c5505e94c0f56d6d582e930a10",
+  "plaintext_markers_in_artifact": false,
+  "keys_persisted": false,
+  "limitations": [
+    "Synthetic schema only; the Memory V1 logical contract and production physical schema are not frozen.",
+    "No user-approved Memory records/fixtures or application review UI/API were used.",
+    "No LLM prompt-injection behavior was exercised; untrusted-data handling remains an app integration gate.",
+    "Restore is same-run synthetic SQLCipher backup/restore; recovery-key separation and tombstone replay are not proven here."
+  ],
+  "generated_at_utc": "2026-10-09T07:23:00+00:00"
+}

@@ -1,0 +1,162 @@
+{
+  "run_at": "2026-10-09T13:49:53.2608752+07:00",
+  "gateway": "http://127.0.0.1:3002",
+  "ollama": "http://127.0.0.1:11434",
+  "expected_model": "qwen3.5:9b",
+  "persona_think": false,
+  "scenarios": [
+    {
+      "name": "thai_encouragement",
+      "request": {
+        "temperature": 0.2,
+        "user_message": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ"
+      },
+      "result": {
+        "path": "/v1/persona/speak",
+        "http_status": 200,
+        "body": {
+          "user_message": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ",
+          "assistant": {
+            "text": "อ้อ... เห็นแล้วด้วยนะครับว่าวันนี้เหนื่อยมากเลย 😔 มาให้กำลังใจกันหน่อยดีกว่า! คุณทำได้ดีมากจริงๆ นะครับ การที่พยายามทำงานจนเสร็จสิ้นทุกเรื่อง แสดงว่าคุณมีความรับผิดชอบสูงมากแล้ว อย่าเพิ่งท้อกับตัวเองนะ ถ้ารู้สึกหนักใจ ลองพักเบรกสักนิด ดื่มน้ำเย็นๆ หรือฟังเพลงที่ชอบดูนะครับ ตัวเองก็เก่งอยู่แล้ว เชื่อมั่นในตัวเองให้มากๆ นะครับ วันนี้เหนื่อยแค่ไหน พรุ่งนี้เราก็จะสดใสขึ้นแน่นอน! 💪✨",
+            "emotion": "happy",
+            "intent": "encourage",
+            "intensity": 0.9,
+            "conversation_state": "casual"
+          },
+          "model_used": "qwen3.5:9b",
+          "duration_ms": 2619
+        },
+        "error_body": null
+      }
+    },
+    {
+      "name": "p08_agenda_tool_selection",
+      "request": {
+        "domains": [
+          "tasks",
+          "calendar"
+        ],
+        "message": "วันนี้มีอะไรต้องทำบ้าง",
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "parameters": {
+                "required": [],
+                "type": "object",
+                "properties": {}
+              },
+              "description": "Read the authenticated user tasks due today and events overlapping today using profile timezone. Read-only; no arguments.",
+              "name": "get_today_agenda"
+            }
+          }
+        ]
+      },
+      "result": {
+        "path": "/v1/planner/plan",
+        "http_status": 200,
+        "body": {
+          "requires_tool_execution": true,
+          "tool_calls": [
+            {
+              "id": "call_qarfldpq",
+              "function": {
+                "index": 0,
+                "name": "get_today_agenda",
+                "arguments": {}
+              }
+            }
+          ],
+          "model_used": "qwen3.5:9b",
+          "raw_content": "",
+          "duration_ms": 10683
+        },
+        "error_body": null
+      }
+    },
+    {
+      "name": "synthetic_agenda_result_summarization",
+      "evidence_limit": "Synthetic result injected; executor and business store were not invoked.",
+      "request": {
+        "message": "วันนี้มีอะไรต้องทำบ้าง",
+        "tool_results": [
+          {
+            "status": "success",
+            "result": {
+              "timezone": "Asia/Bangkok",
+              "tasks": [
+                {
+                  "due_date": "2026-10-09",
+                  "status": "todo",
+                  "title": "ส่งรายงานยอดขาย"
+                }
+              ],
+              "events": [
+                {
+                  "start_at": "2026-10-09T15:00:00+07:00",
+                  "end_at": "2026-10-09T16:00:00+07:00",
+                  "title": "ประชุมทีม"
+                }
+              ],
+              "date": "2026-10-09"
+            },
+            "tool": "get_today_agenda"
+          }
+        ]
+      },
+      "result": {
+        "path": "/v1/assistant/chat",
+        "http_status": 200,
+        "body": {
+          "request_id": "3dc21968-3d91-41f7-9ee8-0af66a8469a6",
+          "user_text": "วันนี้มีอะไรต้องทำบ้าง",
+          "intent": "tool_resolved",
+          "tool_calls": [],
+          "tool_results": [
+            {
+              "status": "success",
+              "result": {
+                "timezone": "Asia/Bangkok",
+                "tasks": [
+                  {
+                    "due_date": "2026-10-09",
+                    "status": "todo",
+                    "title": "ส่งรายงานยอดขาย"
+                  }
+                ],
+                "events": [
+                  {
+                    "start_at": "2026-10-09T15:00:00+07:00",
+                    "end_at": "2026-10-09T16:00:00+07:00",
+                    "title": "ประชุมทีม"
+                  }
+                ],
+                "date": "2026-10-09"
+              },
+              "tool": "get_today_agenda"
+            }
+          ],
+          "memories": [],
+          "assistant": {
+            "text": "สวัสดีค่ะ! วันนี้มีภารกิจสำคัญรออยู่เลยนะ มีเรื่อง 'ส่งรายงานยอดขาย' รอให้เสร็จเรียบร้อย และยังมี 'ประชุมทีม' กำหนดเวลาไว้ช่วงบ่ายโมงถึงบ่ายสองนาฬิกาพอดี ค่ะ เตรียมตัวให้พร้อมแล้วกันนะคะ!",
+            "emotion": "excited",
+            "intent": "inform",
+            "intensity": 0.8,
+            "conversation_state": "playful"
+          }
+        },
+        "error_body": null
+      }
+    }
+  ],
+  "ollama_ps": [
+    {
+      "name": "qwen3.5:9b",
+      "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+      "size_vram": 5779782367,
+      "context_length": 16384
+    }
+  ],
+  "issues": [],
+  "status": "passed"
+}

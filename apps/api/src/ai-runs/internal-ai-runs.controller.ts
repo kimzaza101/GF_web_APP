@@ -27,8 +27,13 @@ export class InternalAiRunsController {
     @Headers("authorization") authorization: string | undefined,
     @Body() body: unknown,
   ): Promise<unknown> {
-    if (!isLoopback(request.socket?.remoteAddress)) {
-      throw new ForbiddenException("AI run finalization is loopback-only.");
+    if (
+      process.env["VERCEL"] !== "1" &&
+      !isLoopback(request.socket?.remoteAddress)
+    ) {
+      throw new ForbiddenException(
+        "AI run finalization is unavailable from this runtime.",
+      );
     }
     const token = extractBearerToken(authorization);
     const claims = verifyAiRunToken(token, readRunTokenSecret());

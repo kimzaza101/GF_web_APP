@@ -11,12 +11,39 @@ import {
   parseAndRepairPersonaResponse,
   sanitizeToolResults,
 } from "./persona-engine.mjs";
+import {
+  CoreRunner,
+  LiveModelProvider,
+  HttpSystemPort,
+  FakeSystemPort,
+} from "./rev4/index.mjs";
 
-export function createGatewayApp(config) {
-  const ollama = new OllamaClient(config);
-  const embeddingClient = new EmbeddingClient(config);
-  const plannerEngine = new PlannerEngine(ollama, config);
+export function createGatewayApp(config, dependencies = {}) {
+  const ollama = dependencies.ollama || new OllamaClient(config);
+  const embeddingClient = dependencies.embeddingClient || new EmbeddingClient(config);
+  const plannerEngine = dependencies.plannerEngine || new PlannerEngine(ollama, config);
 
+  const modelProvider = dependencies.modelProvider || new LiveModelProvider({
+    ollamaBaseUrl: config.ollamaBaseUrl,
+    personaModel: config.personaModel,
+    plannerModel: config.plannerModel,
+    embeddingModel: config.embeddingModel,
+  });
+
+  const systemPort = dependencies.systemPort || new HttpSystemPort({
+    systemBaseUrl: config.systemBaseUrl || "http://127.0.0.1:3000",
+    token: config.systemServiceToken || config.gatewayToken,
+  });
+
+  const speechProvider = dependencies.speechProvider;
+
+  const coreRunner = dependencies.coreRunner || new CoreRunner({
+    modelProvider,
+    systemPort,
+    speechProvider,
+  });
+
+  const activeRuns = new Map();
   let activeInferences = 0;
   const startedAt = Date.now();
 
@@ -335,13 +362,14 @@ export function createGatewayApp(config) {
             model: body.model || config.defaultModel,
             messages: personaPayload.messages,
             responseSchema: personaPayload.response_schema,
+            think: false,
             temperature: body.temperature ?? 0.5,
             numCtx: 16384,
             numPredict: 1024,
             signal: abortController.signal,
           });
 
-          const assistantOutput = parseAndRepairPersonaResponse(result.message?.content, userMsg);
+          const assistantOutput = parseAndRepairPersonaResponse(result.message?.content);
 
           sendJson(res, 200, {
             user_message: userMsg,
@@ -410,13 +438,14 @@ export function createGatewayApp(config) {
               model: body.persona_model || config.defaultModel,
               messages: personaPayload.messages,
               responseSchema: personaPayload.response_schema,
-              temperature: personaPayload.temperature,
+              think: false,
+              temperature: body.temperature ?? personaPayload.temperature,
               numCtx: 16384,
               numPredict: 1024,
               signal: abortController.signal,
             });
 
-            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content, userText);
+            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content);
 
             sendJson(res, 200, {
               request_id: requestId,
@@ -444,13 +473,14 @@ export function createGatewayApp(config) {
               model: body.persona_model || config.defaultModel,
               messages: personaPayload.messages,
               responseSchema: personaPayload.response_schema,
+              think: false,
               temperature: 0.6,
               numCtx: 16384,
               numPredict: 1024,
               signal: abortController.signal,
             });
 
-            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content, userText);
+            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content);
 
             sendJson(res, 200, {
               request_id: requestId,
@@ -581,6 +611,126 @@ export function createGatewayApp(config) {
           });
         } finally {
           activeInferences = Math.max(0, activeInferences - 1);
+        }
+        return;
+      }
+
+      // 10. Rev4 Runs Streaming (POST /internal/rev4/runs)
+      if (method === "POST" && pathname === "/internal/rev4/runs") {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        let body;
+        try {
+          body = await readBody(req, config.maxBodyBytes);
+        } catch (err) {
+          sendJson(res, err.status || 400, {
+            error: { code: err.code || "INVALID_BODY", message: err.message },
+          });
+          return;
+        }
+
+        const { coreInput, grant, options = {} } = body;
+        if (!coreInput || !grant) {
+          sendJson(res, 400, {
+            error: {
+              code: "INVALID_REQUEST",
+              message: "Fields 'coreInput' and 'grant' are required.",
+            },
+          });
+          return;
+        }
+
+        const runId = coreInput.runId;
+        if (!runId) {
+          sendJson(res, 400, {
+            error: {
+              code: "INVALID_RUN_ID",
+              message: "'coreInput.runId' is required.",
+            },
+          });
+          return;
+        }
+
+        const abortController = new AbortController();
+        activeRuns.set(runId, abortController);
+
+        res.on("close", () => {
+          if (!res.writableEnded) abortController.abort();
+        });
+        req.on("aborted", () => abortController.abort());
+
+        res.writeHead(200, {
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "Connection": "keep-alive",
+          "X-Accel-Buffering": "no",
+        });
+
+        const onEvent = (event) => {
+          if (!res.writableEnded && !res.destroyed) {
+            res.write(JSON.stringify(event) + "\n");
+          }
+        };
+
+        try {
+          await coreRunner.run(coreInput, grant, {
+            ...options,
+            signal: abortController.signal,
+            onEvent,
+          });
+        } catch (err) {
+          if (!res.writableEnded && !res.destroyed) {
+            const errorEvent = {
+              contractVersion: "0.1",
+              runId,
+              epoch: coreInput.epoch || 1,
+              seq: 999999,
+              type: "run.state",
+              data: {
+                state: abortController.signal.aborted ? "cancelled" : "failed",
+                error: {
+                  code: err.code || "INTERNAL_ERROR",
+                  message: err.message,
+                },
+              },
+            };
+            res.write(JSON.stringify(errorEvent) + "\n");
+          }
+        } finally {
+          activeRuns.delete(runId);
+          if (!res.writableEnded && !res.destroyed) {
+            res.end();
+          }
+        }
+        return;
+      }
+
+      // 11. Rev4 Cancel Run (POST /internal/rev4/runs/:id/cancel)
+      const cancelMatch = pathname.match(/^\/internal\/rev4\/runs\/([^/]+)\/cancel$/);
+      if (method === "POST" && cancelMatch) {
+        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        if (!auth.valid) {
+          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          return;
+        }
+
+        const targetRunId = cancelMatch[1];
+        const activeRun = activeRuns.get(targetRunId);
+        if (activeRun) {
+          activeRun.abort();
+          activeRuns.delete(targetRunId);
+          sendJson(res, 200, { ok: true, cancelled: true, runId: targetRunId });
+        } else {
+          sendJson(res, 200, {
+            ok: true,
+            cancelled: false,
+            runId: targetRunId,
+            message: "Run not active or already finished.",
+          });
         }
         return;
       }

@@ -3,7 +3,9 @@ export function loadConfig(env = process.env) {
   const host = env.HOST || "127.0.0.1";
   const gatewayToken = env.GATEWAY_TOKEN || "";
   const ollamaBaseUrl = env.OLLAMA_BASE_URL || "http://127.0.0.1:11434";
-  const defaultModel = env.OLLAMA_MODEL || "qwen2.5-coder:7b";
+  const defaultModel = env.OLLAMA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
+  const personaModel = env.OLLAMA_PERSONA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
+  const plannerModel = env.OLLAMA_PLANNER_MODEL || "qwen3.5:4b";
   // Leave placement to Ollama by default so compatible GPU backends are used.
   // Set OLLAMA_NUM_GPU=0 only when CPU-only inference is intentional.
   const numGpu = env.OLLAMA_NUM_GPU !== undefined && String(env.OLLAMA_NUM_GPU).trim() !== ""
@@ -17,14 +19,14 @@ export function loadConfig(env = process.env) {
   const numPredict = parseInt(env.OLLAMA_NUM_PREDICT || env.MAX_TOKENS || "1024", 10);
 
   const deepModel = env.OLLAMA_DEEP_MODEL || "qwen3.5:9b";
-  const embeddingModel = env.EMBEDDING_MODEL || "nomic-embed-text";
+  const embeddingModel = env.EMBEDDING_MODEL || "embeddinggemma:latest";
 
-  const fallbackModels = (env.OLLAMA_FALLBACK_MODELS || "qwen3.5:9b,qwen3:4b,qwen2.5-coder:1.5b")
+  const fallbackModels = (env.OLLAMA_FALLBACK_MODELS || "qwen3.5:9b,qwen3:4b,qwen2.5-coder:7b,qwen2.5-coder:1.5b,nomic-embed-text")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
 
-  const rawAllowed = [defaultModel, deepModel, embeddingModel, ...fallbackModels];
+  const rawAllowed = [defaultModel, personaModel, plannerModel, deepModel, embeddingModel, ...fallbackModels];
   const allowedSet = new Set();
   for (const model of rawAllowed) {
     if (!model) continue;
@@ -43,6 +45,8 @@ export function loadConfig(env = process.env) {
     gatewayToken,
     ollamaBaseUrl,
     defaultModel,
+    personaModel,
+    plannerModel,
     deepModel,
     embeddingModel,
     allowedModels,

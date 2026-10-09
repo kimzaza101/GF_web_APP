@@ -1,0 +1,654 @@
+{
+  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "id": "security-lifecycle-cases",
+  "schema": {
+    "version": "r4-ipc/0.1",
+    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+  },
+  "fixtureKind": "self-contained-wire-payloads-with-semantic-assertions",
+  "description": "Each case carries its complete applicable payloads. All positive payloads must pass their schemaRefs; unsupported-write deliberately fails the ToolProposal schema before executor dispatch.",
+  "cases": [
+    {
+      "id": "wrong-owner",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "ownerId": "30000000-0000-4000-8000-000000000099",
+        "deviceId": "20000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [
+          "agenda.today.read"
+        ],
+        "serviceScopes": [
+          "agenda.today.read"
+        ],
+        "issuedAt": "2026-10-10T01:00:00Z",
+        "expiresAt": "2026-10-10T02:10:00Z",
+        "jti": "20000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expected": {
+        "schemaAccepted": true,
+        "outcome": "rejected",
+        "errorCode": "UNAUTHORIZED",
+        "businessReadCount": 0
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant"
+      }
+    },
+    {
+      "id": "expired-grant",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "ownerId": "20000000-0000-4000-8000-000000000010",
+        "deviceId": "20000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [
+          "agenda.today.read"
+        ],
+        "serviceScopes": [
+          "agenda.today.read"
+        ],
+        "issuedAt": "2026-10-10T01:00:00Z",
+        "expiresAt": "2026-10-10T01:59:59Z",
+        "jti": "20000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "referenceNow": "2026-10-10T02:00:00Z",
+      "expected": {
+        "schemaAccepted": true,
+        "outcome": "rejected",
+        "errorCode": "RUN_EXPIRED",
+        "businessReadCount": 0
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant"
+      }
+    },
+    {
+      "id": "unsupported-write",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "ownerId": "20000000-0000-4000-8000-000000000010",
+        "deviceId": "20000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [
+          "agenda.today.read"
+        ],
+        "serviceScopes": [
+          "agenda.today.read"
+        ],
+        "issuedAt": "2026-10-10T02:00:00Z",
+        "expiresAt": "2026-10-10T02:10:00Z",
+        "jti": "20000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "proposal": {
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "stepId": "30000000-0000-4000-8000-000000000002",
+        "executorKey": "tasks.create",
+        "schemaVersion": "1",
+        "arguments": {
+          "title": "ห้ามสร้างใน v0.1"
+        }
+      },
+      "expected": {
+        "schemaAccepted": false,
+        "outcome": "rejected-before-executor",
+        "businessMutationCount": 0
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant",
+        "proposal": "#/$defs/ToolProposal"
+      }
+    },
+    {
+      "id": "agenda-tool-without-grant-scope",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "ownerId": "20000000-0000-4000-8000-000000000010",
+        "deviceId": "20000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [],
+        "serviceScopes": [],
+        "issuedAt": "2026-10-10T02:00:00Z",
+        "expiresAt": "2026-10-10T02:10:00Z",
+        "jti": "20000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "proposal": {
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "stepId": "20000000-0000-4000-8000-000000000007",
+        "executorKey": "agenda.today.read",
+        "schemaVersion": "1",
+        "arguments": {}
+      },
+      "expected": {
+        "schemaAccepted": true,
+        "outcome": "rejected",
+        "errorCode": "TOOL_NOT_ALLOWED",
+        "businessReadCount": 0
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant",
+        "proposal": "#/$defs/ToolProposal"
+      }
+    },
+    {
+      "id": "duplicate-request",
+      "deliveries": [
+        {
+          "contractVersion": "r4-ipc/0.1",
+          "idempotencyKey": "20000000-0000-4000-8000-000000000009",
+          "conversationId": "20000000-0000-4000-8000-000000000003",
+          "input": {
+            "text": "วันนี้มีอะไรบ้าง",
+            "source": "text"
+          }
+        },
+        {
+          "contractVersion": "r4-ipc/0.1",
+          "idempotencyKey": "20000000-0000-4000-8000-000000000009",
+          "conversationId": "20000000-0000-4000-8000-000000000003",
+          "input": {
+            "text": "วันนี้มีอะไรบ้าง",
+            "source": "text"
+          }
+        }
+      ],
+      "expected": {
+        "schemaAccepted": true,
+        "deliveryCount": 2,
+        "sameIdempotencyKey": true,
+        "samePayloadHash": true,
+        "expectedRunCount": 1,
+        "expectedUserMessageCount": 1
+      },
+      "schemaRefs": {
+        "deliveries[*]": "#/$defs/ClientRunRequest"
+      }
+    },
+    {
+      "id": "duplicate-receipt",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "ownerId": "20000000-0000-4000-8000-000000000010",
+        "deviceId": "20000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [
+          "agenda.today.read"
+        ],
+        "serviceScopes": [
+          "agenda.today.read"
+        ],
+        "issuedAt": "2026-10-10T02:00:00Z",
+        "expiresAt": "2026-10-10T02:10:00Z",
+        "jti": "20000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "proposal": {
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "stepId": "20000000-0000-4000-8000-000000000007",
+        "executorKey": "agenda.today.read",
+        "schemaVersion": "1",
+        "arguments": {}
+      },
+      "receipts": [
+        {
+          "runId": "20000000-0000-4000-8000-000000000001",
+          "stepId": "20000000-0000-4000-8000-000000000007",
+          "receiptId": "20000000-0000-4000-8000-000000000008",
+          "status": "succeeded",
+          "effect": "read",
+          "data": {
+            "agenda_date": "2026-10-10",
+            "timezone": "Asia/Bangkok",
+            "tasks": [
+              {
+                "title": "ส่งรายงาน",
+                "status": "doing",
+                "priority": "high",
+                "due_date": "2026-10-10",
+                "due_at_local": null
+              }
+            ],
+            "events": [
+              {
+                "title": "ประชุมทีม",
+                "start_at_local": "2026-10-10T10:00:00+07:00",
+                "end_at_local": "2026-10-10T11:00:00+07:00"
+              }
+            ],
+            "truncated": {
+              "tasks": false,
+              "events": false
+            }
+          }
+        },
+        {
+          "runId": "20000000-0000-4000-8000-000000000001",
+          "stepId": "20000000-0000-4000-8000-000000000007",
+          "receiptId": "20000000-0000-4000-8000-000000000008",
+          "status": "succeeded",
+          "effect": "read",
+          "data": {
+            "agenda_date": "2026-10-10",
+            "timezone": "Asia/Bangkok",
+            "tasks": [
+              {
+                "title": "ส่งรายงาน",
+                "status": "doing",
+                "priority": "high",
+                "due_date": "2026-10-10",
+                "due_at_local": null
+              }
+            ],
+            "events": [
+              {
+                "title": "ประชุมทีม",
+                "start_at_local": "2026-10-10T10:00:00+07:00",
+                "end_at_local": "2026-10-10T11:00:00+07:00"
+              }
+            ],
+            "truncated": {
+              "tasks": false,
+              "events": false
+            }
+          }
+        }
+      ],
+      "expected": {
+        "schemaAccepted": true,
+        "deliveryCount": 2,
+        "expectedReceiptCount": 1,
+        "businessReadCount": 1
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant",
+        "proposal": "#/$defs/ToolProposal",
+        "receipts[*]": "#/$defs/ToolReceipt"
+      }
+    },
+    {
+      "id": "replayed-event-sequence",
+      "eventIdentity": {
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "seq": 4
+      },
+      "events": [
+        {
+          "contractVersion": "r4-ipc/0.1",
+          "runId": "20000000-0000-4000-8000-000000000001",
+          "epoch": 1,
+          "seq": 4,
+          "type": "text.final",
+          "data": {
+            "text": "วันนี้มีงานและกิจกรรมตามรายการ"
+          }
+        },
+        {
+          "contractVersion": "r4-ipc/0.1",
+          "runId": "20000000-0000-4000-8000-000000000001",
+          "epoch": 1,
+          "seq": 4,
+          "type": "text.final",
+          "data": {
+            "text": "วันนี้มีงานและกิจกรรมตามรายการ"
+          }
+        }
+      ],
+      "expected": {
+        "schemaAccepted": true,
+        "deliveryCount": 2,
+        "firstDelivery": "accepted",
+        "secondDelivery": "deduplicated",
+        "sideEffectCount": 0
+      },
+      "schemaRefs": {
+        "events[*]": "#/$defs/CoreEvent"
+      }
+    },
+    {
+      "id": "late-audio-after-cancel",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "requestId": "20000000-0000-4000-8000-000000000002",
+        "conversationId": "20000000-0000-4000-8000-000000000003",
+        "messageId": "20000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "20000000-0000-4000-8000-000000000010",
+          "deviceId": "20000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "วันนี้มีอะไรบ้าง",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "20000000-0000-4000-8000-000000000005",
+        "allowedTools": [
+          {
+            "publicName": "get_today_agenda",
+            "executorKey": "agenda.today.read",
+            "schemaVersion": "1",
+            "effect": "read",
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "history": [],
+        "personaKey": "default"
+      },
+      "terminalState": "cancelled",
+      "event": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "20000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "seq": 9,
+        "type": "audio.chunk",
+        "data": {
+          "audioObjectId": "40000000-0000-4000-8000-000000000001",
+          "chunkIndex": 2,
+          "mime": "audio/wav",
+          "sampleRate": 24000,
+          "durationMs": 250
+        }
+      },
+      "expected": {
+        "schemaAccepted": true,
+        "outcome": "dropped",
+        "playbackCount": 0
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "event": "#/$defs/CoreEvent"
+      }
+    },
+    {
+      "id": "model-unavailable",
+      "coreInput": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "10000000-0000-4000-8000-000000000001",
+        "requestId": "10000000-0000-4000-8000-000000000002",
+        "conversationId": "10000000-0000-4000-8000-000000000003",
+        "messageId": "10000000-0000-4000-8000-000000000004",
+        "epoch": 1,
+        "principal": {
+          "ownerId": "10000000-0000-4000-8000-000000000010",
+          "deviceId": "10000000-0000-4000-8000-000000000011"
+        },
+        "input": {
+          "text": "สวัสดี",
+          "source": "text"
+        },
+        "referenceNow": "2026-10-10T02:00:00Z",
+        "timezone": "Asia/Bangkok",
+        "locale": "th-TH",
+        "deadlineAt": "2026-10-10T02:10:00Z",
+        "grantId": "10000000-0000-4000-8000-000000000005",
+        "allowedTools": [],
+        "history": [],
+        "personaKey": "default"
+      },
+      "grant": {
+        "issuer": "rev4-system",
+        "audience": "rev4-ai-core",
+        "runId": "10000000-0000-4000-8000-000000000001",
+        "requestId": "10000000-0000-4000-8000-000000000002",
+        "ownerId": "10000000-0000-4000-8000-000000000010",
+        "deviceId": "10000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "tools": [],
+        "serviceScopes": [],
+        "issuedAt": "2026-10-10T02:00:00Z",
+        "expiresAt": "2026-10-10T02:10:00Z",
+        "jti": "10000000-0000-4000-8000-000000000006",
+        "keyId": "draft-key-1",
+        "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "errorEvent": {
+        "contractVersion": "r4-ipc/0.1",
+        "runId": "10000000-0000-4000-8000-000000000001",
+        "epoch": 1,
+        "seq": 3,
+        "type": "run.error",
+        "data": {
+          "code": "MODEL_UNAVAILABLE",
+          "retryable": true
+        }
+      },
+      "expected": {
+        "schemaAccepted": true,
+        "systemCrudAvailable": true,
+        "runOutcome": "failed"
+      },
+      "schemaRefs": {
+        "coreInput": "#/$defs/CoreInput",
+        "grant": "#/$defs/RunGrant",
+        "errorEvent": "#/$defs/CoreEvent"
+      }
+    }
+  ]
+}

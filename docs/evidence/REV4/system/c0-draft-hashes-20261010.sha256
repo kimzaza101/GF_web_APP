@@ -1,0 +1,6 @@
+f525ea502bc520dfcba7158447eb3e81cb25353debbdee82d43cc51aa41992a9  packages/contracts/schemas/rev4/r4-ipc-0.1.schema.json
+2ddb807fb7c2a76af96d1bbc6510a1d0d8b7ec896f2ac44815539f266ea92f2f  packages/contracts/schemas/rev4/fixtures/conversation-greeting.json
+19c0e780fb8b3241a5460de00378f1b8deda1eab4087bdf97a54699459a08d36  packages/contracts/schemas/rev4/fixtures/agenda-read-01.json
+a88d6e5cc006db23d4943dfb1444d110b8649cb665c4af8cfbf1caac4030eca0  packages/contracts/schemas/rev4/fixtures/security-lifecycle-cases.json
+1615a81eb5ba7f468ec4a810fd7ab1b7bbaa8932616d184ccc7c9536a3cbd32c  packages/contracts/schemas/rev4/fixtures/client-owner-override-invalid.json
+04675db29cb8116e95d441cddcd0b6b4cfc91f8d459af4e26fc1960f1be85cc8  packages/contracts/schemas/rev4/fixtures/memory-empty-stale.json

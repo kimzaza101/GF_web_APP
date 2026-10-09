@@ -1,24 +1,38 @@
 # AI Personal Secretary with Virtual Companion
 
+> **Network direction amendment (2026-10-10):** ผู้ใช้แก้ D03/D04 ให้ Rev4 ใช้ client → private overlay → NestJS System API บน PC (ADR-0009). This supersedes Revision 3's no-inbound/Home-pull target wording; those statements remain historical for G07 only. Provider/configuration, application session/device policy, relay scope, and external acceptance are open. No public listener/Funnel or direct model/Core/Gateway/DB route is authorized. P08 remains on hold and R2 remains mandatory.
+
+> **Core runtime decision (2026-10-10):** ผู้ใช้เลือก Node Gateway เป็น Core orchestrator เพียงตัวเดียว (D21). This is a runtime-direction decision only: R4-IPC, System↔Core integration, provider/auth/device rules and ADR-0007 remain open; P08 is still on hold.
+
 ## Complete Implementation Blueprint --- Hybrid Cloud Web/Mobile Application
 
-> **Source of truth สำหรับ Coding AI**
+> **Architecture reference — Revision 3 (2026-10-09).** ใช้ร่วมกับ execution plan,
+> ADR และ evidence ปัจจุบันด้านล่าง ห้ามใช้ข้อความเก่าที่ขัดกับ decision register
+> หรือเอกสารที่ระบุว่า Proposed เป็น authorization ให้เริ่ม implementation
 >
-> ระบบใช้ **Ionic + Angular + Capacitor + NestJS + Supabase (+ Supabase Queues) +
-> Home AI Queue Worker + Home AI Gateway + Ollama + Local LLM + Live2D** โดย Cloud
-> ดูแล Application/Data, คอมที่บ้านเป็น AI Brain และอุปกรณ์ผู้ใช้เป็น UI/AI Body
-> n8n เป็น **optional prototyping tool เท่านั้น** ไม่ใช่ dependency ของระบบ
-> ตาม **ADR-0006**
+> เป้าหมายที่ผู้ใช้เลือกคือ **PC-first, private, single-owner**: ตาม amendment
+> D03/D04 มือถือเข้า NestJS System API บน PC ผ่าน private overlay; ไม่มี public
+> listener และ client เข้า Core/model/DB/executor โดยตรงไม่ได้. **ก่อน R2** Supabase
+> ยังเป็น source of truth ของข้อมูลธุรกิจ; **หลัง R2 cutover** SQLite บน PC เป็น
+> source เดียวของ Profile/Tasks/Events/Notes, transcript, Memory และ local tool ledger.
+> บทบาท Supabase Auth/control/queue และ D20 relay ต้อง reconcile กับเส้นทางใหม่นี้;
+> G07 queue เป็น historical และยังไม่มี relay ที่อนุมัติ. ห้าม dual-write
 
-> **สถานะเอกสาร (Revision 2 --- 2026-10-08):** ปรับปรุงจากฉบับ baseline ให้ตรงกับ
-> สถาปัตยกรรมปัจจุบันและความคืบหน้าจริง อ้างอิงจาก `docs/project-overview.md`
-> - Baseline ฉบับแรก: SHA-256 `9A0C33B34C0FA56D3FB6A9FFD72EF831FFAFD211404B4CCBDEE4205CE88ECD43`
-> - การเปลี่ยนแปลงสำคัญ: n8n ถูกถอดจาก required runtime (ADR-0006), เส้นทาง AI
->   เปลี่ยนเป็น **Supabase Queues + Home Queue Worker (home-pull, ไม่มี tunnel
->   ขาเข้า)**, เพิ่ม Architecture v1 Model Layer ใน Home AI Gateway และอัปเดต
->   สถานะ Gate เป็น P00--P07 จริง
-> - สถานะล่าสุดแบบ realtime ดูที่ `docs/project-overview.md` และ
->   `docs/agent-handoff.md` เสมอ
+> **ลำดับเอกสารที่มีอำนาจ:** ผู้ใช้ที่ยืนยันล่าสุด → `docs/decision-register.md` และ
+> ADR ที่ Accepted → `AI_Secretary_Execution_Plan_TH.md` + phase contracts →
+> evidence/status → blueprint นี้. ADR-0007/0008, D13/D19/D20 และขอบเขตรายละเอียดของ
+> D12 ยังรอผู้ใช้รับรอง; ผู้ใช้รับทิศทาง PC-first ของ D12 แล้ว แต่ยังไม่ได้รับรอง R0
+> scope หรือ ADR และการเห็นชอบทิศทางนี้ไม่ได้แปลว่าปลด P08 hold
+> สถานะจริงให้อ่าน `docs/project-overview.md`, `docs/agent-handoff.md`
+> และ `docs/evidence/P08/preflight.md`.
+
+> **Revision 3 addendum (2026-10-09):** ระบุการเปลี่ยนผ่านข้อมูล R2, remote
+> single-owner relay, Memory V1, model/VRAM evidence และขอบเขต P08 ใหม่ ส่วนตาราง
+> schema/API/UI ในหัวข้อถัดไปที่อธิบาย P02–P07 ให้ถือเป็น **implementation baseline
+> ก่อน R2** จนกว่า R2 จะผ่านและเอกสาร/implementation ถูกอัปเดตพร้อมกัน. รายละเอียด,
+> acceptance และ blockers อยู่ใน [AI Assistant V2 integration plan](docs/plans/ai-assistant-v2-integration-plan-th.md),
+> [ADR-0008](docs/adr/0008-pc-first-data-and-memory.md), [ADR-0007](docs/adr/0007-ai-run-execution-contract.md)
+> และ [P08 preflight](docs/evidence/P08/preflight.md).
 
 ------------------------------------------------------------------------
 
@@ -30,12 +44,17 @@ Companion เป็นส่วนติดต่อหลัก ผู้ใช
 
 ### Core Principles
 
--   Core application ต้องทำงานได้แม้ Home AI Server offline
+-   Core application ต้องทำงานได้แม้ Home AI Server offline; หลัง R2 การทำ CRUD
+    ผ่าน NestJS System บน PC อาจหยุดเมื่อ PC offline จึงต้องแสดงสถานะชัดเจน
 -   AI เป็น intelligent layer ไม่ใช่ dependency ของ CRUD
--   LLM ห้ามเขียนฐานข้อมูลโดยตรง และห้ามมี database credential
--   AI write action ทุกชนิดต้องผ่าน validated NestJS Tool API
--   คำขอ AI เป็นแบบ **asynchronous** ผ่าน Supabase Queues โดย Home Worker
-    pull งานด้วย outbound HTTPS (ไม่มี inbound tunnel --- ADR-0006)
+-   LLM ห้ามมี database credential หรือรัน SQL; tool proposal ต้องผ่าน typed local
+    executor ที่ตรวจ capability, owner, allow-list และ idempotency
+-   NestJS ตรวจ JWT/owner, คุม run และออก capability; PC เป็นผู้ execute tool หลัง R2
+-   G07 queue ที่มีอยู่เก็บ metadata/control ตามหลักฐาน P07; Rev4 client path ใช้
+    private overlay เข้า NestJS System บน PC. Supabase queue/control และ D20 relay
+    ยังต้อง reconcile; ห้ามถือว่า hosted relay ได้รับอนุมัติ
+-   อนุญาต private-overlay ingress เฉพาะ NestJS System; ห้าม public listener/Funnel
+    และ client ห้ามเข้าถึง model/Core/Gateway/DB/executor โดยตรง
 -   Live2D แยกจาก AI ผ่าน `CharacterControllerService` + Behavior Planner
 -   Ollama (`:11434`) และ Home AI Gateway (`:3002`) ห้ามเปิดออกนอก loopback
 
@@ -45,47 +64,70 @@ Companion เป็นส่วนติดต่อหลัก ผู้ใช
 -   Task CRUD, priority, due date, complete
 -   Calendar Event CRUD
 -   Notes CRUD และ search (ภาษาไทย)
--   AI อ่าน Tasks / Events / Notes *(P08)*
--   AI สร้างหรือแก้ข้อมูลผ่าน Tool Calling *(P08)*
+-   P08: AI ตอบแชตหลายรอบและอ่านเฉพาะ agenda วันนี้ผ่าน
+    `get_today_agenda` จาก SQLite หลัง R2; ไม่มี Notes tool หรือ business write
+-   การสร้าง/แก้ข้อมูลผ่าน AI เป็นระยะถัดไป หลัง G09A และ write-safety gate
+    (P09B); Reminder อยู่ P10B และ delete tool อยู่นอก scope ที่ตกลง
 -   Character เปลี่ยน expression/motion ตาม AI response *(P08 ต่อยอดจาก G06)*
--   เมื่อ Home AI offline ระบบหลักยังใช้งานได้
+-   AI offline ต้องไม่ทำให้ client crash; ก่อน R2 CRUD ยังใช้ hosted baseline,
+    หลัง R2 การอ่าน/เขียนผ่าน private overlay ไปยัง NestJS System บน PC อาจหยุดจน PC กลับมา
 
 ------------------------------------------------------------------------
 
-## 2. Frozen Architecture (ตาม ADR-0006)
+## 2. Architecture — implemented baseline ก่อน R2 และ Rev4 target หลัง R2
+
+ภาพแรกด้านล่างคือระบบปัจจุบันก่อน migration. ห้ามนำไปตีความว่า Supabase จะเป็น
+business-data source หลัง R2.
 
 ``` text
 [ Ionic + Angular + Capacitor ]                (DEVICE)
   |-- UI / Tasks / Calendar / Notes / Settings
-  |-- Chat (P08 placeholder ปัจจุบัน)
+  |-- Chat (P08 ยัง ON HOLD)
   |-- Live2D Runtime + CharacterController + Behavior Planner
   |-- AudioQueueService + LipSyncService
   |
-  | HTTPS (Bearer JWT / user-scoped)
+  | HTTPS (current Supabase Auth / hosted NestJS baseline)
   v
-[ NestJS Cloud API :3001 ]                     (CLOUD)
+[ NestJS API ]                                  (current hosted/dev baseline)
   |-- SupabaseAuthGuard: verify JWT, derive user_id
-  |-- Business Logic / Validation
-  |-- CRUD API (Tasks, Events, Notes, Profile)
-  |-- AI Job Enqueue (คืน run_id ให้ client)
-  |-- Tool API (สำหรับ AI callback แก้ไขข้อมูล)
+  |-- ปัจจุบันก่อน R2: CRUD ไป Supabase
+  |-- Rev4 target moves the System API to the Home PC after gated R2
   |
   v
 [ Supabase ]
-  |-- PostgreSQL 17 + RLS
-  |-- GoTrue Auth + Realtime
-  |-- pgmq Queues: assistant_ai_requests / assistant_ai_results
-  ^
-  | Outbound HTTPS Poll (home-pull; ไม่ต้องมี Public IP / Tunnel)
+  |-- current Auth / business data / G07 queue-control
   |
-[ Home AI Queue Worker ]                       (HOME PC)
-  |-- Poll งานจาก Supabase Queues (outbound เท่านั้น)
-  |-- ส่งงานเข้า Gateway ผ่าน loopback
-  |-- Publish ผลกลับเข้าคิว / NestJS finalize API
+  ^ G07 outbound HTTPS poll (historical/current queue path)
   |
-  v  loopback only
-[ Home AI Gateway :3002 ]  -->  [ Ollama :11434 ]  -->  [ Local LLM ]
+[ Home PC ] (หลัง R2 เป้าหมาย)
+  |-- Node-RED worker: existing G07 bounded outbound polling/delivery
+  |-- Node ESM Gateway (loopback :3002): single Core orchestrator (D21)
+  |-- typed local executor: ตรวจ grant/owner/tool, อ่าน/เขียน SQLite
+  |-- SQLite บน D:: Profile, Tasks, Events, Notes, transcript, Memory, ledger
+  |-- local model runtime (backend/model ยังไม่ freeze)
 ```
+
+**Rev4 target after R2 (not implemented; see ADR-0009):**
+
+```text
+Mobile --private overlay--> NestJS System API on Home PC
+                                  | app auth/session/device checks
+                                  +-- loopback IPC --> AI Core / model
+                                  +-- typed executor --> SQLite on D:
+                                  +-- response/status --> Mobile
+
+G07 Supabase Queue + Node-RED remains until a separately accepted migration/rollback decision.
+```
+
+The overlay supplies network reachability only. Provider, TLS/routing/firewall,
+application session/device policy, and remote acceptance are open. The user selected
+Node Gateway as the single Core orchestrator (D21), but runtime integration is unverified.
+No public listener/Funnel or direct Core/model/Gateway/database/executor access is allowed.
+
+ผู้ใช้เลือก Node ESM Gateway `:3002` เป็น Core orchestrator เดียวแล้ว; FastAPI TTS draft
+`:8090` ยังเป็น draft แยกจาก Core ไม่ได้อนุมัติ production. Fake System
+`Rev4RunsService` ↔ Node Gateway stream cross-check ผ่าน 1/1 แล้ว แต่ real SystemPort
+controller/executor/auth/DB integration และ C0 ยังไม่ผ่าน; ห้ามรัน orchestrator ซ้ำซ้อน.
 
 ### Boundary Rules
 
@@ -93,11 +135,13 @@ Companion เป็นส่วนติดต่อหลัก ผู้ใช
     อยู่ฝั่ง Server เท่านั้น)
 2.  Ollama `:11434` และ Home AI Gateway `:3002` bind เฉพาะ `127.0.0.1`
     **ห้าม port-forward ออก Public Internet**
-3.  ไม่มี Inbound Tunnel ตาม ADR-0006 --- Home Worker ใช้ outbound HTTPS
-    poll งานจาก Supabase Queues เท่านั้น
-4.  AI Tool Calls ต้อง execute ผ่าน NestJS Tool API; Home Queue Worker
-    ห้ามเขียน application tables โดยตรง
-5.  `user_id` ต้อง derive จาก verified JWT บน NestJS เสมอ
+3.  G07 ใช้ Home Worker outbound-poll ตาม ADR-0006; Rev4 target ตาม ADR-0009
+    อนุญาต private-overlay ingress เฉพาะ NestJS System บน PC. Overlay ไม่แทน
+    application auth/owner/device checks; ห้าม public listener/Funnel
+4.  หลัง R2, AI Tool Calls ต้องผ่าน typed local executor บน PC; Gateway/LLM
+    ไม่มีสิทธิ์ฐานข้อมูลและ NestJS ไม่ execute local SQL
+5.  `user_id` derive จาก verified JWT ที่ NestJS และต้องเทียบกับ
+    `AI_SINGLE_OWNER_USER_ID` ฝั่ง server; local executor ตรวจ owner จาก grant
 6.  Client-supplied `user_id` หรือค่า `user_id` จาก LLM ห้ามใช้เป็น
     source of truth
 7.  กฎ D15: source code, caches, build outputs, temp files, Docker
@@ -112,7 +156,7 @@ Companion เป็นส่วนติดต่อหลัก ผู้ใช
 
 ``` text
 D:\GF_web_APP\
-├─ AI_Personal_Secretary_Complete_Blueprint.md   # ไฟล์นี้ (Frozen Specification)
+├─ AI_Personal_Secretary_Complete_Blueprint.md   # Architecture reference (มี revision/status)
 ├─ AI_Secretary_Execution_Plan_TH.md             # แผนงาน P00–P12 + Gate Acceptance
 ├─ AI_Secretary_Agent_Handoff_Prompt_TH.md       # Agent Handoff Guide
 ├─ Behavior_Planner_Implementation_Blueprint.md  # Blueprint ของ Behavior Planner
@@ -290,7 +334,12 @@ route, WebGL cleanup/re-entry, Android fallback/recovery)
 
 ------------------------------------------------------------------------
 
-## 6. Supabase Database
+## 6. Business data and Supabase control plane
+
+ตาราง `profiles`, `tasks`, `events`, `notes` ด้านล่างคือ schema ที่ใช้อยู่บน
+Supabase ใน **current/pre-R2 baseline**. R2 จะย้ายข้อมูลเหล่านี้อย่างควบคุมไปยัง
+SQLite บน D:; หลัง cutover ห้ามให้ client เขียน Supabase business tables หรือ
+เปิด dual-write. ดู field mapping และ migration gate ใน ADR-0008.
 
 ### ตารางที่ implement แล้ว (P02--P04)
 
@@ -346,29 +395,38 @@ created_at timestamptz
 updated_at timestamptz
 ```
 
-### คิวงาน AI (P07 --- ADR-0006)
+### Queue/control ที่ใช้อยู่และการเปลี่ยนหลัง P07
 
-ใช้ **pgmq (Supabase Queues)** สองคิว:
-
-``` text
-pgmq.q_assistant_ai_requests   # คำขอ AI จาก NestJS
-pgmq.q_assistant_ai_results    # ผลประมวลผลจาก Home Worker
-```
-
--   RLS บนคิวทั้งสอง: เข้าถึงได้เฉพาะ user ที่มี
-    `app_metadata.ai_queue_worker = 'true'` (worker-scoped)
--   การส่ง/อ่าน payload ทำผ่าน fixed RPC functions เท่านั้น (pgmq schema
-    ถูก revoke จาก public/anon/authenticated)
-
-### ตารางที่รอ P08 (ON HOLD)
+P07 ปัจจุบันใช้ hosted request queue และ NestJS finalize/status route สำหรับ
+synthetic tool-free roundtrip. G07 ผ่านเฉพาะ slice นี้; result queue แบบเดิม
+ไม่มี consumer และไม่ใช่เส้นทางผลลัพธ์ที่ต้องนำไปต่อยอด.
 
 ``` text
-conversations, messages, personas, ai_runs
-# schema จะออกแบบใน P08 เมื่อผู้ใช้ปลด hold
-# memories (pgvector) เป็น Phase ถัดไปของ memory embedding
+pgmq request queue             # metadata/control; PC polls outbound
+NestJS run/status/finalize     # bounded status/receipt, ไม่เก็บ transcript
+encrypted TTL relay object     # proposed; เนื้อหาอ่านได้เฉพาะ paired client/PC
 ```
 
-### RLS
+-   Queue เก็บ ID, deadline, allow-list, capability และ opaque reference เท่านั้น;
+    ห้ามเก็บ prompt/history/audio/plaintext result
+-   Fixed RPC/worker-scoped access เท่านั้น; hosted relay เก็บ ciphertext ชั่วคราว
+    และลบเมื่อหมดอายุหรือลบ run/conversation
+
+### Local data ที่เสนอหลัง R2 / P08
+
+``` text
+SQLite บน D:: profiles/preferences, tasks, events, notes
+local SQLite: conversations, messages, run context, typed-tool idempotency ledger
+Memory V1: SQLite structured fields + FTS5; แยกจาก transcript
+# schema และ migration/cutover ยังไม่เริ่ม; ADR-0008 Proposed
+```
+
+Memory บันทึกได้เมื่อผู้ใช้สั่ง “จำไว้” หรือยืนยัน candidate; เก็บ provenance,
+ช่วงเวลา/validity และรองรับ review/edit/supersede/delete. Conversation deletion
+ต้องลบ/invalidate Memory ที่อ้างอิงต้นทางด้วย. Embedding/graph ยังไม่อนุมัติจนกว่า
+Thai retrieval evaluation จะแสดงประโยชน์.
+
+### Hosted RLS ก่อน R2
 
 Owned tables ทุกตารางใช้แนวคิด:
 
@@ -377,18 +435,26 @@ USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id)
 ```
 
-Indexes หลัก (ติดตั้งแล้ว):
+Indexes หลักของ business tables (ติดตั้งแล้วบน Supabase ก่อน R2):
 
 ``` text
 tasks(user_id, due_at), tasks(user_id, status)
 events(user_id, start_at)
 notes(user_id, updated_at)
-messages(conversation_id, created_at)   # รอ P08
 ```
+
+P08 conversation/message index จะอยู่ใน local SQLite schema หลัง R2 ไม่ใช่ hosted
+P08 table.
 
 ------------------------------------------------------------------------
 
 ## 7. NestJS API Contract (implement แล้ว + รอ P08)
+
+ตารางนี้บันทึก **API ปัจจุบันก่อน R2**. หลัง R2 mobile CRUD ต้องเข้าผ่าน private
+overlay ไปยัง NestJS System บน PC ตาม ADR-0009; provider,
+auth/session/device policy และ external route ยังไม่ freeze. P08 run/status/relay
+ownership ยังเป็นข้อเสนอและต้องผ่าน ADR/contract acceptance; ดู
+`docs/contracts/p08-read-only-tool-contract.md`.
 
   Method   Endpoint                Purpose                        สถานะ
   -------- ----------------------- ------------------------------ ---------
@@ -411,7 +477,8 @@ messages(conversation_id, created_at)   # รอ P08
   GET      `/notes/:id`            Get note                       ใช้งาน
   PATCH    `/notes/:id`            Update note                    ใช้งาน
   DELETE   `/notes/:id`            Delete note                    ใช้งาน
-  POST     `/ai/...`               Enqueue AI run / Tool API      รอ P08
+   POST     `/conversations/:id/messages`  Encrypted run enqueue (proposal)   ยังไม่ implement
+   GET      `/ai-runs/:id`                 Owner-scoped safe status (proposal)  ยังไม่ implement
 
 Protected endpoints รับ:
 
@@ -419,30 +486,33 @@ Protected endpoints รับ:
 Authorization: Bearer <supabase-jwt>
 ```
 
-NestJS ต้อง verify token และ derive user identity เอง
-(Strict failsafe) เส้นทาง AI ของฝั่ง NestJS (enqueue คืน `run_id`, status
-polling, finalize ผลจาก worker, Tool API สำหรับ AI callback) จะถูกสร้างใน
-**P08** ตาม ADR-0006
+NestJS ต้อง verify token, derive owner และตรวจ `AI_SINGLE_OWNER_USER_ID` ที่ตั้ง
+ผ่าน server secret/config; ห้ามใส่ owner value/credential ใน source หรือ evidence.
+P08 ที่เสนอเก็บข้อความและ tool receipt บน PC, ส่วน NestJS บันทึกเฉพาะ control
+metadata/status และ encrypted relay. P08 นี้ไม่ได้เพิ่ม hosted transcript schema
+หรือ NestJS Tool API สำหรับ local business mutation.
 
 ------------------------------------------------------------------------
 
-## 8. AI Response Contract (draft --- รอ P08)
+## 8. AI Response Contract (proposal; ต้องเข้ารหัสก่อน relay)
 
-รูปแบบเป้าหมายปลายทาง (NestJS → Client) คงเดิม:
+รูปแบบด้านล่างเป็น **view ที่ client ถอดรหัสแล้ว** สำหรับ UI เท่านั้น ไม่ใช่ JSON
+plaintext ที่ผ่าน NestJS/Supabase. ผลลัพธ์ relay ต้องเข้ารหัส end-to-end; API
+status/finalize ส่งคืนเฉพาะ state/error code/receipt ที่จำเป็น.
 
 ``` json
 {
-  "message": "เพิ่มงานให้แล้วนะ พรุ่งนี้ 4 โมงเย็น",
-  "emotion": "happy",
-  "motion": "nod",
+  "message": "วันนี้มีงานที่กำหนดไว้ 2 รายการ",
+  "emotion": "neutral",
+  "motion": "idle",
   "tool_results": [
     {
-      "tool": "create_task",
+      "tool": "get_today_agenda",
       "success": true,
-      "entity_id": "uuid"
+      "receipt_id": "local-receipt-id"
     }
   ],
-  "suggestions": ["ดูงานพรุ่งนี้", "เพิ่มการแจ้งเตือน"]
+  "suggestions": ["ดูรายการงานวันนี้"]
 }
 ```
 
@@ -460,14 +530,14 @@ polling, finalize ผลจาก worker, Tool API สำหรับ AI callbac
 }
 ```
 
-### Rules (คงเดิม)
+### Rules
 
 -   `emotion` ต้องอยู่ใน enum; unknown → `neutral`
 -   Persona Engine **ห้ามคืนชื่อ motion/ชื่อไฟล์ตรง** --- ใช้
     emotion/intent/intensity แล้วให้ Behavior Planner + policy แมปเป็น
     motion เอง
 -   unknown motion → `idle`
--   `tool_results` ต้องมาจาก server result
+-   `tool_results` ต้องมาจาก receipt ที่ PC executor ทำจริงและ client ถอดรหัสได้
 -   LLM ห้าม fabricate tool success
 -   Tool error ต้องสะท้อนว่าไม่สำเร็จ
 -   Date/time normalize เป็น ISO-8601, timezone จาก profile ของผู้ใช้
@@ -475,7 +545,11 @@ polling, finalize ผลจาก worker, Tool API สำหรับ AI callbac
 
 ------------------------------------------------------------------------
 
-## 9. AI Tools (Dynamic Tool Schemas ใน Home AI Gateway)
+## 9. AI Tools (runtime catalog ไม่ใช่ permission)
+
+รายการเดิมด้านล่างเป็น inventory ของ Gateway ก่อน P08 เท่านั้น ไม่ใช่ allow-list
+ที่เปิดให้ model ใช้. สำหรับ P08 ต้องส่ง schema เพียง `get_today_agenda` และ
+typed local executor ตรวจสิทธิ์/owner/arguments ซ้ำก่อน query SQLite.
 
 Gateway สร้าง tool schema แบบ granular ตาม domain
 (`tasks`, `calendar`, `notes`, `reminders`) จาก
@@ -497,49 +571,53 @@ Gateway สร้าง tool schema แบบ granular ตาม domain
 
 หมายเหตุ:
 
--   Execution ของ tool ทั้งหมดต้องผ่าน **NestJS Tool API** (เชื่อมจริงใน
-    P08) --- Gateway/LLM ห้ามแตะฐานข้อมูล
+-   P08 เปิดได้เฉพาะ `get_today_agenda` แบบ read-only: อ่าน Tasks/Events วันนี้
+    จาก SQLite หลัง R2; ไม่มี Notes read, business writes, Reminder หรือ delete
+-   หลัง R2 การ execute ทำโดย typed local executor บน PC หลังตรวจ signed run
+    capability, local owner, active run, exact allow-list และ idempotency;
+    NestJS ไม่เข้าถึง local database
+-   Gateway/LLM ห้ามแตะฐานข้อมูลหรือรัน SQL; tool schema ไม่ใช่ authorization
 -   Destructive tools เช่น delete **ยังไม่เปิด** และเมื่อเพิ่มต้องมี
     confirmation
--   คำสั่งซับซ้อน (หลายขั้นตอน/มีเงื่อนไข) เข้า Deep Planner
-    (`/v1/deep-planner/plan`) ก่อนออกเป็น sequential tool calls
+-   P08 ไม่เปิด Deep Planner หรือ multi-step tool calls. Deep-agent phases
+    เป็น roadmap หลัง P08/G09A โดยต้องจำกัด state/step budget, tool allow-list,
+    timeout, idempotency และ approval ของ mutation แยกตาม phase
 
 ------------------------------------------------------------------------
 
-## 10. AI Orchestration --- Supabase Queues + Home Worker (แทนที่ n8n Workflow)
+## 10. AI Orchestration — current G07 กับ proposed P08
 
-ตาม **ADR-0006** เส้นทาง AI เป็นแบบ asynchronous home-pull ทั้งหมด
-(ไม่มี n8n ใน production path):
+G07 ที่ผ่านแล้วเป็น hosted synthetic, tool-free queue roundtrip. Rev4 target
+หลัง R2 เป็น client → private overlay → NestJS System บน PC ตาม ADR-0009;
+provider, route, app session/device policy และ external proof ยังไม่ผ่าน.
+P08 ยัง ON HOLD, R2 ยังเป็น gate บังคับ และ scope ของ D20 hosted relay
+ต้อง reconcile แยกต่างหาก:
 
 ``` text
-User (Chat, P08)
-   ↓
-NestJS /ai/* : verify JWT + enqueue ลง pgmq.q_assistant_ai_requests
-   ↓
-คืน run_id ให้ Client ทันที (ไม่บล็อกรอ LLM)
-   ↓
-Supabase Queues (durable, RLS worker-scoped)
-   ↑ Outbound HTTPS poll (POLL_INTERVAL_MS, visibility timeout,
-   |  MAX_ATTEMPTS=3) — ไม่ต้องเปิดพอร์ต/ไม่ต้องมี Public IP
-[ Home AI Queue Worker ]
-   ↓ loopback
-Home AI Gateway :3002
-   |-- Intent Router → conversation | tool | complex_tool
-   |-- Fast Tool Planner (temp 0.1) / Deep Planner (multi-step)
-   |-- Ollama (loopback :11434)
-   |-- Thai Persona Engine (text + emotion/intent/intensity)
-   ↓
-Publish ผลลง pgmq.q_assistant_ai_results
-   ↓
-NestJS finalize API (P08) → validate → persist assistant message
-   ↓
-Client poll status/run_id → แสดงผล + สั่ง Character ผ่าน Behavior Planner
+Mobile (application session/device authorization; policy open)
+   ↓ private overlay (network reachability only)
+NestJS System on Home PC: authenticate, derive owner, authorize, rate limit
+   ↓ loopback IPC + run-bound grant
+AI Core proposes response/tool (no DB access)
+   ↓ authorized SystemPort operation
+Typed local executor checks grant/owner/tool/idempotency → SQLite (D:)
+   ↓ local transcript + receipt after R2
+NestJS System streams bounded response/status to the client
+
+G07 historical path remains: Home PC Node-RED outbound-polls Supabase Queue
 ```
+
+Do not expose a public listener/Funnel or any model/Core/Gateway/DB/executor port.
+Overlay membership is not app authentication or authorization. The G07 queue
+rules remain for its historical path; do not retire that worker until a separate
+cutover/rollback decision. Define content, logging, retention, and deletion rules
+before P08; D20 hosted relay/key lifecycle is not yet reconciled to direct ingress.
 
 กฎการ orchestrate:
 
 -   CRUD route ไม่รอ worker/gateway/AI health แบบ blocking
--   Worker ไม่เขียน application tables ตรง --- ส่งผลผ่าน NestJS API
+-   Node-RED worker ทำ bounded outbound delivery สำหรับ G07 historical path; ไม่
+    เป็น Rev4 client request path และยังไม่ retire จนมี cutover/rollback decision
 -   n8n (`infra/n8n`, local `:5678`) ใช้ prototyping ได้ แต่ไม่ใช่
     dependency ของ production
 
@@ -551,18 +629,28 @@ Components:
 
 ``` text
 Home PC
-├─ Home AI Queue Worker      (outbound poll Supabase Queues)
-├─ Home AI Gateway :3002     (loopback only, zero-dependency Node ESM)
-├─ Ollama 0.35.1 :11434      (loopback only, RTX 5060 Ti 16GB + CPU fallback)
-├─ Local LLM models (D:\OllamaModels)
-│   ├─ qwen2.5-coder:7b  (Primary Tool Calling)
-│   ├─ qwen3.5:9b        (Deep Planner & Persona Brain)
-│   ├─ qwen3:4b          (Fast Tool Planner)
-│   └─ nomic-embed-text  (768-dim embeddings)
-└─ Local TTS draft :8090     (FastAPI --- F5-TTS Thai / Vachana)
+├─ Node-RED worker            (G07 outbound pull; P08 contract needs amendment)
+├─ Current Node ESM Gateway   (implemented baseline :3002, loopback)
+├─ Current Node ESM Gateway  (single Core orchestrator; loopback :3002; integration not verified)
+├─ Typed local SQLite executor (proposed; no arbitrary SQL surface)
+├─ Ollama/model candidates    (hardware inventory only; no P08 model selected)
+└─ FastAPI TTS draft :8090    (separate draft; not a confirmed voice runtime)
 ```
 
-### Gateway API (Architecture v1 --- `docs/contracts/home-ai-gateway-api.md`)
+No production model is selected for P08. D05 remains **BLOCKED; no model selected** because semantic/runtime qualification and stable-environment evidence remain open. The earlier benchmark and integration artifacts must be read with their recorded limits in `docs/evidence/D05/report.md`; they do not establish P08 model selection or full-system acceptance.
+
+The user selected the current Node Gateway as the single Core orchestrator on
+2026-10-10. The fake System `Rev4RunsService` ↔ Node Gateway stream cross-check passed
+1/1; real SystemPort controller/executor/auth/DB integration remains unverified.
+FastAPI TTS/STT remain draft and are not approved for production. Do not describe
+Ollama 0.35.1, 0.40.1, or a named candidate as the chosen production backend based
+only on inventory/benchmark runs.
+
+### Current Gateway API inventory (not the accepted P08 boundary)
+
+รายการนี้อธิบาย Node Gateway ปัจจุบัน ไม่ได้แปลว่า endpoint ทุกตัวเปิดใช้กับ P08.
+P08 ต้องเปิดเฉพาะ agenda tool ที่กำหนด; embedding/Deep Planner/multi-tool APIs
+ยังไม่เปิดเป็นสิทธิ์ของ user run.
 
   Endpoint                  Method   Auth          หน้าที่
   ------------------------- -------- ------------- ---------------------------------------
@@ -571,7 +659,7 @@ Home PC
   `/v1/planner/plan`        POST     Bearer Token  Fast Tool Planner (temp 0.1, dynamic schemas)
   `/v1/deep-planner/plan`   POST     Bearer Token  Deep Planner หลายขั้นตอน
   `/v1/persona/speak`       POST     Bearer Token  สังเคราะห์คำตอบไทย + emotion/intent metadata
-  `/v1/embeddings/embed`    POST     Bearer Token  768-dim embeddings (nomic-embed-text)
+  `/v1/embeddings/embed`    POST     Bearer Token  legacy endpoint; Memory V1 ยังไม่ใช้ embedding
   `/v1/assistant/chat`      POST     Bearer Token  Unified pipeline (router → tool → persona)
   `/v1/chat`                POST     Bearer Token  Proxy ตรงสู่ Ollama + concurrency guard
 
@@ -615,11 +703,12 @@ BEHAVIOR:
 - Use locale/timezone supplied by the server.
 
 CHARACTER:
-- Return only allowed emotion/motion names.
+- Return allowed emotion/intent/intensity metadata; never return raw motion or asset names.
 - Do not invent character states.
 
 TOOLS:
-- Use tools when application data must be read or modified.
+- Use only tools in the active phase allow-list; P08 permits read-only `get_today_agenda` only.
+- Do not modify Notes, Tasks, Events or Reminders before their write gate opens.
 - Never fabricate tool results.
 ```
 
@@ -629,8 +718,11 @@ TOOLS:
     verified tool result พร้อม metadata `emotion/intent/intensity/
     conversation_state` --- prompt ฝั่ง engine ห้ามให้ LLM คืนชื่อท่าทาง
     Live2D หรือชื่อไฟล์ตรง
+-   ระหว่าง P08 อนุญาตเฉพาะ result จาก `get_today_agenda`; actions อื่นต้อง
+    ปฏิเสธอย่างชัดเจนและห้ามสร้าง success claim
 -   Persona "แฟนสาวเลขา" เป็น config แยกจาก Core Prompt เพื่อเปลี่ยน
-    Persona อื่นได้ในอนาคต (ตาราง `personas` รอ P08)
+    Persona อื่นได้ในอนาคต; persona selection is not a tool permission. P08
+    uses fixed `secretary-v1` unless the accepted contract changes this.
 
 ------------------------------------------------------------------------
 
@@ -638,15 +730,26 @@ TOOLS:
 
 -   Supabase Auth (GoTrue) เป็น Identity Provider + session refresh +
     password reset (P02 ผ่าน)
--   NestJS `SupabaseAuthGuard` verify JWT (strict failsafe) แล้ว derive
-    `user_id` เอง
--   RLS ทุก owned table (ทดสอบ User A/B isolation แล้ว)
+-   NestJS verify JWT แล้ว derive `sub`; AI route ต้องเช็กกับ
+    `AI_SINGLE_OWNER_USER_ID` ซึ่ง provision ทาง server config/secret เท่านั้น
+-   Client/API public ingress ใช้ HTTPS, authentication, owner check, rate limit,
+    request bounds และ safe error; single-user ไม่ได้ตัด requirement เหล่านี้
+-   ก่อน R2: RLS บน Supabase owned tables (User A/B live test ผ่าน). หลัง R2:
+    local executor บังคับ owner predicate ทุก query/mutation; hosted RLS ยังคุม
+    Auth/control plane ตาม schema ที่รับรอง
 -   `SUPABASE_SECRET_KEY` (service role) อยู่ฝั่ง Server เท่านั้น
--   pgmq queues: RLS จำกัดเฉพาะ worker (`app_metadata.ai_queue_worker`)
+-   Queue RPC จำกัดเฉพาะ worker (`app_metadata.ai_queue_worker`); ห้ามส่ง user
+    JWT, prompt, transcript, audio, plaintext response หรือ tool result ผ่าน queue
 -   Home Gateway + Worker: Bearer token timing-safe, credentials อยู่ใน
     secure local secret store เท่านั้น
--   **ไม่มี Inbound Tunnel** (ADR-0006) --- ทุกการเชื่อมเข้า Home เป็น
-    outbound จาก Worker
+-   G07 Home-worker path ใช้ outbound HTTPS ตาม ADR-0006; Rev4 อนุญาต private-overlay
+    ingress เฉพาะ NestJS System บน PC ตาม ADR-0009. Ollama/FastAPI/Gateway/SQLite
+    และ executor ยังคง local/loopback; ห้าม public listener/Funnel หรือเปิดพอร์ตอื่น
+-   P08 เสนอ API-signed, short-lived run capability ที่ผูก run/owner/audience/
+    tool allow-list; PC ตรวจด้วย public keyและตรวจ active run/owner ซ้ำ
+-   D20 ยังต้อง reconcile หลังเปลี่ยนเป็น private-overlay ingress: hosted relay,
+    E2E encryption, key escrow, pairing/recovery/rotation/revocation, expiry และ
+    deletion ยังไม่ใช่ข้อสรุปหรือหลักฐานก่อน remote chat
 -   จำกัด CORS (`ALLOWED_ORIGINS`), DTO/schema validation, bounded
     pagination
 -   จำกัด context ที่ส่ง LLM, ห้าม log secret/token
@@ -654,24 +757,21 @@ TOOLS:
 
 ------------------------------------------------------------------------
 
-## 14. Realtime (P09 --- ยังไม่เริ่ม)
+## 14. Realtime (P09 — ยังไม่เริ่ม; หลัง R2 ออกแบบใหม่)
 
 ``` text
-User → AI → create_task
+User → AI write (หลัง G09A; P09B)
              ↓
-          NestJS (Tool API)
+       PC typed local executor → SQLite canonical store
              ↓
-          Supabase
+       NestJS/Supabase relay status or change notification
              ↓
-      Realtime Event
-             ↓
-        Ionic Store
-             ↓
-         Task UI
+          Ionic Store → Task UI
 ```
 
-ถ้า Realtime ใช้ไม่ได้ ให้ HTTP refetch หลัง tool success
-(ระหว่างรอ P09 จะใช้ HTTP refetch เป็นพื้นฐานก่อน)
+Realtime transport ยังต้องกำหนดหลัง R2; Supabase Realtime ไม่ใช่แหล่งข้อมูลธุรกิจ
+canonical หลัง cutover. ถ้า push ใช้ไม่ได้ client refetch ผ่าน authenticated
+NestJS relay. P08 ยังไม่มี write จึงไม่ต้องพึ่ง Realtime.
 
 ------------------------------------------------------------------------
 
@@ -684,26 +784,23 @@ V1:
 -   Overdue indicator
 -   Character reaction เมื่อเปิด notification
 
-Notification ใช้ `due_at` / `start_at` โดยตรง ไม่ต้องเรียก LLM ทุกครั้ง
-(Tool schema `create_reminder` เตรียมไว้ใน Gateway แล้ว แต่ execution
-จะเปิดหลัง P08)
+Notification ใช้ข้อมูล canonical บน PC หลัง R2 โดยไม่เรียก LLM ทุกครั้ง.
+`create_reminder` ใน Gateway เป็นเพียง schema inventory; ยังไม่อนุญาต execute.
+Reminder storage/write อยู่ P10B หลัง data cutover และต้องมี gate ของตัวเอง.
 
 ------------------------------------------------------------------------
 
-## 16. Voice --- Optional Phase (บางส่วนเตรียมแล้ว)
+## 16. Voice (roadmap; ยังไม่ใช่ runtime ที่ยืนยันแล้ว)
 
 ``` text
-Microphone
+Push-to-talk (หลัง text chat ผ่าน gate)
   ↓
-Speech-to-Text (ยังไม่เริ่ม)
-  ↓
-/ai/chat (P08)
-  ↓
-LLM + Tools
-  ↓
+Speech-to-Text (ยังไม่เลือก/เริ่ม)
+  ↓ encrypted remote chat relay
+Local model + phase-allowed tools
+  ↓ encrypted response relay
 Text-to-Speech — infra/tts-service (draft, FastAPI :8090)
-   ├─ F5-TTS Thai (GPU CUDA)
-   └─ Vachana (CPU fallback)
+   └─ backend/model ยังไม่เลือก; CUDA/CPU ต้อง benchmark แยก
   ↓
 AudioQueueService (FIFO + interrupt policy) — apps/client/src/app/audio/
   ↓
@@ -712,8 +809,11 @@ LipSyncService (mouthOpen smoothing 0.65/0.35, dead-zone < 0.05)
 Live2D speaking (โมเดลไม่มี LipSync IDs → ใช้ motion TalkSoft)
 ```
 
-Voice ไม่ใช่ MVP gate แต่ audio pipeline ฝั่ง client มี unit tests
-แล้ว (`scripts/audio-queue-lipsync.test.mjs`)
+Voice เป็น roadmap feature หลัง text path; push-to-talk มาก่อน streaming.
+Streaming, interruption/barge-in เป็น gate แยก. ก่อนบันทึกหรือประมวลผล audio ต้อง
+มี consent, retention, size limit, end-to-end transport encryption และ delete
+behavior ชัดเจน. Client AudioQueue/LipSync unit tests ยืนยันเฉพาะ client logic
+ไม่ยืนยัน STT/TTS, remote audio relay หรือ GPU readiness.
 
 ------------------------------------------------------------------------
 
@@ -721,11 +821,12 @@ Voice ไม่ใช่ MVP gate แต่ audio pipeline ฝั่ง client �
 
   Failure                   Expected Behavior
   ------------------------- -------------------------------------------------------
-  Home PC off               งาน AI ค้างในคิว worker กลับมาทำต่อได้; CRUD/Auth ปกติ
-  Worker/Gateway down       Jobs รอตาม visibility timeout + MAX_ATTEMPTS=3; AI offline แต่ Core App ทำงาน
+  Home PC off ก่อน R2       Supabase CRUD/Auth ยังทำงานตาม baseline
+  Home PC off หลัง R2       Local business data ใช้จาก client ไม่ได้จน PC กลับมา; Auth/control ยังอยู่; run หมดอายุตาม deadline
+  Worker/Gateway down       Bounded retry/expiry; AI offline; ห้าม plaintext/fallback writer
   Gateway busy              `429 BUSY` + `Retry-After: 3` (concurrency = 1)
-  Ollama error              Fallback models + `502 BAD_GATEWAY`; ห้ามอ้าง tool success
-  Supabase down             Data error และ AI ห้ามอ้าง Tool success
+  Ollama/provider error     `502 BAD_GATEWAY`; ห้ามอ้าง tool success. ไม่มี fallback model จน D05 และ fallback policy ผ่าน
+  Supabase down             Remote Auth/relay/control ใช้ไม่ได้; local PC data ยังคงอยู่; ห้ามอ้าง Tool success
   Realtime down             HTTP refetch
   Unknown Live2D motion     Fallback `idle` (ผ่านการทดสอบ G05/G06)
   Live2D load fail          Placeholder avatar; App ยังใช้งานได้ (ผ่าน Android fallback/recovery แล้ว)
@@ -734,7 +835,13 @@ Voice ไม่ใช่ MVP gate แต่ audio pipeline ฝั่ง client �
 
 ## 18. Environment Variables
 
-Env templates แยกตาม component (root `.env.example` เป็น index ชี้ไปหา):
+Env templates ด้านล่างคือ snapshot ของ implementation ปัจจุบันก่อน R2 ไม่ใช่
+รายการ production config หลัง cutover. `API_BASE_URL=127.0.0.1` ใช้ dev เท่านั้น;
+Rev4 remote mobile targets private-overlay access to NestJS System on PC. Provider,
+TLS/routing/firewall and application session/device policy remain open. Before any
+AI route, freeze owner derivation and authorization without writing real values to
+repo/evidence. Model
+และ backend ยังไม่ถูกเลือก; ห้ามใช้ชื่อ candidate ใน template เป็นการตัดสินใจ:
 `apps/client/.env.example`, `apps/api/.env.example`,
 `infra/n8n/.env.example`, `infra/home-ai-gateway/.env.example`,
 `infra/home-ai-worker/.env.example`
@@ -762,8 +869,8 @@ PORT=3002
 HOST=127.0.0.1
 GATEWAY_TOKEN=
 OLLAMA_BASE_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
-OLLAMA_FALLBACK_MODELS=qwen3.5:9b,qwen3:4b,qwen2.5-coder:1.5b
+OLLAMA_MODEL=                  # ยังไม่มี production model ที่เลือก
+OLLAMA_FALLBACK_MODELS=        # ห้าม fallback model จน D05 ผ่าน
 OLLAMA_NUM_GPU=0
 REQUEST_TIMEOUT_MS=90000
 MAX_BODY_BYTES=262144
@@ -801,13 +908,24 @@ MAX_ATTEMPTS=3
 | BP01–BP03 | (Parallel) Behavior Planner `@secretary/behavior-planner` (pure TS, 37 tests) | ✅ PASSED |
 | P05 / G05 | Live2D Loader: Cubism 5-r.5, Sparks model, WebGL, fallback | ✅ PASSED (2026-10-08) |
 | P06 / G06 | CharacterController: 6 visual states, motion allowlist, lifecycle | ✅ PASSED (CI 79/79) |
-| P07 / G07 | Gateway + Architecture v1 Model Layer + host-pull queue worker | 🟡 LOCAL PASS — hosted roundtrip ยังไม่ยืนยัน |
+| P07 / G07 | Gateway + Architecture v1 Model Layer + host-pull queue worker | ✅ PASSED สำหรับ synthetic hosted tool-free slice เท่านั้น |
 | n8n Local | Local n8n เป็น optional prototyping tool | 🟡 OPTIONAL |
-| P08 / G08 | AI Chat multi-turn, conversation schema, AI enqueue/status/finalize | ⏸️ ON HOLD (รอคำสั่งผู้ใช้) |
-| P09–P12 | Realtime Sync, Proactive Reminders, Resilience, Production Packaging | ⬜ NOT STARTED |
+| R0 | Plan/ADR reconciliation, D12/D13/D19/D20, Memory and boundary proposal | 🟡เอกสารปรับแล้ว; ADR-0007/0008 ยัง Proposed |
+| R1 / D05 | Model + VRAM qualification | ⛔ BLOCKED; no model selected. See current `docs/evidence/D05/report.md`; earlier structural/VRAM/TTS artifacts do not pass semantic/runtime qualification. |
+| R2 | Backup/restore, migrate Profile/Tasks/Events/Notes, private-overlay mobile CRUD acceptance (D20 relay only if separately retained), rollback rehearsal/cutover | ⬜ NOT STARTED |
+| P08 / G08 | Persisted multi-turn chat + status; only read-only `get_today_agenda` on PC SQLite | ⏸️ ON HOLD; G08 NOT PASSED |
+| G09A | Read-only isolation/fault acceptance; no writes | ⬜ NOT STARTED |
+| M01 | Opt-in local Memory V1, provenance, FTS5, user review/edit/delete; Thai retrieval/privacy gate | ⬜ NOT STARTED; may sequence before/after P09B once G09A passes |
+| P09B / G09B | Notes/Calendar/Task writes with confirmation and idempotency | ⬜ NOT STARTED; requires G09A |
+| V01 | Mobile push-to-talk after text path; bounded audio, consent, TTL/deletion; streaming is separate gate | ⬜ NOT STARTED |
+| A01 | Deep Agent bounded DAG/state machine after tools + Memory qualify | ⬜ NOT STARTED |
+| P10B | Reminder schema/behavior | ⬜ NOT STARTED |
+| P09–P12 | Sync/notifications/resilience/production gates per current execution plan | ⬜ NOT STARTED |
 
-ขั้นต่อไป: ปิด G07 (hosted Supabase queue roundtrip) และ/หรือเริ่ม P08
-เมื่อผู้ใช้ปลด hold
+G07 ไม่ใช่ blocker ที่เปิดค้างแล้ว. D05 ปัจจุบันยัง **BLOCKED / no model
+selected**; R2 migration/security gates ยังไม่ผ่าน. ทำตาม `docs/plans/ai-assistant-v2-integration-plan-th.md`
+และ ADR-0009: ผู้ใช้รับทิศทาง private-overlay ingress แล้ว แต่ยังไม่เลือก provider
+หรือรับรอง route/auth policy. ทิศทาง PC-first/network ไม่ใช่การรับ ADR อื่นหรือยก P08 hold.
 
 ------------------------------------------------------------------------
 
@@ -822,11 +940,13 @@ MAX_ATTEMPTS=3
 -   [x] Supabase RLS (User A/B isolation ผ่าน live test)
 -   [x] Live2D model โหลดได้ (G05)
 -   [x] Character มี 4--6 states (6 visual states, G06)
--   [ ] NestJS → Queue → Worker → Gateway → Ollama ครบวงจร (local
-    ผ่านทั้งหมด; **รอ hosted roundtrip ปิด G07**)
+-   [x] G07 synthetic hosted queue → worker → gateway → NestJS status/receipt
+    roundtrip (tool-free; ไม่ใช่ P08/G08 evidence)
+-   [ ] R2 migrate/cutover + authenticated private-overlay WAN CRUD + restore/rollback evidence; close D20 relay scope if retained
 -   [ ] Structured AI Response end-to-end (P08)
--   [ ] AI อ่าน Tasks (P08)
--   [ ] AI สร้าง Task ภาษาไทย (P08)
+-   [ ] P08 อ่าน agenda วันนี้ด้วย `get_today_agenda` จาก local SQLite
+-   [ ] Thai Memory V1 retrieval/retention/delete evaluation
+-   [ ] P09B AI writes (หลัง G09A; ไม่ใช่ P08)
 -   [ ] Realtime/Refetch sync UI (P09)
 -   [ ] Home AI offline แล้ว Core App ไม่ล่ม (ออกแบบตามหลักนี้แล้ว;
     fault-injection test รอ G11)
@@ -841,8 +961,11 @@ MAX_ATTEMPTS=3
 
 -   [x] User A ไม่เห็นข้อมูล User B (live RLS test ผ่าน)
 -   [x] Task/Event/Note CRUD จาก UI + HTTP live test
--   [ ] AI อ่าน Tasks (P08)
--   [ ] AI สร้าง Task ภาษาไทย (P08)
+-   [ ] P08 อ่านเฉพาะ agenda วันนี้จาก local SQLite โดย owner/timezone scope ถูกต้อง
+-   [ ] P08 ไม่มี business mutation, Notes tool, Reminder หรือ delete tool
+-   [ ] PC executor ปฏิเสธ tool/owner/capability/argument/idempotency ที่ผิด
+-   [ ] Client/PC decrypt relay ได้; hosted queue/log/status ไม่มี plaintext content
+-   [ ] P09B AI writes (ภายหลัง G09A และ write-safety acceptance)
 -   [ ] AI ไม่ fabricate success (P08)
 -   [x] Character emotion ถูกต้อง (Android 6-state visual matrix, G06)
 -   [x] Character motion ถูกต้อง (allow-list + fallback, G06)
@@ -879,25 +1002,28 @@ Login → Dashboard → Live2D → Task Manager → สร้าง Task ด้�
 
 > วันนี้มีอะไรต้องทำบ้าง
 
-Flow (ตาม ADR-0006):
+Flow เป้าหมาย P08 หลัง R2 (ยังไม่ implement):
 
 ``` text
-Chat (P08)
+Chat (P08; mobile after explicit release)
+ ↓ private overlay (network reachability only)
+NestJS System on PC authenticates and authorizes the app session/device
+ ↓ loopback grant + IPC
+AI Core proposes `get_today_agenda`
  ↓
-NestJS enqueue → run_id
+typed PC executor validates grant → SQLite Tasks/Events (today only)
  ↓
-Supabase Queue → Home Worker (outbound poll)
+local transcript + bounded response/status through NestJS System
  ↓
-Gateway: Intent Router → Fast Planner → get_tasks tool
- ↓
-NestJS Tool API → Supabase
- ↓
-Persona Engine → AI Response
+mobile displays answer
  ↓
 Character = thinking → neutral/happy
 ```
 
-### Demo 3
+P08 ไม่มี Notes access หรือ mutation. Demo นี้เริ่มได้หลัง R1/R2, contract
+acceptance, encrypted device pairing และ P08 release.
+
+### Demo 3 — Future write phase (not P08)
 
 ผู้ใช้:
 
@@ -906,34 +1032,32 @@ Character = thinking → neutral/happy
 Flow:
 
 ``` text
-Chat (P08)
+P09B after G09A + write-safety contract
  ↓
-NestJS enqueue → Worker → Gateway (create_task tool call)
+local model proposes create/update
  ↓
-NestJS Tool API → Supabase
+PC typed executor checks owner, capability, confirmation and idempotency
  ↓
-Realtime / HTTP refetch (P09)
+local SQLite canonical store
  ↓
-Task UI updated
+NestJS authenticated receipt/change relay → client refresh
  ↓
 Character = happy + cheer/nod
 ```
 
+ตัวอย่างนี้เป็น roadmap เท่านั้น; P08 ไม่มี `create_task` tool.
+
 ### Demo 4 --- Hybrid Cloud Failure Isolation
 
-ปิด Home AI Server (Worker + Gateway + Ollama)
+ปิด Home AI Server (worker + local orchestrator + model runtime)
 
 ผลที่ต้องได้:
 
 ``` text
-Login       ✅
-Tasks       ✅
-Calendar    ✅
-Notes       ✅
-Supabase    ✅
-Character   ✅
-
-AI Chat     ⚠️ Offline (คำขอค้างในคิว ทำต่อได้เมื่อ Home กลับมา)
+ก่อน R2: Login / Tasks / Calendar / Notes ผ่าน hosted baseline
+หลัง R2: Auth/control plane ยังอยู่บน hosted service
+หลัง R2: local queries และ business writes รอ PC หรือ cache ที่ client แสดงชัดว่า stale
+AI Chat: offline/expired ตาม run deadline; ห้าม fallback เขียนข้อมูลขึ้น Supabase
 ```
 
 ------------------------------------------------------------------------
@@ -941,47 +1065,66 @@ AI Chat     ⚠️ Offline (คำขอค้างในคิว ทำต่
 # 23. Master Prompt for Coding AI
 
 ``` text
-Implement this project strictly according to this blueprint and
-AI_Secretary_Execution_Plan_TH.md.
+Use this blueprint together with the current execution plan, decision register,
+accepted ADRs, phase contracts, and evidence. This embedded prompt is project
+guidance; it does not itself authorize implementation or release a held phase.
 
 RULES:
 
-1. Do not replace Ionic + Angular + Capacitor, NestJS, Supabase,
-   Home AI Gateway, or Ollama. n8n is an OPTIONAL tool only (ADR-0006)
-   and must never become a runtime dependency.
+1. Preserve Ionic + Angular + Capacitor, NestJS, Supabase Auth/control, and
+   Live2D. n8n remains optional. The user selected the current Node Gateway as
+   the single Core orchestrator (D21); do not introduce a second Core in FastAPI.
+   FastAPI TTS/STT remain draft, not production-approved. Ollama/model selection
+   and runtime integration evidence remain open.
 
-2. Preserve the Hybrid Cloud architecture per ADR-0006:
-   Cloud = Application + Data (NestJS + Supabase incl. pgmq Queues)
-   Home PC = AI Brain (Queue Worker + Gateway + Ollama, home-pull only)
-   Device = UI + AI Character
-   No inbound tunnel to the home machine. Worker polls outbound HTTPS.
+2. Follow the user's PC-first and 2026-10-10 network directions: phone reaches
+   the NestJS System API on PC through a private overlay (ADR-0009). The overlay
+   is not app authorization; keep public listeners/Funnel and internal service
+   ports closed. Supabase stays canonical only until R2; after a gated cutover, local
+   SQLite on D: is the single durable source for Profile/Tasks/Events/Notes,
+   transcript, Memory, and local tool ledger. No dual-write.
 
 3. Never expose Supabase service-role credentials to the client.
 
-4. Never expose Ollama (11434) or the Home AI Gateway (3002) outside
-   loopback / the public Internet.
+4. Keep Ollama/FastAPI/Gateway loopback-only. Remote mobile must never call
+   them or SQLite directly.
 
-5. All AI write actions must pass through validated NestJS Tool endpoints.
-   The Home Queue Worker must never write application tables directly.
+5. NestJS verifies JWT, single-owner config and run state, and issues a
+   short-lived run-bound capability. After R2, only the typed PC executor may
+   access SQLite; it verifies grant, owner, exact allow-list and idempotency.
+   Models only propose tool calls. P08 permits only read-only `get_today_agenda`;
+   writes are deferred until after G09A and a separate accepted gate.
 
-6. Keep Live2D behind CharacterControllerService + Behavior Planner.
+6. Queue/control metadata and logs must not contain readable content. D20's
+   hosted encrypted TTL relay and key lifecycle are proposals to reconcile under
+   ADR-0009; do not assume relay is the Rev4 transport. Freeze transport security,
+   retention, deletion, pairing and device revocation before remote chat; no
+   plaintext fallback is allowed if hosted content relay is retained.
+
+7. Keep durable Memory separate from transcript. V1 is local SQLite + FTS5,
+   explicit remember/review, provenance and temporal validity, with user
+   edit/delete and source-linked deletion. Do not add vector/graph memory until
+   Thai evaluation supports it.
+
+8. Keep Live2D behind CharacterControllerService + Behavior Planner.
    AI returns emotion/intent metadata, never raw motion names.
 
-7. The Live2D model is already rigged.
+9. The Live2D model is already rigged.
    Do NOT attempt to re-rig, regenerate or modify the compiled .moc3.
 
-8. Do not rename or move the Live2D runtime assets; bundling goes through
+10. Do not rename or move the Live2D runtime assets; bundling goes through
    scripts/prepare-live2d-assets.mjs from model/ into the client assets.
 
-9. Development follows the phase/gate order in AI_Secretary_Execution_Plan_TH.md.
-   Current status (2026-10-08): P00–P06 closed, G07 local-pass awaiting
-   hosted roundtrip, P08 ON HOLD by user instruction.
-   Resume only at the lowest open gate. Do NOT start P08 until the user
-   lifts the hold.
+11. Follow `AI_Secretary_Execution_Plan_TH.md` and the V2 plan in gate order.
+    G07 passed only for its synthetic hosted tool-free slice. R1/D05 remains
+    blocked with no selected model; R2 migration/private-overlay/restore/rollback is not
+    complete; P08 remains ON HOLD and G08 NOT PASSED. Do not start P08 until
+    prerequisites pass, ADRs/contracts are accepted and the user explicitly
+    releases the hold.
 
-10. Do not implement optional features before the current gate passes.
+12. Do not implement later-phase features before the current gate passes.
 
-11. At the end of every development step:
+13. At the end of every authorized development step:
     - run the relevant build
     - run tests
     - report files changed
@@ -990,49 +1133,45 @@ RULES:
     - report remaining blockers
     - commit and push only your own scoped files
 
-12. Do not proceed past a failed gate without fixing it.
+14. Do not proceed past a failed gate without fixing it.
     Never claim integration success using mocks.
 
-13. Keep contracts and docs in sync before writing large feature code:
+15. Keep contracts and docs in sync before writing feature code:
     - docs/contracts/ (API contracts)
     - packages/contracts (Zod schemas)
     - docs/evidence/<phase>/report.md
     - docs/agent-handoff.md
 
-14. Never fabricate successful tool execution.
+16. Never fabricate successful tool execution.
 
-15. If an AI tool fails, return the real failure to the user.
+17. If an AI tool fails, return the real failure to the user.
 
-16. Keep the Core Application usable when the Home AI Server is offline.
+18. State offline behavior by phase: before R2 hosted CRUD remains available;
+    after R2 Auth/control remains hosted while PC-dependent data and AI may be
+    unavailable. Never fall back to writing a second source of truth.
 
-17. Storage rule D15: keep sources, caches, builds and temp files on D:;
+19. Storage rule D15: keep sources, caches, builds and temp files on D:;
     treat E:\AndroidSDK as read-only; never install global packages on C:.
 
-RESUME at the lowest open gate per docs/agent-handoff.md.
-Complete its gate before continuing.
+Resume at the lowest authorized open gate in `docs/agent-handoff.md`. A plan,
+blueprint, or embedded prompt does not override a user hold or proposed ADR.
 ```
 
 ------------------------------------------------------------------------
 
-# 24. Frozen Final Architecture (ตาม ADR-0006)
+# 24. Architecture Summary (baseline and proposed target)
 
 ``` text
-CLOUD
-├─ NestJS API (:3001)
-│   ├─ Auth verification + CRUD
-│   ├─ AI Job Enqueue (run_id)
-│   └─ Tool API (AI callback)
-├─ Supabase
-│  ├─ PostgreSQL 17 (+ RLS)
-│  ├─ GoTrue Auth + Realtime
-│  └─ pgmq Queues (assistant_ai_requests / assistant_ai_results)
-└─ (n8n — optional local prototyping only)
+BEFORE R2 (implemented baseline)
+├─ NestJS + Supabase Auth/RLS/business tables
+└─ G07: synthetic tool-free queue/worker/Gateway/status path (PASSED)
 
-HOME PC
-├─ Home AI Queue Worker (outbound poll)
-├─ Secure AI Gateway (:3002, loopback)
-├─ Ollama (:11434, loopback) + Local LLM
-└─ Local TTS Service draft (:8090)
+AFTER R2 (proposed; not implemented or accepted yet)
+├─ Client → private overlay → NestJS System on PC (ADR-0009 direction only)
+├─ System: app auth/owner/device checks, typed execution, local status/response
+├─ Home PC: Core/model on loopback; typed executor; G07 worker remains until separately retired
+├─ SQLite on D:: Profile, Tasks, Events, Notes, transcript, Memory, tool ledger
+└─ No public listener/Funnel; no direct client access to internal ports; no dual-write
 
 DEVICE
 ├─ Ionic + Angular + Capacitor
@@ -1041,17 +1180,21 @@ DEVICE
 └─ AudioQueueService + LipSyncService
 ```
 
-## Final Rule
+## Final Rule — Target, subject to ADR acceptance and gates
 
-> **Cloud = ระบบและข้อมูล**
+> **ก่อน R2:** Supabase ยังเป็น source of truth ของ Profile/Tasks/Events/Notes
 >
-> **Home PC = สมอง AI** (home-pull ผ่าน Supabase Queues --- ไม่มี tunnel)
+> **หลัง R2:** PC/SQLite เป็น source เดียวของข้อมูลส่วนตัวและ Memory; Supabase คง
+> hosted Auth/control/queue/relay roles ยังต้อง reconcile กับ private-overlay ingress
 >
-> **Device = หน้าตาและร่างกายของ AI**
+> **มือถือ = client ผ่าน private overlay ไปยัง NestJS System บน PC; app authorization แยกจาก overlay**
 
-สถานะปัจจุบัน (2026-10-08): Core application (Auth, Tasks, Calendar,
-Notes), Live2D (G05) และ CharacterController (G06) **ปิดแล้ว** พร้อม
-Behavior Planner และ audio pipeline ขั้นถัดไปคือ **ปิด G07** (hosted
-Supabase queue roundtrip) และ **P08 (AI Chat)** เมื่อผู้ใช้ปลด hold
-โดยยังคงทำงานตาม Gate ทีละขั้นตาม `AI_Secretary_Execution_Plan_TH.md`
-และ `docs/agent-handoff.md`
+สถานะ ณ 2026-10-10: G07 ผ่านเฉพาะ synthetic tool-free hosted slice. ผู้ใช้ amend D03/D04
+ให้ private-overlay ingress เป็น Rev4 target direction; provider/configuration/auth/device
+policy และ external proof ยังไม่มี. D05 **BLOCKED / no model selected**. R2 migration,
+production backup/restore/rollback ยังไม่ผ่าน; ADR-0007/0008, D13/D19/D20 และรายละเอียด
+D12 ยัง Proposed. P08 ยังคง ON HOLD / G08 NOT PASSED.
+อ่าน [execution plan](AI_Secretary_Execution_Plan_TH.md),
+[V2 integration plan](docs/plans/ai-assistant-v2-integration-plan-th.md),
+[P08 preflight](docs/evidence/P08/preflight.md) และ `docs/agent-handoff.md`
+ก่อนทำ phase ถัดไป. ห้ามใช้ blueprint นี้ปลด hold หรืออนุมัติการใช้งานภายนอก.

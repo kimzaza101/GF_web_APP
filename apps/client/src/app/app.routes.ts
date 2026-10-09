@@ -8,6 +8,7 @@ import { ForgotPasswordPageComponent } from "./pages/forgot-password.page";
 import { HomePageComponent } from "./pages/home.page";
 import { LoginPageComponent } from "./pages/login.page";
 import { NotesPageComponent } from "./notes/notes.page";
+import { ChatPageComponent } from "./pages/chat.page";
 import { PagePlaceholderComponent } from "./pages/page-placeholder.component";
 import { ProfileSettingsPageComponent } from "./pages/profile-settings.page";
 import { RegisterPageComponent } from "./pages/register.page";
@@ -57,11 +58,7 @@ export const appRoutes: Routes = [
       },
       {
         path: "chat",
-        component: PagePlaceholderComponent,
-        data: {
-          title: "แชต AI",
-          description: "AI Chat จะเริ่มหลัง core application gates ผ่าน",
-        },
+        component: ChatPageComponent,
       },
       {
         path: "tasks",

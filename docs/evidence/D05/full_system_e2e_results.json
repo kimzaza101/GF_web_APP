@@ -1,0 +1,98 @@
+{
+  "timestamp": "2026-10-09T12:22:10+0700",
+  "gpu_model": "NVIDIA GeForce RTX 5060 Ti",
+  "total_vram_mib": 16311.0,
+  "baseline_vram_used_mib": 7677.0,
+  "scenarios": [
+    {
+      "scenario": "1_conversational_briefing",
+      "user_prompt": "สวัสดีครับคุณเลขา วันนี้ช่วยสรุปแนวทางการจัดลำดับความสำคัญของงาน (Eisenhower Matrix) ให้เข้าใจง่ายๆ 3 ข้อหน่อยครับ",
+      "assistant_reply": "สวัสดีครับ! นี่คือแนวทางการจัดลำดับความสำคัญของงานตาม Eisenhower Matrix แบบเข้าใจง่ายๆ 3 ข้อครับ:\n\n**1. แบ่งงานออกเป็น 4 ประเภทตามความสำคัญและเวลาเร่งด่วน:**\n- **สำคัญและเร่งด่วน** → ทำทันที (เช่น งานที่ส่งพรุ่งนี้, ปัญหาวิกฤต)\n- **สำคัญแต่ไม่เร่งด่วน** → วางแผนทำ (เช่น การพัฒนาตนเอง, การวางแผนระยะยาว)\n- **ไม่สำคัญแต่เร่งด่วน** → ให้คนอื่นช่วยหรือลดเวลา (เช่น อีเมลทั่วไป, การประชุมที่ไม่จำเป็น)\n- **ไม่สำคัญและไม่เร่งด่วน** → ลบออกหรือทำทีหลัง (เช่น โซเชียลมีเดีย, ข่าวลือ)\n\n**2. จัดลำดับความสำคัญโดยเน้น \"สำคัญ\" ก่อน \"เร่งด่วน\":**\nอย่าทำงานที่เร่งด่วนแต่ไม่สำคัญก่อน เพราะจะทำให้ติดกับดักงานที่ไม่สร้างคุณค่า ควรโฟกัสที่งานที่สำคัญเพื่อผลลัพธ์ระยะยาว\n\n**3. ใช้เวลาจำกัดให้กับการตัดสินใจ:**\n- **ทำเอง**: งานสำคัญและเร่งด่วน\n- **มอบหมาย**: งานไม่สำคัญแต่เร่งด่วน\n- **วางแผน**: งานสำคัญแต่ไม่เร่งด่วน\n- **ตัดออก**: งานที่ไม่สำคัญและไม่เร่งด่วน\n\nหวังว่าจะเข้าใจง่ายขึ้นนะครับ! หากต้องการให้ช่วยจัดการงานจริงในรายการ To-Do list สามารถบอกได้เลยครับ",
+      "emotion": "thinking",
+      "action": "nod",
+      "gateway_latency_sec": 18.583,
+      "streaming_chunks_count": 19,
+      "first_chunk_tts_sec": 0.025,
+      "full_tts_latency_sec": 0.116,
+      "total_e2e_first_chunk_sec": 18.608,
+      "total_e2e_full_sec": 18.698,
+      "audio_duration_ms": 10000,
+      "audio_size_bytes": 480044,
+      "engine": "f5_thai"
+    },
+    {
+      "scenario": "2_tool_planning_and_confirmation",
+      "user_prompt": "ช่วยจดบันทึกโน้ตว่า พรุ่งนี้ 14:00 น. มีประชุมสถาปัตยกรรมระบบ AI กับทีมอินฟรา",
+      "tool_calls": [
+        {
+          "id": "call_8e5aks5u",
+          "function": {
+            "index": 0,
+            "name": "create_note",
+            "arguments": {
+              "title": "ประชุมสถาปัตยกรรมระบบ AI",
+              "content": "พรุ่งนี้ 14:00 น. มีประชุมสถาปัตยกรรมระบบ AI กับทีมอินฟรา"
+            }
+          }
+        }
+      ],
+      "confirmation_reply": "ช่วยจดบันทึกโน้ตว่า พรุ่งนี้ 14:00 น. มีประชุมสถาปัตยกรรมระบบ AI กับทีมอินฟรา",
+      "emotion": "neutral",
+      "plan_latency_sec": 4.089,
+      "confirm_latency_sec": 25.209,
+      "tts_latency_sec": 0.036,
+      "total_latency_sec": 29.334,
+      "audio_duration_ms": 6600,
+      "audio_size_bytes": 316844,
+      "engine": "f5_thai"
+    },
+    {
+      "scenario": "3_companion_persona_speak",
+      "user_prompt": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ",
+      "persona_reply": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ",
+      "emotion": "neutral",
+      "action": "smile",
+      "persona_latency_sec": 16.975,
+      "tts_latency_sec": 0.053,
+      "total_latency_sec": 17.028,
+      "audio_duration_ms": 5210,
+      "audio_size_bytes": 250124,
+      "engine": "f5_thai"
+    }
+  ],
+  "ollama_ps": {
+    "models": [
+      {
+        "name": "qwen3.5:9b",
+        "model": "qwen3.5:9b",
+        "size": 5779782367,
+        "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35",
+            "clip"
+          ],
+          "parameter_size": "9.7B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-10-09T12:28:15.6399203+07:00",
+        "size_vram": 5779782367,
+        "context_length": 16384,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "vram_metrics": {
+    "total_mib": 16311.0,
+    "baseline_used_mib": 7679.0,
+    "peak_used_mib": 7828.0,
+    "min_free_mib": 8223.0,
+    "peak_used_gib": 7.64453125,
+    "min_free_gib": 8.0302734375,
+    "headroom_pct": 50.41383115688799,
+    "sample_count": 419
+  }
+}

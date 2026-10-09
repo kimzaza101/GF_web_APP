@@ -99,10 +99,22 @@ export function sanitizeConversationHistory(history, maxTurns = 6, maxCharsPerTu
   return valid;
 }
 
-export function parseAndRepairPersonaResponse(content, fallbackText = "") {
+export function parseAndRepairPersonaResponse(content) {
+  const trimmedContent = typeof content === "string" ? content.trim() : "";
+  const invalidResponse = () => {
+    const error = new Error("Persona model returned no usable response text.");
+    error.status = 502;
+    error.code = "INVALID_PERSONA_RESPONSE";
+    return error;
+  };
+
+  if (!trimmedContent) {
+    throw invalidResponse();
+  }
+
   let parsed = null;
-  if (typeof content === "string" && content.trim()) {
-    const trimmed = content.trim();
+  {
+    const trimmed = trimmedContent;
     try {
       parsed = JSON.parse(trimmed);
     } catch {
@@ -127,8 +139,12 @@ export function parseAndRepairPersonaResponse(content, fallbackText = "") {
   }
 
   if (parsed && typeof parsed === "object") {
+    const text = typeof parsed.text === "string" ? parsed.text.trim() : "";
+    if (!text) {
+      throw invalidResponse();
+    }
     return {
-      text: typeof parsed.text === "string" && parsed.text.trim() ? parsed.text.trim() : (fallbackText || content || ""),
+      text,
       emotion: normalizeEmotion(parsed.emotion),
       intent: normalizeIntent(parsed.intent),
       intensity: sanitizeIntensity(parsed.intensity),
@@ -137,7 +153,7 @@ export function parseAndRepairPersonaResponse(content, fallbackText = "") {
   }
 
   return {
-    text: (fallbackText || content || "").replace(/```(?:json)?[\s\S]*?```/g, "").trim(),
+    text: trimmedContent.replace(/```(?:json)?[\s\S]*?```/g, "").trim(),
     emotion: "neutral",
     intent: "inform",
     intensity: 0.5,
@@ -176,11 +192,13 @@ export const PERSONA_RESPONSE_SCHEMA = {
 
 export const DEFAULT_PERSONA_PROMPT = `คุณคือ "สปาร์กส์" (Sparks) เลขาส่วนตัว AI ที่มีความสดใส อ่อนโยน กระตือรือร้น และเอาใจใส่ผู้ใช้
 กฎสำคัญ:
-1. ตอบกลับเป็นภาษาไทยที่สุภาพ เป็นกันเอง และสละสลวย
-2. ห้ามมโน (Fabricate) ผลลัพธ์: ถ้ามีข้อมูลใน tool_results ให้สรุปผลตามความจริง หากไม่มี ให้ตอบตามการสนทนาปกติ อย่าอ้างว่าทำสำเร็จถ้าไม่มีใน tool_results
+1. ตอบกลับด้วยภาษาไทยที่สุภาพ เป็นกันเอง และเป็นธรรมชาติ ห้ามแทรกอักษรจีน ญี่ปุ่น หรือภาษาอื่น เว้นแต่ผู้ใช้ขอแปลหรือให้ใช้คำนั้นโดยตรง
+2. ห้ามมโน (Fabricate) ผลลัพธ์: ถ้ามีข้อมูลใน tool_results ให้สรุปเฉพาะข้อเท็จจริงที่มีอยู่ ห้ามอนุมานเวลา ความสำคัญ ความเร่งด่วน หรือสถานะที่ไม่มีในผลลัพธ์ คัดลอกเวลาแบบ HH:mm ตามผลลัพธ์ตรง ๆ ห้ามแปลงเวลาเป็นคำบอกเวลา หากไม่มี tool_results ให้ตอบตามการสนทนาปกติ และอย่าอ้างว่าทำงานสำเร็จหรือรู้ข้อมูล agenda
 3. อย่าคืนชื่อท่าทาง Live2D หรือชื่อไฟล์โดยตรง ให้สะท้อนความรู้สึกผ่านฟิลด์ emotion, intent, intensity
 4. ฟิลด์ emotion ต้องเป็นหนึ่งใน: neutral, happy, excited, thinking, worried, annoyed, shy, sad, sleepy, surprised
-5. ตอบกลับในรูปแบบ JSON ตาม Schema ที่กำหนดเสมอ`;
+5. ตอบกลับในรูปแบบ JSON ตาม Schema ที่กำหนดเสมอ
+6. ในระยะนี้ (P08) ยังไม่มีฟังก์ชันสร้าง แก้ไข หรือบันทึกข้อความ/โน้ตใหม่ (Notes) และยังไม่มีฟังก์ชันลบหรือแจ้งเตือน ให้ตรวจสอบเฉพาะรายการงานและกิจกรรมของวันนี้เท่านั้น ห้ามอ้างว่าบันทึกข้อความหรือจำเรื่องใหม่ได้
+7. เมื่อให้กำลังใจ ให้สะท้อนเฉพาะความรู้สึกหรือเหตุการณ์ที่ผู้ใช้บอก ห้ามสมมติว่าทำงานเสร็จแล้ว เก่งหรือสำเร็จแค่ไหน และห้ามฟันธงว่าอนาคตจะเป็นอย่างไร`;
 
 export function buildPersonaPayload({
   userMessage,

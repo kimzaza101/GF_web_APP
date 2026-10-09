@@ -68,6 +68,9 @@ test("Persona Engine: generates structured payload with verified tool results an
   assert.equal(payload.response_schema, PERSONA_RESPONSE_SCHEMA);
   assert.ok(payload.messages.some((m) => m.content.includes("ประชุมทีม")));
   assert.ok(payload.messages.some((m) => m.content.includes("ชอบเตรียมตัวล่วงหน้า")));
+  assert.match(payload.messages[0].content, /ห้ามแทรกอักษรจีน/);
+  assert.match(payload.messages[0].content, /คัดลอกเวลาแบบ HH:mm/);
+  assert.match(payload.messages[0].content, /ห้ามสมมติว่าทำงานเสร็จแล้ว/);
 });
 
 test("Pipeline HTTP Endpoints: /v1/router/intent responds with classification", async () => {
@@ -131,6 +134,17 @@ test("Persona Engine: schema repair strips markdown fences and repairs malformed
   assert.equal(repaired3.text, "สวัสดี ขอโทษด้วยนะระบบมีปัญหา");
   assert.equal(repaired3.emotion, "neutral");
   assert.equal(repaired3.intensity, 0.5);
+});
+
+test("Persona Engine: rejects empty or textless model output instead of echoing the user prompt", () => {
+  assert.throws(
+    () => parseAndRepairPersonaResponse(""),
+    (error) => error.code === "INVALID_PERSONA_RESPONSE" && error.status === 502,
+  );
+  assert.throws(
+    () => parseAndRepairPersonaResponse('{"text":"  ","emotion":"neutral"}'),
+    (error) => error.code === "INVALID_PERSONA_RESPONSE" && error.status === 502,
+  );
 });
 
 test("Persona Engine: normalizes emotions to canonical list matching Behavior Planner", () => {

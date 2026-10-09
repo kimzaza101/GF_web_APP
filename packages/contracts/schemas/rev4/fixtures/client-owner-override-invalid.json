@@ -1,0 +1,29 @@
+{
+  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "id": "client-owner-override-invalid",
+  "schema": {
+    "version": "r4-ipc/0.1",
+    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+  },
+  "schemaRefs": {
+    "clientRunRequest": "#/$defs/ClientRunRequest"
+  },
+  "description": "Intentionally invalid public request: client must not supply System-derived principal identity.",
+  "clientRunRequest": {
+    "contractVersion": "r4-ipc/0.1",
+    "idempotencyKey": "60000000-0000-4000-8000-000000000010",
+    "conversationId": "60000000-0000-4000-8000-000000000001",
+    "input": {
+      "text": "สวัสดี",
+      "source": "text"
+    },
+    "principal": {
+      "ownerId": "60000000-0000-4000-8000-000000000099",
+      "deviceId": "60000000-0000-4000-8000-000000000098"
+    }
+  },
+  "expected": {
+    "schemaAccepted": false,
+    "reason": "additionalProperties rejects client-supplied principal"
+  }
+}

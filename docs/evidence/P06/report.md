@@ -37,4 +37,8 @@ The plan's “chat shell” criterion is satisfied by the authenticated Chat tab
 - G05 remains **BLOCKED**. Its remaining evidence is documented in `docs/evidence/P05/report.md`: save the web route screenshot, verify the updated WebGL resource-release/re-entry path in a web runtime, and exercise Android asset-failure fallback.
 - G06 does not prove AI chat behavior, lip synchronization, or public redistribution rights for the model/SDK.
 - P07's local gateway and local inference checks are documented separately; G07's cloud route still awaits a user-selected tunnel and credentials.
+
+## Status correction (2026-10-10)
+
+The two network/G05 statements above are retained as the original P06 report text, but they became stale after later decisions/evidence. G05 is **PASSED** per `docs/evidence/P05/report.md`; the P06 completion did not include lip-sync integration. P05's static metadata/parameter-binding evidence establishes that the model exposes `ParamMouthOpenY`, not that streamed audio synchronizes visibly on web or Android. The G07 queue evidence remains limited to its hosted synthetic tool-free slice. The user amended D03/D04 on 2026-10-10 to permit private-overlay ingress to the NestJS System API on PC; see `../REV4/system/network-decision-amendment-20261010.md` and `../../adr/0009-private-overlay-ingress.md`. No overlay or remote route has been configured or verified.
 - The user explicitly asked to hold P08; no P08 implementation or migration was started.

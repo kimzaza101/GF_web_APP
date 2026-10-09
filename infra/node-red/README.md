@@ -1,6 +1,6 @@
 # Local Node-RED queue consumer
 
-Node-RED `5.0.7` is installed project-locally on D:. It replaces n8n as the chosen local workflow runtime for this setup. The supplied P07 flow polls the Supabase Queue over outbound HTTPS and calls only the loopback Home AI Gateway at `127.0.0.1:3002`.
+Node-RED `5.0.7` is installed project-locally on D:. It replaces n8n as the chosen local workflow runtime for this setup. The supplied P07 flow polls the Supabase Queue over outbound HTTPS and calls the loopback Home AI Gateway at `127.0.0.1:3002`. Its run finalizer defaults to the local API at `127.0.0.1:3003`; `API_FINALIZER_URL` can point to a deployed API only over HTTPS and only at `/internal/ai-runs/finalize`.
 
 ## Local runtime and editor
 
@@ -18,7 +18,7 @@ Do not put a Supabase service-role/secret key in `worker.env`, the Node-RED flow
 
 ## Flow limits and G07 status
 
-`flows/p07-supabase-queue-worker.json` uses only core Node-RED nodes. It authenticates a dedicated worker, reads at most one message per poll with a 60-second initial visibility, renews the lease every 30 seconds to at most 180 seconds, calls the fixed loopback Gateway URL, posts the result to NestJS `POST /internal/ai-runs/finalize`, and acknowledges only after the durable receipt response. The Gateway timeout is 300 seconds; transient failures are left for queue redelivery up to three reads. `P07_QUEUE_VISIBILITY_SECONDS` can shorten the visibility to 30 seconds for controlled tests; `P07_FAULT_SKIP_ACK_ONCE` is a one-shot ack-loss test hook and must remain false in normal operation. Run `powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1` to stop this project-local runtime.
+`flows/p07-supabase-queue-worker.json` uses only core Node-RED nodes. It authenticates a dedicated worker, reads at most one message per poll with a 60-second initial visibility, renews the lease every 30 seconds to at most 180 seconds, calls the configured loopback Gateway URL, posts the result to NestJS `POST /internal/ai-runs/finalize`, and acknowledges only after the durable receipt response. For a remote finalizer, configure `API_FINALIZER_URL` with HTTPS and the exact finalizer path; no bearer capability is logged. The Gateway timeout is 300 seconds; transient failures are left for queue redelivery up to three reads. `P07_QUEUE_VISIBILITY_SECONDS` can shorten the visibility to 30 seconds for controlled tests; `P07_FAULT_SKIP_ACK_ONCE` is a one-shot ack-loss test hook and must remain false in normal operation. Run `powershell -ExecutionPolicy Bypass -File infra/node-red/stop-local.ps1` to stop this project-local runtime.
 
 **G07 PASSED** for the synthetic, tool-free hosted queue slice. The hosted enqueue → worker → loopback Gateway → NestJS receipt/status roundtrip plus expiry, retry exhaustion, redelivery deduplication, and accelerated retention checks are documented in `docs/evidence/P07/hosted-roundtrip.md`. The G07 NestJS API ran on loopback `127.0.0.1:3003`; this is not public/cloud API deployment or Android reachability evidence. P08 remains on hold and G08 is not passed.
 

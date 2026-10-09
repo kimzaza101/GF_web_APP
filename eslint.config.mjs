@@ -20,6 +20,13 @@ export default tseslint.config(
     processor: angular.processInlineTemplates,
   },
   {
+    files: ["apps/api/**/*.ts"],
+    rules: {
+      // NestJS uses constructor injection; Angular's migration rule does not apply here.
+      "@angular-eslint/prefer-inject": "off",
+    },
+  },
+  {
     files: ["**/*.html"],
     extends: [...angular.configs.templateRecommended],
   },

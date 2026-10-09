@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "scope": "synthetic-local-SQLCipher-and-encrypted-backup-only",
+  "python_version": "3.14.6",
+  "sqlcipher_version": "4.12.0 community",
+  "key_protection": "Windows DPAPI current-user",
+  "source_key_container_sha256": "b95f0dc2caba4f7c4bcfc65b6ae3e237c6b6de778b55dd9cf5ed8c605b34ac13",
+  "backup_key_container_sha256": "2e28c0d739b2dfb00416c6397121072b6ae63a1516e810ef6d2f1cb871d8249b",
+  "source_database": {
+    "bytes": 8192,
+    "sha256": "5f83f7682f60af369cc2cbc502572a589f8ef504dcf4a025519fffe25e444aa4",
+    "row_count": 1,
+    "plaintext_marker_found": false
+  },
+  "encrypted_backup": {
+    "bytes": 8192,
+    "sha256": "487f9411db60da8cb41654a7c53604319dd061f7b90feb645f97302147d9650f",
+    "row_count": 1,
+    "plaintext_marker_found": false
+  },
+  "wrong_key_rejected_for_both": true,
+  "page_integrity_check": "ok",
+  "encrypted_wal_plaintext_marker_found": false,
+  "temporary_files_removed": true,
+  "generated_at_utc": "2026-10-09T05:09:34+00:00"
+}
