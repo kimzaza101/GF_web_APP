@@ -14,6 +14,24 @@ async function bootstrap(): Promise<void> {
   if (!response.ok) throw new Error("Client runtime config is missing.");
   const runtimeConfig = (await response.json()) as RuntimeConfig;
 
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    try {
+      const parsedApi = new URL(runtimeConfig.apiBaseUrl);
+      if (
+        parsedApi.hostname === "127.0.0.1" ||
+        parsedApi.hostname === "localhost"
+      ) {
+        parsedApi.hostname = window.location.hostname;
+        runtimeConfig.apiBaseUrl = parsedApi.origin;
+      }
+    } catch {}
+  }
+
   await bootstrapApplication(AppComponent, {
     providers: [
       { provide: RUNTIME_CONFIG, useValue: runtimeConfig },

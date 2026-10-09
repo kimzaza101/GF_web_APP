@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "prestart": "node ../../scripts/write-client-config.mjs && node ../../scripts/prepare-live2d-assets.mjs && node ../../scripts/copy-live2d-core.mjs",
-    "start": "node ../../scripts/run-client-cli.mjs serve --host 127.0.0.1",
+    "start": "node ../../scripts/run-client-cli.mjs serve --host 0.0.0.0",
     "prebuild": "node ../../scripts/write-client-config.mjs && node ../../scripts/prepare-live2d-assets.mjs && node ../../scripts/copy-live2d-core.mjs",
     "build": "node ../../scripts/run-client-cli.mjs build --configuration production",
     "prebuild:development": "node ../../scripts/write-client-config.mjs && node ../../scripts/prepare-live2d-assets.mjs && node ../../scripts/copy-live2d-core.mjs",

@@ -8,13 +8,30 @@ import { AppModule } from "./app.module.js";
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  const allowedOrigins = (
-    process.env["ALLOWED_ORIGINS"] ??
-    "http://localhost:4200,http://127.0.0.1:4200,https://localhost,capacitor://localhost"
-  )
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const allowedOriginsEnv = process.env["ALLOWED_ORIGINS"];
+  const defaultOrigins = [
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+    "https://localhost",
+    "capacitor://localhost",
+  ];
+  const allowedOrigins = allowedOriginsEnv
+    ? allowedOriginsEnv.split(",").map((origin) => origin.trim()).filter(Boolean)
+    : (
+        origin: string | undefined,
+        callback: (err: Error | null, allow?: boolean) => void,
+      ) => {
+        if (!origin) return callback(null, true);
+        if (
+          defaultOrigins.includes(origin) ||
+          /^http:\/\/(?:192\.168\.\d+\.\d+|100\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+):4200$/u.test(
+            origin,
+          )
+        ) {
+          return callback(null, true);
+        }
+        callback(null, false);
+      };
 
   app.enableCors({ origin: allowedOrigins });
   app.useGlobalPipes(
@@ -27,9 +44,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new ApiExceptionFilter());
 
   const port = Number(process.env["PORT"] ?? 3001);
-  const host =
-    process.env["HOST"] ??
-    (process.env["VERCEL"] === "1" ? "0.0.0.0" : "127.0.0.1");
+  const host = process.env["HOST"] ?? "0.0.0.0";
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535.");
   }
