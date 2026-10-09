@@ -41,6 +41,10 @@ infra/tts-service/.pytest_cache/
 infra/tts-service/cache/
 infra/tts-service/voices/cloned_*.wav
 
+# In-progress benchmark runs
+docs/evidence/D05/*-partial.json
+
+
 # Local n8n database, encrypted credentials, and runtime logs
 infra/n8n/.n8n/
 infra/n8n/logs/
