@@ -680,7 +680,13 @@ async function runBenchmark() {
 
     saveProgress("in_progress");
 
-    await unloadModelAndWait(candidate.name);
+    if (candidate.name !== CANDIDATES.at(-1).name) {
+      await unloadModelAndWait(candidate.name);
+    } else {
+      console.log(
+        "Leaving the final candidate resident until Ollama keep_alive expires; no final unload request will run.",
+      );
+    }
   }
 
   const complete =
