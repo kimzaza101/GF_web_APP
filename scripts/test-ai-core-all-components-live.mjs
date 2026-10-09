@@ -19,6 +19,14 @@ import path from "node:path";
 // 1. Setup local SQLite for SystemPort
 const testDbPath = path.resolve(process.cwd(), ".local-data", "all_components_test.db");
 process.env.LOCAL_DB_PATH = testDbPath;
+const grantKeys = crypto.generateKeyPairSync("ed25519");
+process.env.REV4_GRANT_KEY_ID = "test-ed25519-v1";
+process.env.REV4_GRANT_PRIVATE_KEY_PEM_B64 = Buffer.from(
+  grantKeys.privateKey.export({ type: "pkcs8", format: "pem" }),
+).toString("base64");
+process.env.REV4_GRANT_PUBLIC_KEY_PEM_B64 = Buffer.from(
+  grantKeys.publicKey.export({ type: "spki", format: "pem" }),
+).toString("base64");
 
 for (const ext of ["", "-wal", "-shm"]) {
   const f = testDbPath + ext;
@@ -34,6 +42,7 @@ const { EventsRepository } = await import("../apps/api/dist/local-data/events.re
 const { AgendaExecutor } = await import("../apps/api/dist/local-data/agenda-executor.js");
 const { AudioCacheService } = await import("../apps/api/dist/assistant-runtime/audio-cache.service.js");
 const { Rev4SystemPortController } = await import("../apps/api/dist/assistant-runtime/rev4-system-port.controller.js");
+const { signRev4RunGrant } = await import("../apps/api/dist/assistant-runtime/rev4-grant-signature.js");
 
 // 3. Import AI Core modules
 const {
@@ -215,7 +224,7 @@ const coreInput = {
   personaKey: "default",
 };
 
-const grant = {
+const grant = signRev4RunGrant({
   issuer: "rev4-system",
   audience: "rev4-ai-core",
   runId,
@@ -228,9 +237,7 @@ const grant = {
   issuedAt: now.toISOString(),
   expiresAt: deadline.toISOString(),
   jti: crypto.randomUUID(),
-  keyId: "local-sys-key-1",
-  signature: "rev4-local-sys-signature",
-};
+});
 
 const capturedEvents = [];
 const startMs = Date.now();
