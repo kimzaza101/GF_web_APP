@@ -151,7 +151,7 @@ export class Rev4ConversationService {
       await this.coreRuns.executeRun(
         {
           conversationId: run.conversationId,
-          input: { text, source: "text" },
+          input: { text },
           enableAudio,
         },
         run.ownerId,

@@ -141,25 +141,10 @@ export function validateCoreInput(input) {
     );
   }
 
-  if (input.input.source !== "text" && input.input.source !== "voice") {
+  if (input.input.source !== "text") {
     throw new ValidationError(
       "INVALID_ARGUMENTS",
-      "Field 'input.source' must be 'text' or 'voice'.",
-    );
-  }
-  if (input.input.source === "voice" && !isUuid(input.input.audioObjectId)) {
-    throw new ValidationError(
-      "INVALID_ARGUMENTS",
-      "Voice input requires a valid audioObjectId UUID.",
-    );
-  }
-  if (
-    input.input.source === "text" &&
-    input.input.audioObjectId !== undefined
-  ) {
-    throw new ValidationError(
-      "INVALID_ARGUMENTS",
-      "Text input must not have audioObjectId.",
+      "Field 'input.source' must be 'text'; voice input is disabled.",
     );
   }
 
@@ -337,7 +322,7 @@ export function validateClientRunRequest(req) {
       "Missing input payload object.",
     );
   }
-  const allowedInputKeys = new Set(["text", "source", "audioObjectId"]);
+  const allowedInputKeys = new Set(["text"]);
   if (Object.keys(req.input).some((key) => !allowedInputKeys.has(key))) {
     throw new ValidationError(
       "CONTRACT_MISMATCH",
@@ -353,22 +338,10 @@ export function validateClientRunRequest(req) {
       "Client input text must be a string no larger than 8192 UTF-8 bytes.",
     );
   }
-  if (req.input.source !== "text" && req.input.source !== "voice") {
+  if (Object.keys(req.input).length !== 1 || req.input.text === undefined) {
     throw new ValidationError(
-      "INVALID_ARGUMENTS",
-      "Client input source must be 'text' or 'voice'.",
-    );
-  }
-  if (req.input.source === "voice" && !isUuid(req.input.audioObjectId)) {
-    throw new ValidationError(
-      "INVALID_ARGUMENTS",
-      "Voice input requires a valid audioObjectId UUID.",
-    );
-  }
-  if (req.input.source === "text" && req.input.audioObjectId !== undefined) {
-    throw new ValidationError(
-      "INVALID_ARGUMENTS",
-      "Text input must not include audioObjectId.",
+      "CONTRACT_MISMATCH",
+      "Client input must contain only text; voice input is disabled.",
     );
   }
   return true;

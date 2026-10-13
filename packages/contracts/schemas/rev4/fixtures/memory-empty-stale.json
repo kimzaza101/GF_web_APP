@@ -3,7 +3,7 @@
   "id": "memory-empty-stale",
   "schema": {
     "version": "r4-ipc/0.2",
-    "sha256": "0d62d0d140f535ef4e2c154b45a0e403ef1ccbb13e2cffb835915ef75c2d7717"
+    "sha256": "8f9ab6a388cc2454a6778d07712a019e803453426bc06488a6a24a14daf07f2f"
   },
   "schemaRefs": {
     "searchContextResponse": "#/$defs/SearchContextResponse",

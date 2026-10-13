@@ -49,20 +49,9 @@ export const Rev4ToolDefinitionSchema = z.union([
 const CoreInputPayloadSchema = z
   .object({
     text: z.string().max(8192),
-    source: z.enum(["text", "voice"]),
-    audioObjectId: Uuid.optional(),
+    source: z.literal("text"),
   })
-  .strict()
-  .refine(
-    (input) =>
-      input.source === "voice"
-        ? input.audioObjectId !== undefined
-        : input.audioObjectId === undefined,
-    {
-      message:
-        "Voice input requires an audio object ID; text input forbids one.",
-    },
-  );
+  .strict();
 
 const CoreHistoryMessageSchema = z
   .object({

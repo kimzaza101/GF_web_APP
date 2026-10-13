@@ -24,7 +24,7 @@ const CONVERSATION_ID = "90000000-0000-4000-8000-000000000001";
 const OWNER_ID = "90000000-0000-4000-8000-000000000002";
 const DEVICE_ID = "90000000-0000-4000-8000-000000000003";
 
-test("Rev4 System rejects disabled audio capabilities before contacting Core", async () => {
+test("Rev4 System rejects voice/audio-object input before contacting Core", async () => {
   const systemRuns = new Rev4RunsService();
   await assert.rejects(
     systemRuns.executeRun(
@@ -35,7 +35,18 @@ test("Rev4 System rejects disabled audio capabilities before contacting Core", a
       OWNER_ID,
       DEVICE_ID,
     ),
-    /Audio input is disabled in R4-IPC v0.2\./,
+    /R4-IPC v0.2 accepts text input only\./,
+  );
+  await assert.rejects(
+    systemRuns.executeRun(
+      {
+        conversationId: CONVERSATION_ID,
+        input: { text: "ทดสอบ", audioObjectId: "opaque-audio-id" },
+      },
+      OWNER_ID,
+      DEVICE_ID,
+    ),
+    /R4-IPC v0.2 accepts text input only\./,
   );
   await assert.rejects(
     systemRuns.executeRun(
@@ -96,7 +107,7 @@ test("Rev4 C0 System-run service ↔ Node Gateway cross-check uses the read-only
     const result = await systemRuns.executeRun(
       {
         conversationId: CONVERSATION_ID,
-        input: { text: "วันนี้มีอะไรบ้าง", source: "text" },
+        input: { text: "วันนี้มีอะไรบ้าง" },
         enableAudio: false,
       },
       OWNER_ID,

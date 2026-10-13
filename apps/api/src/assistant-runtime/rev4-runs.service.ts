@@ -19,8 +19,6 @@ export interface ClientRunPayload {
   conversationId: string;
   input: {
     text: string;
-    source?: "text" | "voice";
-    audioObjectId?: string;
   };
   enableAudio?: boolean;
 }
@@ -85,8 +83,7 @@ export interface CoreInputPayload {
   };
   input: {
     text: string;
-    source: "text" | "voice";
-    audioObjectId?: string;
+    source: "text";
   };
   referenceNow: string;
   timezone: string;
@@ -153,10 +150,10 @@ export class Rev4RunsService {
       );
     }
     if (
-      (payload.input.source ?? "text") !== "text" ||
-      payload.input.audioObjectId !== undefined
+      Object.keys(payload.input).some((key) => key !== "text") ||
+      typeof payload.input.text !== "string"
     ) {
-      throw new Error("Audio input is disabled in R4-IPC v0.2.");
+      throw new Error("R4-IPC v0.2 accepts text input only.");
     }
     const audioPublishEnabled =
       payload.enableAudio === true &&

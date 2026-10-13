@@ -584,6 +584,22 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     assert.equal(createResponse.status, 201);
     const conversation = await createResponse.json();
 
+    const gatewayRequestsBeforeVoiceInput = gatewayRequests.length;
+    const voiceInputResponse = await fetch(
+      `${api}/conversations/${conversation.id}/messages`,
+      {
+        method: "POST",
+        headers: { ...authHeaders, "idempotency-key": "turn-voice-input" },
+        body: JSON.stringify({ text: "ทดสอบเสียง", source: "voice" }),
+      },
+    );
+    assert.equal(voiceInputResponse.status, 400);
+    assert.equal(
+      gatewayRequests.length,
+      gatewayRequestsBeforeVoiceInput,
+      "the paired HTTP boundary rejects voice input before calling Core",
+    );
+
     const firstMessageBody = JSON.stringify({ text: "วันนี้มีอะไร" });
     const firstResponse = await fetch(
       `${api}/conversations/${conversation.id}/messages`,

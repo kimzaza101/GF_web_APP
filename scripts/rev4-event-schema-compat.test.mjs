@@ -57,6 +57,9 @@ const validateDraftCoreEvent = ajv.getSchema(
 const validateDraftCoreInput = ajv.getSchema(
   `${contractSchema.$id}#/$defs/CoreInput`,
 );
+const validateDraftClientInput = ajv.getSchema(
+  `${contractSchema.$id}#/$defs/ClientInput`,
+);
 assert.ok(
   validateDraftCoreEvent,
   "Draft 2020-12 CoreEvent schema is available",
@@ -64,6 +67,10 @@ assert.ok(
 assert.ok(
   validateDraftCoreInput,
   "Draft 2020-12 CoreInput schema is available",
+);
+assert.ok(
+  validateDraftClientInput,
+  "Draft 2020-12 ClientInput schema is available",
 );
 const validateDraftToolProposal = ajv.getSchema(
   `${contractSchema.$id}#/$defs/ToolProposal`,
@@ -391,14 +398,36 @@ test("R4-IPC Draft, shared Zod and Gateway validators agree on strict CoreInput"
   assert.equal(validateDraftCoreInput(coreInput), true);
   assert.equal(Rev4CoreInputSchema.safeParse(coreInput).success, true);
   assert.equal(validateCoreInput(coreInput), true);
+  assert.equal(validateDraftClientInput({ text: "สวัสดี" }), true);
+  assert.equal(
+    validateDraftClientInput({ text: "สวัสดี", source: "text" }),
+    false,
+  );
 
   const voiceCoreInput = {
     ...coreInput,
     input: { text: "ตรวจเสียง", source: "voice", audioObjectId: OTHER_ID },
   };
-  assert.equal(validateDraftCoreInput(voiceCoreInput), true);
-  assert.equal(Rev4CoreInputSchema.safeParse(voiceCoreInput).success, true);
-  assert.equal(validateCoreInput(voiceCoreInput), true);
+  assert.equal(validateDraftCoreInput(voiceCoreInput), false);
+  assert.equal(Rev4CoreInputSchema.safeParse(voiceCoreInput).success, false);
+  assert.throws(
+    () => validateCoreInput(voiceCoreInput),
+    { code: "INVALID_ARGUMENTS" },
+    "Gateway runtime rejects voice input",
+  );
+
+  const textWithAudioObject = {
+    ...coreInput,
+    input: { ...coreInput.input, audioObjectId: OTHER_ID },
+  };
+  assert.equal(validateDraftCoreInput(textWithAudioObject), false);
+  assert.equal(
+    Rev4CoreInputSchema.safeParse(textWithAudioObject).success,
+    false,
+  );
+  assert.throws(() => validateCoreInput(textWithAudioObject), {
+    code: "CONTRACT_MISMATCH",
+  });
 
   const multiToolCoreInput = {
     ...coreInput,

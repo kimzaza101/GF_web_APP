@@ -383,46 +383,11 @@
         "text": {
           "type": "string",
           "maxLength": 8192
-        },
-        "source": {
-          "enum": ["text", "voice"]
-        },
-        "audioObjectId": {
-          "$ref": "#/$defs/Id"
         }
       },
-      "required": ["text", "source"],
+      "required": ["text"],
       "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "source": {
-                "const": "voice"
-              }
-            },
-            "required": ["source"]
-          },
-          "then": {
-            "required": ["audioObjectId"]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "source": {
-                "const": "text"
-              }
-            },
-            "required": ["source"]
-          },
-          "then": {
-            "not": {
-              "required": ["audioObjectId"]
-            }
-          }
-        }
-      ]
+      "$comment": "Client input is text-only. Runtime must enforce UTF-8 byte length <= 8192; maxLength counts JSON string characters."
     },
     "CoreInput": {
       "type": "object",
@@ -468,45 +433,12 @@
               "maxLength": 8192
             },
             "source": {
-              "enum": ["text", "voice"]
-            },
-            "audioObjectId": {
-              "$ref": "#/$defs/Id"
+              "const": "text"
             }
           },
           "required": ["text", "source"],
           "additionalProperties": false,
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "source": {
-                    "const": "voice"
-                  }
-                },
-                "required": ["source"]
-              },
-              "then": {
-                "required": ["audioObjectId"]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "source": {
-                    "const": "text"
-                  }
-                },
-                "required": ["source"]
-              },
-              "then": {
-                "not": {
-                  "required": ["audioObjectId"]
-                }
-              }
-            }
-          ],
-          "$comment": "Runtime must enforce UTF-8 byte length <= 8192; maxLength counts JSON string characters."
+          "$comment": "Core input is text-only; voice/STT input is excluded. Runtime must enforce UTF-8 byte length <= 8192; maxLength counts JSON string characters."
         },
         "referenceNow": {
           "$ref": "#/$defs/UtcTimestamp"

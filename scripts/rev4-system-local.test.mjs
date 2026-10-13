@@ -46,6 +46,8 @@ const { AudioCacheService } =
   await import("../apps/api/dist/assistant-runtime/audio-cache.service.js");
 const { Rev4SystemPortController } =
   await import("../apps/api/dist/assistant-runtime/rev4-system-port.controller.js");
+const { Rev4GrantExecutionRepository } =
+  await import("../apps/api/dist/assistant-runtime/rev4-grant-execution.repository.js");
 const {
   Rev4GrantKeyConfigurationError,
   signRev4RunGrant,
@@ -119,6 +121,112 @@ test("Rev4 grant keyring accepts overlap keys and revokes removed key IDs", () =
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
+  }
+});
+
+test("Rev4 async step reservations survive repository restart and exact failures replay once", async () => {
+  const db = LocalDatabase.getInstance().db;
+  const restartDatabase = new LocalDatabase(testDbPath);
+  const restartedRepository = new Rev4GrantExecutionRepository(restartDatabase);
+  const jti = crypto.randomUUID();
+  const runId = crypto.randomUUID();
+  const stepId = crypto.randomUUID();
+  const grantHash = `grant:${crypto.randomUUID()}`;
+  const requestHash = `request:${crypto.randomUUID()}`;
+  const pendingEntries = {
+    version: 3,
+    entries: [
+      {
+        stepId,
+        requestHash,
+        status: "pending",
+        claimedAt: new Date().toISOString(),
+      },
+    ],
+  };
+
+  db.prepare(
+    `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(
+    jti,
+    runId,
+    grantHash,
+    JSON.stringify(pendingEntries),
+    new Date().toISOString(),
+  );
+
+  try {
+    let providerCallsAfterRestart = 0;
+    const recoveredReservation =
+      await restartedRepository.executeBudgetedStepAsync({
+        jti,
+        runId,
+        grantHash,
+        stepId,
+        requestHash,
+        toolBudget: 1,
+        waitTimeoutMs: 0,
+        execute: async () => {
+          providerCallsAfterRestart += 1;
+          return { status: "unexpected" };
+        },
+        parseReceipt: (receipt) => receipt,
+        onError: () => ({ status: "failed" }),
+      });
+    assert.deepEqual(recoveredReservation, { rejected: "in_progress" });
+    assert.equal(providerCallsAfterRestart, 0);
+
+    const failedStep = {
+      jti: crypto.randomUUID(),
+      runId,
+      grantHash: `grant:${crypto.randomUUID()}`,
+      stepId: crypto.randomUUID(),
+      requestHash: `request:${crypto.randomUUID()}`,
+      toolBudget: 1,
+      waitTimeoutMs: 0,
+      parseReceipt: (receipt) => receipt,
+      onError: () => ({ status: "failed", code: "CONNECTOR_FAILED" }),
+    };
+    let failedProviderCalls = 0;
+    const firstFailure = await restartedRepository.executeBudgetedStepAsync({
+      ...failedStep,
+      execute: async () => {
+        failedProviderCalls += 1;
+        throw new Error("fixture provider failure");
+      },
+    });
+    assert.deepEqual(firstFailure, {
+      receipt: { status: "failed", code: "CONNECTOR_FAILED" },
+      replayed: false,
+    });
+
+    const replayedFailure = await restartedRepository.executeBudgetedStepAsync({
+      ...failedStep,
+      execute: async () => {
+        failedProviderCalls += 1;
+        return { status: "unexpected" };
+      },
+    });
+    assert.deepEqual(replayedFailure, {
+      receipt: { status: "failed", code: "CONNECTOR_FAILED" },
+      replayed: true,
+    });
+    assert.equal(failedProviderCalls, 1);
+
+    const changedRetry = await restartedRepository.executeBudgetedStepAsync({
+      ...failedStep,
+      requestHash: `changed:${crypto.randomUUID()}`,
+      execute: async () => {
+        failedProviderCalls += 1;
+        return { status: "unexpected" };
+      },
+    });
+    assert.deepEqual(changedRetry, { rejected: "grant_mismatch" });
+    assert.equal(failedProviderCalls, 1);
+  } finally {
+    db.prepare("DELETE FROM rev4_tool_receipts WHERE jti = ?").run(jti);
+    restartDatabase.db.close();
   }
 });
 
