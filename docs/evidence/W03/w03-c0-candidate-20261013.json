@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
   "evidenceId": "W03-E17",
-  "recordedAt": "2026-10-13T14:22:29+07:00",
+  "recordedAt": "2026-10-13T14:37:51+07:00",
   "workPackage": "W03",
   "verdict": "IMPLEMENTATION_CANDIDATE_C0_NOT_FROZEN",
   "sourceCommits": [
     "1ebe37d84013fdd48f89a1eafc890c88356854bf",
-    "bc678431f28b47de57d4fc47b072ea05f919ef4e"
+    "bc678431f28b47de57d4fc47b072ea05f919ef4e",
+    "7c868f271178573a4d8ad2d630a197b22cca1cdf"
   ],
   "contract": {
     "version": "r4-ipc/0.2",
@@ -17,43 +18,70 @@
   },
   "checks": {
     "targetedCommand": "npm.cmd run test:rev4:c0:system",
-    "targetedTests": 37,
-    "targetedPassed": 37,
+    "targetedTests": 40,
+    "targetedPassed": 40,
     "targetedFailed": 0,
-    "targetedLog": ".cache/repo-audit-20261013/w03-c0-targeted-final.log",
-    "targetedLogSha256": "9ac3f4731eaad05c57d024823b3223a7725c79fbfda6ea54d109aa99af33efd8",
+    "targetedLog": ".cache/repo-audit-20261013/w03-c0-key-store-targeted-final.log",
+    "targetedLogSha256": "c5beddb97c8f3e3488dea12b09507fa3537a598a02d8bee6c3da061aea84ab54",
     "fullCiCommand": "npm.cmd run ci",
     "fullCiBreakdown": {
-      "rootPassed": 309,
+      "rootPassed": 312,
       "gatewaySafePassed": 127,
       "workerPassed": 16,
       "failed": 0
     },
-    "fullCiLog": ".cache/repo-audit-20261013/w03-full-ci-final.log",
-    "fullCiLogSha256": "fe116a7aa3917b4e80eb5609e95bbb70e8cfda133f318e9a214b9e4fdb25c1bd",
+    "fullCiLog": ".cache/repo-audit-20261013/w03-c0-key-custody-full-ci-final.log",
+    "fullCiLogSha256": "e8b74ddf9916f9b880efbe1a06b4b869fb60907d1dc4b3ef163d665df5480ae1",
     "otherChecks": [
       "format, lint, typecheck, contracts/behavior/API builds, production Client/API builds passed",
-      "health/readiness smoke passed against isolated local SQLite readiness"
+      "health/readiness smoke passed against isolated local SQLite readiness",
+      "Current-user DPAPI signer test, overlap/revocation test, process-level API startup-recovery test, production-mode sign/verify using the real protected store, and local-data ACL verification passed"
     ]
+  },
+  "ownerApprovals": {
+    "signingKeyCustody": "Approved: Windows CurrentUser DPAPI-protected keyring on D:, System-only use, 10m30s overlap, immediate revocation on compromise; profile loss invalidates grants but not SQLCipher data.",
+    "startupCrashAndRunRetention": "Approved: startup fails unfinished runs as RUN_INTERRUPTED, completes persisted final text, never replays providers, retains terminal run events/tool receipts for 30 days, and keeps conversations until Owner deletion.",
+    "frozenC0Scope": "Pending: Owner approval of the exact R4-IPC v0.2 text-only, tool/capability, event, and budget profile."
+  },
+  "keyCustody": {
+    "storePath": ".local-data/pc-system/rev4-run-grant-keyring.dpapi",
+    "protection": "Windows CurrentUser DPAPI with domain-specific entropy; the API reads and decrypts only in System memory.",
+    "activeKeyId": "local-ed25519-20261013073525-19009b2f",
+    "protectedStoreBytes": 1186,
+    "protectedStoreSha256": "75cad69d3202c982a84ba37ab3ed8c0df33425cf9e272aa19fadde3f4c97f971",
+    "legacyEnvironmentKeyFieldsPresent": false,
+    "productionCodeSignVerify": "Passed using this DPAPI store; private PEM was not displayed or logged.",
+    "aclVerification": "scripts/local-data-acl.ps1 -Mode verify passed for 45 protected local-data objects.",
+    "rotationTest": "A separate temporary DPAPI fixture accepted old and new keys during 10m30s overlap, reloaded keyring changes, and rejected the old key immediately after revocation.",
+    "productionKeyRotationPerformed": false
+  },
+  "runtimeSnapshot": {
+    "capturedAt": "2026-10-13T14:35:52.145+07:00",
+    "command": "npm.cmd run system:services",
+    "localServicesResponding": true,
+    "api": "responding",
+    "nodeGateway": "responding",
+    "tts": "unreachable",
+    "privateOverlay": "online",
+    "interpretation": "Health and overlay status only; the running API/Gateway processes were not restarted onto commit 7c868f2 or the new key store."
   },
   "behaviorEvidence": {
     "clientBoundary": "Actual Nest AppModule HTTP test rejects source=voice with HTTP 400 before any Gateway request; test uses isolated database and fake Auth/Gateway.",
     "crossSchema": "Draft 2020-12, shared Zod, and Gateway validators agree on text-only CoreInput and reject voice/audioObjectId; fixture schema hashes match the current JSON Schema.",
     "grantAndEvents": "Fixture keyring tests cover overlap and removed-key rejection; event-stream tests cover order, run/epoch/sequence binding, terminal transitions, post-final content, and authorized audio ordering.",
     "reservationRestart": "Isolated SQLite restart fixture observes a durable pending reservation as in_progress without repeating provider execution; exact failure retry replays once and a changed request hash is rejected.",
-    "keyTestLimit": "Generated Ed25519 fixture keys only; no protected key custody, production key rotation, live Owner, or paired physical device acceptance was performed.",
+    "keyTestLimit": "The real D: DPAPI store was used for production-mode sign/verify; key overlap and revocation were exercised using a separate temporary DPAPI fixture. The real active key was not rotated or revoked; no live Owner or paired physical-device acceptance was performed.",
     "startupRecovery": "After the API binds its loopback port, startup recovery marks active runs without final text as failed RUN_INTERRUPTED; a persisted text.final is finalized without re-executing the provider; pending receipts remain attached to the terminal run and are purged after 30 days.",
-    "crashRecoveryEvidenceLimit": "Restart behavior is tested with a reopened isolated SQLite repository and the startup recovery service method; no live API process kill/restart or Owner data was used."
+    "processStartupRecovery": "A compiled API child process bound localhost and became ready against an isolated .cache/test-dbs SQLite fixture seeded with three interrupted-run checkpoints; it failed one pre-final run and completed two saved-final runs. The pending receipt remained attached to the terminal run.",
+    "crashRecoveryEvidenceLimit": "The API child-process startup path was exercised against isolated fixture data; no live Owner database or production API kill/restart was performed."
   },
   "openC0Decisions": [
-    "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile",
-    "Actual System signing-key custody, rotation, overlap, compromise, and revocation policy",
-    "Owner approval of the startup crash policy: terminalize interrupted runs, preserve final text, never re-execute a pending provider step, and retain its receipt to the terminal 30-day purge",
-    "Final retention policy and live acceptance evidence required by W03 Exit"
+    "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile"
   ],
   "acceptanceLimits": [
     "This is source and isolated-fixture evidence, not C0 acceptance.",
-    "No live signing key or Owner business data was read or changed.",
+    "A new D: signing key was generated after Owner approval and protected at rest; no pre-existing signing key or Owner business data was read or changed.",
+    "The currently responding API/Gateway services were not restarted onto this source candidate or key store.",
     "No model, provider account, external device, deployment, or production flag acceptance is claimed."
   ]
 }
