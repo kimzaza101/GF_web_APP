@@ -4,15 +4,15 @@
 
 | รายการ                      | ค่า                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Revision                    | 1.4                                                                                                                        |
+| Revision                    | 1.5                                                                                                                        |
 | วันที่จัดทำ                 | 13 ตุลาคม 2026, Asia/Bangkok                                                                                               |
-| ช่วงตรวจข้อมูล              | W00 clean checkout และ W01 full `npm run ci` ผ่าน 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13             |
+| ช่วงตรวจข้อมูล              | W00 clean checkout, W01/W02 full `npm run ci` ผ่าน 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13          |
 | Workspace                   | `D:\GF_web_APP`                                                                                                            |
-| Branch / source commit      | `codex/rev4-ai-core` / W01 implementation `50668a1eecf35af3031f9b35343d8ead999a84e5`                                       |
-| ฐานการตรวจ                  | W00/W01 source commits, shared working tree, CI logs, JSON evidence, public config, health และ isolated fixtures             |
+| Branch / source commit      | `codex/rev4-ai-core` / W02 implementation `3d17afd2aa28c01261fde4e3b2de3c3ac65c9999`                                       |
+| ฐานการตรวจ                  | W00–W02 source commits, shared working tree, CI logs, JSON evidence, public config, health และ isolated fixtures             |
 | ข้อกำหนดใหม่ที่ผู้ใช้ยืนยัน | ต้องจับคู่อุปกรณ์ก่อนใช้ข้อมูลและ Chat; Supabase JWT ไม่เป็น fallback สำหรับสิทธิ์ business/Chat ใน System                 |
 | ขอบเขตเสียงที่ผู้ใช้ยืนยัน  | STT ถูกตัดออกจากแผนและเกณฑ์จบเมื่อ 13 ตุลาคม 2026; รับ input เป็นข้อความ; คง TTS output/playback/Live2D lip-sync           |
-| สถานะรวม                    | W00/W01 implementation และ fixture exits ปิด; W02 ทำต่อ; live Owner/device, production, recovery และ release acceptance ยังเปิด |
+| สถานะรวม                    | W00–W02 implementation และ fixture exits ปิด; W03 เริ่มตาม dependency; live Owner/device, playback, recovery และ release acceptance ยังเปิด |
 
 ## 0. อำนาจของไฟล์นี้และกติกาป้องกันสถานะผิด
 
@@ -73,7 +73,7 @@
 - AI Reminders และ AI delete ยังไม่เป็น tools ใน grant ปัจจุบัน
 - AI business reads ปัจจุบันเป็นข้อมูล **วันนี้**; การอ่านวันอื่นและ `search_notes` ไม่มี approved tool ใน run catalog ปัจจุบัน
 - Provider accounts จริงถูกเลื่อนไปช่วงท้าย; source ของ read-only adapters มีแล้ว
-- Audio output ปิดอยู่; W00 แก้ Gateway Audio-on factory wiring และเพิ่ม fixtures แล้ว; W02/W08 ยังต้องตรวจ failure/cancel/late chunks และ playback จริง; STT ถูกตัดออก ใช้ text-only input
+- Audio output ปิดอยู่; W00/W02 ตรวจ Gateway factory, failure/cancel และ late-chunk fixtures แล้ว; W08 ยังต้องตรวจ playback จริงและคุณภาพเสียง; STT ถูกตัดออก ใช้ text-only input
 - ไม่มี remote binary file download ใน Client relay mode
 - OCR/malware scanning และ document vector index ยังไม่มี implementation
 - ไม่ได้มี offline-first business-write queue ใน Client
@@ -138,7 +138,7 @@ flowchart TB
 | A04 | ContextComposer/Persona/policy guards | IMPLEMENTED + LIVE-SYNTHETIC                         | context/tokenizer and Owner response-quality acceptance                   | E05, source pipeline                                             |
 | A05 | Memory extractor/retrievers           | IMPLEMENTED + LIVE-SYNTHETIC                         | exact-route M01 + Owner privacy/quality acceptance                        | E05, E08                                                         |
 | A06 | Behavior Planner/CharacterController  | IMPLEMENTED; G05/G06/GBP historical passes           | normal Chat stage ใหม่ + real playback mouth sync                         | E12, Client source                                               |
-| A07 | Audio/TTS                             | Gateway factory wiring fixed + TESTED-FIXTURE; Audio disabled | TTS failure/cancel/late-chunk checks and actual integrated playback | E02, E13, E14                                                    |
+| A07 | Audio/TTS                             | Gateway factory wiring fixed + W02 TESTED-FIXTURE; Audio disabled | actual integrated playback, Thai listening quality, and lip-sync | E02, E13, E14, E16                                                |
 | A08 | STT                                   | USER-EXCLUDED; Studio/Whisper source เดิมยังอยู่     | ไม่มีงาน STT ที่ต้องปิดก่อนจบหรือ release; ใช้ text-only input            | STT-01: คำสั่งผู้ใช้ 2026-10-13; run service rejects voice input |
 
 `IMPLEMENTED` ไม่ได้ทำให้ `ACCEPTANCE-OPEN` หายไป ห้ามใช้ rows เหล่านี้รวมคะแนนเป็น production readiness
@@ -541,7 +541,7 @@ flowchart TB
 | --- | --- | --- |
 | W00 | CLOSED | Source snapshot `499016a` + line-ending portable CI fix `f802ea5`; clean detached checkout `npm ci`/`npm run ci` ผ่าน; E14 |
 | W01 | CLOSED (implementation + fixture exit); OWNER-ACCEPTANCE-OPEN | `50668a1`; E15: paired-only guards, local Settings gating, refresh/revoke/cancel behavior; fake Supabase Auth/isolated DB; fresh real Owner/device flow ยังต้องตรวจแยก |
-| W02 | IN-PROGRESS | Production Gateway factory import/wiring และ 5 factory fixtures อยู่ใน W00 snapshot; ต้องปิด invalid direct-config fallback และ TTS unavailable/cancel/late-chunk paths |
+| W02 | CLOSED (implementation + fixture exit); PHYSICAL-PLAYBACK-OPEN | `3d17afd`; E16: direct Memory profile validation, Audio factory matrix, TTS unavailable/cancel/late-chunk fixtures; full CI ผ่าน |
 | W03–W10 | QUEUED | ทำตาม dependency diagram และ Entry/Exit/Evidence ของแต่ละ work package; ห้ามสรุปจาก W00 CI แทน integration/Owner/device/recovery gates |
 
 ### W00 — ทำ source snapshot และชุดตรวจให้ทำซ้ำได้
@@ -585,6 +585,10 @@ flowchart TB
 **Exit:** Audio-on factory สร้างได้ Invalid config ถูกปฏิเสธตาม contract Text-only behavior ไม่เสีย Fixtures ผ่าน แต่ยังไม่ถือว่า physical playback หรือคุณภาพเสียงผ่าน
 
 **Evidence:** targeted factory/integration tests และ fresh checks ที่ได้รับผลจากการแก้ ไม่ใช้ class unit test เพียงอย่างเดียวแทน runtime wiring
+
+**ผลปิด W02 — CLOSED สำหรับ implementation และ fixture exit (13 ตุลาคม 2026):** commit `3d17afd2aa28c01261fde4e3b2de3c3ac65c9999` ตรวจ direct config ที่ข้าม `loadConfig()` ให้ปฏิเสธ vector Memory profile ที่ไม่รองรับ/ไม่ผูก digest และเอา implicit 512D fallback ออกจาก LiveModelProvider. Factory fixtures ครบ Audio disabled/enabled กับ fixture credentials และปฏิเสธ enabled-without-credential; CoreRunner ทดสอบ speech unavailable และหยุดการ publish เมื่อ late TTS กลับมาหลัง cancel; LiveSpeechProvider ทดสอบ AbortSignal และปฏิเสธ fake/silence fallback. Full `npm.cmd run ci` exit 0: root 307/307, Gateway safe 127/127, worker 16/16; รวม 450 ผ่าน ไม่มี fail; format/lint/typecheck/production Client+API builds และ health/readiness smoke ผ่าน. E16 บันทึก source/log hashes. ใช้ fixture credentials และ mocked TTS fetch; ไม่ได้เรียก F5 service/model จริงหรือทดสอบ playback/คุณภาพเสียงบน browser/device; Audio production config ไม่ได้เปลี่ยนและยังปิด. W08 playback, Thai listening และ Live2D lip-sync acceptance ยังคงเปิด.
+
+**Evidence:** [W02 manifest E16](D:/GF_web_APP/docs/evidence/W02/w02-audio-memory-20261013.json) SHA-256 `a8bfed31e69ccdc996c9eb4739d9d2d1bb987200811e3798f7e1f1129e3a548e`; full CI log `.cache/repo-audit-20261013/w02-full-ci.log` SHA-256 `a2999cb0ff31826baa747400d693ae67e5f1da58b3fe48d6b23312c640350038`. Source hashes, targeted results และ fixture/acceptance scope อยู่ใน E16.
 
 ### W03 — Freeze C0 และ lifecycle ที่ System/Core/Client ใช้ร่วมกัน
 
@@ -739,7 +743,7 @@ npm run system:data-acl
 npm run system:secrets-acl
 ```
 
-Root CI ปัจจุบันครอบคลุม Gateway/worker lint, format และ safe fixture suites แล้ว (W00/E14, W01/E15); live Gateway suite และ TTS listening ยังแยกจาก ordinary CI ตาม W02/W08. STT tests/Owner voice dataset อยู่นอก scope ตาม STT-01 และไม่เป็นเงื่อนไขก่อนจบ อย่าเอา generic pytest fallback ที่อ่าน voices มารวมโดยไม่ review
+Root CI ปัจจุบันครอบคลุม Gateway/worker lint, format และ safe fixture suites แล้ว (W00/E14, W01/E15, W02/E16); live Gateway suite และ TTS listening/playback ยังแยกจาก ordinary CI ตาม W08. STT tests/Owner voice dataset อยู่นอก scope ตาม STT-01 และไม่เป็นเงื่อนไขก่อนจบ อย่าเอา generic pytest fallback ที่อ่าน voices มารวมโดยไม่ review
 
 เมื่อปิดงานให้แก้ **current status/verdict/work package เดียวกันในไฟล์นี้** ไม่ append เรื่องใหม่ที่ขัดกับต้นไฟล์ เพิ่ม revision/วันที่/changed source/evidence ID+hash/scope/result/remaining gap/เหตุผลที่เปลี่ยนสถานะ ถ้า model/config/schema/key/session/transport เปลี่ยน ต้องทำ affected checks ใหม่และ invalidate หลักฐานที่ใช้แทนไม่ได้
 
@@ -934,3 +938,4 @@ Goal ใช้เก็บเป้าหมายต่อเนื่องข
 | 1.2      | 2026-10-13 | ขยายหัวข้อ 13 เป็นพร้อมท์ตั้ง Goal และ implementation ต่อเนื่องแบบละเอียด: objective/success/evidence/dependencies/Owner decisions/Goal lifecycle/final audit/progress ledger; คง STT excluded |
 | 1.3      | 2026-10-13 | ตั้ง Goal ตามคำสั่งผู้ใช้; ปิด W00 หลัง explicit 329-path source snapshot, Audio factory fix/fixtures, CRLF-portable format check, clean detached `npm ci` และ full `npm run ci` exit 0; เพิ่ม W00-E14 manifest, hashes และ progress ledger; W01/W02 ดำเนินต่อ; final Owner/device/recovery/release gates ยังคงเปิด |
 | 1.4      | 2026-10-13 | ปิด W01 สำหรับ implementation/fixture exit ด้วย commit `50668a1`; บังคับ AUTH-01 paired-only ใน local System, ปิด legacy bypass routes, gate Settings, cancel/reject post-revoke runs; เพิ่ม W01-E15 และ full CI log/hash; real Owner/device acceptance ยังเปิด; W02 ดำเนินต่อ |
+| 1.5      | 2026-10-13 | ปิด W02 สำหรับ implementation/fixture exit ด้วย commit `3d17afd`; แก้ invalid direct Memory profile fallback; เพิ่ม Audio factory matrix, provider cancel และ CoreRunner late-TTS fixtures; full CI 450/450 ผ่าน; เพิ่ม W02-E16; physical playback/quality และ W03–W10 ยังคงเปิด |

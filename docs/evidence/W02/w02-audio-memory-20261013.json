@@ -1,0 +1,65 @@
+{
+  "evidenceId": "W02-E16",
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "workspace": "D:\\GF_web_APP",
+  "branch": "codex/rev4-ai-core",
+  "sourceCommit": "3d17afd2aa28c01261fde4e3b2de3c3ac65c9999",
+  "ci": {
+    "command": "npm.cmd run ci",
+    "exitCode": 0,
+    "log": ".cache/repo-audit-20261013/w02-full-ci.log",
+    "logSha256": "a2999cb0ff31826baa747400d693ae67e5f1da58b3fe48d6b23312c640350038",
+    "results": {
+      "root": "307 passed, 0 failed",
+      "gatewaySafe": "127 passed, 0 failed",
+      "workerSafe": "16 passed, 0 failed",
+      "combined": "450 passed, 0 failed"
+    },
+    "stages": [
+      "Prettier format check",
+      "ESLint",
+      "TypeScript typecheck",
+      "contracts and behavior builds",
+      "production Client and API builds",
+      "root tests",
+      "Gateway safe tests",
+      "worker safe tests",
+      "isolated GET /health and /ready plus local SQLite readiness"
+    ]
+  },
+  "targetedChecks": [
+    {
+      "command": "node --test test/runtime-factory.test.mjs test/rev4-affect-context.test.mjs",
+      "workingDirectory": "infra/home-ai-gateway",
+      "result": "40 passed, 0 failed"
+    },
+    {
+      "command": "node --test scripts/rev4-audio-system.test.mjs",
+      "workingDirectory": ".",
+      "result": "3 passed, 0 failed"
+    }
+  ],
+  "coverage": [
+    "Audio factory matrix covers disabled with and without fixture credentials, enabled with fixture credentials, and startup rejection when enabled without credentials",
+    "direct Gateway config rejects unsupported or digest-unbound vector Memory profiles; LiveModelProvider no longer substitutes a default dimension for an unknown profile",
+    "CoreRunner preserves text completion when optional speech is unavailable and does not publish late TTS bytes after run cancellation",
+    "LiveSpeechProvider maps aborted requests to RUN_CANCELLED, accepts only authenticated F5 24 kHz WAV, and rejects fake/silence fallback metadata"
+  ],
+  "sourceHashes": {
+    "infra/home-ai-gateway/src/app.mjs": "08b00032bc1ea3411c6d30ec96abb47d9d7249fc2f2478e56e15e978b19873bc",
+    "infra/home-ai-gateway/src/rev4/live-model-provider.mjs": "86b627dcc104f01b0073d31455553d0d6f1277310c68243d72a36e4fe1c76d85",
+    "infra/home-ai-gateway/test/runtime-factory.test.mjs": "8c6ceadd70d16d412454d8a19ec41e41d346a78f9d785b411ac502e05607cdc7",
+    "infra/home-ai-gateway/test/rev4-affect-context.test.mjs": "5001bde707ea8e9fc929c878a09eee7170e790de52dd4c247b1e6dc2f981d7354",
+    "scripts/rev4-audio-system.test.mjs": "237565176da6d5ae00723b08bd4e2bd9da7e63072a236925b1f00828a921d3e1"
+  },
+  "acceptanceLimits": [
+    "Factory and provider checks use fixture credentials and mocked TTS fetches; no live TTS service or F5 model was invoked",
+    "Physical playback, Thai listening quality, Client relay playback, and RMS/Live2D lip-sync remain open for W08",
+    "CI ran in the shared working tree; W02 did not repeat npm ci in a clean checkout",
+    "Production Audio configuration was not changed or enabled",
+    "No real Owner account, device, recovery, or release acceptance was performed"
+  ],
+  "result": "W02 implementation and fixture exit criteria passed. Physical playback and quality acceptance remain open.",
+  "secretsIncluded": false
+}
