@@ -238,3 +238,43 @@ test("LiveSpeechProvider accepts only authenticated F5 WAV and never substitutes
     globalThis.fetch = originalFetch;
   }
 });
+
+test("LiveSpeechProvider maps an aborted TTS request to RUN_CANCELLED", async () => {
+  const { LiveSpeechProvider } =
+    await import("../infra/home-ai-gateway/src/rev4/live-speech-provider.mjs");
+  const originalFetch = globalThis.fetch;
+  let markFetchStarted;
+  const fetchStarted = new Promise((resolve) => {
+    markFetchStarted = resolve;
+  });
+  globalThis.fetch = async (_url, { signal }) => {
+    markFetchStarted();
+    return new Promise((_resolve, reject) => {
+      signal.addEventListener(
+        "abort",
+        () => {
+          const error = new Error("request aborted");
+          error.name = "AbortError";
+          reject(error);
+        },
+        { once: true },
+      );
+    });
+  };
+
+  try {
+    const provider = new LiveSpeechProvider({ authToken: "test-token" });
+    const controller = new AbortController();
+    const synthesis = provider.synthesizeSentence({
+      text: "hello",
+      index: 0,
+      signal: controller.signal,
+    });
+    await fetchStarted;
+    controller.abort();
+
+    await assert.rejects(synthesis, (error) => error.code === "RUN_CANCELLED");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

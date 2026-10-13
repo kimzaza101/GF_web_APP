@@ -13,7 +13,6 @@ import {
   buildMemoryEmbeddingModelKey,
   buildLegacyMemoryEmbeddingModelKey,
   formatEmbeddingPrompt,
-  MEMORY_EMBEDDING_DIMENSIONS,
   memoryEmbeddingDimensionsForModelKey,
   normalizeEmbeddingVector,
   normalizeOllamaDigest,
@@ -90,9 +89,9 @@ export class LiveModelProvider extends ModelProvider {
     this.embeddingModel = cfg.embeddingModel || "embeddinggemma:latest";
     this.embeddingModelDigest = normalizeOllamaDigest(cfg.embeddingModelDigest);
     this.memoryEmbeddingModelKey = cfg.memoryEmbeddingModelKey || "";
-    this.memoryEmbeddingDimensions =
-      memoryEmbeddingDimensionsForModelKey(this.memoryEmbeddingModelKey) ??
-      MEMORY_EMBEDDING_DIMENSIONS;
+    this.memoryEmbeddingDimensions = memoryEmbeddingDimensionsForModelKey(
+      this.memoryEmbeddingModelKey,
+    );
     this.numCtx = cfg.numCtx || 8192;
     this.numPredict = cfg.numPredict || 1024;
     this.modelResourceGuard = cfg.modelResourceGuard || null;

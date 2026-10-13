@@ -776,6 +776,66 @@ test("CoreRunner completes text and stops later audio after speech becomes unava
   assert.ok(result.events.some((event) => event.type === "response.completed"));
 });
 
+test("CoreRunner drops a late TTS result after cancellation before System publication", async () => {
+  const fixture = createCoreInput();
+  const grant = {
+    ...fixture.grant,
+    tools: ["audio.publish"],
+    serviceScopes: ["audio.publish"],
+  };
+  const systemPort = new FakeSystemPort();
+  const controller = new AbortController();
+  let markSynthesisStarted;
+  const synthesisStarted = new Promise((resolve) => {
+    markSynthesisStarted = resolve;
+  });
+  let returnLateAudio;
+  const speechProvider = {
+    synthesizeSentence() {
+      markSynthesisStarted();
+      return new Promise((resolve) => {
+        returnLateAudio = resolve;
+      });
+    },
+  };
+  const runner = new CoreRunner({
+    audioAvailable: true,
+    systemPort,
+    modelProvider: new FakeModelProvider({ tokens: ["ประโยคแรกค่ะ."] }),
+    speechProvider,
+    intentRouter: { route: async () => ({ intent: "conversation" }) },
+  });
+
+  const run = runner.run(fixture.coreInput, grant, {
+    enableAudio: true,
+    signal: controller.signal,
+  });
+  await synthesisStarted;
+  controller.abort();
+  returnLateAudio({
+    bytes: Buffer.from("late-audio"),
+    mime: "audio/wav",
+    sampleRate: 24000,
+    durationMs: 100,
+  });
+  const result = await run;
+
+  assert.equal(result.state, "cancelled");
+  assert.equal(systemPort.publishedAudioCount, 0);
+  assert.equal(
+    result.events.some((event) => event.type === "audio.chunk"),
+    false,
+  );
+  assert.equal(
+    result.events.some((event) => event.type === "text.final"),
+    false,
+  );
+  assert.equal(
+    result.events.some((event) => event.type === "response.completed"),
+    false,
+  );
+});
+
 test("CoreRunner completes unsupported-scope text when optional speech is unavailable", async () => {
   const fixture = createCoreInput();
   const systemPort = new FakeSystemPort();

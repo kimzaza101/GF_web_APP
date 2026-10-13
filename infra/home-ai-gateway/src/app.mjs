@@ -27,7 +27,11 @@ import {
   validateCoreEvent,
   validateCoreInput,
 } from "./rev4/contracts.mjs";
-import { memoryEmbeddingDimensionsForModelKey } from "./rev4/memory-embedding-profile.mjs";
+import {
+  buildLegacyMemoryEmbeddingModelKey,
+  buildMemoryEmbeddingModelKey,
+  memoryEmbeddingDimensionsForModelKey,
+} from "./rev4/memory-embedding-profile.mjs";
 
 export function createSpeechProvider(config) {
   if (!config.audioEnabled) return undefined;
@@ -38,6 +42,34 @@ export function createSpeechProvider(config) {
 }
 
 export function createGatewayApp(config, dependencies = {}) {
+  let memoryEmbeddingDimensions = null;
+  if (config.vectorMemoryEnabled) {
+    const configuredDimensions = memoryEmbeddingDimensionsForModelKey(
+      config.memoryEmbeddingModelKey,
+    );
+    let supportedProfile = false;
+    try {
+      supportedProfile = [
+        buildMemoryEmbeddingModelKey(
+          config.embeddingModel,
+          config.embeddingModelDigest,
+        ),
+        buildLegacyMemoryEmbeddingModelKey(
+          config.embeddingModel,
+          config.embeddingModelDigest,
+        ),
+      ].includes(config.memoryEmbeddingModelKey);
+    } catch {
+      // The factory rejects incomplete direct config below.
+    }
+    if (!configuredDimensions || !supportedProfile) {
+      throw new TypeError(
+        "Vector Memory requires a digest-pinned supported 512D or legacy 768D embedding profile.",
+      );
+    }
+    memoryEmbeddingDimensions = configuredDimensions;
+  }
+
   const modelResourceGuard = dependencies.modelResourceGuard || null;
   const guardedModelCall = (model, role, signal, operation) => {
     if (!modelResourceGuard) return operation();
@@ -78,10 +110,7 @@ export function createGatewayApp(config, dependencies = {}) {
         modelProvider,
         candidateStore: systemPort,
         options: {
-          dimensions:
-            memoryEmbeddingDimensionsForModelKey(
-              config.memoryEmbeddingModelKey,
-            ) ?? MEMORY_EMBEDDING_DIMENSIONS,
+          dimensions: memoryEmbeddingDimensions,
           topK: 5,
           minSimilarity: config.memoryMinSimilarity,
           embeddingModelKey: config.memoryEmbeddingModelKey,
