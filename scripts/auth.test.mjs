@@ -5,7 +5,8 @@ const { SupabaseRequestAuthenticator } =
   await import("../apps/api/dist/auth/supabase-request-authenticator.js");
 const { LocalSessionGuard } =
   await import("../apps/api/dist/local-auth/local-session.guard.js");
-const { ServiceUnavailableException } = await import("@nestjs/common");
+const { SupabaseAuthGuard } =
+  await import("../apps/api/dist/auth/supabase-auth.guard.js");
 
 const validUser = {
   id: "e8ac0d49-6fb5-4f72-9c64-c9db1cb517af",
@@ -142,17 +143,11 @@ test("Auth rejection fails closed for wrong-issuer or wrong-audience", async () 
   });
 });
 
-test("device-session guard preserves Supabase Auth outages as retryable 503", async () => {
-  const guard = new LocalSessionGuard(
-    { validateAccessToken: () => null, getBoundOwnerId: () => null },
-    {
-      authenticate: async () => {
-        throw new ServiceUnavailableException(
-          "Supabase Auth could not be reached.",
-        );
-      },
-    },
-  );
+test("device-session guard rejects a Supabase JWT even for the bound owner", async () => {
+  const guard = new LocalSessionGuard({
+    validateAccessToken: () => null,
+    getBoundOwnerId: () => validUser.id,
+  });
   const context = {
     switchToHttp: () => ({
       getRequest: () => ({
@@ -162,7 +157,41 @@ test("device-session guard preserves Supabase Auth outages as retryable 503", as
   };
 
   await assert.rejects(guard.canActivate(context), {
-    status: 503,
-    message: "Supabase Auth could not be reached.",
+    status: 401,
+    message: "A valid device session is required.",
   });
+});
+
+test("legacy Supabase business routes are hidden in local mode and explicit in Supabase mode", async () => {
+  const previousBackend = process.env.SYSTEM_DATA_BACKEND;
+  let authCalls = 0;
+  const guard = new SupabaseAuthGuard({
+    authenticate: async () => {
+      authCalls += 1;
+      return { user: validUser, supabase: {} };
+    },
+  });
+  const request = { headers: { authorization: "Bearer verified-fixture" } };
+  const context = {
+    switchToHttp: () => ({ getRequest: () => request }),
+  };
+  try {
+    delete process.env.SYSTEM_DATA_BACKEND;
+    await assert.rejects(guard.canActivate(context), { status: 404 });
+    process.env.SYSTEM_DATA_BACKEND = "local";
+    await assert.rejects(guard.canActivate(context), { status: 404 });
+    assert.equal(authCalls, 0);
+
+    process.env.SYSTEM_DATA_BACKEND = "supabase";
+    assert.equal(await guard.canActivate(context), true);
+    assert.equal(request.authUser.id, validUser.id);
+    assert.equal(authCalls, 1);
+
+    process.env.SYSTEM_DATA_BACKEND = "unsafe";
+    await assert.rejects(guard.canActivate(context), { status: 503 });
+    assert.equal(authCalls, 1);
+  } finally {
+    if (previousBackend === undefined) delete process.env.SYSTEM_DATA_BACKEND;
+    else process.env.SYSTEM_DATA_BACKEND = previousBackend;
+  }
 });

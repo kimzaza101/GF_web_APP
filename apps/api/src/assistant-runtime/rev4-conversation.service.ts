@@ -122,6 +122,18 @@ export class Rev4ConversationService {
     return { cancelled };
   }
 
+  async cancelRunsForSession(sessionId: string): Promise<number> {
+    const activeRuns = this.coreRuns.getActiveRunsForSession(sessionId);
+    let cancelled = 0;
+    for (const run of activeRuns) {
+      if (this.repository.cancelRun(run.ownerId, run.runId)) {
+        cancelled += 1;
+        await this.coreRuns.cancelRun(run.runId);
+      }
+    }
+    return cancelled;
+  }
+
   private async executeRun(
     run: ReturnType<Rev4ConversationRepository["getRun"]>,
     text: string,

@@ -8,6 +8,7 @@ import {
   Post,
   Optional,
   ServiceUnavailableException,
+  UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
 import { createHash, randomUUID } from "node:crypto";
@@ -32,10 +33,12 @@ import {
   type Rev4AgendaTodayData,
   type Rev4EventsTodayData,
   type Rev4TasksTodayData,
+  type Rev4RunGrant,
   type Rev4ToolReceipt,
 } from "@secretary/contracts";
 import type { AgendaTodayResult } from "../local-data/agenda-executor.js";
 import { AgendaExecutor } from "../local-data/agenda-executor.js";
+import { LocalSessionService } from "../local-auth/local-session.service.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 import { Rev4ConversationRepository } from "./rev4-conversation.repository.js";
 import { Rev4RunsService } from "./rev4-runs.service.js";
@@ -337,12 +340,48 @@ export class Rev4SystemPortController {
     private readonly conversations?: Rev4ConversationRepository,
     @Inject(Rev4RunsService)
     private readonly runs?: Rev4RunsService,
+    @Inject(LocalSessionService)
+    private readonly sessions?: LocalSessionService,
     @Inject(PersonalMemoryPreferencesRepository)
     private readonly memoryPreferences?: PersonalMemoryPreferencesRepository,
     @Inject(LocalFileRepository)
     private readonly localFiles?: LocalFileRepository,
     @Optional() private readonly plugins?: PluginRegistry,
   ) {}
+
+  private activeRunSessionId(grant: Rev4RunGrant): string | null {
+    if (!this.runs || !this.sessions || !this.conversations) return null;
+    const sessionId = this.runs.getActiveSessionId(grant.runId);
+    if (!sessionId) return null;
+    let run;
+    try {
+      run = this.conversations.getRun(grant.ownerId, grant.runId);
+    } catch {
+      return null;
+    }
+    if (
+      run.id !== grant.runId ||
+      run.ownerId !== grant.ownerId ||
+      run.deviceId !== grant.deviceId ||
+      run.epoch !== grant.epoch ||
+      !["accepted", "running"].includes(run.state) ||
+      !this.sessions.isSessionActive(sessionId, grant.ownerId, grant.deviceId)
+    ) {
+      return null;
+    }
+    return sessionId;
+  }
+
+  private assertActiveRunSession(grant: Rev4RunGrant): string {
+    const sessionId = this.activeRunSessionId(grant);
+    if (!sessionId) {
+      throw new UnauthorizedException({
+        code: "UNAUTHORIZED",
+        message: "The run grant is no longer authorized.",
+      });
+    }
+    return sessionId;
+  }
 
   @Post("publish-audio")
   async publishAudio(@Body() body: unknown) {
@@ -378,6 +417,7 @@ export class Rev4SystemPortController {
         "The run grant does not authorize audio publication.",
       );
     }
+    const sessionId = this.assertActiveRunSession(grant);
     if (
       process.env["LOCAL_AUDIO_ENABLED"]?.trim().toLowerCase() !== "true" ||
       !process.env["LOCAL_TTS_AUTH_TOKEN"]?.trim() ||
@@ -392,7 +432,6 @@ export class Rev4SystemPortController {
     }
     const request = parsed.data;
     const run = this.conversations.getRun(grant.ownerId, grant.runId);
-    const sessionId = this.runs.getActiveSessionId(grant.runId);
     if (
       run.deviceId !== grant.deviceId ||
       run.id !== grant.runId ||
@@ -494,6 +533,7 @@ export class Rev4SystemPortController {
         "The run grant does not authorize Memory staging.",
       );
     }
+    this.assertActiveRunSession(grant);
     const configuredModelKey = process.env["LOCAL_MEMORY_EMBEDDING_MODEL_KEY"];
     if (
       process.env["LOCAL_MEMORY_ENABLED"] !== "true" ||
@@ -604,6 +644,7 @@ export class Rev4SystemPortController {
         "The run grant does not authorize automatic Memory policy.",
       );
     }
+    this.assertActiveRunSession(grant);
     const configuredModelKey = process.env["LOCAL_MEMORY_EMBEDDING_MODEL_KEY"];
     if (
       process.env["LOCAL_MEMORY_ENABLED"] !== "true" ||
@@ -702,6 +743,7 @@ export class Rev4SystemPortController {
         "The run grant does not authorize memory search.",
       );
     }
+    this.assertActiveRunSession(grant);
     if (
       process.env["LOCAL_MEMORY_ENABLED"] !== "true" ||
       process.env["LOCAL_VECTOR_MEMORY_ENABLED"] !== "true" ||
@@ -796,6 +838,7 @@ export class Rev4SystemPortController {
         "The run grant does not authorize document search.",
       );
     }
+    this.assertActiveRunSession(grant);
     if (
       process.env["LOCAL_FILE_STORAGE_ENABLED"] !== "true" ||
       process.env["LOCAL_DOCUMENT_RAG_ENABLED"] !== "true" ||
@@ -899,6 +942,10 @@ export class Rev4SystemPortController {
       expiresAt - issuedAt > MAX_RUN_GRANT_LIFETIME_MS
     ) {
       return rejected("RUN_EXPIRED");
+    }
+
+    if (!this.activeRunSessionId(grant)) {
+      return rejected("UNAUTHORIZED");
     }
 
     if (

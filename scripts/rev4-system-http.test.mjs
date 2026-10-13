@@ -119,9 +119,10 @@ test("Rev4 SystemPort is registered in Nest and enforces its HTTP guard", async 
     });
     assert.equal(executed.status, 201);
     const receipt = await executed.json();
-    assert.equal(receipt.status, "succeeded");
+    assert.equal(receipt.status, "rejected");
+    assert.equal(receipt.errorCode, "UNAUTHORIZED");
     assert.equal(receipt.runId, runId);
-    assert.ok(receipt.data);
+    assert.equal(receipt.data, undefined);
 
     const replayed = await fetch(endpoint, {
       method: "POST",
@@ -132,7 +133,7 @@ test("Rev4 SystemPort is registered in Nest and enforces its HTTP guard", async 
       body: executeBody,
     });
     assert.equal(replayed.status, 201);
-    assert.deepEqual(await replayed.json(), receipt);
+    assert.equal((await replayed.json()).errorCode, "UNAUTHORIZED");
   } finally {
     await app.close();
     if (previousDbPath === undefined) delete process.env.LOCAL_DB_PATH;

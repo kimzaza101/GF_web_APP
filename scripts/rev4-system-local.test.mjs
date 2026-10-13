@@ -169,6 +169,36 @@ function makeRunGrant(runId, requestId) {
   });
 }
 
+function makeSystemPortTestController(agendaExecutor) {
+  const activeSessionId = crypto.randomUUID();
+  const sessions = {
+    isSessionActive: (sessionId, ownerId, deviceId) =>
+      sessionId === activeSessionId &&
+      ownerId === testUserId &&
+      deviceId === testDeviceId,
+  };
+  const runs = { getActiveSessionId: () => activeSessionId };
+  const conversations = {
+    getRun: (ownerId, runId) => ({
+      id: runId,
+      ownerId,
+      deviceId: testDeviceId,
+      epoch: 1,
+      state: "running",
+    }),
+  };
+  return new Rev4SystemPortController(
+    agendaExecutor,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    conversations,
+    runs,
+    sessions,
+  );
+}
+
 function resignRunGrant(grant) {
   const claims = { ...grant };
   delete claims.keyId;
@@ -696,7 +726,7 @@ test("Rev4 System: AudioCacheService stores and retrieves chunks with TTL", () =
 
 test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read", async () => {
   const agendaExecutor = new AgendaExecutor();
-  const controller = new Rev4SystemPortController(agendaExecutor);
+  const controller = makeSystemPortTestController(agendaExecutor);
 
   const runId = crypto.randomUUID();
   const stepId = crypto.randomUUID();
@@ -943,7 +973,7 @@ test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read"
 });
 
 test("Rev4 System: multi-step read tools are narrowly scoped and budgeted per grant", async () => {
-  const controller = new Rev4SystemPortController(new AgendaExecutor());
+  const controller = makeSystemPortTestController(new AgendaExecutor());
   const runId = crypto.randomUUID();
   const requestId = crypto.randomUUID();
   const stepGrant = resignRunGrant({
@@ -1021,9 +1051,7 @@ test("Rev4 System: agenda receipts stay under the 16 KiB byte budget", async () 
       truncated: { tasks: false, events: false },
     }),
   };
-  const controller = new Rev4SystemPortController(overLimitAgenda, {
-    get: () => ({ timezone: "Asia/Bangkok" }),
-  });
+  const controller = makeSystemPortTestController(overLimitAgenda);
   const runId = crypto.randomUUID();
   const stepId = crypto.randomUUID();
   const grant = makeRunGrant(runId, crypto.randomUUID());

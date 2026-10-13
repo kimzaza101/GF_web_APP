@@ -32,11 +32,13 @@ const previous = {
   localMemoryAutoStoreEnabled: process.env.LOCAL_MEMORY_AUTO_STORE_ENABLED,
   readonlyPluginsEnabled: process.env.SYSTEM_READONLY_PLUGINS_ENABLED,
   connectorOwnerId: process.env.SYSTEM_CONNECTOR_OWNER_ID,
+  systemDataBackend: process.env.SYSTEM_DATA_BACKEND,
   moodleBaseUrl: process.env.MOODLE_BASE_URL,
   moodleToken: process.env.MOODLE_WS_TOKEN,
 };
 process.env.LOCAL_DB_PATH = testDbPath;
 process.env.LOCAL_MEMORY_ENABLED = "false";
+process.env.SYSTEM_DATA_BACKEND = "local";
 process.env.LOCAL_VECTOR_MEMORY_ENABLED = "false";
 process.env.LOCAL_MEMORY_AUTO_STORE_ENABLED = "false";
 delete process.env.LOCAL_MEMORY_EMBEDDING_MODEL_KEY;
@@ -151,8 +153,18 @@ let resolveCancelRunStarted;
 const cancelRunStarted = new Promise((resolve) => {
   resolveCancelRunStarted = resolve;
 });
+let resolveRevocationRunStarted;
+const revocationRunStarted = new Promise((resolve) => {
+  resolveRevocationRunStarted = resolve;
+});
+let releaseRevocationRun;
+let revocationRunId;
+const gatewayCancelRequests = [];
 const gateway = http.createServer(async (request, response) => {
   if (/^\/internal\/rev4\/runs\/[0-9a-f-]+\/cancel$/.test(request.url || "")) {
+    const runId = request.url.split("/").at(-2);
+    gatewayCancelRequests.push(runId);
+    if (runId === revocationRunId) releaseRevocationRun?.();
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ cancelled: true }));
     return;
@@ -168,6 +180,7 @@ const gateway = http.createServer(async (request, response) => {
   gatewayRequests.push(body);
   const { runId, epoch } = body.coreInput;
   const isSlowCancelCase = body.coreInput.input.text === "cancel now";
+  const isRevocationCase = body.coreInput.input.text === "pause for revoke";
   const isMoodleConnectorCase =
     body.coreInput.input.text === "Check my Moodle assignments";
   const publishesAudio = body.options?.enableAudio === true;
@@ -194,6 +207,14 @@ const gateway = http.createServer(async (request, response) => {
   response.write(
     initialEvents.map((event) => `${JSON.stringify(event)}\n`).join(""),
   );
+  if (isRevocationCase) {
+    revocationRunId = runId;
+    resolveRevocationRunStarted(body);
+    await new Promise((resolve) => {
+      releaseRevocationRun = resolve;
+    });
+    if (response.destroyed) return;
+  }
   if (isMoodleConnectorCase) {
     const definition = body.coreInput.allowedTools.find(
       (tool) => tool.publicName === "get_moodle_assignments",
@@ -237,6 +258,19 @@ const gateway = http.createServer(async (request, response) => {
     connectorExecutionReceipts.push(connectorReceipt);
     assert.equal(connectorReceipt.status, "succeeded");
     assert.equal(connectorReceipt.executorKey, "plugin.moodle.read");
+    const activeConnectorReplay = await fetch(
+      `${systemApiUrl}/internal/rev4/execute-tool`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${process.env.SYSTEM_INTERNAL_TOKEN}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(connectorRequest),
+      },
+    );
+    assert.equal(activeConnectorReplay.status, 201);
+    assert.deepEqual(await activeConnectorReplay.json(), connectorReceipt);
     text = `พบงาน Moodle ${connectorReceipt.data.assignments.length} รายการ`;
   }
   if (isSlowCancelCase) {
@@ -427,6 +461,15 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     systemApiUrl = api;
     const sessionService = app.get(LocalSessionService);
     const deviceId = "30000000-0000-4000-8000-000000000001";
+    const anonymousPairingCode = await fetch(
+      `${api}/device-sessions/pairing-code`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      },
+    );
+    assert.equal(anonymousPairingCode.status, 401);
     const supabaseHeaders = {
       authorization: `Bearer ${supabaseJwt}`,
       "content-type": "application/json",
@@ -702,14 +745,11 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
       body: JSON.stringify(connectorExecutionRequests.at(-1)),
     });
     assert.equal(replayedConnector.status, 201);
-    assert.deepEqual(
-      await replayedConnector.json(),
-      connectorExecutionReceipts.at(-1),
-    );
+    assert.equal((await replayedConnector.json()).errorCode, "UNAUTHORIZED");
     assert.equal(
       moodleRequests.length,
       1,
-      "receipt replay must not repeat provider I/O",
+      "a completed run grant cannot be replayed",
     );
     const alteredConnectorReplay = structuredClone(
       connectorExecutionRequests.at(-1),
@@ -1038,37 +1078,129 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
       headers: supabaseHeaders,
       body: "{}",
     });
-    assert.equal(supabaseConversationResponse.status, 201);
-    const supabaseConversation = await supabaseConversationResponse.json();
-    const supabaseMessageResponse = await fetch(
-      `${api}/conversations/${supabaseConversation.id}/messages`,
+    assert.equal(supabaseConversationResponse.status, 401);
+    for (const route of [
+      "/system-data/v1/profile",
+      "/system-data/v1/tasks",
+      "/runs/30000000-0000-4000-8000-000000000099",
+      "/reminders",
+      "/system-data/v1/memory/preferences",
+      "/system-data/v1/files",
+      "/system-data/v1/plugins",
+    ]) {
+      const rejected = await fetch(`${api}${route}`, {
+        headers: supabaseHeaders,
+      });
+      assert.equal(rejected.status, 401, `Supabase JWT reached ${route}`);
+    }
+    const audioRejected = await fetch(`${api}/audio/synthesize`, {
+      method: "POST",
+      headers: supabaseHeaders,
+      body: JSON.stringify({}),
+    });
+    assert.equal(audioRejected.status, 401);
+    for (const route of ["/tasks", "/events", "/notes", "/auth/profile"]) {
+      const disabled = await fetch(`${api}${route}`, {
+        headers: supabaseHeaders,
+      });
+      assert.equal(
+        disabled.status,
+        404,
+        `legacy route remained open: ${route}`,
+      );
+    }
+    const legacyAiRun = await fetch(`${api}/ai-runs/g07-smoke`, {
+      method: "POST",
+      headers: { ...supabaseHeaders, "idempotency-key": crypto.randomUUID() },
+      body: "{}",
+    });
+    assert.equal(legacyAiRun.status, 404);
+
+    const revokeRunPairingCode = sessionService.createPairingCode(ownerId);
+    const revokeRunPairing = await fetch(`${api}/device-sessions/pair`, {
+      method: "POST",
+      headers: supabaseHeaders,
+      body: JSON.stringify({
+        code: revokeRunPairingCode,
+        deviceId: "30000000-0000-4000-8000-000000000011",
+      }),
+    });
+    assert.equal(revokeRunPairing.status, 201);
+    const revokeRunSession = await revokeRunPairing.json();
+    const revokeRunHeaders = {
+      authorization: `Bearer ${revokeRunSession.accessToken}`,
+      "content-type": "application/json",
+    };
+    const revokeRunConversationResponse = await fetch(`${api}/conversations`, {
+      method: "POST",
+      headers: revokeRunHeaders,
+      body: "{}",
+    });
+    assert.equal(revokeRunConversationResponse.status, 201);
+    const revokeRunConversation = await revokeRunConversationResponse.json();
+    const revokeRunSubmit = await fetch(
+      `${api}/conversations/${revokeRunConversation.id}/messages`,
+      {
+        method: "POST",
+        headers: { ...revokeRunHeaders, "idempotency-key": "revoke-run-1" },
+        body: JSON.stringify({ text: "pause for revoke" }),
+      },
+    );
+    assert.equal(revokeRunSubmit.status, 201);
+    const submittedRevokeRun = await revokeRunSubmit.json();
+    let revokeGrantRequest;
+    let revokeWaitTimer;
+    try {
+      revokeGrantRequest = await Promise.race([
+        revocationRunStarted,
+        new Promise((_, reject) => {
+          revokeWaitTimer = setTimeout(
+            () =>
+              reject(new Error("Gateway did not hold the revoke test run.")),
+            5000,
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(revokeWaitTimer);
+    }
+    assert.equal(revokeGrantRequest.grant.runId, submittedRevokeRun.runId);
+    const revokeSessionResponse = await fetch(`${api}/device-sessions/revoke`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${revokeRunSession.accessToken}` },
+    });
+    assert.equal(revokeSessionResponse.status, 201);
+    assert.deepEqual(await revokeSessionResponse.json(), { revoked: true });
+    assert.ok(gatewayCancelRequests.includes(submittedRevokeRun.runId));
+    const revokedGrantAttempt = await fetch(
+      `${api}/internal/rev4/execute-tool`,
       {
         method: "POST",
         headers: {
-          ...supabaseHeaders,
-          "idempotency-key": "supabase-turn-001",
+          authorization: `Bearer ${process.env.SYSTEM_INTERNAL_TOKEN}`,
+          "content-type": "application/json",
         },
-        body: JSON.stringify({ text: "ทดสอบสตรีม Supabase" }),
+        body: JSON.stringify({
+          grant: revokeGrantRequest.grant,
+          proposal: {
+            runId: revokeGrantRequest.grant.runId,
+            epoch: revokeGrantRequest.grant.epoch,
+            stepId: crypto.randomUUID(),
+            executorKey: "tasks.today.read",
+            schemaVersion: "1",
+            arguments: {},
+          },
+        }),
       },
     );
-    assert.equal(supabaseMessageResponse.status, 201);
-    const supabaseRun = await supabaseMessageResponse.json();
-    for (let attempt = 0; attempt < 80; attempt += 1) {
-      const statusResponse = await fetch(`${api}/runs/${supabaseRun.runId}`, {
-        headers: supabaseHeaders,
-      });
-      assert.equal(statusResponse.status, 200);
-      if ((await statusResponse.json()).state === "completed") break;
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    const supabaseEventResponse = await fetch(
-      `${api}/runs/${supabaseRun.runId}/events`,
-      { headers: supabaseHeaders },
+    assert.equal(revokedGrantAttempt.status, 201);
+    assert.equal((await revokedGrantAttempt.json()).errorCode, "UNAUTHORIZED");
+    assert.equal(
+      LocalDatabase.getInstance()
+        .db.prepare("SELECT state FROM rev4_runs WHERE id = ?")
+        .get(submittedRevokeRun.runId).state,
+      "cancelled",
     );
-    assert.equal(supabaseEventResponse.status, 200);
-    const supabaseEventText = await supabaseEventResponse.text();
-    assert.match(supabaseEventText, /text\.final/);
-    assert.match(supabaseEventText, /ตอบกลับ/);
 
     process.env.LOCAL_MEMORY_ENABLED = "true";
     process.env.LOCAL_VECTOR_MEMORY_ENABLED = "true";
@@ -1163,6 +1295,7 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     );
     assert.equal(purgedAudio.status, 404);
   } finally {
+    releaseRevocationRun?.();
     await app.close();
     globalThis.fetch = originalFetch;
     await close(gateway);
@@ -1187,6 +1320,7 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
       LOCAL_MEMORY_AUTO_STORE_ENABLED: previous.localMemoryAutoStoreEnabled,
       SYSTEM_READONLY_PLUGINS_ENABLED: previous.readonlyPluginsEnabled,
       SYSTEM_CONNECTOR_OWNER_ID: previous.connectorOwnerId,
+      SYSTEM_DATA_BACKEND: previous.systemDataBackend,
       MOODLE_BASE_URL: previous.moodleBaseUrl,
       MOODLE_WS_TOKEN: previous.moodleToken,
     })) {

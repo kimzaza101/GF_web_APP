@@ -82,6 +82,12 @@ test("System audio publish enforces signed capability, order, replay, and sessio
       audioCache,
       conversations,
       runs,
+      {
+        isSessionActive: (activeSessionId, ownerId, deviceId) =>
+          activeSessionId === sessionId &&
+          ownerId === run.ownerId &&
+          deviceId === run.deviceId,
+      },
     );
     const issuedAt = new Date().toISOString();
     const grant = signRev4RunGrant({

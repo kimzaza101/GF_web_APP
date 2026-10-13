@@ -19,7 +19,6 @@ import {
   type LocalAuthenticatedRequest,
 } from "../local-auth/local-session.guard.js";
 import { LocalSessionService } from "../local-auth/local-session.service.js";
-import { SupabaseRequestAuthenticator } from "../auth/supabase-request-authenticator.js";
 import { Rev4ConversationService } from "./rev4-conversation.service.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 
@@ -146,7 +145,6 @@ export class Rev4RunController {
   constructor(
     private readonly conversations: Rev4ConversationService,
     private readonly sessions: LocalSessionService,
-    private readonly supabaseAuth: SupabaseRequestAuthenticator,
   ) {}
 
   @Get(":id")
@@ -257,24 +255,13 @@ export class Rev4RunController {
   }
 
   private async isSessionCurrent(
-    request: LocalAuthenticatedRequest,
+    _request: LocalAuthenticatedRequest,
     token: string,
     principal: NonNullable<LocalAuthenticatedRequest["rev4Principal"]>,
   ): Promise<boolean> {
-    if (request.rev4Authentication === "supabase") {
-      try {
-        const { user } = await this.supabaseAuth.authenticate(
-          request.headers.authorization,
-        );
-        return user.id === principal.userId && user.id === principal.ownerId;
-      } catch {
-        return false;
-      }
-    }
-
     const currentSession = this.sessions.validateAccessToken(token);
     return (
-      request.rev4Authentication === "device-session" &&
+      _request.rev4Authentication === "device-session" &&
       currentSession?.sessionId === principal.sessionId &&
       currentSession.ownerId === principal.ownerId &&
       currentSession.deviceId === principal.deviceId

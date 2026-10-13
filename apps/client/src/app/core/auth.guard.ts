@@ -4,6 +4,7 @@ import { Router } from "@angular/router";
 
 import { AuthService } from "./auth.service";
 import { DeviceSessionService } from "./device-session.service";
+import { requiresPairedDeviceSession } from "./device-session-route-policy.mjs";
 import { RUNTIME_CONFIG } from "./runtime-config";
 
 export const publicSignupGuard: CanActivateFn = () => {
@@ -40,10 +41,7 @@ export const requireDeviceSessionGuard: CanActivateChildFn = async (
 ) => {
   const config = inject(RUNTIME_CONFIG);
   const router = inject(Router);
-  if (
-    config.systemDataBackend !== "local" ||
-    state.url.startsWith("/settings")
-  ) {
+  if (!requiresPairedDeviceSession(config.systemDataBackend, state.url)) {
     return true;
   }
 

@@ -23,6 +23,8 @@ import { AuthService } from "../core/auth.service";
 import { DeviceSessionService } from "../core/device-session.service";
 import { ProfileApiService } from "../core/profile-api.service";
 import { ReminderApiService } from "../core/reminder-api.service";
+import { RUNTIME_CONFIG } from "../core/runtime-config";
+import { canShowBusinessSettings } from "../core/local-settings-policy.mjs";
 import {
   formatInstant,
   instantToZonedInput,
@@ -55,63 +57,71 @@ import {
     </ion-header>
     <ion-content>
       <main class="settings-page">
-        <ion-card>
-          <ion-card-header
-            ><ion-card-title>โปรไฟล์</ion-card-title></ion-card-header
-          >
-          <ion-card-content>
-            @if (email) {
-              <p class="auth-help">{{ email }}</p>
-            }
-            <form (ngSubmit)="save()">
-              <ion-item>
-                <ion-label position="stacked">ชื่อที่แสดง</ion-label>
-                <ion-input
-                  [(ngModel)]="displayName"
-                  name="displayName"
-                  maxlength="80"
-                />
-              </ion-item>
-              <ion-item>
-                <ion-label position="stacked">เขตเวลา (IANA)</ion-label>
-                <ion-input
-                  [(ngModel)]="timezone"
-                  name="timezone"
-                  placeholder="Asia/Bangkok"
-                  required
-                />
-              </ion-item>
-              <ion-item>
-                <ion-label position="stacked">ภาษา (BCP 47)</ion-label>
-                <ion-input
-                  [(ngModel)]="locale"
-                  name="locale"
-                  placeholder="th-TH"
-                  required
-                />
-              </ion-item>
-              @if (error()) {
-                <ion-note
-                  color="danger"
-                  class="auth-message"
-                  aria-live="polite"
-                  >{{ error() }}</ion-note
-                >
+        @if (
+          canShowBusinessSettings(
+            runtime.systemDataBackend,
+            deviceSessions.ready(),
+            deviceSessions.paired()
+          )
+        ) {
+          <ion-card>
+            <ion-card-header
+              ><ion-card-title>โปรไฟล์</ion-card-title></ion-card-header
+            >
+            <ion-card-content>
+              @if (email) {
+                <p class="auth-help">{{ email }}</p>
               }
-              @if (saved()) {
-                <ion-note
-                  color="success"
-                  class="auth-message"
-                  aria-live="polite"
-                  >บันทึกแล้ว</ion-note
-                >
-              }
-              <ion-button expand="block" type="submit" [disabled]="busy()">
-                {{ busy() ? "กำลังบันทึก…" : "บันทึกโปรไฟล์" }}
-              </ion-button>
-            </form>
-          </ion-card-content>
-        </ion-card>
+              <form (ngSubmit)="save()">
+                <ion-item>
+                  <ion-label position="stacked">ชื่อที่แสดง</ion-label>
+                  <ion-input
+                    [(ngModel)]="displayName"
+                    name="displayName"
+                    maxlength="80"
+                  />
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">เขตเวลา (IANA)</ion-label>
+                  <ion-input
+                    [(ngModel)]="timezone"
+                    name="timezone"
+                    placeholder="Asia/Bangkok"
+                    required
+                  />
+                </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">ภาษา (BCP 47)</ion-label>
+                  <ion-input
+                    [(ngModel)]="locale"
+                    name="locale"
+                    placeholder="th-TH"
+                    required
+                  />
+                </ion-item>
+                @if (error()) {
+                  <ion-note
+                    color="danger"
+                    class="auth-message"
+                    aria-live="polite"
+                    >{{ error() }}</ion-note
+                  >
+                }
+                @if (saved()) {
+                  <ion-note
+                    color="success"
+                    class="auth-message"
+                    aria-live="polite"
+                    >บันทึกแล้ว</ion-note
+                  >
+                }
+                <ion-button expand="block" type="submit" [disabled]="busy()">
+                  {{ busy() ? "กำลังบันทึก…" : "บันทึกโปรไฟล์" }}
+                </ion-button>
+              </form>
+            </ion-card-content>
+          </ion-card>
+        }
         <ion-card>
           <ion-card-header
             ><ion-card-title
@@ -228,95 +238,103 @@ import {
             }
           </ion-card-content>
         </ion-card>
-        <ion-card>
-          <ion-card-header
-            ><ion-card-title>การเตือนในแอป</ion-card-title></ion-card-header
-          >
-          <ion-card-content>
-            <p class="auth-help">
-              แอปมือถือที่อนุญาตการแจ้งเตือนจะตั้งเตือนแบบในเครื่อง
-              เว็บยังตรวจรายการเฉพาะเมื่อเปิดแอป
-              และชื่อเตือนจะไม่แสดงบนหน้าจอล็อก
-            </p>
-            <form (ngSubmit)="createReminder()">
-              <ion-item>
-                <ion-label position="stacked">ข้อความเตือน</ion-label>
-                <ion-input
-                  [(ngModel)]="reminderTitle"
-                  name="reminderTitle"
-                  maxlength="240"
-                  required
-                />
-              </ion-item>
-              <ion-item>
-                <ion-label position="stacked">
-                  วันและเวลาตามเขตเวลา {{ timezone }}
-                </ion-label>
-                <ion-input
-                  [(ngModel)]="reminderAtLocal"
-                  name="reminderAtLocal"
-                  type="datetime-local"
-                  required
-                />
-              </ion-item>
-              @if (reminderError()) {
-                <ion-note
-                  color="danger"
-                  class="auth-message"
-                  aria-live="polite"
-                  >{{ reminderError() }}</ion-note
-                >
-              }
-              @if (reminderSaved()) {
-                <ion-note
-                  color="success"
-                  class="auth-message"
-                  aria-live="polite"
-                  >ตั้งการเตือนแล้ว</ion-note
-                >
-              }
-              @if (reminderApi.notificationMessage()) {
-                <ion-note class="auth-message" aria-live="polite">
-                  {{ reminderApi.notificationMessage() }}
-                </ion-note>
-              }
-              <ion-button
-                expand="block"
-                type="submit"
-                [disabled]="reminderBusy()"
-              >
-                {{ reminderBusy() ? "กำลังบันทึก…" : "เพิ่มการเตือน" }}
-              </ion-button>
-            </form>
-            @if (reminderApi.loading()) {
-              <p aria-live="polite">กำลังโหลดการเตือน…</p>
-            }
-            @if (reminderApi.reminders().length > 0) {
-              <h3>รายการที่ตั้งไว้</h3>
-              @for (reminder of reminderApi.reminders(); track reminder.id) {
+        @if (
+          canShowBusinessSettings(
+            runtime.systemDataBackend,
+            deviceSessions.ready(),
+            deviceSessions.paired()
+          )
+        ) {
+          <ion-card>
+            <ion-card-header
+              ><ion-card-title>การเตือนในแอป</ion-card-title></ion-card-header
+            >
+            <ion-card-content>
+              <p class="auth-help">
+                แอปมือถือที่อนุญาตการแจ้งเตือนจะตั้งเตือนแบบในเครื่อง
+                เว็บยังตรวจรายการเฉพาะเมื่อเปิดแอป
+                และชื่อเตือนจะไม่แสดงบนหน้าจอล็อก
+              </p>
+              <form (ngSubmit)="createReminder()">
                 <ion-item>
-                  <ion-label>
-                    <h3>{{ reminder.title }}</h3>
-                    <p>{{ formatReminder(reminder.remind_at) }}</p>
-                  </ion-label>
-                  <ion-button
-                    slot="end"
-                    fill="clear"
-                    color="danger"
-                    [disabled]="reminderBusy()"
-                    (click)="cancelReminder(reminder.id)"
-                    >ยกเลิก</ion-button
-                  >
+                  <ion-label position="stacked">ข้อความเตือน</ion-label>
+                  <ion-input
+                    [(ngModel)]="reminderTitle"
+                    name="reminderTitle"
+                    maxlength="240"
+                    required
+                  />
                 </ion-item>
+                <ion-item>
+                  <ion-label position="stacked">
+                    วันและเวลาตามเขตเวลา {{ timezone }}
+                  </ion-label>
+                  <ion-input
+                    [(ngModel)]="reminderAtLocal"
+                    name="reminderAtLocal"
+                    type="datetime-local"
+                    required
+                  />
+                </ion-item>
+                @if (reminderError()) {
+                  <ion-note
+                    color="danger"
+                    class="auth-message"
+                    aria-live="polite"
+                    >{{ reminderError() }}</ion-note
+                  >
+                }
+                @if (reminderSaved()) {
+                  <ion-note
+                    color="success"
+                    class="auth-message"
+                    aria-live="polite"
+                    >ตั้งการเตือนแล้ว</ion-note
+                  >
+                }
+                @if (reminderApi.notificationMessage()) {
+                  <ion-note class="auth-message" aria-live="polite">
+                    {{ reminderApi.notificationMessage() }}
+                  </ion-note>
+                }
+                <ion-button
+                  expand="block"
+                  type="submit"
+                  [disabled]="reminderBusy()"
+                >
+                  {{ reminderBusy() ? "กำลังบันทึก…" : "เพิ่มการเตือน" }}
+                </ion-button>
+              </form>
+              @if (reminderApi.loading()) {
+                <p aria-live="polite">กำลังโหลดการเตือน…</p>
               }
-            } @else if (!reminderApi.loading()) {
-              <p>ยังไม่มีการเตือนที่รอดำเนินการ</p>
-            }
-          </ion-card-content>
-        </ion-card>
-        <ion-button expand="block" fill="outline" routerLink="/debug/live2d">
-          ทดสอบโมเดล Live2D
-        </ion-button>
+              @if (reminderApi.reminders().length > 0) {
+                <h3>รายการที่ตั้งไว้</h3>
+                @for (reminder of reminderApi.reminders(); track reminder.id) {
+                  <ion-item>
+                    <ion-label>
+                      <h3>{{ reminder.title }}</h3>
+                      <p>{{ formatReminder(reminder.remind_at) }}</p>
+                    </ion-label>
+                    <ion-button
+                      slot="end"
+                      fill="clear"
+                      color="danger"
+                      [disabled]="reminderBusy()"
+                      (click)="cancelReminder(reminder.id)"
+                      >ยกเลิก</ion-button
+                    >
+                  </ion-item>
+                }
+              } @else if (!reminderApi.loading()) {
+                <p>ยังไม่มีการเตือนที่รอดำเนินการ</p>
+              }
+            </ion-card-content>
+          </ion-card>
+          <ion-button expand="block" fill="outline" routerLink="/debug/live2d">
+            ทดสอบโมเดล Live2D
+          </ion-button>
+        }
         <ion-button
           expand="block"
           fill="outline"
@@ -331,6 +349,8 @@ import {
 })
 export class ProfileSettingsPageComponent {
   private readonly auth = inject(AuthService);
+  readonly runtime = inject(RUNTIME_CONFIG);
+  readonly canShowBusinessSettings = canShowBusinessSettings;
   private readonly profiles = inject(ProfileApiService);
   readonly deviceSessions = inject(DeviceSessionService);
   readonly reminderApi = inject(ReminderApiService);

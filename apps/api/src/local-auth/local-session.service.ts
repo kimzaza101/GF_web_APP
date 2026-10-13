@@ -441,16 +441,80 @@ export class LocalSessionService {
   }
 
   public revokeDevice(ownerId: string, deviceId: string): number {
+    return this.revokeDeviceSessions(ownerId, deviceId).length;
+  }
+
+  /** Revoke every session for a device atomically and return its session IDs. */
+  public revokeDeviceSessions(ownerId: string, deviceId: string): string[] {
     assertUuid(ownerId, "owner_id");
     assertUuid(deviceId, "device_id");
-    return Number(
-      this.db
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      const rows = this.db
         .prepare(
-          `UPDATE rev4_device_sessions SET revoked_at = ?
+          `SELECT session_id FROM rev4_device_sessions
            WHERE owner_id = ? AND device_id = ? AND revoked_at IS NULL`,
         )
-        .run(new Date().toISOString(), ownerId, deviceId).changes,
-    );
+        .all(ownerId, deviceId) as Array<{ session_id: string }>;
+      if (rows.length > 0) {
+        this.db
+          .prepare(
+            `UPDATE rev4_device_sessions SET revoked_at = ?
+             WHERE owner_id = ? AND device_id = ? AND revoked_at IS NULL`,
+          )
+          .run(new Date().toISOString(), ownerId, deviceId);
+      }
+      this.db.exec("COMMIT;");
+      return rows.map(({ session_id }) => session_id);
+    } catch (error) {
+      try {
+        this.db.exec("ROLLBACK;");
+      } catch {
+        // Preserve the original revocation error.
+      }
+      throw error;
+    }
+  }
+
+  /** A revoked/expired session cannot continue using a previously issued run grant. */
+  public isSessionActive(
+    sessionId: string,
+    ownerId: string,
+    deviceId: string,
+  ): boolean {
+    if (
+      !UUID_REGEX.test(sessionId) ||
+      !UUID_REGEX.test(ownerId) ||
+      !UUID_REGEX.test(deviceId)
+    ) {
+      return false;
+    }
+    const row = this.db
+      .prepare(
+        `SELECT 1 FROM rev4_device_sessions
+         WHERE session_id = ? AND owner_id = ? AND device_id = ?
+           AND refresh_expires_at > ? AND revoked_at IS NULL`,
+      )
+      .get(sessionId, ownerId, deviceId, new Date().toISOString());
+    return Boolean(row);
+  }
+
+  /** Resolve a refresh token only to invalidate/cancel work after replay or expiry. */
+  public sessionIdForRefreshToken(refreshToken: string): string | null {
+    if (!refreshToken || refreshToken.length > 256) return null;
+    const tokenHash = sha256(refreshToken);
+    const active = this.db
+      .prepare(
+        "SELECT session_id FROM rev4_device_sessions WHERE refresh_token_hash = ?",
+      )
+      .get(tokenHash) as { session_id: string } | undefined;
+    if (active?.session_id) return active.session_id;
+    const consumed = this.db
+      .prepare(
+        "SELECT session_id FROM rev4_consumed_refresh_tokens WHERE token_hash = ?",
+      )
+      .get(tokenHash) as { session_id: string } | undefined;
+    return consumed?.session_id ?? null;
   }
 
   public listActiveSessions(

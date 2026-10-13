@@ -37,6 +37,12 @@ test("System document search requires a signed owner-scoped grant and ledger ste
     await import("../apps/api/dist/local-data/local-document-indexer.js");
   const { LocalFileRepository } =
     await import("../apps/api/dist/local-data/local-file.repository.js");
+  const { LocalSessionService } =
+    await import("../apps/api/dist/local-auth/local-session.service.js");
+  const { Rev4ConversationRepository } =
+    await import("../apps/api/dist/assistant-runtime/rev4-conversation.repository.js");
+  const { Rev4RunsService } =
+    await import("../apps/api/dist/assistant-runtime/rev4-runs.service.js");
   const app = await NestFactory.create(AppModule, { logger: false });
 
   try {
@@ -46,6 +52,30 @@ test("System document search requires a signed owner-scoped grant and ledger ste
     assert.ok(address && typeof address === "object");
     const endpoint = `http://127.0.0.1:${address.port}/internal/rev4/search-documents`;
     const ownerId = crypto.randomUUID();
+    const deviceId = crypto.randomUUID();
+    const sessions = app.get(LocalSessionService);
+    assert.equal(sessions.bindOwner(ownerId), true);
+    const pairingCode = sessions.createPairingCode(ownerId);
+    const session = sessions.redeemPairingCode(
+      pairingCode,
+      deviceId,
+      "document-rag-test",
+      ownerId,
+    );
+    assert.ok(session);
+    const conversations = app.get(Rev4ConversationRepository);
+    const conversation = conversations.createConversation(ownerId);
+    const run = conversations.createRun({
+      ownerId,
+      deviceId,
+      conversationId: conversation.id,
+      idempotencyKey: crypto.randomUUID(),
+      inputHash: crypto.randomBytes(32).toString("hex"),
+      text: "search a project file",
+    }).run;
+    const activeSessions = new Map([[run.id, session.sessionId]]);
+    app.get(Rev4RunsService).getActiveSessionId = (runId) =>
+      activeSessions.get(runId) ?? null;
     const files = app.get(LocalFileRepository);
     const indexer = app.get(LocalDocumentIndexer);
     const file = files.create(
@@ -60,18 +90,16 @@ test("System document search requires a signed owner-scoped grant and ledger ste
       "indexed",
     );
 
-    const runId = crypto.randomUUID();
-    const requestId = crypto.randomUUID();
     const issuedAt = new Date().toISOString();
     const grant = signRev4RunGrant({
       contractVersion: "r4-ipc/0.2",
       issuer: "rev4-system",
       audience: "rev4-ai-core",
-      runId,
-      requestId,
+      runId: run.id,
+      requestId: run.requestId,
       ownerId,
-      deviceId: crypto.randomUUID(),
-      epoch: 1,
+      deviceId,
+      epoch: run.epoch,
       tools: ["documents.search"],
       serviceScopes: ["documents.search"],
       toolBudget: 1,
@@ -135,18 +163,17 @@ test("System document search requires a signed owner-scoped grant and ledger ste
         grant: otherOwnerGrant,
       }),
     });
-    assert.equal(otherOwnerResponse.status, 201);
-    assert.deepEqual(await otherOwnerResponse.json(), { items: [] });
+    assert.equal(otherOwnerResponse.status, 401);
 
     const unsignedScopeGrant = signRev4RunGrant({
       contractVersion: "r4-ipc/0.2",
       issuer: "rev4-system",
       audience: "rev4-ai-core",
-      runId: crypto.randomUUID(),
-      requestId: crypto.randomUUID(),
+      runId: run.id,
+      requestId: run.requestId,
       ownerId,
-      deviceId: crypto.randomUUID(),
-      epoch: 1,
+      deviceId,
+      epoch: run.epoch,
       tools: [],
       serviceScopes: [],
       toolBudget: 1,

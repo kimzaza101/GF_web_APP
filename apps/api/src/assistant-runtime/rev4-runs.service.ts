@@ -117,7 +117,10 @@ export class Rev4RunsService {
   private readonly gatewayBaseUrl =
     process.env["AI_GATEWAY_URL"] || "http://127.0.0.1:3002";
   private readonly activeAbortControllers = new Map<string, AbortController>();
-  private readonly activeRunSessionIds = new Map<string, string>();
+  private readonly activeRunSessionIds = new Map<
+    string,
+    { sessionId: string; ownerId: string; deviceId: string }
+  >();
 
   private get gatewayToken(): string {
     const token = process.env["AI_GATEWAY_TOKEN"];
@@ -345,8 +348,13 @@ export class Rev4RunsService {
 
     const abortController = new AbortController();
     this.activeAbortControllers.set(runId, abortController);
-    if (runtime.sessionId)
-      this.activeRunSessionIds.set(runId, runtime.sessionId);
+    if (runtime.sessionId) {
+      this.activeRunSessionIds.set(runId, {
+        sessionId: runtime.sessionId,
+        ownerId,
+        deviceId,
+      });
+    }
     const abortOnExternalSignal = (): void => abortController.abort();
 
     if (externalSignal) {
@@ -496,7 +504,15 @@ export class Rev4RunsService {
   }
 
   getActiveSessionId(runId: string): string | null {
-    return this.activeRunSessionIds.get(runId) ?? null;
+    return this.activeRunSessionIds.get(runId)?.sessionId ?? null;
+  }
+
+  getActiveRunsForSession(
+    sessionId: string,
+  ): Array<{ runId: string; ownerId: string }> {
+    return [...this.activeRunSessionIds.entries()]
+      .filter(([, active]) => active.sessionId === sessionId)
+      .map(([runId, active]) => ({ runId, ownerId: active.ownerId }));
   }
 
   async cancelRun(runId: string): Promise<{ ok: boolean; cancelled: boolean }> {

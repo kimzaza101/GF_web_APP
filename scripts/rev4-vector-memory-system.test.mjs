@@ -56,6 +56,8 @@ test("Rev4 vector Memory stages pending candidates and enforces signed budget an
       await import("../apps/api/dist/local-data/database.js");
     const { LocalSessionService } =
       await import("../apps/api/dist/local-auth/local-session.service.js");
+    const { Rev4RunsService } =
+      await import("../apps/api/dist/assistant-runtime/rev4-runs.service.js");
     const controller = app.get(Rev4SystemPortController);
     const conversations = app.get(Rev4ConversationRepository);
     const memories = app.get(PersonalMemoryRepository);
@@ -75,6 +77,17 @@ test("Rev4 vector Memory stages pending candidates and enforces signed budget an
       "unbound owners do not inherit the single Owner's Memory consent",
     );
     assert.equal(sessions.bindOwner(ownerId), true);
+    const pairingCode = sessions.createPairingCode(ownerId);
+    const session = sessions.redeemPairingCode(
+      pairingCode,
+      deviceId,
+      "vector-memory-test",
+      ownerId,
+    );
+    assert.ok(session);
+    const activeSessions = new Map();
+    app.get(Rev4RunsService).getActiveSessionId = (runId) =>
+      activeSessions.get(runId) ?? null;
     const ownerDefaults = memoryPreferences.get(ownerId);
     assert.equal(ownerDefaults.search_enabled, false);
     assert.equal(ownerDefaults.automatic_capture_enabled, true);
@@ -99,7 +112,7 @@ test("Rev4 vector Memory stages pending candidates and enforces signed budget an
       text = "ช่วยจำว่าฉันชอบกาแฟดำ",
     ) => {
       const conversation = conversations.createConversation(owner);
-      return conversations.createRun({
+      const run = conversations.createRun({
         ownerId: owner,
         deviceId: device,
         conversationId: conversation.id,
@@ -107,6 +120,10 @@ test("Rev4 vector Memory stages pending candidates and enforces signed budget an
         inputHash: crypto.randomBytes(32).toString("hex"),
         text,
       }).run;
+      if (owner === ownerId && device === deviceId) {
+        activeSessions.set(run.id, session.sessionId);
+      }
+      return run;
     };
     const makeGrant = (run, capability, toolBudget = 1) => {
       const now = new Date();
@@ -193,12 +210,16 @@ test("Rev4 vector Memory stages pending candidates and enforces signed budget an
 
     const wrongOwnerRun = createRun(crypto.randomUUID(), crypto.randomUUID());
     memoryPreferences.update(wrongOwnerRun.ownerId, { search_enabled: true });
-    const wrongOwnerResult = await controller.searchContext({
-      ...searchRequest,
-      stepId: crypto.randomUUID(),
-      grant: makeGrant(wrongOwnerRun, "memory.search"),
-    });
-    assert.equal(wrongOwnerResult.items.length, 0);
+    await assert.rejects(
+      () =>
+        controller.searchContext({
+          ...searchRequest,
+          stepId: crypto.randomUUID(),
+          grant: makeGrant(wrongOwnerRun, "memory.search"),
+        }),
+      (error) => error.getStatus?.() === 401,
+      "a grant without a paired device session is rejected before owner data access",
+    );
 
     await assert.rejects(
       () =>

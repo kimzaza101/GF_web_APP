@@ -11,14 +11,12 @@ import {
   Param,
   Post,
   Req,
-  SetMetadata,
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { SupabaseRequestAuthenticator } from "../auth/supabase-request-authenticator.js";
 import {
-  ALLOW_INITIAL_OWNER_BINDING,
   bearerToken,
   LocalSessionGuard,
   type LocalAuthenticatedRequest,
@@ -27,6 +25,7 @@ import {
   LocalSessionService,
   type SessionInfo,
 } from "./local-session.service.js";
+import { Rev4ConversationService } from "../assistant-runtime/rev4-conversation.service.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,6 +47,7 @@ function assertOnlyKeys(
 export class LocalSessionController {
   constructor(
     private readonly sessions: LocalSessionService,
+    private readonly conversations: Rev4ConversationService,
     @Optional() private readonly supabaseAuth?: SupabaseRequestAuthenticator,
   ) {}
 
@@ -99,21 +99,35 @@ export class LocalSessionController {
   }
 
   @Post("pairing-code")
-  @UseGuards(LocalSessionGuard)
-  @SetMetadata(ALLOW_INITIAL_OWNER_BINDING, true)
-  issuePairingCode(
+  async issuePairingCode(
     @Body() body: unknown,
-    @Req() request: LocalAuthenticatedRequest,
-  ): {
+    @Req() request: IncomingMessage,
+  ): Promise<{
     code: string;
     expiresAt: string;
-  } {
+  }> {
     if (!isRecord(body))
       throw new BadRequestException("Body must be an object.");
     assertOnlyKeys(body, []);
-    const principal = request.rev4Principal;
-    if (!principal) throw new UnauthorizedException();
-    if (!this.sessions.bindOwner(principal.ownerId)) {
+    const token = bearerToken(request);
+    if (!token) throw new UnauthorizedException();
+    const devicePrincipal = this.sessions.validateAccessToken(token);
+    let ownerId = devicePrincipal?.ownerId;
+    if (!ownerId) {
+      if (!this.supabaseAuth) throw new UnauthorizedException();
+      const { user } = await this.supabaseAuth.authenticate(
+        request.headers.authorization,
+      );
+      ownerId = user.id;
+    }
+    if (!UUID_REGEX.test(ownerId)) throw new UnauthorizedException();
+    const boundOwnerId = this.sessions.getBoundOwnerId();
+    if (boundOwnerId && boundOwnerId !== ownerId.toLowerCase()) {
+      throw new UnauthorizedException(
+        "This local system is bound to another owner.",
+      );
+    }
+    if (!this.sessions.bindOwner(ownerId)) {
       throw new ForbiddenException(
         "The local system is already bound to another owner.",
       );
@@ -121,7 +135,7 @@ export class LocalSessionController {
     let code: string;
     try {
       code = this.sessions.createPairingCode(
-        principal.ownerId,
+        ownerId,
         request.socket.remoteAddress ?? "unknown-source",
       );
     } catch (error) {
@@ -140,15 +154,21 @@ export class LocalSessionController {
   }
 
   @Post("refresh")
-  refresh(@Body() body: unknown): SessionInfo {
+  async refresh(@Body() body: unknown): Promise<SessionInfo> {
     if (!isRecord(body))
       throw new BadRequestException("Body must be an object.");
     assertOnlyKeys(body, ["refreshToken"]);
     if (typeof body.refreshToken !== "string") {
       throw new BadRequestException("refreshToken is required.");
     }
+    const previousSessionId = this.sessions.sessionIdForRefreshToken(
+      body.refreshToken,
+    );
     const session = this.sessions.rotateRefreshToken(body.refreshToken);
     if (!session) {
+      if (previousSessionId) {
+        await this.conversations.cancelRunsForSession(previousSessionId);
+      }
       throw new UnauthorizedException("Refresh token is invalid or revoked.");
     }
     return session;
@@ -156,24 +176,36 @@ export class LocalSessionController {
 
   @Post("revoke")
   @UseGuards(LocalSessionGuard)
-  revoke(@Req() request: LocalAuthenticatedRequest): { revoked: boolean } {
+  async revoke(
+    @Req() request: LocalAuthenticatedRequest,
+  ): Promise<{ revoked: boolean }> {
     const token = bearerToken(request);
     if (!token) throw new UnauthorizedException();
-    return { revoked: this.sessions.revokeAccessToken(token) };
+    const revoked = this.sessions.revokeAccessToken(token);
+    if (revoked && request.rev4Principal) {
+      await this.conversations.cancelRunsForSession(
+        request.rev4Principal.sessionId,
+      );
+    }
+    return { revoked };
   }
 
   @Post("revoke-device")
   @UseGuards(LocalSessionGuard)
-  revokeDevice(@Req() request: LocalAuthenticatedRequest): {
+  async revokeDevice(@Req() request: LocalAuthenticatedRequest): Promise<{
     revokedSessions: number;
-  } {
+  }> {
     const principal = request.rev4Principal;
     if (!principal) throw new UnauthorizedException();
+    const sessionIds = this.sessions.revokeDeviceSessions(
+      principal.ownerId,
+      principal.deviceId,
+    );
+    for (const sessionId of sessionIds) {
+      await this.conversations.cancelRunsForSession(sessionId);
+    }
     return {
-      revokedSessions: this.sessions.revokeDevice(
-        principal.ownerId,
-        principal.deviceId,
-      ),
+      revokedSessions: sessionIds.length,
     };
   }
 
@@ -190,10 +222,10 @@ export class LocalSessionController {
 
   @Post(":sessionId/revoke")
   @UseGuards(LocalSessionGuard)
-  revokeOtherSession(
+  async revokeOtherSession(
     @Param("sessionId") sessionId: string,
     @Req() request: LocalAuthenticatedRequest,
-  ): { revoked: true } {
+  ): Promise<{ revoked: true }> {
     const principal = request.rev4Principal;
     if (!principal) throw new UnauthorizedException();
     if (!UUID_REGEX.test(sessionId)) {
@@ -206,6 +238,7 @@ export class LocalSessionController {
     );
     if (!revoked)
       throw new NotFoundException("Active device session not found.");
+    await this.conversations.cancelRunsForSession(sessionId);
     return { revoked: true };
   }
 }
