@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W03-E17-PRODUCTION-CUTOVER",
+  "capturedAt": "2026-10-13T14:55:24+07:00",
+  "workPackage": "W03",
+  "branch": "codex/rev4-ai-core",
+  "sourceCommit": "1be73126203ac966ade2cc199db765d873bd9cf4",
+  "source": {
+    "productionEntrypoint": "apps/api/dist/main.js",
+    "apiMainTsSha256": "7426939d5fd553105d9daec220c1506ede0e45e990a43303c6b6b48c4efd5c71",
+    "compiledApiMainJsSha256": "67c237fd09929c2f7bf42d52f5c7df71d6c45d2e5e8fb7764e533bb1c4ac1e78"
+  },
+  "ownerApproval": "The Owner approved the exact frozen C0 profile in this thread with “โอเค ตามนั้น”: R4-IPC v0.2 text-only input, 8 KiB UTF-8 System boundary, history <=20 messages, 7168 UTF-8-byte-proxy ContextComposer budget, signed grants <=10 minutes with 30-second clock skew and <=8 tool/scope entries, current signed read-only allowlist/event/ledger rules; Audio output stays gated for W08.",
+  "keyStore": {
+    "path": ".local-data/pc-system/rev4-run-grant-keyring.dpapi",
+    "protection": "Windows CurrentUser DPAPI; API preflight loaded this protected store before listening.",
+    "sha256": "75cad69d3202c982a84ba37ab3ed8c0df33425cf9e272aa19fadde3f4c97f971",
+    "privateMaterialDisplayedOrLogged": false
+  },
+  "cutover": {
+    "stopCommand": "npm.cmd run system:supervise -- stop",
+    "stopResult": {
+      "stopped": true,
+      "ports": [
+        3001,
+        3002,
+        3003
+      ]
+    },
+    "startCommand": "npm.cmd run system:supervise -- start",
+    "startedEvents": [
+      {
+        "at": "2026-10-13T07:54:21.382Z",
+        "service": "api",
+        "state": "ready",
+        "pid": 17728
+      },
+      {
+        "at": "2026-10-13T07:54:22.458Z",
+        "service": "nodeGateway",
+        "state": "ready",
+        "pid": 51376
+      }
+    ],
+    "supervisor": {
+      "pid": 55948,
+      "startedAt": "2026-10-13T14:54:11+07:00",
+      "ownership": "owned"
+    },
+    "apiMode": "NODE_ENV=production (set by local-system-supervisor childEnvironment)",
+    "preStopEstablishedApiOrGatewayConnections": 0,
+    "verification": {
+      "command": "npm.cmd run system:supervise -- check",
+      "result": {
+        "api": {
+          "state": "ready"
+        },
+        "nodeGateway": {
+          "state": "ready"
+        }
+      }
+    },
+    "runtimeDiagnostic": {
+      "capturedAt": "2026-10-13T14:54:28.534+07:00",
+      "command": "npm.cmd run system:services",
+      "localServicesResponding": true,
+      "api": "responding",
+      "nodeGateway": "responding",
+      "tts": "unreachable",
+      "privateOverlay": "online"
+    },
+    "supervisorLifecycleLog": {
+      "path": ".local-data/logs/supervisor-lifecycle.jsonl",
+      "sha256AtCapture": "ce37ce19a0440db9d6f8a44c48f6f3d8a5c1e048d4f1cadd94df92545da1a508",
+      "events": "stopped nodeGateway and api at 07:54:07Z; started api at 07:54:21Z and nodeGateway at 07:54:22Z"
+    }
+  },
+  "interpretation": "The supervised API/Gateway were restarted from the current workspace build. Successful production API readiness proves the real D: CurrentUser DPAPI store passed the pre-bind startup preflight; it is a local runtime cutover check, not an Owner/client/device functional acceptance.",
+  "acceptanceLimits": [
+    "No Owner-authenticated client request, paired physical-device acceptance, model quality, TTS playback, deployment, or release sign-off was performed in this cutover check.",
+    "TTS was unreachable in the captured runtime snapshot; audio remains gated by current production configuration and W08 acceptance."
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "evidenceId": "W03-E17",
-  "recordedAt": "2026-10-13T14:51:15+07:00",
+  "recordedAt": "2026-10-13T14:56:32+07:00",
   "workPackage": "W03",
-  "verdict": "IMPLEMENTATION_CANDIDATE_C0_NOT_FROZEN",
+  "verdict": "PASS_W03_IMPLEMENTATION_EXIT_C0_FROZEN",
   "sourceCommits": [
     "1ebe37d84013fdd48f89a1eafc890c88356854bf",
     "bc678431f28b47de57d4fc47b072ea05f919ef4e",
@@ -45,7 +45,7 @@
   "ownerApprovals": {
     "signingKeyCustody": "Approved: Windows CurrentUser DPAPI-protected keyring on D:, System-only use, 10m30s overlap, immediate revocation on compromise; profile loss invalidates grants but not SQLCipher data.",
     "startupCrashAndRunRetention": "Approved: startup fails unfinished runs as RUN_INTERRUPTED, completes persisted final text, never replays providers, retains terminal run events/tool receipts for 30 days, and keeps conversations until Owner deletion.",
-    "frozenC0Scope": "Pending: Owner approval of the exact R4-IPC v0.2 text-only, tool/capability, event, and budget profile."
+    "frozenC0Scope": "Approved by Owner in this thread (“โอเค ตามนั้น”): freeze the current R4-IPC v0.2 profile—strict text-only input (reject voice/audioObjectId), System UTF-8 input cap 8 KiB, history <=20 messages, ContextComposer budget 7168 UTF-8-byte proxy, signed grants <=10 minutes with 30-second clock skew and <=8 tool/scope entries, current signed read-only allowlist/event/ledger rules; Audio output remains gated for W08."
   },
   "keyCustody": {
     "storePath": ".local-data/pc-system/rev4-run-grant-keyring.dpapi",
@@ -57,17 +57,19 @@
     "productionCodeSignVerify": "Passed using this DPAPI store; private PEM was not displayed or logged.",
     "aclVerification": "scripts/local-data-acl.ps1 -Mode verify passed for 45 protected local-data objects.",
     "rotationTest": "A separate temporary DPAPI fixture accepted old and new keys during 10m30s overlap, reloaded keyring changes, and rejected the old key immediately after revocation.",
-    "productionKeyRotationPerformed": false
+    "productionKeyRotationPerformed": false,
+    "productionApiStartupPreflight": "Passed after supervised API restart: production process loaded and validated the actual D: CurrentUser DPAPI key store before listening."
   },
   "runtimeSnapshot": {
-    "capturedAt": "2026-10-13T14:51:14.824+07:00",
-    "command": "npm.cmd run system:services",
+    "capturedAt": "2026-10-13T14:54:28.534+07:00",
+    "command": "npm.cmd run system:supervise -- check; npm.cmd run system:services",
     "localServicesResponding": true,
-    "api": "responding",
-    "nodeGateway": "responding",
+    "api": "ready/responding; supervised PID 17728; NODE_ENV=production",
+    "nodeGateway": "ready/responding; supervised PID 51376",
+    "supervisorPid": 55948,
     "tts": "unreachable",
     "privateOverlay": "online",
-    "interpretation": "Health and overlay status only; the API/Gateway processes were not restarted onto commit 19fa622 or the new key-store startup preflight."
+    "interpretation": "Supervisor restarted the current workspace build; API pre-bind CurrentUser DPAPI check passed against the real D: key store. Readiness/overlay only; not Owner/client/device feature acceptance."
   },
   "behaviorEvidence": {
     "clientBoundary": "Actual Nest AppModule HTTP test rejects source=voice with HTTP 400 before any Gateway request; test uses isolated database and fake Auth/Gateway.",
@@ -78,16 +80,18 @@
     "startupRecovery": "After the API binds its loopback port, startup recovery marks active runs without final text as failed RUN_INTERRUPTED; a persisted text.final is finalized without re-executing the provider; pending receipts remain attached to the terminal run and are purged after 30 days.",
     "processStartupRecovery": "A compiled API child process bound localhost and became ready against an isolated .cache/test-dbs SQLite fixture seeded with three interrupted-run checkpoints; it failed one pre-final run and completed two saved-final runs. The pending receipt remained attached to the terminal run.",
     "crashRecoveryEvidenceLimit": "The API child-process startup path was exercised against isolated fixture data; no live Owner database or production API kill/restart was performed.",
-    "productionStartupPreflight": "Two compiled production-mode API child-process fixtures: a temporary CurrentUser DPAPI key store permitted localhost health/readiness on isolated SQLite; a unique missing key-store path exited nonzero with the expected diagnostic before opening its loopback port. Temporary DPAPI and SQLite artifacts were removed."
+    "productionStartupPreflight": "The compiled production API first passed and became ready using an isolated temporary CurrentUser DPAPI key store, then a missing-store fixture failed before bind. After C0 approval, the supervised production API was restarted and became ready using the actual D: DPAPI store; private material was never displayed or logged."
   },
-  "openC0Decisions": [
-    "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile"
-  ],
+  "openC0Decisions": [],
   "acceptanceLimits": [
-    "This is source and isolated-fixture evidence, not C0 acceptance.",
-    "A new D: signing key was generated after Owner approval and protected at rest; no pre-existing signing key or Owner business data was read or changed.",
-    "The currently responding API/Gateway services were not restarted onto this source candidate or key store.",
-    "No model, provider account, external device, deployment, or production flag acceptance is claimed.",
-    "The startup preflight was verified in an isolated child process; the live API service was not restarted or cut over to commit 19fa622."
-  ]
+    "This is W03 implementation, C0 freeze, and local supervised startup-cutover evidence; it does not close W04 independent recovery, Owner/device functional acceptance, model quality, TTS playback, or release acceptance.",
+    "Startup recovery executed on the configured local database according to the approved policy; this evidence does not enumerate or expose Owner business records or claim no run-state transitions.",
+    "The cutover captured TTS as unreachable and performed no audio playback, external-device session, production model qualification, or release sign-off."
+  ],
+  "productionCutoverEvidence": {
+    "path": "docs/evidence/W03/w03-production-cutover-20261013.json",
+    "sha256": "9f51cfd3f3a49c815355382c73aa25191547eda7412556386c27b5fbf535cd67",
+    "liveKeyStoreSha256": "75cad69d3202c982a84ba37ab3ed8c0df33425cf9e272aa19fadde3f4c97f971",
+    "supervisorLifecycleLogSha256AtCapture": "ce37ce19a0440db9d6f8a44c48f6f3d8a5c1e048d4f1cadd94df92545da1a508"
+  }
 }
