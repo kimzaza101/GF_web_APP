@@ -184,6 +184,83 @@ async function stopApi(api) {
 }
 
 test(
+  "production API passes key-store preflight and becomes ready with a usable CurrentUser DPAPI key store",
+  { skip: process.platform !== "win32", timeout: 25000 },
+  async (t) => {
+    const projectRoot = process.cwd();
+    const keyStorePath = path.join(
+      projectRoot,
+      ".local-data",
+      "pc-system",
+      `rev4-api-startup-keyring-${process.pid}-${crypto.randomUUID()}.dpapi`,
+    );
+    const databasePath = path.join(
+      testDbDirectory,
+      `rev4-api-production-startup-${process.pid}-${crypto.randomUUID()}.db`,
+    );
+    const relativeKeyStorePath = path.relative(projectRoot, keyStorePath);
+    assert.equal(fs.existsSync(keyStorePath), false);
+    t.after(() => {
+      for (const suffix of ["", "-wal", "-shm"]) {
+        const filePath = `${databasePath}${suffix}`;
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+      if (fs.existsSync(keyStorePath)) fs.unlinkSync(keyStorePath);
+    });
+
+    const keyStoreModule = await loadApiModule(
+      "apps/api/dist/assistant-runtime/rev4-grant-key-store.js",
+    );
+    keyStoreModule.writeRev4GrantKeyring(
+      keyStoreModule.createInitialRev4GrantKeyring(),
+      projectRoot,
+      { REV4_GRANT_KEY_STORE_PATH: relativeKeyStorePath },
+    );
+
+    const port = await getFreePort();
+    const api = spawn(process.execPath, ["apps/api/dist/main.js"], {
+      cwd: projectRoot,
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        WINDIR: process.env.WINDIR,
+        TEMP: process.env.TEMP,
+        TMP: process.env.TMP,
+        NODE_ENV: "production",
+        REV4_GRANT_KEY_STORE_PATH: relativeKeyStorePath,
+        SYSTEM_DATA_BACKEND: "local",
+        LOCAL_DB_PATH: databasePath,
+        LOCAL_DB_ENCRYPTION_REQUIRED: "false",
+        LOCAL_MEMORY_ENABLED: "false",
+        LOCAL_VECTOR_MEMORY_ENABLED: "false",
+        LOCAL_DOCUMENT_RAG_ENABLED: "false",
+        LOCAL_FILE_STORAGE_ENABLED: "false",
+        PORT: String(port),
+        HOST: "127.0.0.1",
+        ALLOWED_ORIGINS: "http://127.0.0.1:4200",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    for (const stream of [api.stdout, api.stderr]) {
+      stream.setEncoding("utf8");
+      stream.on("data", (chunk) => {
+        output = `${output}${chunk}`.slice(-4000);
+      });
+    }
+
+    try {
+      await waitForReady(api, port, () => output);
+      t.diagnostic(
+        "Production-mode API loaded the protected CurrentUser DPAPI key store before binding localhost, then returned healthy and ready against an isolated SQLite fixture.",
+      );
+    } finally {
+      await stopApi(api);
+    }
+  },
+);
+
+test(
   "production API refuses to bind when its protected grant key store is unavailable",
   { timeout: 15000 },
   async () => {
