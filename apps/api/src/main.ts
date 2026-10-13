@@ -6,10 +6,17 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { ApiExceptionFilter } from "./api-exception.filter.js";
 import { Rev4ConversationService } from "./assistant-runtime/rev4-conversation.service.js";
+import {
+  getRev4GrantKeyringForRuntime,
+  resolveRev4GrantProjectRoot,
+} from "./assistant-runtime/rev4-grant-key-store.js";
 import { AppModule } from "./app.module.js";
 import { resolveSystemBindHost } from "./server-host.js";
 
 async function bootstrap(): Promise<void> {
+  if (process.env["NODE_ENV"] === "production") {
+    getRev4GrantKeyringForRuntime(resolveRev4GrantProjectRoot());
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });

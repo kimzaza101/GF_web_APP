@@ -184,6 +184,70 @@ async function stopApi(api) {
 }
 
 test(
+  "production API refuses to bind when its protected grant key store is unavailable",
+  { timeout: 15000 },
+  async () => {
+    const port = await getFreePort();
+    const missingKeyStorePath = path.join(
+      process.cwd(),
+      ".local-data",
+      "pc-system",
+      `rev4-missing-keyring-${process.pid}-${crypto.randomUUID()}.dpapi`,
+    );
+    assert.equal(fs.existsSync(missingKeyStorePath), false);
+
+    let output = "";
+    const api = spawn(process.execPath, ["apps/api/dist/main.js"], {
+      cwd: process.cwd(),
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        WINDIR: process.env.WINDIR,
+        TEMP: process.env.TEMP,
+        TMP: process.env.TMP,
+        NODE_ENV: "production",
+        REV4_GRANT_KEY_STORE_PATH: path.relative(
+          process.cwd(),
+          missingKeyStorePath,
+        ),
+        SYSTEM_DATA_BACKEND: "local",
+        LOCAL_DB_PATH: path.join(
+          testDbDirectory,
+          `rev4-missing-keyring-${process.pid}-${crypto.randomUUID()}.db`,
+        ),
+        LOCAL_DB_ENCRYPTION_REQUIRED: "false",
+        PORT: String(port),
+        HOST: "127.0.0.1",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    for (const stream of [api.stdout, api.stderr]) {
+      stream.setEncoding("utf8");
+      stream.on("data", (chunk) => {
+        output = `${output}${chunk}`.slice(-4000);
+      });
+    }
+
+    const [exitCode] = await Promise.race([
+      once(api, "exit"),
+      delay(10000).then(() => {
+        throw new Error(
+          `Production API did not fail its key-store preflight. ${output}`,
+        );
+      }),
+    ]);
+    assert.notEqual(exitCode, 0);
+    assert.match(output, /current-user DPAPI grant key store is unavailable/u);
+
+    await assert.rejects(
+      fetch(`http://127.0.0.1:${port}/health`, {
+        signal: AbortSignal.timeout(500),
+      }),
+    );
+  },
+);
+
+test(
   "API process startup recovers persisted Rev4 runs after binding its port",
   { timeout: 35000 },
   async (t) => {

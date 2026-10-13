@@ -32,6 +32,7 @@ const testDatabasePath = path.join(
 );
 const apiEnvironment = {
   ...process.env,
+  NODE_ENV: "test",
   LOCAL_DB_PATH: testDatabasePath,
   PORT: String(port),
   ALLOWED_ORIGINS: "http://127.0.0.1:4200",
