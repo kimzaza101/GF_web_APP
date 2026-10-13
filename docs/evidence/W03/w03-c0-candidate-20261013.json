@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W03-E17",
+  "recordedAt": "2026-10-13T14:11:22+07:00",
+  "workPackage": "W03",
+  "verdict": "IMPLEMENTATION_CANDIDATE_C0_NOT_FROZEN",
+  "sourceCommit": "1ebe37d84013fdd48f89a1eafc890c88356854bf",
+  "contract": {
+    "version": "r4-ipc/0.2",
+    "publicClientInput": "text-only; input object permits only text",
+    "coreInput": "text-only; source is fixed to text; voice and audioObjectId are rejected",
+    "schemaSha256": "8f9ab6a388cc2454a6778d07712a019e803453426bc06488a6a24a14daf07f2f"
+  },
+  "checks": {
+    "targetedCommand": "npm.cmd run test:rev4:c0:system",
+    "targetedTests": 36,
+    "targetedPassed": 36,
+    "targetedFailed": 0,
+    "targetedLog": ".cache/repo-audit-20261013/w03-c0-targeted.log",
+    "targetedLogSha256": "60c3b2388c5a7e58cca1b6c526b3f0dc5e30e5f34b7105ab523d7bca3358837c",
+    "fullCiCommand": "npm.cmd run ci",
+    "fullCiBreakdown": {
+      "rootPassed": 308,
+      "gatewaySafePassed": 127,
+      "workerPassed": 16,
+      "failed": 0
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w03-full-ci-rerun.log",
+    "fullCiLogSha256": "a6fa43f77728201ece060b75e115ff707aa14108476a966048b3e14ffb089df6",
+    "otherChecks": [
+      "format, lint, typecheck, contracts/behavior/API builds, production Client/API builds passed",
+      "health/readiness smoke passed against isolated local SQLite readiness"
+    ]
+  },
+  "behaviorEvidence": {
+    "clientBoundary": "Actual Nest AppModule HTTP test rejects source=voice with HTTP 400 before any Gateway request; test uses isolated database and fake Auth/Gateway.",
+    "crossSchema": "Draft 2020-12, shared Zod, and Gateway validators agree on text-only CoreInput and reject voice/audioObjectId; fixture schema hashes match the current JSON Schema.",
+    "grantAndEvents": "Fixture keyring tests cover overlap and removed-key rejection; event-stream tests cover order, run/epoch/sequence binding, terminal transitions, post-final content, and authorized audio ordering.",
+    "reservationRestart": "Isolated SQLite restart fixture observes a durable pending reservation as in_progress without repeating provider execution; exact failure retry replays once and a changed request hash is rejected.",
+    "keyTestLimit": "Generated Ed25519 fixture keys only; no protected key custody, production key rotation, live Owner, or paired physical device acceptance was performed.",
+    "crashRecoveryLimit": "A stranded pending reservation is not automatically reclaimed and has no operator recovery procedure. Terminal run artifacts are purged after 30 days; active-run receipts are retained until the run is terminal."
+  },
+  "openC0Decisions": [
+    "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile",
+    "Actual System signing-key custody, rotation, overlap, compromise, and revocation policy",
+    "Recovery/reconciliation policy for a pending reservation left by a process crash",
+    "Final retention policy and live acceptance evidence required by W03 Exit"
+  ],
+  "acceptanceLimits": [
+    "This is source and isolated-fixture evidence, not C0 acceptance.",
+    "No live signing key or Owner business data was read or changed.",
+    "No model, provider account, external device, deployment, or production flag acceptance is claimed."
+  ]
+}
