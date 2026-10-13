@@ -648,9 +648,16 @@ export class Rev4ConversationRepository {
     this.db.exec("BEGIN IMMEDIATE;");
     try {
       const run = this.db
-        .prepare("SELECT state, epoch FROM rev4_runs WHERE id = ?")
+        .prepare(
+          "SELECT state, epoch, user_message_id FROM rev4_runs WHERE id = ?",
+        )
         .get(runId) as
-        { state: Rev4RunRecord["state"]; epoch: number } | undefined;
+        | {
+            state: Rev4RunRecord["state"];
+            epoch: number;
+            user_message_id: string;
+          }
+        | undefined;
       if (!run || ["completed", "failed", "cancelled"].includes(run.state)) {
         this.db.exec("COMMIT;");
         return;
@@ -673,6 +680,10 @@ export class Rev4ConversationRepository {
         (event) => event.type === "run.state" && event.data.state === "running",
       );
       const hasFinal = events.some((event) => event.type === "text.final");
+      const hasResponseCompleted = events.some(
+        (event) => event.type === "response.completed",
+      );
+      const existingError = events.find((event) => event.type === "run.error");
       const terminalAt = new Date().toISOString();
       const add = (event: unknown): void => {
         const parsed = Rev4CoreEventSchema.parse(event);
@@ -707,16 +718,45 @@ export class Rev4ConversationRepository {
           data: { state: "running" },
         });
       }
-      if (!hasFinal) {
+      if (hasFinal || hasResponseCompleted) {
+        if (!hasResponseCompleted) {
+          add({
+            contractVersion: "r4-ipc/0.2",
+            runId,
+            epoch: run.epoch,
+            seq: sequence,
+            timestamp: terminalAt,
+            type: "response.completed",
+            data: { messageId: run.user_message_id },
+          });
+        }
         add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: run.epoch,
           seq: sequence,
           timestamp: terminalAt,
-          type: "run.error",
-          data: { code: "MODEL_UNAVAILABLE", retryable: false },
+          type: "run.state",
+          data: { state: "completed" },
         });
+        this.db
+          .prepare(
+            `UPDATE rev4_runs SET state = 'completed', error_code = NULL, updated_at = ?, terminal_at = ?
+             WHERE id = ? AND state IN ('accepted', 'running')`,
+          )
+          .run(terminalAt, terminalAt, runId);
+      } else {
+        if (!existingError) {
+          add({
+            contractVersion: "r4-ipc/0.2",
+            runId,
+            epoch: run.epoch,
+            seq: sequence,
+            timestamp: terminalAt,
+            type: "run.error",
+            data: { code: safeCode, retryable: false },
+          });
+        }
         add({
           contractVersion: "r4-ipc/0.2",
           runId,
@@ -726,13 +766,17 @@ export class Rev4ConversationRepository {
           type: "run.state",
           data: { state: "failed" },
         });
+        const storedErrorCode =
+          existingError?.type === "run.error"
+            ? existingError.data.code
+            : safeCode;
+        this.db
+          .prepare(
+            `UPDATE rev4_runs SET state = 'failed', error_code = ?, updated_at = ?, terminal_at = ?
+             WHERE id = ? AND state IN ('accepted', 'running')`,
+          )
+          .run(storedErrorCode, terminalAt, terminalAt, runId);
       }
-      this.db
-        .prepare(
-          `UPDATE rev4_runs SET state = 'failed', error_code = ?, updated_at = ?, terminal_at = ?
-           WHERE id = ? AND state IN ('accepted', 'running')`,
-        )
-        .run(safeCode, terminalAt, terminalAt, runId);
       this.db.exec("COMMIT;");
     } catch (error) {
       try {
@@ -742,6 +786,26 @@ export class Rev4ConversationRepository {
       }
       throw error;
     }
+  }
+
+  /** Fails or completes runs left active when the single local API process stopped. */
+  recoverInterruptedRuns(): { failed: number; completed: number } {
+    const activeRuns = this.db
+      .prepare(
+        `SELECT id FROM rev4_runs WHERE state IN ('accepted', 'running') ORDER BY created_at`,
+      )
+      .all() as Array<{ id: string }>;
+    let failed = 0;
+    let completed = 0;
+    for (const run of activeRuns) {
+      this.failRun(run.id, "RUN_INTERRUPTED");
+      const current = this.db
+        .prepare("SELECT state FROM rev4_runs WHERE id = ?")
+        .get(run.id) as { state: Rev4RunRecord["state"] } | undefined;
+      if (current?.state === "failed") failed += 1;
+      if (current?.state === "completed") completed += 1;
+    }
+    return { failed, completed };
   }
 
   cancelRun(ownerId: string, runId: string): boolean {

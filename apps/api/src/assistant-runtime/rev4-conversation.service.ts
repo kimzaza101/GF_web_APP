@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { Rev4ConversationRepository } from "./rev4-conversation.repository.js";
 import { Rev4RunsService } from "./rev4-runs.service.js";
@@ -11,10 +11,22 @@ interface RunPrincipal {
 
 @Injectable()
 export class Rev4ConversationService {
+  private readonly logger = new Logger(Rev4ConversationService.name);
+
   constructor(
     private readonly repository: Rev4ConversationRepository,
     private readonly coreRuns: Rev4RunsService,
   ) {}
+
+  recoverInterruptedRuns(): { failed: number; completed: number } {
+    const recovered = this.repository.recoverInterruptedRuns();
+    if (recovered.failed + recovered.completed > 0) {
+      this.logger.warn(
+        `Startup recovery terminalized ${recovered.failed} interrupted runs and completed ${recovered.completed} runs with saved final text.`,
+      );
+    }
+    return recovered;
+  }
 
   createConversation(ownerId: string) {
     return this.repository.createConversation(ownerId);

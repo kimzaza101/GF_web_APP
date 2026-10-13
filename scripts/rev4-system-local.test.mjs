@@ -48,6 +48,10 @@ const { Rev4SystemPortController } =
   await import("../apps/api/dist/assistant-runtime/rev4-system-port.controller.js");
 const { Rev4GrantExecutionRepository } =
   await import("../apps/api/dist/assistant-runtime/rev4-grant-execution.repository.js");
+const { Rev4ConversationService } =
+  await import("../apps/api/dist/assistant-runtime/rev4-conversation.service.js");
+const { Rev4EventStreamValidator } =
+  await import("../apps/api/dist/assistant-runtime/rev4-event-stream.js");
 const {
   Rev4GrantKeyConfigurationError,
   signRev4RunGrant,
@@ -227,6 +231,230 @@ test("Rev4 async step reservations survive repository restart and exact failures
   } finally {
     db.prepare("DELETE FROM rev4_tool_receipts WHERE jti = ?").run(jti);
     restartDatabase.db.close();
+  }
+});
+
+test("Rev4 startup recovery terminalizes interrupted runs without replaying providers", () => {
+  const localDatabase = LocalDatabase.getInstance();
+  const db = localDatabase.db;
+  const repository = new Rev4ConversationRepository(localDatabase, undefined);
+  const ownerId = crypto.randomUUID();
+  const deviceId = crypto.randomUUID();
+  const pendingJti = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const firstText = "replay after restart";
+  const firstConversation = repository.createConversation(ownerId);
+  const firstInputHash = crypto
+    .createHash("sha256")
+    .update(
+      JSON.stringify({
+        conversationId: firstConversation.id,
+        text: firstText,
+        enableAudio: false,
+      }),
+      "utf8",
+    )
+    .digest("hex");
+  const firstRun = repository.createRun({
+    ownerId,
+    deviceId,
+    conversationId: firstConversation.id,
+    idempotencyKey: "interrupted-run-replay",
+    inputHash: firstInputHash,
+    text: firstText,
+  }).run;
+  repository.appendEvent(firstRun.id, {
+    contractVersion: "r4-ipc/0.2",
+    runId: firstRun.id,
+    epoch: firstRun.epoch,
+    seq: 1,
+    timestamp: now,
+    type: "run.state",
+    data: { state: "accepted" },
+  });
+  repository.appendEvent(firstRun.id, {
+    contractVersion: "r4-ipc/0.2",
+    runId: firstRun.id,
+    epoch: firstRun.epoch,
+    seq: 2,
+    timestamp: now,
+    type: "run.state",
+    data: { state: "running" },
+  });
+  db.prepare(
+    `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(
+    pendingJti,
+    firstRun.id,
+    `grant:${pendingJti}`,
+    JSON.stringify({
+      version: 3,
+      entries: [
+        {
+          stepId: crypto.randomUUID(),
+          requestHash: `request:${pendingJti}`,
+          status: "pending",
+          claimedAt: now,
+        },
+      ],
+    }),
+    now,
+  );
+
+  const finalText = "คำตอบที่บันทึกแล้ว";
+  const finalConversation = repository.createConversation(ownerId);
+  const finalRun = repository.createRun({
+    ownerId,
+    deviceId,
+    conversationId: finalConversation.id,
+    idempotencyKey: "interrupted-run-after-final",
+    inputHash: "final-run-hash",
+    text: "request before crash",
+  }).run;
+  repository.appendEvent(finalRun.id, {
+    contractVersion: "r4-ipc/0.2",
+    runId: finalRun.id,
+    epoch: finalRun.epoch,
+    seq: 1,
+    timestamp: now,
+    type: "run.state",
+    data: { state: "accepted" },
+  });
+  repository.appendEvent(finalRun.id, {
+    contractVersion: "r4-ipc/0.2",
+    runId: finalRun.id,
+    epoch: finalRun.epoch,
+    seq: 2,
+    timestamp: now,
+    type: "run.state",
+    data: { state: "running" },
+  });
+  repository.appendEvent(finalRun.id, {
+    contractVersion: "r4-ipc/0.2",
+    runId: finalRun.id,
+    epoch: finalRun.epoch,
+    seq: 3,
+    timestamp: now,
+    type: "text.final",
+    data: { text: finalText },
+  });
+
+  const completedConversation = repository.createConversation(ownerId);
+  const completedRun = repository.createRun({
+    ownerId,
+    deviceId,
+    conversationId: completedConversation.id,
+    idempotencyKey: "interrupted-run-after-response-completed",
+    inputHash: "completed-run-hash",
+    text: "request before terminal state",
+  }).run;
+  for (const [index, event] of [
+    {
+      type: "run.state",
+      data: { state: "accepted" },
+    },
+    {
+      type: "run.state",
+      data: { state: "running" },
+    },
+    {
+      type: "text.final",
+      data: { text: "completed response" },
+    },
+    {
+      type: "response.completed",
+      data: { messageId: completedRun.userMessageId },
+    },
+  ].entries()) {
+    repository.appendEvent(completedRun.id, {
+      contractVersion: "r4-ipc/0.2",
+      runId: completedRun.id,
+      epoch: completedRun.epoch,
+      seq: index + 1,
+      timestamp: now,
+      ...event,
+    });
+  }
+
+  const restartedDatabase = new LocalDatabase(testDbPath);
+  const restartedRepository = new Rev4ConversationRepository(
+    restartedDatabase,
+    undefined,
+  );
+  let providerCalls = 0;
+  const service = new Rev4ConversationService(restartedRepository, {
+    executeRun: async () => {
+      providerCalls += 1;
+    },
+  });
+
+  try {
+    const recovered = service.recoverInterruptedRuns();
+    assert.deepEqual(recovered, { failed: 1, completed: 2 });
+    assert.equal(
+      restartedRepository.getRun(ownerId, firstRun.id).state,
+      "failed",
+    );
+    assert.equal(
+      restartedRepository.getRun(ownerId, firstRun.id).errorCode,
+      "RUN_INTERRUPTED",
+    );
+    assert.equal(
+      restartedRepository.getRun(ownerId, finalRun.id).state,
+      "completed",
+    );
+    assert.equal(
+      restartedRepository.getRun(ownerId, completedRun.id).state,
+      "completed",
+    );
+
+    const retry = service.submitMessage(
+      { ownerId, deviceId, sessionId: crypto.randomUUID() },
+      firstConversation.id,
+      "interrupted-run-replay",
+      firstText,
+    );
+    assert.equal(retry.runId, firstRun.id);
+    assert.equal(retry.state, "failed");
+    assert.equal(retry.replayed, true);
+    assert.equal(providerCalls, 0);
+
+    const pending = db
+      .prepare("SELECT receipt_json FROM rev4_tool_receipts WHERE jti = ?")
+      .get(pendingJti);
+    assert.equal(JSON.parse(pending.receipt_json).entries[0].status, "pending");
+
+    for (const run of [firstRun, finalRun, completedRun]) {
+      const validator = new Rev4EventStreamValidator(run.id, run.epoch, 1, {
+        expectedMessageId: run.userMessageId,
+      });
+      for (const row of restartedRepository.listEvents(ownerId, run.id, 0)) {
+        validator.accept(row.event);
+      }
+      validator.assertComplete();
+    }
+    const finalEvents = restartedRepository
+      .listEvents(ownerId, finalRun.id, 0)
+      .map((row) => row.event);
+    assert.deepEqual(
+      finalEvents.slice(-2).map((event) => event.type),
+      ["response.completed", "run.state"],
+    );
+    assert.equal(finalEvents.at(-1).data.state, "completed");
+  } finally {
+    db.prepare("DELETE FROM rev4_tool_receipts WHERE jti = ?").run(pendingJti);
+    for (const runId of [firstRun.id, finalRun.id, completedRun.id]) {
+      db.prepare("DELETE FROM rev4_run_events WHERE run_id = ?").run(runId);
+      db.prepare("DELETE FROM rev4_messages WHERE run_id = ?").run(runId);
+      db.prepare("DELETE FROM rev4_runs WHERE id = ?").run(runId);
+    }
+    db.prepare("DELETE FROM rev4_conversations WHERE id IN (?, ?, ?)").run(
+      firstConversation.id,
+      finalConversation.id,
+      completedConversation.id,
+    );
+    restartedDatabase.db.close();
   }
 });
 

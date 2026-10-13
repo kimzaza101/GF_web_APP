@@ -5,6 +5,7 @@ import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { ApiExceptionFilter } from "./api-exception.filter.js";
+import { Rev4ConversationService } from "./assistant-runtime/rev4-conversation.service.js";
 import { AppModule } from "./app.module.js";
 import { resolveSystemBindHost } from "./server-host.js";
 
@@ -58,6 +59,7 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.listen(port, host);
+  app.get(Rev4ConversationService).recoverInterruptedRuns();
 }
 
 void bootstrap();
