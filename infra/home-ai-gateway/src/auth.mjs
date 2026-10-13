@@ -1,7 +1,11 @@
 import crypto from "node:crypto";
 
 export function validateAuthorization(authHeader, expectedToken) {
-  if (!expectedToken || typeof expectedToken !== "string" || expectedToken.trim() === "") {
+  if (
+    !expectedToken ||
+    typeof expectedToken !== "string" ||
+    expectedToken.trim() === ""
+  ) {
     return {
       valid: false,
       status: 500,

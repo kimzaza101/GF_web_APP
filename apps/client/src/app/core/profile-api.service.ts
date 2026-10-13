@@ -15,17 +15,21 @@ export class ProfileApiService {
   readonly profile = this.profileState.asReadonly();
 
   async load(): Promise<Profile> {
-    const value = await this.api.request<unknown>(ApiRoutes.profile);
+    const value = await this.api.requestBusinessData<unknown>(
+      ApiRoutes.profile,
+      `${ApiRoutes.systemData}/profile`,
+    );
     const profile = ProfileSchema.parse(value);
     this.profileState.set(profile);
     return profile;
   }
 
   async update(patch: ProfilePatch): Promise<Profile> {
-    const value = await this.api.request<unknown>(ApiRoutes.profile, {
-      method: "PATCH",
-      body: JSON.stringify(patch),
-    });
+    const value = await this.api.requestBusinessData<unknown>(
+      ApiRoutes.profile,
+      `${ApiRoutes.systemData}/profile`,
+      { method: "PATCH", body: JSON.stringify(patch) },
+    );
     const profile = ProfileSchema.parse(value);
     this.profileState.set(profile);
     return profile;

@@ -13,13 +13,34 @@ export class Rev4EventStreamValidator {
   private hasStarted = false;
   private hasTerminalState = false;
   private hasTextFinal = false;
+  private hasResponseCompleted = false;
   private hasError = false;
   private toolProposalCount = 0;
+  private memoryCandidateCount = 0;
+  private audioChunkCount = 0;
+  private readonly behaviorByChunkId = new Map<
+    string,
+    { utteranceId: string; chunkIndex: number }
+  >();
 
   constructor(
     private readonly expectedRunId: string,
     private readonly expectedEpoch: number,
-  ) {}
+    private readonly maxToolProposals = 1,
+    private readonly options: {
+      memoryAutoStoreAllowed?: boolean;
+      audioPublishAllowed?: boolean;
+      expectedMessageId?: string;
+    } = {},
+  ) {
+    if (
+      !Number.isSafeInteger(maxToolProposals) ||
+      maxToolProposals < 1 ||
+      maxToolProposals > 8
+    ) {
+      throw new TypeError("maxToolProposals must be between 1 and 8.");
+    }
+  }
 
   accept(value: unknown): Rev4CoreEvent {
     const parsed = Rev4CoreEventSchema.safeParse(value);
@@ -36,8 +57,36 @@ export class Rev4EventStreamValidator {
       event.seq !== this.nextSequence
     ) {
       throw new Rev4EventStreamError(
-        "Gateway event run, epoch, or sequence does not match the active run.",
+        `Gateway event run, epoch, or sequence does not match the active run (expected ${this.expectedRunId}/${this.expectedEpoch}/${this.nextSequence}; received ${event.runId}/${event.epoch}/${event.seq}).`,
       );
+    }
+    if (event.type === "behavior.intent") {
+      const { utteranceId, chunkId, chunkIndex } = event.data;
+      const hasAnyCorrelation =
+        utteranceId !== undefined ||
+        chunkId !== undefined ||
+        chunkIndex !== undefined;
+      const hasCompleteCorrelation =
+        utteranceId !== undefined &&
+        chunkId !== undefined &&
+        chunkIndex !== undefined;
+      if (hasAnyCorrelation && !hasCompleteCorrelation) {
+        throw new Rev4EventStreamError(
+          "Gateway emitted incomplete behavior/audio correlation metadata.",
+        );
+      }
+      if (hasCompleteCorrelation) {
+        if (
+          (this.options.expectedMessageId !== undefined &&
+            utteranceId !== this.options.expectedMessageId) ||
+          this.behaviorByChunkId.has(chunkId)
+        ) {
+          throw new Rev4EventStreamError(
+            "Gateway emitted behavior metadata for an unexpected or duplicate utterance chunk.",
+          );
+        }
+        this.behaviorByChunkId.set(chunkId, { utteranceId, chunkIndex });
+      }
     }
     if (this.hasTerminalState) {
       throw new Rev4EventStreamError(
@@ -52,19 +101,70 @@ export class Rev4EventStreamValidator {
         "Gateway emitted an event after the run entered its error path.",
       );
     }
-    if (event.type === "audio.chunk" || event.type === "memory.candidate") {
+    if (event.type === "audio.chunk") {
+      if (
+        this.options.audioPublishAllowed !== true ||
+        this.hasTextFinal ||
+        this.audioChunkCount >= 20 ||
+        event.data.chunkIndex !== this.audioChunkCount ||
+        (this.options.expectedMessageId !== undefined &&
+          event.data.utteranceId !== this.options.expectedMessageId) ||
+        (() => {
+          const behavior = this.behaviorByChunkId.get(event.data.chunkId);
+          return (
+            behavior === undefined ||
+            behavior.utteranceId !== event.data.utteranceId ||
+            behavior.chunkIndex !== event.data.chunkIndex
+          );
+        })()
+      ) {
+        throw new Rev4EventStreamError(
+          "Gateway emitted an unauthorized, late, or out-of-order audio chunk.",
+        );
+      }
+      this.audioChunkCount += 1;
+    }
+    if (
+      this.hasTextFinal &&
+      !(
+        (!this.hasResponseCompleted && event.type === "response.completed") ||
+        (this.hasResponseCompleted &&
+          event.type === "memory.candidate" &&
+          this.options.memoryAutoStoreAllowed === true &&
+          this.memoryCandidateCount === 0) ||
+        (this.hasResponseCompleted &&
+          event.type === "run.state" &&
+          ["completed", "cancelled"].includes(event.data.state))
+      )
+    ) {
       throw new Rev4EventStreamError(
-        "Gateway emitted a capability that is disabled in R4-IPC v0.1.",
+        "Gateway emitted an invalid post-response event.",
       );
     }
 
-    if (
-      this.hasTextFinal &&
-      !(event.type === "run.state" && event.data.state === "completed")
-    ) {
-      throw new Rev4EventStreamError(
-        "Gateway emitted an event after text.final.",
-      );
+    if (event.type === "memory.candidate") {
+      if (
+        !this.hasResponseCompleted ||
+        this.options.memoryAutoStoreAllowed !== true ||
+        this.memoryCandidateCount !== 0
+      ) {
+        throw new Rev4EventStreamError(
+          "Gateway emitted an unauthorized or duplicate Memory policy result.",
+        );
+      }
+      this.memoryCandidateCount += 1;
+    } else if (event.type === "response.completed") {
+      if (
+        !this.hasTextFinal ||
+        this.hasResponseCompleted ||
+        (this.options.expectedMessageId !== undefined &&
+          event.data.messageId !== this.options.expectedMessageId)
+      ) {
+        throw new Rev4EventStreamError(
+          "Gateway emitted an invalid response.completed event.",
+        );
+      }
+      this.hasResponseCompleted = true;
     }
 
     if (event.type === "run.state") {
@@ -94,7 +194,7 @@ export class Rev4EventStreamValidator {
         if (
           event.data.runId !== event.runId ||
           event.data.epoch !== event.epoch ||
-          this.toolProposalCount >= 1
+          this.toolProposalCount >= this.maxToolProposals
         ) {
           throw new Rev4EventStreamError(
             "Gateway emitted an out-of-run or additional tool proposal.",
@@ -146,9 +246,13 @@ export class Rev4EventStreamValidator {
     }
 
     if (state === "completed") {
-      if (!this.hasStarted || !this.hasTextFinal) {
+      if (
+        !this.hasStarted ||
+        !this.hasTextFinal ||
+        !this.hasResponseCompleted
+      ) {
         throw new Rev4EventStreamError(
-          "Gateway completed before running or without emitting text.final.",
+          "Gateway completed without running, text.final, and response.completed.",
         );
       }
     } else if (state === "failed" && (!this.hasStarted || !this.hasError)) {

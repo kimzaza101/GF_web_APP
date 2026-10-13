@@ -14,9 +14,47 @@ export class OllamaClient {
   isModelAllowed(modelName) {
     if (!modelName) return false;
     if (this.allowedModels.has(modelName)) return true;
-    if (!modelName.includes(":") && this.allowedModels.has(`${modelName}:latest`)) return true;
-    if (modelName.endsWith(":latest") && this.allowedModels.has(modelName.replace(/:latest$/, ""))) return true;
+    if (
+      !modelName.includes(":") &&
+      this.allowedModels.has(`${modelName}:latest`)
+    )
+      return true;
+    if (
+      modelName.endsWith(":latest") &&
+      this.allowedModels.has(modelName.replace(/:latest$/, ""))
+    )
+      return true;
     return false;
+  }
+
+  async checkConnectivity(timeoutMs = 1000) {
+    try {
+      const response = await fetch(`${this.baseUrl}/api/version`, {
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) {
+        return {
+          ok: false,
+          status: "unreachable",
+          baseUrl: this.baseUrl,
+          error: `Ollama returned HTTP ${response.status}`,
+        };
+      }
+      const payload = await response.json();
+      return {
+        ok: true,
+        status: "connected",
+        baseUrl: this.baseUrl,
+        version: payload.version || "unknown",
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        status: "unreachable",
+        baseUrl: this.baseUrl,
+        error: error.message,
+      };
+    }
   }
 
   async checkHealth(timeoutMs = 4000) {
@@ -120,7 +158,9 @@ export class OllamaClient {
 
     // Merge caller signal with timeout signal
     const timeoutSignal = AbortSignal.timeout(this.timeoutMs);
-    const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+    const combinedSignal = signal
+      ? AbortSignal.any([signal, timeoutSignal])
+      : timeoutSignal;
 
     let res;
     try {
@@ -132,18 +172,24 @@ export class OllamaClient {
       });
     } catch (err) {
       if (err.name === "TimeoutError" || timeoutSignal.aborted) {
-        const timeoutErr = new Error(`Inference request timed out after ${this.timeoutMs}ms.`);
+        const timeoutErr = new Error(
+          `Inference request timed out after ${this.timeoutMs}ms.`,
+        );
         timeoutErr.status = 504;
         timeoutErr.code = "GATEWAY_TIMEOUT";
         throw timeoutErr;
       }
       if (err.name === "AbortError" || signal?.aborted) {
-        const cancelErr = new Error("Inference request was aborted by client disconnect.");
+        const cancelErr = new Error(
+          "Inference request was aborted by client disconnect.",
+        );
         cancelErr.status = 499;
         cancelErr.code = "CLIENT_CLOSED_REQUEST";
         throw cancelErr;
       }
-      const netErr = new Error(`Failed to communicate with Ollama: ${err.message}`);
+      const netErr = new Error(
+        `Failed to communicate with Ollama: ${err.message}`,
+      );
       netErr.status = 503;
       netErr.code = "OLLAMA_UNAVAILABLE";
       throw netErr;
@@ -167,7 +213,12 @@ export class OllamaClient {
 
     // Normalize tool calls if model returned JSON string in content matching tool call format
     const message = data.message || { role: "assistant", content: "" };
-    if (!message.tool_calls && Array.isArray(tools) && tools.length > 0 && typeof message.content === "string") {
+    if (
+      !message.tool_calls &&
+      Array.isArray(tools) &&
+      tools.length > 0 &&
+      typeof message.content === "string"
+    ) {
       try {
         const trimmed = message.content.trim();
         if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
@@ -176,7 +227,11 @@ export class OllamaClient {
             const rawArgs = parsed.arguments ?? parsed.parameters ?? {};
             let argsObj = rawArgs;
             if (typeof rawArgs === "string") {
-              try { argsObj = JSON.parse(rawArgs); } catch { argsObj = {}; }
+              try {
+                argsObj = JSON.parse(rawArgs);
+              } catch {
+                argsObj = {};
+              }
             }
             message.tool_calls = [
               {

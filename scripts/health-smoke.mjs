@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
@@ -21,14 +24,22 @@ async function getFreePort() {
 }
 
 const port = await getFreePort();
+const testDatabaseDirectory = path.resolve(process.cwd(), ".cache", "test-dbs");
+fs.mkdirSync(testDatabaseDirectory, { recursive: true });
+const testDatabasePath = path.join(
+  testDatabaseDirectory,
+  `health-ready-smoke-${process.pid}-${crypto.randomUUID()}.db`,
+);
+const apiEnvironment = {
+  ...process.env,
+  LOCAL_DB_PATH: testDatabasePath,
+  PORT: String(port),
+  ALLOWED_ORIGINS: "http://127.0.0.1:4200",
+};
+delete apiEnvironment.HOST;
 const api = spawn(process.execPath, ["apps/api/dist/main.js"], {
   cwd: process.cwd(),
-  env: {
-    ...process.env,
-    HOST: "127.0.0.1",
-    PORT: String(port),
-    ALLOWED_ORIGINS: "http://127.0.0.1:4200",
-  },
+  env: apiEnvironment,
   stdio: ["ignore", "pipe", "pipe"],
 });
 let childOutput = "";
@@ -68,7 +79,21 @@ try {
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.equal(ApiHealthResponseSchema.safeParse(payload).success, true);
-  process.stdout.write("GET /health returned a valid API response.\n");
+
+  const readiness = await fetch(`http://127.0.0.1:${port}/ready`, {
+    signal: AbortSignal.timeout(2000),
+  });
+  assert.equal(readiness.status, 200);
+  const readinessPayload = await readiness.json();
+  const { ApiReadinessResponseSchema } =
+    await import("../packages/contracts/dist/index.js");
+  assert.equal(
+    ApiReadinessResponseSchema.safeParse(readinessPayload).success,
+    true,
+  );
+  process.stdout.write(
+    "GET /health and /ready returned valid responses; local SQLite readiness passed.\n",
+  );
 } finally {
   api.kill();
 }

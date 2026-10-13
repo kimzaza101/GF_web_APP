@@ -1,13 +1,19 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, Optional } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import type { Rev4RunGrant } from "@secretary/contracts";
+import {
+  REV4_READONLY_CONNECTOR_TOOLS,
+  type Rev4RunGrant,
+} from "@secretary/contracts";
 import { ProfilesRepository } from "../local-data/profiles.repository.js";
+import { PersonalMemoryPreferencesRepository } from "../local-data/personal-memory-preferences.repository.js";
+import { PluginRegistry } from "../plugins/plugin-registry.js";
 import { assertValidTimeSettings } from "../local-data/time-settings.js";
 import {
   Rev4EventStreamError,
   Rev4EventStreamValidator,
 } from "./rev4-event-stream.js";
 import { signRev4RunGrant } from "./rev4-grant-signature.js";
+import { deriveRunGrantExpiry } from "./rev4-grant-limits.js";
 
 export interface ClientRunPayload {
   conversationId: string;
@@ -26,13 +32,48 @@ export interface Rev4RunRuntimeOverrides {
   requestId?: string;
   messageId?: string;
   history?: Array<{ id: string; role: "user" | "assistant"; text: string }>;
+  sessionId?: string;
 }
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MEMORY_STAGE_INTENT =
+  /^\s*(?:ช่วย\s*)?(?:จำว่า|จำไว้ว่า|อย่าลืมว่า|remember(?:\s+that)?|please\s+remember(?:\s+that)?)\s*.+/iu;
+const DOCUMENT_QUERY_INTENT =
+  /(?:\b(?:file|files|document|documents|pdf|attachment)\b|ไฟล์|เอกสาร)/iu;
+const CONNECTOR_LOOKUP_INTENT =
+  /(?:\b(?:what|where|show|check|look\s*up|search|read|open|list|find|fetch|get|retrieve|messages?|emails?|inbox|files?|documents?|assignments?|course|grade|due)\b|ดู|เช็ก|เช็ค|ตรวจสอบ|ค้นหา|เปิด|อ่าน|สรุป|ดึง|แสดง|ขอดู|เกรด|คะแนน|งานที่มอบหมาย|ไฟล์|เอกสาร)/iu;
+const CONNECTOR_NEGATED_LOOKUP =
+  /(?:ไม่(?:ได้)?(?:อยาก|ต้องการ|ต้อง|ให้)?|ยังไม่ต้อง|อย่า|ห้าม|do\s+not|don['’]t|no\s+need\s+to|not\s+asking\s+you\s+to)\s*(?:เช็ก|เช็ค|ดู|อ่าน|ค้น(?:หา)?|ตรวจ(?:สอบ)?|เรียก|ใช้|check|read|look\s*up|search|fetch|open|use)/iu;
+const CONNECTOR_WRITE_INTENT =
+  /(?:\b(?:send|reply|write|compose|submit|create|edit|update|delete|remove|change|move|mark|complete|reschedule)\b|ส่ง|ตอบกลับ|เขียน|ส่งงาน|สร้าง|แก้(?:ไข)?|ปรับปรุง|เปลี่ยน|ลบ|ย้าย|ทำเครื่องหมาย|ส่งอีเมล)/iu;
+
+function connectorServicePattern(pluginId: string): RegExp {
+  switch (pluginId) {
+    case "google-calendar.readonly":
+      return /(?:google\s*calendar|google\s*ปฏิทิน)/iu;
+    case "gmail.readonly":
+      return /(?:gmail|google\s*mail|\binbox\b|อีเมล|เมล)/iu;
+    case "drive.metadata.readonly":
+      return /(?:google\s*drive|\bdrive\b|ไดรฟ์)/iu;
+    case "moodle.assignments.readonly":
+      return /(?:moodle|\blms\b)/iu;
+    default:
+      return /$a/u;
+  }
+}
+
+function isExplicitConnectorRead(text: string, pluginId: string): boolean {
+  return (
+    !CONNECTOR_NEGATED_LOOKUP.test(text) &&
+    !CONNECTOR_WRITE_INTENT.test(text) &&
+    CONNECTOR_LOOKUP_INTENT.test(text) &&
+    connectorServicePattern(pluginId).test(text)
+  );
+}
 
 export interface CoreInputPayload {
-  contractVersion: "r4-ipc/0.1";
+  contractVersion: "r4-ipc/0.2";
   runId: string;
   requestId: string;
   conversationId: string;
@@ -65,12 +106,18 @@ export interface CoreInputPayload {
 
 @Injectable()
 export class Rev4RunsService {
-  constructor(private readonly profilesRepository?: ProfilesRepository) {}
+  constructor(
+    @Optional() private readonly profilesRepository?: ProfilesRepository,
+    @Optional()
+    private readonly memoryPreferencesRepository?: PersonalMemoryPreferencesRepository,
+    @Optional() private readonly plugins?: PluginRegistry,
+  ) {}
 
   private readonly logger = new Logger(Rev4RunsService.name);
   private readonly gatewayBaseUrl =
     process.env["AI_GATEWAY_URL"] || "http://127.0.0.1:3002";
   private readonly activeAbortControllers = new Map<string, AbortController>();
+  private readonly activeRunSessionIds = new Map<string, string>();
 
   private get gatewayToken(): string {
     const token = process.env["AI_GATEWAY_TOKEN"];
@@ -104,10 +151,17 @@ export class Rev4RunsService {
     }
     if (
       (payload.input.source ?? "text") !== "text" ||
-      payload.input.audioObjectId !== undefined ||
-      payload.enableAudio === true
+      payload.input.audioObjectId !== undefined
     ) {
-      throw new Error("Audio input and output are disabled in R4-IPC v0.1.");
+      throw new Error("Audio input is disabled in R4-IPC v0.2.");
+    }
+    const audioPublishEnabled =
+      payload.enableAudio === true &&
+      process.env["LOCAL_AUDIO_ENABLED"]?.trim().toLowerCase() === "true" &&
+      Boolean(process.env["LOCAL_TTS_AUTH_TOKEN"]?.trim()) &&
+      Boolean(runtime.sessionId);
+    if (payload.enableAudio === true && !audioPublishEnabled) {
+      throw new Error("Audio output is disabled or missing a paired session.");
     }
     if (
       !payload.input.text.trim() ||
@@ -130,11 +184,50 @@ export class Rev4RunsService {
     const grantId = randomUUID();
     const epoch = 1;
     const now = new Date();
-    const deadline = new Date(Date.now() + 600000); // 10 minutes
+    const deadline = deriveRunGrantExpiry(now);
     const profile = this.profilesRepository?.get(ownerId);
     const timezone = profile?.timezone || "Asia/Bangkok";
     const locale = profile?.locale || "th-TH";
     assertValidTimeSettings(timezone, locale);
+    const memoryPreferences = this.memoryPreferencesRepository?.get(ownerId);
+    const memoryFeatureAvailable =
+      process.env["LOCAL_MEMORY_ENABLED"] === "true" &&
+      process.env["LOCAL_VECTOR_MEMORY_ENABLED"] === "true" &&
+      Boolean(process.env["LOCAL_MEMORY_EMBEDDING_MODEL_KEY"]?.trim());
+    const memorySearchEnabled =
+      memoryFeatureAvailable && memoryPreferences?.search_enabled === true;
+    const explicitMemoryStageIntent = MEMORY_STAGE_INTENT.test(
+      payload.input.text,
+    );
+    const memoryStageEnabled =
+      memoryFeatureAvailable && explicitMemoryStageIntent;
+    const memoryAutoStoreEnabled =
+      memoryFeatureAvailable &&
+      process.env["LOCAL_MEMORY_AUTO_STORE_ENABLED"] === "true" &&
+      memoryPreferences?.automatic_capture_enabled === true &&
+      !explicitMemoryStageIntent;
+    const documentSearchEnabled =
+      process.env["LOCAL_FILE_STORAGE_ENABLED"] === "true" &&
+      process.env["LOCAL_DOCUMENT_RAG_ENABLED"] === "true" &&
+      DOCUMENT_QUERY_INTENT.test(payload.input.text);
+    const requestedConnectorTools = this.getRequestedConnectorTools(
+      ownerId,
+      payload.input.text,
+    );
+    const nonAudioToolBudget =
+      3 +
+      Number(memorySearchEnabled) +
+      Number(memoryStageEnabled) +
+      Number(memoryAutoStoreEnabled) +
+      Number(documentSearchEnabled);
+    const connectorCapacity = Math.max(
+      0,
+      8 - nonAudioToolBudget - Number(audioPublishEnabled),
+    );
+    const connectorTools =
+      requestedConnectorTools.length <= connectorCapacity
+        ? requestedConnectorTools
+        : [];
 
     const grant: RunGrantPayload = signRev4RunGrant({
       issuer: "rev4-system",
@@ -144,15 +237,37 @@ export class Rev4RunsService {
       ownerId,
       deviceId,
       epoch,
-      tools: ["agenda.today.read"],
-      serviceScopes: ["agenda.today.read"],
+      contractVersion: "r4-ipc/0.2",
+      tools: [
+        "agenda.today.read",
+        "tasks.today.read",
+        "events.today.read",
+        ...connectorTools.map(({ executorKey }) => executorKey),
+        ...(memorySearchEnabled ? (["memory.search"] as const) : []),
+        ...(memoryStageEnabled ? (["memory.stage"] as const) : []),
+        ...(memoryAutoStoreEnabled ? (["memory.auto-store"] as const) : []),
+        ...(documentSearchEnabled ? (["documents.search"] as const) : []),
+        ...(audioPublishEnabled ? (["audio.publish"] as const) : []),
+      ],
+      serviceScopes: [
+        "agenda.today.read",
+        "tasks.today.read",
+        "events.today.read",
+        ...connectorTools.map(({ executorKey }) => executorKey),
+        ...(memorySearchEnabled ? (["memory.search"] as const) : []),
+        ...(memoryStageEnabled ? (["memory.stage"] as const) : []),
+        ...(memoryAutoStoreEnabled ? (["memory.auto-store"] as const) : []),
+        ...(documentSearchEnabled ? (["documents.search"] as const) : []),
+        ...(audioPublishEnabled ? (["audio.publish"] as const) : []),
+      ],
+      toolBudget: nonAudioToolBudget + connectorTools.length,
       issuedAt: now.toISOString(),
       expiresAt: deadline.toISOString(),
       jti: randomUUID(),
     });
 
     const coreInput: CoreInputPayload = {
-      contractVersion: "r4-ipc/0.1",
+      contractVersion: "r4-ipc/0.2",
       runId,
       requestId,
       conversationId: payload.conversationId,
@@ -184,6 +299,45 @@ export class Rev4RunsService {
             additionalProperties: false,
           },
         },
+        {
+          publicName: "get_today_tasks",
+          executorKey: "tasks.today.read",
+          schemaVersion: "1",
+          effect: "read",
+          argumentsSchema: {
+            type: "object",
+            properties: {},
+            required: [],
+            additionalProperties: false,
+          },
+        },
+        {
+          publicName: "get_today_events",
+          executorKey: "events.today.read",
+          schemaVersion: "1",
+          effect: "read",
+          argumentsSchema: {
+            type: "object",
+            properties: {},
+            required: [],
+            additionalProperties: false,
+          },
+        },
+        ...connectorTools.map(
+          ({
+            publicName,
+            executorKey,
+            schemaVersion,
+            effect,
+            argumentsSchema,
+          }) => ({
+            publicName,
+            executorKey,
+            schemaVersion,
+            effect,
+            argumentsSchema,
+          }),
+        ),
       ],
       history: runtime.history ?? [],
       personaKey: "default",
@@ -191,6 +345,8 @@ export class Rev4RunsService {
 
     const abortController = new AbortController();
     this.activeAbortControllers.set(runId, abortController);
+    if (runtime.sessionId)
+      this.activeRunSessionIds.set(runId, runtime.sessionId);
     const abortOnExternalSignal = (): void => abortController.abort();
 
     if (externalSignal) {
@@ -202,7 +358,16 @@ export class Rev4RunsService {
     }
 
     const events: Record<string, unknown>[] = [];
-    const streamValidator = new Rev4EventStreamValidator(runId, epoch);
+    const streamValidator = new Rev4EventStreamValidator(
+      runId,
+      epoch,
+      grant.toolBudget,
+      {
+        memoryAutoStoreAllowed: memoryAutoStoreEnabled,
+        audioPublishAllowed: audioPublishEnabled,
+        expectedMessageId: messageId,
+      },
+    );
     const maxEventLineBytes = 64 * 1024;
     const maxRunEventBytes = 2 * 1024 * 1024;
     let runEventBytes = 0;
@@ -235,7 +400,7 @@ export class Rev4RunsService {
           coreInput,
           grant,
           options: {
-            enableAudio: false,
+            enableAudio: audioPublishEnabled,
           },
         }),
         signal: abortController.signal,
@@ -273,7 +438,9 @@ export class Rev4RunsService {
             consumeEventLine(line);
           } catch (error) {
             if (error instanceof Rev4EventStreamError) {
-              this.logger.warn("Rejected invalid Rev4 Gateway event stream.");
+              this.logger.warn(
+                `Rejected invalid Rev4 Gateway event stream: ${error.message}`,
+              );
             }
             throw error;
           }
@@ -285,7 +452,9 @@ export class Rev4RunsService {
           consumeEventLine(buffer.trim());
         } catch (error) {
           if (error instanceof Rev4EventStreamError) {
-            this.logger.warn("Rejected invalid Rev4 Gateway event stream.");
+            this.logger.warn(
+              `Rejected invalid Rev4 Gateway event stream: ${error.message}`,
+            );
           }
           throw error;
         }
@@ -300,7 +469,34 @@ export class Rev4RunsService {
     } finally {
       externalSignal?.removeEventListener("abort", abortOnExternalSignal);
       this.activeAbortControllers.delete(runId);
+      this.activeRunSessionIds.delete(runId);
     }
+  }
+
+  private getRequestedConnectorTools(ownerId: string, text: string) {
+    const configuredOwnerId = process.env["SYSTEM_CONNECTOR_OWNER_ID"];
+    if (
+      process.env["SYSTEM_READONLY_PLUGINS_ENABLED"] !== "true" ||
+      configuredOwnerId !== ownerId ||
+      !this.plugins
+    ) {
+      return [];
+    }
+    const enabledPluginIds = new Set(
+      this.plugins
+        .catalog()
+        .filter(({ enabled }) => enabled)
+        .map(({ id }) => id),
+    );
+    return REV4_READONLY_CONNECTOR_TOOLS.filter(
+      ({ pluginId }) =>
+        enabledPluginIds.has(pluginId) &&
+        isExplicitConnectorRead(text, pluginId),
+    );
+  }
+
+  getActiveSessionId(runId: string): string | null {
+    return this.activeRunSessionIds.get(runId) ?? null;
   }
 
   async cancelRun(runId: string): Promise<{ ok: boolean; cancelled: boolean }> {

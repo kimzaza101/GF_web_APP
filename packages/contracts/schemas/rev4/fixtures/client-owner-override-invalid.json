@@ -1,16 +1,16 @@
 {
-  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "fixtureVersion": "r4-ipc-fixtures/0.2",
   "id": "client-owner-override-invalid",
   "schema": {
-    "version": "r4-ipc/0.1",
-    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+    "version": "r4-ipc/0.2",
+    "sha256": "0d62d0d140f535ef4e2c154b45a0e403ef1ccbb13e2cffb835915ef75c2d7717"
   },
   "schemaRefs": {
     "clientRunRequest": "#/$defs/ClientRunRequest"
   },
   "description": "Intentionally invalid public request: client must not supply System-derived principal identity.",
   "clientRunRequest": {
-    "contractVersion": "r4-ipc/0.1",
+    "contractVersion": "r4-ipc/0.2",
     "idempotencyKey": "60000000-0000-4000-8000-000000000010",
     "conversationId": "60000000-0000-4000-8000-000000000001",
     "input": {

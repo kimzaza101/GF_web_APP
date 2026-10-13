@@ -1,5 +1,31 @@
 apply plugin: 'com.android.application'
 
+def releaseSigningEnvironment = [
+    storeFile: System.getenv('ANDROID_RELEASE_STORE_FILE'),
+    storePassword: System.getenv('ANDROID_RELEASE_STORE_PASSWORD'),
+    keyAlias: System.getenv('ANDROID_RELEASE_KEY_ALIAS'),
+    keyPassword: System.getenv('ANDROID_RELEASE_KEY_PASSWORD'),
+]
+def releaseSigningConfigured = releaseSigningEnvironment.values().every {
+    it != null && !it.trim().isEmpty()
+}
+def releaseSigningPartiallyConfigured = releaseSigningEnvironment.values().any {
+    it != null && !it.trim().isEmpty()
+} && !releaseSigningConfigured
+def releaseTaskRequested = gradle.startParameter.taskNames.any {
+    def requestedTaskName = it.toLowerCase(Locale.ROOT).tokenize(':').last()
+    requestedTaskName.contains('release') ||
+        ['assemble', 'bundle', 'build'].contains(requestedTaskName)
+}
+
+if (releaseSigningPartiallyConfigured && releaseTaskRequested) {
+    throw new GradleException('Release signing requires all ANDROID_RELEASE_* values; no values were logged.')
+}
+
+if (releaseSigningConfigured && !rootProject.file(releaseSigningEnvironment.storeFile).isFile()) {
+    throw new GradleException('ANDROID_RELEASE_STORE_FILE does not identify a file; its value was not logged.')
+}
+
 android {
     namespace = "app.gfweb.secretary"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,10 +42,34 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseSigningConfigured) {
+                storeFile rootProject.file(releaseSigningEnvironment.storeFile)
+                storePassword releaseSigningEnvironment.storePassword
+                keyAlias releaseSigningEnvironment.keyAlias
+                keyPassword releaseSigningEnvironment.keyPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            // A separate application ID lets device UI checks use a fresh
+            // Android data sandbox without replacing the installed app.
+            def isolatedSuffix = project.findProperty('clientTestPackage')
+            if (isolatedSuffix) {
+                if (!(isolatedSuffix.toString() ==~ /[A-Za-z][A-Za-z0-9_]*/)) {
+                    throw new GradleException('clientTestPackage must be one alphanumeric application ID suffix segment.')
+                }
+                applicationIdSuffix ".${isolatedSuffix}"
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

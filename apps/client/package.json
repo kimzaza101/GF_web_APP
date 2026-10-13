@@ -21,9 +21,14 @@
     "@angular/forms": "22.2.1",
     "@angular/platform-browser": "22.2.1",
     "@angular/router": "22.2.1",
+    "@angular/service-worker": "22.2.1",
+    "@aparajita/capacitor-secure-storage": "8.0.1",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.5.2",
+    "@capacitor/local-notifications": "8.3.1",
     "@capacitor/preferences": "8.0.1",
+    "@capacitor/splash-screen": "8.0.2",
+    "@hpke/core": "1.9.0",
     "@ionic/angular": "9.0.6",
     "@secretary/behavior-planner": "1.0.0",
     "@secretary/contracts": "1.0.0",
@@ -37,6 +42,6 @@
     "@angular/cli": "22.2.1",
     "@angular/compiler-cli": "22.2.1",
     "@capacitor/android": "8.5.2",
-    "@capacitor/cli": "8.5.2"
+    "@capacitor/cli": "8.4.3"
   }
 }

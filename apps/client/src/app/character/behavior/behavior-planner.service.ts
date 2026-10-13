@@ -20,7 +20,9 @@ export interface BehaviorPlannerOptions {
 @Injectable({ providedIn: "root" })
 export class BehaviorPlannerService {
   private policy = new RuleBasedBehaviorPolicy({ random: Math.random });
-  private lastIntent: BehaviorIntent = this.policy.predict({ appState: "idle" });
+  private lastIntent: BehaviorIntent = this.policy.predict({
+    appState: "idle",
+  });
 
   configure(options: BehaviorPlannerOptions): void {
     this.policy = new RuleBasedBehaviorPolicy({

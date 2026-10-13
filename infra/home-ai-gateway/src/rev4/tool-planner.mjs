@@ -11,30 +11,60 @@
  */
 
 import crypto from "node:crypto";
-import { validateToolProposal, validateToolReceipt, ValidationError } from "./contracts.mjs";
+import Ajv from "ajv";
+import addFormats from "ajv-formats";
+import { REV4_READONLY_CONNECTOR_TOOLS } from "@secretary/contracts";
+import {
+  validateToolProposal,
+  validateToolReceipt,
+  ValidationError,
+} from "./contracts.mjs";
+
+const READ_TOOL_EXECUTORS = new Map([
+  ["get_today_agenda", "agenda.today.read"],
+  ["get_today_tasks", "tasks.today.read"],
+  ["get_today_events", "events.today.read"],
+  ...REV4_READONLY_CONNECTOR_TOOLS.map(({ publicName, executorKey }) => [
+    publicName,
+    executorKey,
+  ]),
+]);
+
+function getAuthorizedReadTools(coreInput, grant) {
+  return (coreInput.allowedTools || []).filter(
+    (tool) =>
+      READ_TOOL_EXECUTORS.get(tool.publicName) === tool.executorKey &&
+      tool.schemaVersion === "1" &&
+      tool.effect === "read" &&
+      tool.argumentsSchema?.type === "object" &&
+      tool.argumentsSchema.additionalProperties === false &&
+      grant.tools?.includes(tool.executorKey) &&
+      grant.serviceScopes?.includes(tool.executorKey),
+  );
+}
 
 export class ToolPlanner {
   constructor(modelProvider, systemPort) {
     this.modelProvider = modelProvider;
     this.systemPort = systemPort;
+    this.ajv = new Ajv({ allErrors: true, strict: false });
+    addFormats(this.ajv);
   }
 
-  async planAndExecute({ coreInput, grant, signal = null }) {
+  async planAndExecute({ coreInput, grant, signal = null, onProposal = null }) {
     if (signal?.aborted) {
       throw new ValidationError("RUN_CANCELLED", "Tool planning cancelled.");
     }
 
-    const allowed = coreInput.allowedTools || [];
+    const allowed = getAuthorizedReadTools(coreInput, grant);
     if (allowed.length === 0) {
       return null;
     }
-
-    // Find authorized agenda definition
-    const agendaDef = allowed.find(
-      (t) => t.publicName === "get_today_agenda" && t.executorKey === "agenda.today.read",
-    );
-    if (!agendaDef) {
-      return null;
+    if (!Number.isSafeInteger(grant.toolBudget) || grant.toolBudget < 1) {
+      throw new ValidationError(
+        "TOOL_BUDGET_EXCEEDED",
+        "The signed run grant does not authorize a tool call.",
+      );
     }
 
     // Ask model provider if a tool call is needed
@@ -49,30 +79,135 @@ export class ToolPlanner {
     }
 
     // Validate that model selected only the authorized tool
-    if (planned.executorKey !== "agenda.today.read" && planned.publicName !== "get_today_agenda") {
-      throw new ValidationError("TOOL_NOT_ALLOWED", `Model proposed unauthorized tool: ${planned.executorKey || planned.publicName}`);
+    const definition = allowed.find(
+      (tool) =>
+        tool.publicName === planned.publicName &&
+        tool.executorKey === planned.executorKey,
+    );
+    if (!definition) {
+      throw new ValidationError(
+        "TOOL_NOT_ALLOWED",
+        `Model proposed unauthorized tool: ${planned?.executorKey || planned?.publicName}`,
+      );
     }
 
-    // Arguments must match schema (empty object {})
-    if (planned.arguments && Object.keys(planned.arguments).length > 0) {
-      throw new ValidationError("INVALID_ARGUMENTS", "get_today_agenda does not accept parameters.");
+    if (
+      !planned.arguments ||
+      typeof planned.arguments !== "object" ||
+      Array.isArray(planned.arguments)
+    ) {
+      throw new ValidationError(
+        "INVALID_ARGUMENTS",
+        `${definition.publicName} arguments must be an object.`,
+      );
+    }
+    this.validateArguments(definition, planned.arguments);
+
+    return this.proposeAndExecute({
+      definition,
+      arguments: planned.arguments,
+      coreInput,
+      grant,
+      signal,
+      onProposal,
+    });
+  }
+
+  async executeDeterministic({
+    action,
+    coreInput,
+    grant,
+    signal = null,
+    onProposal = null,
+  }) {
+    if (signal?.aborted) {
+      throw new ValidationError("RUN_CANCELLED", "Tool planning cancelled.");
+    }
+    if (!Number.isSafeInteger(grant.toolBudget) || grant.toolBudget < 1) {
+      throw new ValidationError(
+        "TOOL_BUDGET_EXCEEDED",
+        "The signed run grant does not authorize a tool call.",
+      );
     }
 
+    const definition = getAuthorizedReadTools(coreInput, grant).find(
+      (tool) => tool.executorKey === action,
+    );
+    if (!definition) {
+      throw new ValidationError(
+        "TOOL_NOT_ALLOWED",
+        `The signed grant does not authorize deterministic action ${action}.`,
+      );
+    }
+
+    return this.proposeAndExecute({
+      definition,
+      coreInput,
+      grant,
+      signal,
+      onProposal,
+    });
+  }
+
+  async proposeAndExecute({
+    definition,
+    arguments: argumentsValue = {},
+    coreInput,
+    grant,
+    signal = null,
+    onProposal = null,
+  }) {
+    if (signal?.aborted) {
+      throw new ValidationError("RUN_CANCELLED", "Tool execution cancelled.");
+    }
     const proposal = {
       runId: coreInput.runId,
       epoch: coreInput.epoch,
       stepId: crypto.randomUUID(),
-      executorKey: "agenda.today.read",
-      schemaVersion: "1",
-      arguments: {},
+      executorKey: definition.executorKey,
+      schemaVersion: definition.schemaVersion,
+      arguments: argumentsValue,
     };
-
     validateToolProposal(proposal);
+    if (onProposal) onProposal(proposal);
 
-    // Call SystemPort for authoritative receipt
-    const receipt = await this.systemPort.executeTool(proposal, grant, coreInput);
+    const receipt = await this.systemPort.executeTool(
+      proposal,
+      grant,
+      coreInput,
+    );
     validateToolReceipt(receipt);
+    if (
+      receipt.runId !== proposal.runId ||
+      receipt.stepId !== proposal.stepId ||
+      receipt.executorKey !== proposal.executorKey
+    ) {
+      throw new ValidationError(
+        "CONTRACT_MISMATCH",
+        "System receipt identity does not match the planned step.",
+      );
+    }
 
     return { proposal, receipt };
+  }
+
+  validateArguments(definition, argumentsValue) {
+    let validate;
+    try {
+      validate = this.ajv.compile(definition.argumentsSchema);
+    } catch (error) {
+      throw new ValidationError(
+        "CONTRACT_MISMATCH",
+        `Invalid arguments schema for ${definition.executorKey}: ${error.message}`,
+      );
+    }
+    if (!validate(argumentsValue)) {
+      const reason =
+        validate.errors?.[0]?.message || "schema validation failed";
+      throw new ValidationError(
+        "INVALID_ARGUMENTS",
+        `Arguments for ${definition.executorKey} were rejected: ${reason}`,
+      );
+    }
   }
 }

@@ -51,6 +51,10 @@ class AudioQueueCore {
     }
   }
 
+  onPlaybackBlocked() {
+    if (this._currentItem) this._state = "paused";
+  }
+
   onEnded() {
     return this.advanceNext();
   }
@@ -180,6 +184,21 @@ test("AudioQueue pause and resume lifecycle", () => {
 
   queue.onPause();
   assert.equal(queue.state, "paused");
+
+  queue.onPlay();
+  assert.equal(queue.state, "playing");
+});
+
+test("AudioQueue keeps the current chunk when browser blocks autoplay", () => {
+  const queue = new AudioQueueCore();
+  queue.enqueue({ id: "chunk-0", url: "/v1/audio/0.wav" });
+  queue.enqueue({ id: "chunk-1", url: "/v1/audio/1.wav" });
+  queue.advanceNext();
+
+  queue.onPlaybackBlocked();
+  assert.equal(queue.state, "paused");
+  assert.equal(queue.currentItem.id, "chunk-0");
+  assert.equal(queue.length, 1);
 
   queue.onPlay();
   assert.equal(queue.state, "playing");

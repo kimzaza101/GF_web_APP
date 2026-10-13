@@ -112,16 +112,75 @@ export class NotesRepository {
   }
 
   public search(userId: string, query: string, limit: number = 20): Note[] {
+    if (Array.from(query).length >= 3) {
+      const phrase = `"${query.replaceAll('"', '""')}"`;
+      const rows = this.db
+        .prepare(
+          `SELECT n.id, n.user_id, n.title, n.content, n.version, n.created_at, n.updated_at
+           FROM notes_fts
+           JOIN notes n ON n.id = notes_fts.id
+           WHERE notes_fts MATCH ? AND n.user_id = ?
+           ORDER BY n.updated_at DESC, n.id DESC
+           LIMIT ?`,
+        )
+        .all(phrase, userId, limit);
+      return rows.map((row) => this.mapRow(row));
+    }
+
     const sql = `
       SELECT id, user_id, title, content, version, created_at, updated_at
       FROM notes
       WHERE user_id = ? AND (title LIKE ? OR content LIKE ?)
-      ORDER BY updated_at DESC
+      ORDER BY updated_at DESC, id DESC
       LIMIT ?
     `;
     const pattern = `%${query}%`;
     const rows = this.db.prepare(sql).all(userId, pattern, pattern, limit);
     return rows.map((r) => this.mapRow(r));
+  }
+
+  public searchPage(
+    userId: string,
+    query: string,
+    limit: number,
+    cursor?: { updated_at: string; id: string },
+  ): Note[] {
+    const hasFtsQuery = Array.from(query).length >= 3;
+    const conditions = [hasFtsQuery ? "n.user_id = ?" : "user_id = ?"];
+    const params: SqliteParameter[] = [userId];
+    let from = "notes";
+    let matchClause = "";
+
+    if (hasFtsQuery) {
+      from = "notes_fts JOIN notes n ON n.id = notes_fts.id";
+      conditions.push("notes_fts MATCH ?");
+      params.push(`"${query.replaceAll('"', '""')}"`);
+      matchClause = "n.";
+    } else {
+      const pattern = `%${query}%`;
+      conditions.push("(title LIKE ? OR content LIKE ?)");
+      params.push(pattern, pattern);
+    }
+
+    if (cursor) {
+      conditions.push(
+        `(${matchClause}updated_at < ? OR (${matchClause}updated_at = ? AND ${matchClause}id < ?))`,
+      );
+      params.push(cursor.updated_at, cursor.updated_at, cursor.id);
+    }
+    params.push(limit);
+
+    const rows = this.db
+      .prepare(
+        `SELECT ${matchClause}id, ${matchClause}user_id, ${matchClause}title, ${matchClause}content,
+                ${matchClause}version, ${matchClause}created_at, ${matchClause}updated_at
+         FROM ${from}
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY ${matchClause}updated_at DESC, ${matchClause}id DESC
+         LIMIT ?`,
+      )
+      .all(...params);
+    return rows.map((row) => this.mapRow(row));
   }
 
   private mapRow(r: SqliteRow): Note {

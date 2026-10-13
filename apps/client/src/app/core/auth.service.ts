@@ -1,25 +1,9 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
-import { Preferences } from "@capacitor/preferences";
-import {
-  createClient,
-  type Session,
-  type SupportedStorage,
-} from "@supabase/supabase-js";
+import { createClient, type Session } from "@supabase/supabase-js";
 
+import { nativeAuthStorage } from "./native-secure-storage";
 import { RUNTIME_CONFIG } from "./runtime-config";
-
-const preferencesStorage: SupportedStorage = {
-  async getItem(key) {
-    return (await Preferences.get({ key })).value;
-  },
-  async setItem(key, value) {
-    await Preferences.set({ key, value });
-  },
-  async removeItem(key) {
-    await Preferences.remove({ key });
-  },
-};
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
@@ -37,9 +21,7 @@ export class AuthService {
     this.config.supabasePublishableKey || "missing-publishable-key",
     {
       auth: {
-        ...(Capacitor.isNativePlatform()
-          ? { storage: preferencesStorage }
-          : {}),
+        ...(Capacitor.isNativePlatform() ? { storage: nativeAuthStorage } : {}),
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,

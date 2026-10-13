@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { Rev4ToolReceiptSchema } from "@secretary/contracts";
@@ -22,6 +23,7 @@ process.env.REV4_GRANT_PRIVATE_KEY_PEM_B64 = Buffer.from(
 process.env.REV4_GRANT_PUBLIC_KEY_PEM_B64 = Buffer.from(
   grantKeys.publicKey.export({ type: "spki", format: "pem" }),
 ).toString("base64");
+delete process.env.REV4_GRANT_PUBLIC_KEYRING_JSON;
 
 // Import compiled modules
 const { LocalDatabase } =
@@ -38,15 +40,96 @@ const { AgendaExecutor } =
   await import("../apps/api/dist/local-data/agenda-executor.js");
 const { LocalSessionService } =
   await import("../apps/api/dist/local-auth/local-session.service.js");
-const { Rev4ConversationRepository } = await import(
-  "../apps/api/dist/assistant-runtime/rev4-conversation.repository.js"
-);
+const { Rev4ConversationRepository } =
+  await import("../apps/api/dist/assistant-runtime/rev4-conversation.repository.js");
 const { AudioCacheService } =
   await import("../apps/api/dist/assistant-runtime/audio-cache.service.js");
 const { Rev4SystemPortController } =
   await import("../apps/api/dist/assistant-runtime/rev4-system-port.controller.js");
-const { signRev4RunGrant } =
-  await import("../apps/api/dist/assistant-runtime/rev4-grant-signature.js");
+const {
+  Rev4GrantKeyConfigurationError,
+  signRev4RunGrant,
+  verifyRev4RunGrantSignature,
+} = await import("../apps/api/dist/assistant-runtime/rev4-grant-signature.js");
+const { deriveRunGrantExpiry, MAX_RUN_GRANT_LIFETIME_MS } =
+  await import("../apps/api/dist/assistant-runtime/rev4-grant-limits.js");
+const { resolveSystemBindHost } =
+  await import("../apps/api/dist/server-host.js");
+
+test("Rev4 run grants derive expiry from their exact issue timestamp", () => {
+  const issuedAt = new Date("2026-10-10T02:35:25.391Z");
+  const expiresAt = deriveRunGrantExpiry(issuedAt);
+
+  assert.equal(expiresAt.toISOString(), "2026-10-10T02:45:25.391Z");
+  assert.equal(
+    expiresAt.getTime() - issuedAt.getTime(),
+    MAX_RUN_GRANT_LIFETIME_MS,
+  );
+});
+
+test("Rev4 grant keyring accepts overlap keys and revokes removed key IDs", () => {
+  const envNames = [
+    "REV4_GRANT_KEY_ID",
+    "REV4_GRANT_PRIVATE_KEY_PEM_B64",
+    "REV4_GRANT_PUBLIC_KEY_PEM_B64",
+    "REV4_GRANT_PUBLIC_KEYRING_JSON",
+  ];
+  const previous = Object.fromEntries(
+    envNames.map((name) => [name, process.env[name]]),
+  );
+  const nextKeys = crypto.generateKeyPairSync("ed25519");
+  const oldId = "test-ed25519-v1";
+  const nextId = "test-ed25519-v2";
+  const encodePem = (key, type) =>
+    Buffer.from(key.export({ type, format: "pem" })).toString("base64");
+  const oldPublic = process.env.REV4_GRANT_PUBLIC_KEY_PEM_B64;
+  const nextPrivate = encodePem(nextKeys.privateKey, "pkcs8");
+  const nextPublic = encodePem(nextKeys.publicKey, "spki");
+
+  try {
+    process.env.REV4_GRANT_KEY_ID = oldId;
+    delete process.env.REV4_GRANT_PUBLIC_KEYRING_JSON;
+    const oldGrant = makeRunGrant(crypto.randomUUID(), crypto.randomUUID());
+
+    process.env.REV4_GRANT_KEY_ID = nextId;
+    process.env.REV4_GRANT_PRIVATE_KEY_PEM_B64 = nextPrivate;
+    process.env.REV4_GRANT_PUBLIC_KEY_PEM_B64 = nextPublic;
+    process.env.REV4_GRANT_PUBLIC_KEYRING_JSON = JSON.stringify({
+      [oldId]: oldPublic,
+      [nextId]: nextPublic,
+    });
+    const nextGrant = makeRunGrant(crypto.randomUUID(), crypto.randomUUID());
+
+    assert.equal(verifyRev4RunGrantSignature(oldGrant), true);
+    assert.equal(verifyRev4RunGrantSignature(nextGrant), true);
+
+    process.env.REV4_GRANT_PUBLIC_KEYRING_JSON = JSON.stringify({
+      [nextId]: nextPublic,
+    });
+    assert.equal(verifyRev4RunGrantSignature(oldGrant), false);
+    assert.equal(verifyRev4RunGrantSignature(nextGrant), true);
+
+    process.env.REV4_GRANT_PUBLIC_KEYRING_JSON = "{";
+    assert.throws(
+      () => verifyRev4RunGrantSignature(nextGrant),
+      Rev4GrantKeyConfigurationError,
+    );
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test("System API bind host defaults to loopback and rejects non-loopback interfaces", () => {
+  assert.equal(resolveSystemBindHost(undefined), "127.0.0.1");
+  assert.equal(resolveSystemBindHost(" localhost "), "localhost");
+  assert.equal(resolveSystemBindHost("::1"), "::1");
+  for (const host of ["0.0.0.0", "::", "192.168.1.20", "api.example.com"]) {
+    assert.throws(() => resolveSystemBindHost(host), /loopback/u);
+  }
+});
 
 const testUserId = "10000000-0000-4000-8000-000000000001";
 const testDeviceId = "30000000-0000-4000-8000-000000000001";
@@ -54,7 +137,7 @@ const ipcSchema = JSON.parse(
   fs.readFileSync(
     path.resolve(
       process.cwd(),
-      "packages/contracts/schemas/rev4/r4-ipc-0.1.schema.json",
+      "packages/contracts/schemas/rev4/r4-ipc-0.2.schema.json",
     ),
     "utf8",
   ),
@@ -69,6 +152,7 @@ assert.ok(validateDraftToolReceipt);
 
 function makeRunGrant(runId, requestId) {
   return signRev4RunGrant({
+    contractVersion: "r4-ipc/0.2",
     issuer: "rev4-system",
     audience: "rev4-ai-core",
     runId,
@@ -78,6 +162,7 @@ function makeRunGrant(runId, requestId) {
     epoch: 1,
     tools: ["agenda.today.read"],
     serviceScopes: ["agenda.today.read"],
+    toolBudget: 3,
     issuedAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 60000).toISOString(),
     jti: crypto.randomUUID(),
@@ -94,6 +179,7 @@ function resignRunGrant(grant) {
 test("Rev4 System: LocalDatabase initializes SQLite with WAL mode and schema", () => {
   const localDb = new LocalDatabase(testDbPath);
   assert.ok(localDb.db);
+  assert.equal(Number(localDb.db.pragma("user_version", { simple: true })), 7);
 
   // Check WAL mode
   const journalMode = localDb.db.prepare("PRAGMA journal_mode;").get();
@@ -102,6 +188,124 @@ test("Rev4 System: LocalDatabase initializes SQLite with WAL mode and schema", (
   // Check foreign keys
   const foreignKeys = localDb.db.prepare("PRAGMA foreign_keys;").get();
   assert.equal(foreignKeys.foreign_keys, 1);
+});
+
+test("Rev4 System: schema v1 migrates task idempotency to a partial unique index", () => {
+  const migrationPath = path.join(
+    testDbDirectory,
+    `rev4-schema-v1-${process.pid}-${crypto.randomUUID()}.db`,
+  );
+  let localDb;
+  try {
+    localDb = new LocalDatabase(migrationPath);
+    localDb.db.exec(`
+      DROP INDEX idx_tasks_user_idemp;
+      CREATE INDEX idx_tasks_user_idemp ON tasks(user_id, idempotency_key);
+      PRAGMA user_version = 1;
+    `);
+    localDb.db.close();
+    localDb = undefined;
+
+    localDb = new LocalDatabase(migrationPath);
+    assert.equal(
+      Number(localDb.db.pragma("user_version", { simple: true })),
+      7,
+    );
+    const index = localDb.db
+      .prepare("PRAGMA index_list(tasks)")
+      .all()
+      .find((candidate) => candidate.name === "idx_tasks_user_idemp");
+    assert.equal(index.unique, 1);
+    assert.equal(index.partial, 1);
+
+    const insert = localDb.db.prepare(`
+      INSERT INTO tasks
+        (id, user_id, title, status, priority, created_at, updated_at,
+         idempotency_key, idempotency_hash)
+      VALUES (?, ?, 'fixture', 'todo', 'low', '2026-10-10T00:00:00Z',
+              '2026-10-10T00:00:00Z', ?, ?)
+    `);
+    const keyHash = "a".repeat(64);
+    insert.run(
+      "20000000-0000-4000-8000-000000000001",
+      testUserId,
+      "migration-key",
+      keyHash,
+    );
+    assert.throws(
+      () =>
+        insert.run(
+          "20000000-0000-4000-8000-000000000002",
+          testUserId,
+          "migration-key",
+          keyHash,
+        ),
+      /UNIQUE constraint failed/u,
+    );
+    assert.doesNotThrow(() =>
+      insert.run(
+        "20000000-0000-4000-8000-000000000003",
+        testUserId,
+        null,
+        null,
+      ),
+    );
+    assert.doesNotThrow(() =>
+      insert.run(
+        "20000000-0000-4000-8000-000000000004",
+        testUserId,
+        null,
+        null,
+      ),
+    );
+  } finally {
+    if (localDb?.db.open) localDb.db.close();
+    for (const suffix of ["", "-wal", "-shm"]) {
+      const filePath = `${migrationPath}${suffix}`;
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    }
+  }
+});
+
+test("Rev4 System: LocalDatabase refuses existing unversioned and future schemas", () => {
+  const unversionedPath = path.join(
+    testDbDirectory,
+    `rev4-unversioned-${process.pid}-${crypto.randomUUID()}.db`,
+  );
+  const futurePath = path.join(
+    testDbDirectory,
+    `rev4-future-schema-${process.pid}-${crypto.randomUUID()}.db`,
+  );
+
+  const oldDatabase = new DatabaseSync(unversionedPath);
+  oldDatabase.exec(
+    "CREATE TABLE retained_marker (value TEXT NOT NULL); INSERT INTO retained_marker VALUES ('untouched');",
+  );
+  oldDatabase.close();
+  assert.throws(
+    () => new LocalDatabase(unversionedPath),
+    /existing unversioned local database/u,
+  );
+  const oldDatabaseCheck = new DatabaseSync(unversionedPath, {
+    readOnly: true,
+  });
+  assert.equal(
+    oldDatabaseCheck.prepare("SELECT value FROM retained_marker").get().value,
+    "untouched",
+  );
+  assert.equal(
+    oldDatabaseCheck.prepare("PRAGMA user_version").get().user_version,
+    0,
+  );
+  oldDatabaseCheck.close();
+
+  const futureDatabase = new DatabaseSync(futurePath);
+  futureDatabase.exec("PRAGMA user_version = 99;");
+  futureDatabase.close();
+  assert.throws(
+    () => new LocalDatabase(futurePath),
+    /newer than this application supports/u,
+  );
 });
 
 test("Rev4 System: ProfilesRepository CRUD and patching", () => {
@@ -247,6 +451,33 @@ test("Rev4 System: NotesRepository CRUD and search", () => {
   const results = repo.search(testUserId, "Typhoon");
   assert.equal(results.length, 1);
   assert.equal(results[0].id, n1.id);
+
+  // FTS5 trigram search keeps Thai substring searches and short-query fallback.
+  assert.deepEqual(
+    repo.search(testUserId, "ภาษาไทย").map((item) => item.id),
+    [n1.id],
+  );
+  assert.deepEqual(
+    repo.search(testUserId, "Ty").map((item) => item.id),
+    [n1.id],
+  );
+  assert.deepEqual(repo.search(testUserId, 'Typhoon "'), []);
+
+  const updated = repo.patch(testUserId, n1.id, {
+    content: "เปลี่ยนเป็นบันทึกธรรมดา",
+  });
+  assert.ok(updated);
+  assert.deepEqual(repo.search(testUserId, "Typhoon"), []);
+  assert.deepEqual(
+    repo.search(testUserId, "ธรรมดา").map((item) => item.id),
+    [n1.id],
+  );
+
+  assert.equal(repo.delete(testUserId, n1.id), true);
+  assert.deepEqual(repo.search(testUserId, "ธรรมดา"), []);
+  LocalDatabase.getInstance()
+    .db.prepare("INSERT INTO notes_fts(notes_fts) VALUES ('integrity-check')")
+    .run();
 });
 
 test("Rev4 System: AgendaExecutor produces bounded typed result", () => {
@@ -281,12 +512,24 @@ test("Rev4 System: AgendaExecutor produces bounded typed result", () => {
 
 test("Rev4 System: LocalSessionService handles pairing codes and session revocation", () => {
   const sessionService = new LocalSessionService(LocalDatabase.getInstance());
+  assert.equal(sessionService.bindOwner(testUserId), true);
+  assert.equal(sessionService.getBoundOwnerId(), testUserId);
+  assert.equal(
+    sessionService.bindOwner("10000000-0000-4000-8000-000000000099"),
+    false,
+  );
 
   // 1. Generate pairing code
   const code = sessionService.createPairingCode(testUserId);
   assert.equal(code.length, 6);
   assert.throws(
-    () => sessionService.redeemPairingCode(code, "dev_ios_001", "test-peer"),
+    () =>
+      sessionService.redeemPairingCode(
+        code,
+        "dev_ios_001",
+        "test-peer",
+        testUserId,
+      ),
     /INVALID_DEVICE_ID/,
   );
 
@@ -295,10 +538,38 @@ test("Rev4 System: LocalSessionService handles pairing codes and session revocat
     code,
     "30000000-0000-4000-8000-000000000002",
     "test-peer",
+    testUserId,
   );
   assert.ok(session);
   assert.equal(session.ownerId, testUserId);
   assert.equal(session.deviceId, "30000000-0000-4000-8000-000000000002");
+  const storedSession = LocalDatabase.getInstance()
+    .db.prepare(
+      "SELECT access_token_hash, refresh_token_hash FROM rev4_device_sessions WHERE session_id = ?",
+    )
+    .get(session.sessionId);
+  assert.equal(
+    storedSession.access_token_hash,
+    crypto.createHash("sha256").update(session.accessToken).digest("hex"),
+  );
+  assert.equal(
+    storedSession.refresh_token_hash,
+    crypto.createHash("sha256").update(session.refreshToken).digest("hex"),
+  );
+  assert.notEqual(storedSession.access_token_hash, session.accessToken);
+
+  const otherOwnerCode = sessionService.createPairingCode(
+    "10000000-0000-4000-8000-000000000099",
+  );
+  assert.equal(
+    sessionService.redeemPairingCode(
+      otherOwnerCode,
+      "30000000-0000-4000-8000-000000000004",
+      "test-peer",
+      "10000000-0000-4000-8000-000000000099",
+    ),
+    null,
+  );
 
   // Pairing code must be single-use
   assert.equal(
@@ -306,6 +577,7 @@ test("Rev4 System: LocalSessionService handles pairing codes and session revocat
       code,
       "30000000-0000-4000-8000-000000000003",
       "test-peer",
+      testUserId,
     ),
     null,
   );
@@ -325,7 +597,9 @@ test("Rev4 System: LocalSessionService handles pairing codes and session revocat
 });
 
 test("Rev4 System: conversations persist messages, enforce owner and idempotency, and journal events", () => {
-  const repository = new Rev4ConversationRepository(LocalDatabase.getInstance());
+  const repository = new Rev4ConversationRepository(
+    LocalDatabase.getInstance(),
+  );
   const otherOwnerId = "10000000-0000-4000-8000-000000000099";
   const conversation = repository.createConversation(testUserId);
   const runStart = {
@@ -350,7 +624,7 @@ test("Rev4 System: conversations persist messages, enforce owner and idempotency
   assert.equal(repository.listMessages(testUserId, conversation.id).length, 1);
 
   const event = {
-    contractVersion: "r4-ipc/0.1",
+    contractVersion: "r4-ipc/0.2",
     runId: created.run.id,
     epoch: 1,
     seq: 1,
@@ -359,7 +633,28 @@ test("Rev4 System: conversations persist messages, enforce owner and idempotency
   };
   assert.equal(repository.appendEvent(created.run.id, event), true);
   assert.equal(repository.appendEvent(created.run.id, event), false);
-  assert.equal(repository.listEvents(testUserId, created.run.id, 0).length, 1);
+  const listed = repository.listEvents(testUserId, created.run.id, 0);
+  assert.equal(listed.length, 1);
+  assert.equal(typeof listed[0].event.timestamp, "string");
+
+  const stored = repository.db
+    .prepare(
+      "SELECT event_json, created_at FROM rev4_run_events WHERE run_id = ? AND seq = 1",
+    )
+    .get(created.run.id);
+  const legacyEvent = JSON.parse(stored.event_json);
+  delete legacyEvent.timestamp;
+  const legacyJson = JSON.stringify(legacyEvent);
+  repository.db
+    .prepare(
+      "UPDATE rev4_run_events SET event_json = ?, event_bytes = ? WHERE run_id = ? AND seq = 1",
+    )
+    .run(legacyJson, Buffer.byteLength(legacyJson), created.run.id);
+  assert.equal(
+    repository.listEvents(testUserId, created.run.id, 0)[0].event.timestamp,
+    stored.created_at,
+    "legacy events reuse their persisted journal timestamp",
+  );
 });
 
 test("Rev4 System: AudioCacheService stores and retrieves chunks with TTL", () => {
@@ -367,18 +662,36 @@ test("Rev4 System: AudioCacheService stores and retrieves chunks with TTL", () =
   const dummyWav = Buffer.from([
     0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00,
   ]);
+  const scope = {
+    ownerId: testUserId,
+    sessionId: crypto.randomUUID(),
+    conversationId: crypto.randomUUID(),
+    messageId: crypto.randomUUID(),
+  };
 
-  const audioId = cache.store(dummyWav, {
-    mime: "audio/wav",
+  const audioId = cache.store(dummyWav, scope, {
     durationMs: 1200,
+    sampleRate: 24000,
   });
   assert.ok(audioId);
 
-  const retrieved = cache.get(audioId);
+  assert.equal(cache.get(audioId, "another-owner", scope.sessionId), null);
+  assert.equal(cache.get(audioId, testUserId, "another-session"), null);
+  const retrieved = cache.get(audioId, testUserId, scope.sessionId);
   assert.ok(retrieved);
   assert.equal(retrieved.mime, "audio/wav");
   assert.equal(retrieved.durationMs, 1200);
+  assert.equal(retrieved.sampleRate, 24000);
+  assert.equal(retrieved.conversationId, scope.conversationId);
   assert.deepEqual(retrieved.bytes, dummyWav);
+
+  const originalNow = Date.now;
+  try {
+    Date.now = () => originalNow() + 15 * 60 * 1000 + 1;
+    assert.equal(cache.get(audioId, testUserId, scope.sessionId), null);
+  } finally {
+    Date.now = originalNow;
+  }
 });
 
 test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read", async () => {
@@ -389,6 +702,35 @@ test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read"
   const stepId = crypto.randomUUID();
   const requestId = crypto.randomUUID();
   const grant = makeRunGrant(runId, requestId);
+  const expectedAgendaDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(grant.issuedAt));
+
+  // Seed agenda rows for the grant's date; the fixed-date repository fixtures
+  // above intentionally cover 2026-10-10 and must not drive this live-date test.
+  const tasks = new TasksRepository();
+  tasks.create(testUserId, {
+    title: `controller agenda task one ${crypto.randomUUID()}`,
+    due_date: expectedAgendaDate,
+  });
+  tasks.create(testUserId, {
+    title: `controller agenda task two ${crypto.randomUUID()}`,
+    due_date: expectedAgendaDate,
+  });
+  const events = new EventsRepository();
+  events.create(testUserId, {
+    title: `controller agenda event one ${crypto.randomUUID()}`,
+    start_at: `${expectedAgendaDate}T09:00:00+07:00`,
+    end_at: `${expectedAgendaDate}T09:30:00+07:00`,
+  });
+  events.create(testUserId, {
+    title: `controller agenda event open ${crypto.randomUUID()}`,
+    start_at: `${expectedAgendaDate}T14:00:00+07:00`,
+    end_at: null,
+  });
 
   // 1. Authorized execute-tool (agenda.today.read)
   const validReceipt = await controller.executeTool({
@@ -439,22 +781,15 @@ test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read"
     process.env.REV4_GRANT_PUBLIC_KEY_PEM_B64 = configuredPublicKey;
   }
 
-  const reusedGrantReceipt = await controller.executeTool({
+  const secondBudgetedStep = await controller.executeTool({
     proposal: { ...sameProposal, stepId: crypto.randomUUID() },
     grant,
   });
-  assert.equal(reusedGrantReceipt.status, "rejected");
-  assert.equal(reusedGrantReceipt.errorCode, "UNAUTHORIZED");
+  assert.equal(secondBudgetedStep.status, "succeeded");
 
   assert.equal(validReceipt.status, "succeeded");
   assert.equal(validReceipt.effect, "read");
   assert.ok(validReceipt.data);
-  const expectedAgendaDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(grant.issuedAt));
   assert.equal(validReceipt.data.agenda_date, expectedAgendaDate);
   assert.ok(validReceipt.data.tasks.length >= 2);
   assert.equal(validateDraftToolReceipt(validReceipt), true);
@@ -605,6 +940,63 @@ test("Rev4 System: Rev4SystemPortController accepts only the scoped agenda read"
     }),
     (error) => error.getStatus?.() === 400,
   );
+});
+
+test("Rev4 System: multi-step read tools are narrowly scoped and budgeted per grant", async () => {
+  const controller = new Rev4SystemPortController(new AgendaExecutor());
+  const runId = crypto.randomUUID();
+  const requestId = crypto.randomUUID();
+  const stepGrant = resignRunGrant({
+    ...makeRunGrant(runId, requestId),
+    tools: ["tasks.today.read", "events.today.read", "agenda.today.read"],
+    serviceScopes: [
+      "tasks.today.read",
+      "events.today.read",
+      "agenda.today.read",
+    ],
+    toolBudget: 2,
+  });
+  const tasksProposal = {
+    runId,
+    stepId: crypto.randomUUID(),
+    epoch: 1,
+    executorKey: "tasks.today.read",
+    schemaVersion: "1",
+    arguments: {},
+  };
+  const eventsProposal = {
+    ...tasksProposal,
+    stepId: crypto.randomUUID(),
+    executorKey: "events.today.read",
+  };
+  const tasksReceipt = await controller.executeTool({
+    proposal: tasksProposal,
+    grant: stepGrant,
+  });
+  const eventsReceipt = await controller.executeTool({
+    proposal: eventsProposal,
+    grant: stepGrant,
+  });
+  assert.equal(tasksReceipt.executorKey, "tasks.today.read");
+  assert.equal("events" in tasksReceipt.data, false);
+  assert.equal(eventsReceipt.executorKey, "events.today.read");
+  assert.equal("tasks" in eventsReceipt.data, false);
+  assert.deepEqual(
+    await controller.executeTool({ proposal: tasksProposal, grant: stepGrant }),
+    tasksReceipt,
+    "same step retries must replay the exact receipt",
+  );
+
+  const overBudget = await controller.executeTool({
+    proposal: {
+      ...tasksProposal,
+      stepId: crypto.randomUUID(),
+      executorKey: "agenda.today.read",
+    },
+    grant: stepGrant,
+  });
+  assert.equal(overBudget.status, "rejected");
+  assert.equal(overBudget.errorCode, "TOOL_BUDGET_EXCEEDED");
 });
 
 test("Rev4 System: agenda receipts stay under the 16 KiB byte budget", async () => {

@@ -3,6 +3,7 @@ import test from "node:test";
 import { validateAuthorization } from "../src/auth.mjs";
 import { loadConfig } from "../src/config.mjs";
 import { createGatewayApp } from "../src/app.mjs";
+import { buildMemoryEmbeddingModelKey } from "../src/rev4/memory-embedding-profile.mjs";
 
 test("Auth: validates Bearer token with timing-safe comparison", () => {
   const secret = "test-secret-token-123456";
@@ -28,7 +29,10 @@ test("Auth: validates Bearer token with timing-safe comparison", () => {
   assert.equal(wrongLen.status, 401);
 
   // Wrong token (same length)
-  const wrongSameLen = validateAuthorization("Bearer test-secret-token-999999", secret);
+  const wrongSameLen = validateAuthorization(
+    "Bearer test-secret-token-999999",
+    secret,
+  );
   assert.equal(wrongSameLen.valid, false);
   assert.equal(wrongSameLen.status, 401);
 
@@ -63,7 +67,16 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
     gatewayToken: testToken,
     ollamaBaseUrl: "http://127.0.0.1:11434",
     defaultModel: "qwen2.5-coder:7b",
+    personaModel: "scb10x/llama3.1-typhoon2-8b-instruct",
+    routerModel: "qwen3:1.7b",
+    plannerModel: "qwen3.5:4b",
+    deepModel: "qwen3.5:9b",
     allowedModels: ["qwen2.5-coder:7b", "qwen3.5:9b"],
+    numCtx: 8192,
+    embeddingModel: "embeddinggemma:latest",
+    vectorMemoryEnabled: false,
+    automaticMemoryEnabled: false,
+    audioEnabled: false,
     numGpu: 0,
     timeoutMs: 10000,
     maxBodyBytes: 1024,
@@ -81,6 +94,27 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
     const healthBody = await healthRes.json();
     assert.ok(healthBody.gateway);
     assert.ok(healthBody.ollama);
+    assert.deepEqual(healthBody.gateway.ai_core, {
+      persona_model: "scb10x/llama3.1-typhoon2-8b-instruct",
+      router_model: "qwen3:1.7b",
+      fast_planner_model: "qwen3.5:4b",
+      deep_planner_model: "qwen3.5:9b",
+      context_limits: {
+        standard: 8192,
+        router: 2048,
+        memory_extraction: 4096,
+      },
+      memory: {
+        vector_enabled: false,
+        automatic_capture_enabled: false,
+        embedding_profile_configured: false,
+        embedding_model: null,
+        embedding_profile_key: null,
+        embedding_dimensions: null,
+      },
+      audio_enabled: false,
+    });
+    assert.equal(JSON.stringify(healthBody).includes(testToken), false);
 
     // 2. POST /v1/chat without auth -> 401
     const unauthRes = await fetch(`${baseUrl}/v1/chat`, {
@@ -131,8 +165,10 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
         Authorization: `Bearer ${testToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ messages: [{ role: "user", content: hugeContent }] }),
-    }).catch((err) => ({ status: 413 }));
+      body: JSON.stringify({
+        messages: [{ role: "user", content: hugeContent }],
+      }),
+    }).catch(() => ({ status: 413 }));
     assert.equal(hugeRes.status, 413);
 
     // 7. POST /v1/chat with unallowed model -> 400
@@ -217,3 +253,79 @@ test("Gateway App: concurrency limit rejects excess requests with 429 BUSY", asy
   }
 });
 
+test("Gateway health reports the exact configured Memory embedding profile", async () => {
+  const digest = "ab".repeat(32);
+  const profileKey = buildMemoryEmbeddingModelKey(
+    "embeddinggemma:latest",
+    digest,
+  );
+  const config = loadConfig({
+    AI_VECTOR_MEMORY_ENABLED: "true",
+    AI_AUTOMATIC_MEMORY_ENABLED: "true",
+    AI_MEMORY_MIN_SIMILARITY: "0.8",
+    EMBEDDING_MODEL_DIGEST: digest,
+    AI_MEMORY_EMBEDDING_MODEL_KEY: profileKey,
+  });
+  const { server } = createGatewayApp(config, {
+    ollama: {
+      checkConnectivity: async () => ({ ok: true, status: "connected" }),
+      checkHealth: async () => {
+        throw new Error("Health must not load the Ollama model inventory.");
+      },
+    },
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/health`,
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.ollama.model_inventory_checked, false);
+    assert.deepEqual(body.gateway.ai_core.memory, {
+      vector_enabled: true,
+      automatic_capture_enabled: true,
+      embedding_profile_configured: true,
+      embedding_model: "embeddinggemma:latest",
+      embedding_profile_key: profileKey,
+      embedding_dimensions: 512,
+    });
+  } finally {
+    await new Promise((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});
+
+test("Gateway liveness uses connectivity without awaiting the Ollama model catalog", async () => {
+  const { server } = createGatewayApp(loadConfig({}), {
+    ollama: {
+      checkConnectivity: async () => ({
+        ok: true,
+        status: "connected",
+        version: "test",
+      }),
+      checkHealth: async () => {
+        throw new Error("Model inventory lookup must stay off liveness.");
+      },
+    },
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/health`,
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.ollama.ok, true);
+    assert.equal(body.ollama.model_inventory_checked, false);
+  } finally {
+    await new Promise((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});

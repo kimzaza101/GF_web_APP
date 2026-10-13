@@ -8,40 +8,111 @@ import { routeIntent } from "./router.mjs";
 import { getDynamicToolSchemas } from "./tools-registry.mjs";
 import {
   buildPersonaPayload,
-  parseAndRepairPersonaResponse,
+  generatePersonaResponse,
   sanitizeToolResults,
 } from "./persona-engine.mjs";
 import {
   CoreRunner,
+  MemoryExtractor,
+  VectorMemoryRetriever,
+  DocumentRetriever,
   LiveModelProvider,
+  LiveSpeechProvider,
   HttpSystemPort,
-  FakeSystemPort,
 } from "./rev4/index.mjs";
+import { structuredReadReply } from "./rev4/structured-read-reply.mjs";
+import {
+  CONTRACT_VERSION,
+  ERROR_CODES,
+  validateCoreEvent,
+  validateCoreInput,
+} from "./rev4/contracts.mjs";
+import { memoryEmbeddingDimensionsForModelKey } from "./rev4/memory-embedding-profile.mjs";
+
+export function createSpeechProvider(config) {
+  if (!config.audioEnabled) return undefined;
+  return new LiveSpeechProvider({
+    ttsBaseUrl: config.ttsBaseUrl,
+    authToken: config.ttsAuthToken,
+  });
+}
 
 export function createGatewayApp(config, dependencies = {}) {
+  const modelResourceGuard = dependencies.modelResourceGuard || null;
+  const guardedModelCall = (model, role, signal, operation) => {
+    if (!modelResourceGuard) return operation();
+    return modelResourceGuard.run({ model, role, signal, operation });
+  };
   const ollama = dependencies.ollama || new OllamaClient(config);
-  const embeddingClient = dependencies.embeddingClient || new EmbeddingClient(config);
-  const plannerEngine = dependencies.plannerEngine || new PlannerEngine(ollama, config);
+  const embeddingClient =
+    dependencies.embeddingClient || new EmbeddingClient(config);
+  const plannerEngine =
+    dependencies.plannerEngine || new PlannerEngine(ollama, config);
 
-  const modelProvider = dependencies.modelProvider || new LiveModelProvider({
-    ollamaBaseUrl: config.ollamaBaseUrl,
-    personaModel: config.personaModel,
-    plannerModel: config.plannerModel,
-    embeddingModel: config.embeddingModel,
-  });
+  const modelProvider =
+    dependencies.modelProvider ||
+    new LiveModelProvider({
+      ollamaBaseUrl: config.ollamaBaseUrl,
+      personaModel: config.personaModel,
+      routerModel: config.routerModel,
+      plannerModel: config.plannerModel,
+      deepModel: config.deepModel,
+      embeddingModel: config.embeddingModel,
+      embeddingModelDigest: config.embeddingModelDigest,
+      memoryEmbeddingModelKey: config.memoryEmbeddingModelKey,
+      modelResourceGuard,
+      numCtx: config.numCtx,
+      numPredict: config.numPredict,
+    });
 
-  const systemPort = dependencies.systemPort || new HttpSystemPort({
-    systemBaseUrl: config.systemBaseUrl || "http://127.0.0.1:3000",
-    token: config.systemServiceToken || config.gatewayToken,
-  });
+  const systemPort =
+    dependencies.systemPort ||
+    new HttpSystemPort({
+      systemBaseUrl: config.systemBaseUrl || "http://127.0.0.1:3000",
+      token: config.systemServiceToken || config.gatewayToken,
+      embeddingModelKey: config.memoryEmbeddingModelKey,
+    });
+
+  const vectorMemoryRetriever = config.vectorMemoryEnabled
+    ? new VectorMemoryRetriever({
+        modelProvider,
+        candidateStore: systemPort,
+        options: {
+          dimensions:
+            memoryEmbeddingDimensionsForModelKey(
+              config.memoryEmbeddingModelKey,
+            ) ?? MEMORY_EMBEDDING_DIMENSIONS,
+          topK: 5,
+          minSimilarity: config.memoryMinSimilarity,
+          embeddingModelKey: config.memoryEmbeddingModelKey,
+        },
+      })
+    : null;
+  const documentRetriever = new DocumentRetriever(systemPort);
+  const memoryExtractor = config.vectorMemoryEnabled
+    ? new MemoryExtractor(systemPort, modelProvider, {
+        embeddingModelKey: config.memoryEmbeddingModelKey,
+        automaticStoreEnabled: config.automaticMemoryEnabled,
+      })
+    : null;
 
   const speechProvider = dependencies.speechProvider;
+  const liveSpeechProvider = speechProvider || createSpeechProvider(config);
 
-  const coreRunner = dependencies.coreRunner || new CoreRunner({
-    modelProvider,
-    systemPort,
-    speechProvider,
-  });
+  const coreRunner =
+    dependencies.coreRunner ||
+    new CoreRunner({
+      modelProvider,
+      systemPort,
+      speechProvider: liveSpeechProvider,
+      audioAvailable: config.audioEnabled,
+      vectorMemoryRetriever,
+      documentRetriever,
+      memoryExtractor,
+      onDiagnostic: (record) => {
+        console.error(JSON.stringify({ source: "ai-core", ...record }));
+      },
+    });
 
   const activeRuns = new Map();
   let activeInferences = 0;
@@ -66,7 +137,9 @@ export function createGatewayApp(config, dependencies = {}) {
       req.on("data", (chunk) => {
         bytesRead += chunk.length;
         if (bytesRead > maxBytes) {
-          const err = new Error(`Request payload exceeds maximum allowed size (${maxBytes} bytes).`);
+          const err = new Error(
+            `Request payload exceeds maximum allowed size (${maxBytes} bytes).`,
+          );
           err.status = 413;
           err.code = "PAYLOAD_TOO_LARGE";
           req.destroy(err);
@@ -119,7 +192,14 @@ export function createGatewayApp(config, dependencies = {}) {
     try {
       // 1. Health check (GET /health)
       if (method === "GET" && pathname === "/health") {
-        const ollamaHealth = await ollama.checkHealth();
+        // Keep liveness independent of the model catalog; /api/tags can be
+        // slow on Windows when the Ollama model store is busy.
+        const ollamaHealth = await ollama.checkConnectivity();
+        const memoryEmbeddingModelKey =
+          typeof config.memoryEmbeddingModelKey === "string" &&
+          config.memoryEmbeddingModelKey.trim()
+            ? config.memoryEmbeddingModelKey.trim()
+            : null;
         const responseBody = {
           status: ollamaHealth.ok ? "ok" : "degraded",
           gateway: {
@@ -127,9 +207,41 @@ export function createGatewayApp(config, dependencies = {}) {
             active_inferences: activeInferences,
             max_concurrent: config.maxConcurrentRequests,
             default_model: config.defaultModel,
+            router_model: config.routerModel,
             embedding_model: config.embeddingModel,
+            ai_core: {
+              persona_model: config.personaModel || config.defaultModel || null,
+              router_model: config.routerModel || null,
+              fast_planner_model: config.plannerModel || null,
+              deep_planner_model: config.deepModel || null,
+              context_limits: {
+                standard: config.numCtx ?? 8192,
+                router: 2048,
+                memory_extraction: Math.min(config.numCtx ?? 8192, 4096),
+              },
+              memory: {
+                vector_enabled: Boolean(config.vectorMemoryEnabled),
+                automatic_capture_enabled: Boolean(
+                  config.automaticMemoryEnabled,
+                ),
+                embedding_profile_configured: Boolean(memoryEmbeddingModelKey),
+                embedding_model: memoryEmbeddingModelKey
+                  ? config.embeddingModel || "embeddinggemma:latest"
+                  : null,
+                embedding_profile_key: memoryEmbeddingModelKey,
+                embedding_dimensions: memoryEmbeddingModelKey
+                  ? memoryEmbeddingDimensionsForModelKey(
+                      memoryEmbeddingModelKey,
+                    )
+                  : null,
+              },
+              audio_enabled: Boolean(config.audioEnabled),
+            },
           },
-          ollama: ollamaHealth,
+          ollama: {
+            ...ollamaHealth,
+            model_inventory_checked: false,
+          },
         };
         sendJson(res, ollamaHealth.ok ? 200 : 503, responseBody);
         return;
@@ -137,7 +249,10 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 2. Models list (GET /v1/models)
       if (method === "GET" && pathname === "/v1/models") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
           sendJson(res, auth.status, {
             error: { code: auth.code, message: auth.message },
@@ -148,6 +263,7 @@ export function createGatewayApp(config, dependencies = {}) {
         const health = await ollama.checkHealth();
         sendJson(res, 200, {
           default_model: config.defaultModel,
+          router_model: config.routerModel,
           embedding_model: config.embeddingModel,
           allowed_models: Array.from(config.allowedModels),
           installed_models: health.installedModels || [],
@@ -157,9 +273,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 3. Intent Router (POST /v1/router/intent)
       if (method === "POST" && pathname === "/v1/router/intent") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -171,9 +292,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 4. Memory Embeddings (POST /v1/embeddings/embed)
       if (method === "POST" && pathname === "/v1/embeddings/embed") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -181,7 +307,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -198,20 +330,51 @@ export function createGatewayApp(config, dependencies = {}) {
           const body = await readBody(req, config.maxBodyBytes);
           const input = body.input ?? body.text ?? body.prompt;
           if (!input) {
-            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'input' (string or array of strings) is required." } });
+            sendJson(res, 400, {
+              error: {
+                code: "BAD_REQUEST",
+                message:
+                  "Field 'input' (string or array of strings) is required.",
+              },
+            });
             return;
           }
 
           if (Array.isArray(input)) {
-            const batchResult = await embeddingClient.embedBatch(input, body.model, abortController.signal);
+            const model = body.model || config.embeddingModel;
+            const batchResult = await guardedModelCall(
+              model,
+              "classification_embedding",
+              abortController.signal,
+              () =>
+                embeddingClient.embedBatch(
+                  input,
+                  body.model,
+                  abortController.signal,
+                ),
+            );
             sendJson(res, 200, batchResult);
           } else {
-            const singleResult = await embeddingClient.embed(String(input), body.model, abortController.signal);
+            const model = body.model || config.embeddingModel;
+            const singleResult = await guardedModelCall(
+              model,
+              "classification_embedding",
+              abortController.signal,
+              () =>
+                embeddingClient.embed(
+                  String(input),
+                  body.model,
+                  abortController.signal,
+                ),
+            );
             sendJson(res, 200, singleResult);
           }
         } catch (err) {
           sendJson(res, err.status || 500, {
-            error: { code: err.code || "EMBEDDING_ERROR", message: err.message },
+            error: {
+              code: err.code || "EMBEDDING_ERROR",
+              message: err.message,
+            },
           });
         } finally {
           activeInferences = Math.max(0, activeInferences - 1);
@@ -221,9 +384,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 5. Fast Tool Planner (POST /v1/planner/plan)
       if (method === "POST" && pathname === "/v1/planner/plan") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -231,7 +399,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -247,17 +421,29 @@ export function createGatewayApp(config, dependencies = {}) {
 
           const body = await readBody(req, config.maxBodyBytes);
           if (!body.message || typeof body.message !== "string") {
-            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
+            sendJson(res, 400, {
+              error: {
+                code: "BAD_REQUEST",
+                message: "Field 'message' is required.",
+              },
+            });
             return;
           }
 
-          const planResult = await plannerEngine.planFast({
-            message: body.message,
-            domains: body.domains || [],
-            customTools: body.tools || null,
-            modelOverride: body.model || null,
-            signal: abortController.signal,
-          });
+          const model = body.model || plannerEngine.fastModel;
+          const planResult = await guardedModelCall(
+            model,
+            "fast_planner",
+            abortController.signal,
+            () =>
+              plannerEngine.planFast({
+                message: body.message,
+                domains: body.domains || [],
+                customTools: body.tools || null,
+                modelOverride: body.model || null,
+                signal: abortController.signal,
+              }),
+          );
 
           sendJson(res, 200, planResult);
         } catch (err) {
@@ -272,9 +458,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 6. Deep Multi-step Planner (POST /v1/deep-planner/plan)
       if (method === "POST" && pathname === "/v1/deep-planner/plan") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -282,7 +473,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -298,22 +495,37 @@ export function createGatewayApp(config, dependencies = {}) {
 
           const body = await readBody(req, config.maxBodyBytes);
           if (!body.message || typeof body.message !== "string") {
-            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' is required." } });
+            sendJson(res, 400, {
+              error: {
+                code: "BAD_REQUEST",
+                message: "Field 'message' is required.",
+              },
+            });
             return;
           }
 
-          const deepResult = await plannerEngine.planDeep({
-            message: body.message,
-            context: body.context || {},
-            availableTools: body.tools || null,
-            modelOverride: body.model || null,
-            signal: abortController.signal,
-          });
+          const model = body.model || plannerEngine.deepModel;
+          const deepResult = await guardedModelCall(
+            model,
+            "deep_planner",
+            abortController.signal,
+            () =>
+              plannerEngine.planDeep({
+                message: body.message,
+                context: body.context || {},
+                availableTools: body.tools || null,
+                modelOverride: body.model || null,
+                signal: abortController.signal,
+              }),
+          );
 
           sendJson(res, 200, deepResult);
         } catch (err) {
           sendJson(res, err.status || 500, {
-            error: { code: err.code || "DEEP_PLANNER_ERROR", message: err.message },
+            error: {
+              code: err.code || "DEEP_PLANNER_ERROR",
+              message: err.message,
+            },
           });
         } finally {
           activeInferences = Math.max(0, activeInferences - 1);
@@ -323,9 +535,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 7. Companion Persona Speak (POST /v1/persona/speak)
       if (method === "POST" && pathname === "/v1/persona/speak") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -333,7 +550,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -358,24 +581,27 @@ export function createGatewayApp(config, dependencies = {}) {
             personaPrompt: body.persona_prompt || undefined,
           });
 
-          const result = await ollama.chat({
-            model: body.model || config.defaultModel,
-            messages: personaPayload.messages,
-            responseSchema: personaPayload.response_schema,
-            think: false,
-            temperature: body.temperature ?? 0.5,
-            numCtx: 16384,
-            numPredict: 1024,
-            signal: abortController.signal,
-          });
-
-          const assistantOutput = parseAndRepairPersonaResponse(result.message?.content);
+          const persona = await generatePersonaResponse(
+            ollama,
+            {
+              model: body.model || config.defaultModel,
+              messages: personaPayload.messages,
+              responseSchema: personaPayload.response_schema,
+              think: false,
+              temperature: body.temperature ?? 0.5,
+              numCtx: config.numCtx,
+              numPredict: config.numPredict,
+              signal: abortController.signal,
+            },
+            userMsg,
+          );
 
           sendJson(res, 200, {
             user_message: userMsg,
-            assistant: assistantOutput,
-            model_used: result.model,
-            duration_ms: Math.round((result.total_duration || 0) / 1000000),
+            assistant: persona.assistant,
+            model_used: persona.result.model,
+            duration_ms: persona.durationMs,
+            persona_retry_count: persona.retryCount,
           });
         } catch (err) {
           sendJson(res, err.status || 500, {
@@ -389,9 +615,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 8. Unified Assistant Pipeline (POST /v1/assistant/chat)
       if (method === "POST" && pathname === "/v1/assistant/chat") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -399,7 +630,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -415,8 +652,16 @@ export function createGatewayApp(config, dependencies = {}) {
 
           const body = await readBody(req, config.maxBodyBytes);
           const userText = (body.message || "").trim();
-          if (!userText && (!body.tool_results || body.tool_results.length === 0)) {
-            sendJson(res, 400, { error: { code: "BAD_REQUEST", message: "Field 'message' or 'tool_results' is required." } });
+          if (
+            !userText &&
+            (!body.tool_results || body.tool_results.length === 0)
+          ) {
+            sendJson(res, 400, {
+              error: {
+                code: "BAD_REQUEST",
+                message: "Field 'message' or 'tool_results' is required.",
+              },
+            });
             return;
           }
 
@@ -427,6 +672,72 @@ export function createGatewayApp(config, dependencies = {}) {
           const hasToolResults = sanitizedTools.length > 0;
 
           if (hasToolResults) {
+            const agendaResult = sanitizedTools.find(
+              (toolResult) =>
+                (toolResult.tool || toolResult.name) === "get_today_agenda" &&
+                toolResult.status === "success" &&
+                Array.isArray(toolResult.result?.tasks) &&
+                Array.isArray(toolResult.result?.events),
+            );
+            if (agendaResult) {
+              const data = agendaResult.result;
+              const text = structuredReadReply({
+                routed: null,
+                locale: body.locale || "th-TH",
+                receipts: [
+                  {
+                    executorKey: "tasks.today.read",
+                    status: "succeeded",
+                    effect: "read",
+                    data: {
+                      tasks: data.tasks.map((task) => ({
+                        title: task.title,
+                        due_at_local: task.due_at_local ?? task.due_at ?? null,
+                      })),
+                      truncated:
+                        data.truncated?.tasks === true ||
+                        data.truncated === true,
+                    },
+                  },
+                  {
+                    executorKey: "events.today.read",
+                    status: "succeeded",
+                    effect: "read",
+                    data: {
+                      events: data.events.map((event) => ({
+                        title: event.title,
+                        start_at_local:
+                          event.start_at_local ?? event.start_at ?? null,
+                        end_at_local:
+                          event.end_at_local ?? event.end_at ?? null,
+                      })),
+                      truncated:
+                        data.truncated?.events === true ||
+                        data.truncated === true,
+                    },
+                  },
+                ],
+              });
+              if (text) {
+                sendJson(res, 200, {
+                  request_id: requestId,
+                  user_text: userText,
+                  intent: "tool_resolved",
+                  tool_calls: [],
+                  tool_results: sanitizedTools,
+                  memories: body.memories || [],
+                  assistant: {
+                    text,
+                    emotion: "neutral",
+                    intent: "inform",
+                    intensity: 0.5,
+                    conversation_state: "normal",
+                  },
+                });
+                return;
+              }
+            }
+
             const personaPayload = buildPersonaPayload({
               userMessage: userText,
               toolResults: sanitizedTools,
@@ -434,18 +745,20 @@ export function createGatewayApp(config, dependencies = {}) {
               conversationHistory: body.conversation_history || [],
             });
 
-            const personaRes = await ollama.chat({
-              model: body.persona_model || config.defaultModel,
-              messages: personaPayload.messages,
-              responseSchema: personaPayload.response_schema,
-              think: false,
-              temperature: body.temperature ?? personaPayload.temperature,
-              numCtx: 16384,
-              numPredict: 1024,
-              signal: abortController.signal,
-            });
-
-            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content);
+            const persona = await generatePersonaResponse(
+              ollama,
+              {
+                model: body.persona_model || config.defaultModel,
+                messages: personaPayload.messages,
+                responseSchema: personaPayload.response_schema,
+                think: false,
+                temperature: body.temperature ?? personaPayload.temperature,
+                numCtx: config.numCtx,
+                numPredict: config.numPredict,
+                signal: abortController.signal,
+              },
+              userText,
+            );
 
             sendJson(res, 200, {
               request_id: requestId,
@@ -454,7 +767,8 @@ export function createGatewayApp(config, dependencies = {}) {
               tool_calls: [],
               tool_results: sanitizedTools,
               memories: body.memories || [],
-              assistant: assistantData,
+              assistant: persona.assistant,
+              persona_retry_count: persona.retryCount,
             });
             return;
           }
@@ -469,18 +783,27 @@ export function createGatewayApp(config, dependencies = {}) {
               conversationHistory: body.conversation_history || [],
             });
 
-            const personaRes = await ollama.chat({
-              model: body.persona_model || config.defaultModel,
-              messages: personaPayload.messages,
-              responseSchema: personaPayload.response_schema,
-              think: false,
-              temperature: 0.6,
-              numCtx: 16384,
-              numPredict: 1024,
-              signal: abortController.signal,
-            });
-
-            const assistantData = parseAndRepairPersonaResponse(personaRes.message?.content);
+            const model = body.persona_model || config.defaultModel;
+            const persona = await guardedModelCall(
+              model,
+              model === config.deepModel ? "deep_planner" : "persona",
+              abortController.signal,
+              () =>
+                generatePersonaResponse(
+                  ollama,
+                  {
+                    model,
+                    messages: personaPayload.messages,
+                    responseSchema: personaPayload.response_schema,
+                    think: false,
+                    temperature: 0.6,
+                    numCtx: config.numCtx,
+                    numPredict: config.numPredict,
+                    signal: abortController.signal,
+                  },
+                  userText,
+                ),
+            );
 
             sendJson(res, 200, {
               request_id: requestId,
@@ -489,19 +812,27 @@ export function createGatewayApp(config, dependencies = {}) {
               tool_calls: [],
               tool_results: [],
               memories: body.memories || [],
-              assistant: assistantData,
+              assistant: persona.assistant,
+              persona_retry_count: persona.retryCount,
             });
             return;
           }
 
           const dynamicTools = getDynamicToolSchemas(routing.domains);
-          const planResult = await plannerEngine.planFast({
-            message: userText,
-            domains: routing.domains,
-            customTools: dynamicTools,
-            modelOverride: body.planner_model || config.defaultModel,
-            signal: abortController.signal,
-          });
+          const plannerModel = body.planner_model || config.defaultModel;
+          const planResult = await guardedModelCall(
+            plannerModel,
+            plannerModel === config.deepModel ? "deep_planner" : "fast_planner",
+            abortController.signal,
+            () =>
+              plannerEngine.planFast({
+                message: userText,
+                domains: routing.domains,
+                customTools: dynamicTools,
+                modelOverride: plannerModel,
+                signal: abortController.signal,
+              }),
+          );
 
           sendJson(res, 200, {
             request_id: requestId,
@@ -533,9 +864,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 9. Raw Chat completion (POST /v1/chat)
       if (method === "POST" && pathname === "/v1/chat") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -543,7 +879,13 @@ export function createGatewayApp(config, dependencies = {}) {
           sendJson(
             res,
             429,
-            { error: { code: "BUSY", message: "Gateway is currently busy processing another request." } },
+            {
+              error: {
+                code: "BUSY",
+                message:
+                  "Gateway is currently busy processing another request.",
+              },
+            },
             { "Retry-After": "3" },
           );
           return;
@@ -559,17 +901,32 @@ export function createGatewayApp(config, dependencies = {}) {
 
           const body = await readBody(req, config.maxBodyBytes);
           if (!body || typeof body !== "object") {
-            sendJson(res, 400, { error: { code: "INVALID_BODY", message: "Request body must be a JSON object." } });
+            sendJson(res, 400, {
+              error: {
+                code: "INVALID_BODY",
+                message: "Request body must be a JSON object.",
+              },
+            });
             return;
           }
 
           if (!Array.isArray(body.messages) || body.messages.length === 0) {
-            sendJson(res, 400, { error: { code: "INVALID_MESSAGES", message: "Field 'messages' must be a non-empty array." } });
+            sendJson(res, 400, {
+              error: {
+                code: "INVALID_MESSAGES",
+                message: "Field 'messages' must be a non-empty array.",
+              },
+            });
             return;
           }
 
           for (const msg of body.messages) {
-            if (!msg || typeof msg !== "object" || !msg.role || msg.content === undefined) {
+            if (
+              !msg ||
+              typeof msg !== "object" ||
+              !msg.role ||
+              msg.content === undefined
+            ) {
               sendJson(res, 400, {
                 error: {
                   code: "INVALID_MESSAGE_SHAPE",
@@ -593,16 +950,26 @@ export function createGatewayApp(config, dependencies = {}) {
             }
           }
 
-          const result = await ollama.chat({
-            model: body.model,
-            messages: body.messages,
-            tools: body.tools,
-            responseSchema: body.response_schema || body.format,
-            temperature: body.temperature,
-            numCtx: body.num_ctx ?? body.options?.num_ctx ?? config.numCtx,
-            numPredict: body.num_predict ?? body.options?.num_predict ?? config.numPredict,
-            signal: abortController.signal,
-          });
+          const model = body.model || config.defaultModel;
+          const result = await guardedModelCall(
+            model,
+            model === config.deepModel ? "deep_planner" : "persona",
+            abortController.signal,
+            () =>
+              ollama.chat({
+                model: body.model,
+                messages: body.messages,
+                tools: body.tools,
+                responseSchema: body.response_schema || body.format,
+                temperature: body.temperature,
+                numCtx: body.num_ctx ?? body.options?.num_ctx ?? config.numCtx,
+                numPredict:
+                  body.num_predict ??
+                  body.options?.num_predict ??
+                  config.numPredict,
+                signal: abortController.signal,
+              }),
+          );
 
           sendJson(res, 200, result);
         } catch (err) {
@@ -617,9 +984,14 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // 10. Rev4 Runs Streaming (POST /internal/rev4/runs)
       if (method === "POST" && pathname === "/internal/rev4/runs") {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -655,6 +1027,39 @@ export function createGatewayApp(config, dependencies = {}) {
           return;
         }
 
+        try {
+          validateCoreInput(coreInput);
+        } catch (err) {
+          sendJson(res, 400, {
+            error: {
+              code: err.code || "CONTRACT_MISMATCH",
+              message: err.message || "Invalid Rev4 CoreInput.",
+            },
+          });
+          return;
+        }
+
+        if (
+          activeRuns.has(runId) ||
+          activeInferences >= config.maxConcurrentRequests
+        ) {
+          sendJson(
+            res,
+            429,
+            {
+              error: {
+                code: "BUSY",
+                message: activeRuns.has(runId)
+                  ? "Gateway is already processing this run."
+                  : "Gateway is currently busy processing another request.",
+              },
+            },
+            { "Retry-After": "3" },
+          );
+          return;
+        }
+
+        activeInferences += 1;
         const abortController = new AbortController();
         activeRuns.set(runId, abortController);
 
@@ -666,11 +1071,13 @@ export function createGatewayApp(config, dependencies = {}) {
         res.writeHead(200, {
           "Content-Type": "application/x-ndjson; charset=utf-8",
           "Cache-Control": "no-cache",
-          "Connection": "keep-alive",
+          Connection: "keep-alive",
           "X-Accel-Buffering": "no",
         });
 
+        const emittedEvents = [];
         const onEvent = (event) => {
+          emittedEvents.push(event);
           if (!res.writableEnded && !res.destroyed) {
             res.write(JSON.stringify(event) + "\n");
           }
@@ -684,24 +1091,63 @@ export function createGatewayApp(config, dependencies = {}) {
           });
         } catch (err) {
           if (!res.writableEnded && !res.destroyed) {
-            const errorEvent = {
-              contractVersion: "0.1",
-              runId,
-              epoch: coreInput.epoch || 1,
-              seq: 999999,
-              type: "run.state",
-              data: {
-                state: abortController.signal.aborted ? "cancelled" : "failed",
-                error: {
-                  code: err.code || "INTERNAL_ERROR",
-                  message: err.message,
-                },
-              },
-            };
-            res.write(JSON.stringify(errorEvent) + "\n");
+            const hasFinal = emittedEvents.some(
+              (event) => event.type === "text.final",
+            );
+            const hasTerminal = emittedEvents.some(
+              (event) =>
+                event.type === "run.state" &&
+                ["completed", "failed", "cancelled"].includes(event.data.state),
+            );
+
+            if (!hasFinal && !hasTerminal) {
+              let sequence = (emittedEvents.at(-1)?.seq || 0) + 1;
+              const emitFallback = (type, data) => {
+                const event = {
+                  contractVersion: CONTRACT_VERSION,
+                  runId,
+                  epoch: coreInput.epoch || 1,
+                  seq: sequence++,
+                  timestamp: new Date().toISOString(),
+                  type,
+                  data,
+                };
+                validateCoreEvent(event);
+                emittedEvents.push(event);
+                res.write(JSON.stringify(event) + "\n");
+              };
+              const hasAccepted = emittedEvents.some(
+                (event) =>
+                  event.type === "run.state" && event.data.state === "accepted",
+              );
+              const hasRunning = emittedEvents.some(
+                (event) =>
+                  event.type === "run.state" && event.data.state === "running",
+              );
+              if (!hasAccepted)
+                emitFallback("run.state", { state: "accepted" });
+              if (!hasRunning) emitFallback("run.state", { state: "running" });
+
+              if (abortController.signal.aborted) {
+                emitFallback("run.state", { state: "cancelled" });
+              } else {
+                if (
+                  !emittedEvents.some((event) => event.type === "run.error")
+                ) {
+                  const code = ERROR_CODES.includes(err?.code)
+                    ? err.code
+                    : "MODEL_UNAVAILABLE";
+                  emitFallback("run.error", { code, retryable: true });
+                }
+                emitFallback("run.state", { state: "failed" });
+              }
+            }
           }
         } finally {
-          activeRuns.delete(runId);
+          if (activeRuns.get(runId) === abortController) {
+            activeRuns.delete(runId);
+          }
+          activeInferences = Math.max(0, activeInferences - 1);
           if (!res.writableEnded && !res.destroyed) {
             res.end();
           }
@@ -710,11 +1156,18 @@ export function createGatewayApp(config, dependencies = {}) {
       }
 
       // 11. Rev4 Cancel Run (POST /internal/rev4/runs/:id/cancel)
-      const cancelMatch = pathname.match(/^\/internal\/rev4\/runs\/([^/]+)\/cancel$/);
+      const cancelMatch = pathname.match(
+        /^\/internal\/rev4\/runs\/([^/]+)\/cancel$/,
+      );
       if (method === "POST" && cancelMatch) {
-        const auth = validateAuthorization(req.headers.authorization, config.gatewayToken);
+        const auth = validateAuthorization(
+          req.headers.authorization,
+          config.gatewayToken,
+        );
         if (!auth.valid) {
-          sendJson(res, auth.status, { error: { code: auth.code, message: auth.message } });
+          sendJson(res, auth.status, {
+            error: { code: auth.code, message: auth.message },
+          });
           return;
         }
 
@@ -722,7 +1175,6 @@ export function createGatewayApp(config, dependencies = {}) {
         const activeRun = activeRuns.get(targetRunId);
         if (activeRun) {
           activeRun.abort();
-          activeRuns.delete(targetRunId);
           sendJson(res, 200, { ok: true, cancelled: true, runId: targetRunId });
         } else {
           sendJson(res, 200, {
@@ -737,11 +1189,17 @@ export function createGatewayApp(config, dependencies = {}) {
 
       // Default 404
       sendJson(res, 404, {
-        error: { code: "NOT_FOUND", message: `Endpoint ${method} ${pathname} not found.` },
+        error: {
+          code: "NOT_FOUND",
+          message: `Endpoint ${method} ${pathname} not found.`,
+        },
       });
     } catch (err) {
       sendJson(res, 500, {
-        error: { code: "INTERNAL_SERVER_ERROR", message: err.message || "An unexpected error occurred." },
+        error: {
+          code: "INTERNAL_SERVER_ERROR",
+          message: err.message || "An unexpected error occurred.",
+        },
       });
     }
   });

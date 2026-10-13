@@ -42,8 +42,8 @@ export class AudioQueueService implements OnDestroy {
       this.lipSync.start();
       try {
         await this.audioElement.play();
-      } catch {
-        this.advanceNext();
+      } catch (error) {
+        this.handlePlaybackFailure(error);
       }
       return;
     }
@@ -156,11 +156,20 @@ export class AudioQueueService implements OnDestroy {
       this.lipSync.attachAudioElement(this.audioElement);
       this.audioElement.src = nextItem.url;
       this.audioElement.load();
-      this.audioElement.play().catch(() => {
-        // If browser rejects autoplay or fetch fails, advance gracefully
-        this.advanceNext();
+      this.audioElement.play().catch((error: unknown) => {
+        this.handlePlaybackFailure(error);
       });
     }
+  }
+
+  private handlePlaybackFailure(error: unknown): void {
+    if (error instanceof DOMException && error.name === "NotAllowedError") {
+      this.core.onPlaybackBlocked();
+      this.syncState();
+      this.lipSync.stop();
+      return;
+    }
+    this.advanceNext();
   }
 
   private syncState(): void {

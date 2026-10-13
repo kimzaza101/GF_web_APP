@@ -5,7 +5,8 @@ const READ_RPC = "ai_queue_worker_read_job";
 const PUBLISH_RPC = "ai_queue_worker_publish_result";
 const ACK_RPC = "ai_queue_worker_ack_job";
 const REQUEST_PATH = "/v1/assistant/chat";
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_RESULT_BYTES = 65_536;
 
 function integer(value, name, min, max, fallback) {
@@ -17,15 +18,25 @@ function integer(value, name, min, max, fallback) {
 }
 
 function isLoopback(hostname) {
-  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+  return (
+    hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]"
+  );
 }
 
 export function loadConfig(env = process.env) {
   const supabaseUrl = new URL(env.SUPABASE_URL || "");
-  if (supabaseUrl.protocol !== "https:" && !(supabaseUrl.protocol === "http:" && isLoopback(supabaseUrl.hostname))) {
+  if (
+    supabaseUrl.protocol !== "https:" &&
+    !(supabaseUrl.protocol === "http:" && isLoopback(supabaseUrl.hostname))
+  ) {
     throw new Error("supabase_url_must_use_https");
   }
-  if (supabaseUrl.username || supabaseUrl.password || supabaseUrl.search || supabaseUrl.hash) {
+  if (
+    supabaseUrl.username ||
+    supabaseUrl.password ||
+    supabaseUrl.search ||
+    supabaseUrl.hash
+  ) {
     throw new Error("invalid_supabase_url");
   }
   supabaseUrl.pathname = supabaseUrl.pathname.replace(/\/+$/, "");
@@ -45,8 +56,20 @@ export function loadConfig(env = process.env) {
   }
   gatewayUrl.pathname = "";
 
-  const gatewayTimeoutMs = integer(env.GATEWAY_TIMEOUT_MS, "gateway_timeout", 1_000, 120_000, 90_000);
-  const queueVisibilitySeconds = integer(env.QUEUE_VISIBILITY_SECONDS, "queue_visibility", 30, 600, 180);
+  const gatewayTimeoutMs = integer(
+    env.GATEWAY_TIMEOUT_MS,
+    "gateway_timeout",
+    1_000,
+    120_000,
+    90_000,
+  );
+  const queueVisibilitySeconds = integer(
+    env.QUEUE_VISIBILITY_SECONDS,
+    "queue_visibility",
+    30,
+    600,
+    180,
+  );
   if (queueVisibilitySeconds * 1_000 <= gatewayTimeoutMs + 5_000) {
     throw new Error("queue_visibility_must_exceed_gateway_timeout");
   }
@@ -68,7 +91,13 @@ export function loadConfig(env = process.env) {
     gatewayToken,
     gatewayTimeoutMs,
     queueVisibilitySeconds,
-    pollIntervalMs: integer(env.POLL_INTERVAL_MS, "poll_interval", 250, 30_000, 2_000),
+    pollIntervalMs: integer(
+      env.POLL_INTERVAL_MS,
+      "poll_interval",
+      250,
+      30_000,
+      2_000,
+    ),
     maxAttempts: integer(env.MAX_ATTEMPTS, "max_attempts", 1, 10, 3),
   };
 }
@@ -92,7 +121,10 @@ export class SupabaseQueueClient {
   }
 
   async #authRequest(grant, payload) {
-    const endpoint = new URL("/auth/v1/token?grant_type=" + grant, this.config.supabaseUrl);
+    const endpoint = new URL(
+      "/auth/v1/token?grant_type=" + grant,
+      this.config.supabaseUrl,
+    );
     let response;
     try {
       response = await this.fetch(endpoint, {
@@ -113,7 +145,8 @@ export class SupabaseQueueClient {
     } catch {
       throw new Error("supabase_auth_invalid_response");
     }
-    if (!session.access_token || !session.refresh_token) throw new Error("supabase_auth_invalid_response");
+    if (!session.access_token || !session.refresh_token)
+      throw new Error("supabase_auth_invalid_response");
     const claims = decodeJwtClaims(session.access_token);
     if (claims?.app_metadata?.ai_queue_worker !== true) {
       throw new Error("supabase_identity_is_not_queue_worker");
@@ -138,9 +171,12 @@ export class SupabaseQueueClient {
     }
     if (forceRefresh || this.session.expiresAt - this.now() <= 60_000) {
       try {
-        await this.#authRequest("refresh_token", { refresh_token: this.session.refreshToken });
+        await this.#authRequest("refresh_token", {
+          refresh_token: this.session.refreshToken,
+        });
       } catch (error) {
-        if (error.message === "supabase_identity_is_not_queue_worker") throw error;
+        if (error.message === "supabase_identity_is_not_queue_worker")
+          throw error;
         await this.#authRequest("password", {
           email: this.config.workerEmail,
           password: this.config.workerPassword,
@@ -151,18 +187,22 @@ export class SupabaseQueueClient {
 
   async #rpc(functionName, payload) {
     await this.#ensureSession();
-    const endpoint = new URL("/rest/v1/rpc/" + functionName, this.config.supabaseUrl);
-    const makeRequest = () => this.fetch(endpoint, {
-      method: "POST",
-      headers: {
-        apikey: this.config.publishableKey,
-        authorization: "Bearer " + this.session.accessToken,
-        "content-type": "application/json",
-        "accept-profile": "public",
-        "content-profile": "public",
-      },
-      body: JSON.stringify(payload),
-    });
+    const endpoint = new URL(
+      "/rest/v1/rpc/" + functionName,
+      this.config.supabaseUrl,
+    );
+    const makeRequest = () =>
+      this.fetch(endpoint, {
+        method: "POST",
+        headers: {
+          apikey: this.config.publishableKey,
+          authorization: "Bearer " + this.session.accessToken,
+          "content-type": "application/json",
+          "accept-profile": "public",
+          "content-profile": "public",
+        },
+        body: JSON.stringify(payload),
+      });
 
     let response;
     try {
@@ -187,7 +227,8 @@ export class SupabaseQueueClient {
     const rows = await this.#rpc(READ_RPC, {
       p_visibility_seconds: this.config.queueVisibilitySeconds,
     });
-    if (!Array.isArray(rows)) throw new Error("supabase_queue_invalid_response");
+    if (!Array.isArray(rows))
+      throw new Error("supabase_queue_invalid_response");
     return rows;
   }
 
@@ -202,14 +243,17 @@ export class SupabaseQueueClient {
 
 function requestIdOf(job) {
   const message = job?.message;
-  return message && typeof message.request_id === "string" && UUID_RE.test(message.request_id)
+  return message &&
+    typeof message.request_id === "string" &&
+    UUID_RE.test(message.request_id)
     ? message.request_id
     : null;
 }
 
 function safeErrorCode(status) {
   if (status === 429) return "gateway_busy";
-  if (status === 408 || status === 502 || status === 503 || status === 504) return "gateway_unavailable";
+  if (status === 408 || status === 502 || status === 503 || status === 504)
+    return "gateway_unavailable";
   return "gateway_rejected";
 }
 
@@ -231,8 +275,12 @@ async function gatewayRequest(config, job, fetchImpl) {
   }
 
   if (!response.ok) {
-    const retryable = response.status === 408 || response.status === 429 ||
-      response.status === 502 || response.status === 503 || response.status === 504;
+    const retryable =
+      response.status === 408 ||
+      response.status === 429 ||
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504;
     return {
       kind: retryable ? "retryable" : "failed",
       errorCode: safeErrorCode(response.status),
@@ -256,7 +304,10 @@ async function gatewayRequest(config, job, fetchImpl) {
   }
 }
 
-export async function processQueuedJob(job, { config, queue, fetchImpl = fetch, logger = console }) {
+export async function processQueuedJob(
+  job,
+  { config, queue, fetchImpl = fetch, logger = console },
+) {
   const requestId = requestIdOf(job);
   const messageId = job?.msg_id;
   if (!messageId || !/^\d+$/.test(String(messageId))) {
@@ -277,23 +328,28 @@ export async function processQueuedJob(job, { config, queue, fetchImpl = fetch, 
 
   const result = await gatewayRequest(config, job, fetchImpl);
   if (result.kind === "retryable" && Number(job.read_ct) < config.maxAttempts) {
-    logger.info("queue_job_retry", { request_id: requestId, read_count: Number(job.read_ct) });
+    logger.info("queue_job_retry", {
+      request_id: requestId,
+      read_count: Number(job.read_ct),
+    });
     return "retry";
   }
 
-  const responseMessage = result.kind === "succeeded"
-    ? {
-        version: 1,
-        request_id: requestId,
-        status: "succeeded",
-        response: result.response,
-      }
-    : {
-        version: 1,
-        request_id: requestId,
-        status: "failed",
-        error_code: result.kind === "retryable" ? "retry_exhausted" : result.errorCode,
-      };
+  const responseMessage =
+    result.kind === "succeeded"
+      ? {
+          version: 1,
+          request_id: requestId,
+          status: "succeeded",
+          response: result.response,
+        }
+      : {
+          version: 1,
+          request_id: requestId,
+          status: "failed",
+          error_code:
+            result.kind === "retryable" ? "retry_exhausted" : result.errorCode,
+        };
 
   const encodedResult = JSON.stringify(responseMessage);
   if (Buffer.byteLength(encodedResult, "utf8") > MAX_RESULT_BYTES) {
@@ -324,7 +380,13 @@ function delay(ms, signal) {
   });
 }
 
-export async function runWorker({ config, queue, fetchImpl = fetch, logger = console, signal }) {
+export async function runWorker({
+  config,
+  queue,
+  fetchImpl = fetch,
+  logger = console,
+  signal,
+}) {
   while (!signal?.aborted) {
     let jobs;
     try {
@@ -344,7 +406,9 @@ export async function runWorker({ config, queue, fetchImpl = fetch, logger = con
         await processQueuedJob(job, { config, queue, fetchImpl, logger });
       } catch {
         logger.error("queue_job_processing_failed", {
-          message_id: /^\d+$/.test(String(job?.msg_id)) ? String(job.msg_id) : "unknown",
+          message_id: /^\d+$/.test(String(job?.msg_id))
+            ? String(job.msg_id)
+            : "unknown",
         });
       }
     }
@@ -363,7 +427,10 @@ async function main() {
   console.info("home_ai_queue_worker_stopped");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
   main().catch(() => {
     console.error("home_ai_queue_worker_start_failed");
     process.exitCode = 1;

@@ -8,7 +8,7 @@
 import { ValidationError } from "./contracts.mjs";
 
 export class SpeechProvider {
-  async synthesizeSentence(_params) {
+  async synthesizeSentence() {
     throw new Error("synthesizeSentence not implemented");
   }
 }
@@ -25,15 +25,23 @@ export class FakeSpeechProvider extends SpeechProvider {
     }
 
     if (this.options.shouldFailWith) {
-      throw new ValidationError(this.options.shouldFailWith, "Simulated TTS failure.");
+      throw new ValidationError(
+        this.options.shouldFailWith,
+        "Simulated TTS failure.",
+      );
     }
 
     if (this.options.synthesisDelayMs) {
-      await new Promise((resolve) => setTimeout(resolve, this.options.synthesisDelayMs));
+      await new Promise((resolve) =>
+        setTimeout(resolve, this.options.synthesisDelayMs),
+      );
     }
 
     if (signal?.aborted) {
-      throw new ValidationError("RUN_CANCELLED", "TTS synthesis cancelled during processing.");
+      throw new ValidationError(
+        "RUN_CANCELLED",
+        "TTS synthesis cancelled during processing.",
+      );
     }
 
     const durationMs = Math.max(100, (text?.length || 10) * 60);

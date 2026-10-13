@@ -6,8 +6,82 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#342a7c" />
+    <style>
+      #app-startup {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f4f5f8;
+        color: #222428;
+        font:
+          500 16px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+
+      #app-startup .startup-card {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        min-width: 220px;
+        padding: 24px 32px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+      }
+
+      #app-startup .startup-indicator {
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgb(0 84 233 / 20%);
+        border-top-color: #0054e9;
+        border-radius: 50%;
+        animation: app-startup-spin 850ms linear infinite;
+      }
+
+      #app-startup p {
+        margin: 0;
+      }
+
+      #app-startup.is-error .startup-indicator {
+        display: none;
+      }
+
+      @keyframes app-startup-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #app-startup .startup-indicator {
+          animation: none;
+        }
+      }
+    </style>
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="96x96"
+      href="icons/secretary-96.png"
+    />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
   </head>
   <body>
+    <div id="app-startup" role="status" aria-live="polite">
+      <div class="startup-card">
+        <span class="startup-indicator" aria-hidden="true"></span>
+        <p>กำลังเริ่มต้นแอป…</p>
+      </div>
+    </div>
     <app-root></app-root>
+    <noscript
+      >Please enable JavaScript to continue using this application.</noscript
+    >
   </body>
 </html>

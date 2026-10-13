@@ -10,7 +10,12 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     gatewayToken: testToken,
     ollamaBaseUrl: "http://127.0.0.1:11434",
     defaultModel: "qwen2.5-coder:7b",
-    allowedModels: ["qwen2.5-coder:7b", "qwen3.5:9b", "qwen3:4b", "qwen2.5-coder:1.5b"],
+    allowedModels: [
+      "qwen2.5-coder:7b",
+      "qwen3.5:9b",
+      "qwen3:4b",
+      "qwen2.5-coder:1.5b",
+    ],
     numGpu: 0,
     timeoutMs: 60000,
     maxBodyBytes: 262144,
@@ -32,8 +37,11 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     const health = await healthRes.json();
     assert.equal(health.status, "ok");
     assert.equal(health.ollama.status, "connected");
-    assert.equal(health.ollama.defaultModelAvailable, true);
-    console.log("Health check verified: Ollama connected with version", health.ollama.version);
+    assert.equal(health.ollama.model_inventory_checked, false);
+    console.log(
+      "Health check verified: Ollama reachable at version",
+      health.ollama.version,
+    );
 
     // 2. Chat Completion & Latency (Warm vs Cold measurement)
     const t0 = Date.now();
@@ -54,7 +62,9 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     const chatData = await chatRes.json();
     assert.ok(chatData.message);
     assert.ok(chatData.message.content.length > 0);
-    console.log(`Chat round 1 latency: ${duration1}ms. Reply: "${chatData.message.content.trim()}"`);
+    console.log(
+      `Chat round 1 latency: ${duration1}ms. Reply: "${chatData.message.content.trim()}"`,
+    );
 
     // Second request (Warm)
     const t1 = Date.now();
@@ -71,7 +81,9 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     assert.equal(chatRes2.status, 200);
     const chatData2 = await chatRes2.json();
     assert.ok(chatData2.message.content.length > 0);
-    console.log(`Chat round 2 (Warm) latency: ${duration2}ms. Reply: "${chatData2.message.content.trim()}"`);
+    console.log(
+      `Chat round 2 (Warm) latency: ${duration2}ms. Reply: "${chatData2.message.content.trim()}"`,
+    );
 
     // 3. Tool Calling Verification (Thai task creation request)
     const tools = [
@@ -100,7 +112,8 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
         messages: [
           {
             role: "user",
-            content: "ช่วยสร้างงานชื่อว่า 'เตรียมเอกสารงบประมาณ' ระดับความสำคัญ high ให้หน่อย",
+            content:
+              "ช่วยสร้างงานชื่อว่า 'เตรียมเอกสารงบประมาณ' ระดับความสำคัญ high ให้หน่อย",
           },
         ],
         tools,
@@ -111,12 +124,20 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     assert.equal(toolChatRes.status, 200);
     const toolChatData = await toolChatRes.json();
     const toolCalls = toolChatData.message.tool_calls;
-    assert.ok(Array.isArray(toolCalls) && toolCalls.length > 0, "Tool calls must be returned");
+    assert.ok(
+      Array.isArray(toolCalls) && toolCalls.length > 0,
+      "Tool calls must be returned",
+    );
     const firstCall = toolCalls[0];
     const func = firstCall.function;
     assert.equal(func.name, "create_task");
-    const args = typeof func.arguments === "string" ? JSON.parse(func.arguments) : func.arguments;
-    assert.ok(args.title.includes("งบประมาณ") || args.title.includes("เตรียมเอกสาร"));
+    const args =
+      typeof func.arguments === "string"
+        ? JSON.parse(func.arguments)
+        : func.arguments;
+    assert.ok(
+      args.title.includes("งบประมาณ") || args.title.includes("เตรียมเอกสาร"),
+    );
     console.log("Tool calling verified successfully:", func.name, args);
 
     // 4. Structured Output Verification (JSON Schema)
@@ -137,7 +158,8 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
         messages: [
           {
             role: "user",
-            content: "ลูกค้าร้องเรียนเรื่องระบบล่มด่วน ต้องรีบแก้ สรุปเป็น JSON",
+            content:
+              "ลูกค้าร้องเรียนเรื่องระบบล่มด่วน ต้องรีบแก้ สรุปเป็น JSON",
           },
         ],
         response_schema: jsonSchema,
@@ -177,7 +199,10 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     const statuses = [r1.status, r2.status];
     // One must succeed (200), and the overlapping one must get 429
     assert.ok(statuses.includes(200), "One request must succeed");
-    assert.ok(statuses.includes(429), "Overlapping concurrent request must receive 429 BUSY");
+    assert.ok(
+      statuses.includes(429),
+      "Overlapping concurrent request must receive 429 BUSY",
+    );
     console.log("Concurrency busy guard verified: statuses =", statuses);
 
     // 6. Live Memory Embedding Verification
@@ -196,7 +221,10 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
     const planRes = await fetch(`${baseUrl}/v1/planner/plan`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ message: "ช่วยสร้างงาน ส่งรายงานยอดขาย ด่วน high", domains: ["tasks"] }),
+      body: JSON.stringify({
+        message: "ช่วยสร้างงาน ส่งรายงานยอดขาย ด่วน high",
+        domains: ["tasks"],
+      }),
     });
     assert.equal(planRes.status, 200);
     const planData = await planRes.json();
@@ -237,8 +265,15 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
       ].includes(personaData.assistant.emotion),
       `Emotion '${personaData.assistant.emotion}' must be canonical`,
     );
-    assert.ok(typeof personaData.assistant.intensity === "number" && personaData.assistant.intensity >= 0 && personaData.assistant.intensity <= 1);
-    console.log("Live Persona output verified successfully (G08):", personaData.assistant);
+    assert.ok(
+      typeof personaData.assistant.intensity === "number" &&
+        personaData.assistant.intensity >= 0 &&
+        personaData.assistant.intensity <= 1,
+    );
+    console.log(
+      "Live Persona output verified successfully (G08):",
+      personaData.assistant,
+    );
 
     // 9. Live Multi-turn Conversation & Assistant Pipeline (G08 requirement)
     const chatPipelineRes = await fetch(`${baseUrl}/v1/assistant/chat`, {
@@ -248,7 +283,10 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
         message: "วันนี้เหนื่อยจังเลย",
         conversation_history: [
           { role: "user", content: "สวัสดี สปาร์กส์" },
-          { role: "assistant", content: "สวัสดีค่ะ วันนี้มีอะไรให้สปาร์กส์ช่วยไหมคะ" },
+          {
+            role: "assistant",
+            content: "สวัสดีค่ะ วันนี้มีอะไรให้สปาร์กส์ช่วยไหมคะ",
+          },
         ],
       }),
     });
@@ -271,9 +309,14 @@ test("Live G07: Home AI Gateway live integration with Ollama", async () => {
       ].includes(chatPipelineData.assistant.emotion),
       `Emotion '${chatPipelineData.assistant.emotion}' must be canonical`,
     );
-    console.log("Live Multi-turn Assistant Chat verified successfully (G08):", chatPipelineData.assistant.text);
+    console.log(
+      "Live Multi-turn Assistant Chat verified successfully (G08):",
+      chatPipelineData.assistant.text,
+    );
 
-    console.log("All Live G07 & G08 Home AI Gateway checks PASSED successfully!");
+    console.log(
+      "All Live G07 & G08 Home AI Gateway checks PASSED successfully!",
+    );
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

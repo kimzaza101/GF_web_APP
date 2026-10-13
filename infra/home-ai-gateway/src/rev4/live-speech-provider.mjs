@@ -1,91 +1,186 @@
 /**
- * Live Speech Provider for Rev4 AI Core
+ * Live Speech Provider for the local, authenticated TTS service.
  *
- * Calls FastAPI TTS Service on http://127.0.0.1:8090 (or process.env.TTS_SERVICE_URL).
- * Retrieves WAV audio binary from /v1/audio endpoint.
- * Fallbacks cleanly to local PCM WAV synthesis if TTS daemon is unreachable.
+ * Audio is accepted only from the pinned 24 kHz F5 WAV path. Failures stay
+ * visible to the caller; this provider never substitutes synthetic silence.
  */
 
 import { SpeechProvider } from "./speech-provider.mjs";
 import { ValidationError } from "./contracts.mjs";
 
+const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
+const MAX_METADATA_BYTES = 64 * 1024;
+const AUDIO_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+async function readBoundedResponse(response, maxBytes) {
+  if (!response.body) throw new Error("tts response had no body");
+  const declaredLength = Number(response.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes)
+    throw new Error("tts response exceeds its size limit");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > maxBytes) {
+        await reader.cancel();
+        throw new Error("tts response exceeds its size limit");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, length);
+}
+
 export class LiveSpeechProvider extends SpeechProvider {
   constructor(options = {}) {
     super();
-    this.ttsBaseUrl = options.ttsBaseUrl || process.env.TTS_BASE_URL || "http://127.0.0.1:8090";
+    this.ttsBaseUrl =
+      options.ttsBaseUrl ||
+      process.env.LOCAL_TTS_BASE_URL ||
+      "http://127.0.0.1:8090";
+    this.authToken =
+      options.authToken || process.env.LOCAL_TTS_AUTH_TOKEN || "";
     this.voiceId = options.voiceId || "secretary_main";
     this.preferredEngine = options.preferredEngine || "f5_thai";
   }
 
-  async synthesizeSentence({ text, index, emotion = "neutral", signal = null }) {
+  async synthesizeSentence({ text, index, signal = null }) {
     if (signal?.aborted) {
       throw new ValidationError("RUN_CANCELLED", "TTS synthesis cancelled.");
     }
-
+    if (!this.authToken) {
+      throw new ValidationError(
+        "AUDIO_UNAVAILABLE",
+        "Local TTS credentials are not configured.",
+      );
+    }
+    let baseUrl;
     try {
-      const res = await fetch(`${this.ttsBaseUrl}/v1/tts`, {
+      const parsed = new URL(this.ttsBaseUrl);
+      if (
+        parsed.protocol !== "http:" ||
+        parsed.hostname !== "127.0.0.1" ||
+        parsed.username ||
+        parsed.password ||
+        !["", "/"].includes(parsed.pathname) ||
+        parsed.search ||
+        parsed.hash
+      )
+        throw new Error("not loopback");
+      baseUrl = parsed.origin;
+    } catch {
+      throw new ValidationError(
+        "AUDIO_UNAVAILABLE",
+        "Local TTS must use loopback HTTP.",
+      );
+    }
+
+    let audioId = null;
+    try {
+      const response = await fetch(`${baseUrl}/v1/tts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${this.authToken}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           text,
           voice_id: this.voiceId,
           preferred_engine: this.preferredEngine,
-          emotion,
           chunk_index: index,
         }),
-        signal,
+        signal: signal || AbortSignal.timeout(240_000),
       });
+      if (
+        !response.ok ||
+        !response.headers
+          .get("content-type")
+          ?.toLowerCase()
+          .includes("application/json")
+      )
+        throw new Error(`tts http ${response.status}`);
+      const result = JSON.parse(
+        (await readBoundedResponse(response, MAX_METADATA_BYTES)).toString(
+          "utf8",
+        ),
+      );
+      const match =
+        typeof result?.audio_url === "string"
+          ? /^\/v1\/audio\/([0-9a-f-]{36})\.wav$/iu.exec(result.audio_url)
+          : null;
+      if (
+        result?.engine !== "f5_thai" ||
+        result?.fallback_used !== false ||
+        result?.format !== "wav" ||
+        result?.sample_rate !== 24000 ||
+        !Number.isSafeInteger(result?.duration_ms) ||
+        result.duration_ms < 1 ||
+        result.duration_ms > 60_000 ||
+        !match ||
+        !AUDIO_ID.test(match[1])
+      )
+        throw new Error("tts response failed the F5 WAV contract");
 
-      if (res.ok) {
-        const data = await res.json();
-        const audioUrl = data.audio_url.startsWith("http")
-          ? data.audio_url
-          : `${this.ttsBaseUrl}${data.audio_url}`;
-
-        const audioRes = await fetch(audioUrl, { signal });
-        if (audioRes.ok) {
-          const arrayBuffer = await audioRes.arrayBuffer();
-          const bytes = Buffer.from(arrayBuffer);
-          return {
-            bytes,
-            mime: "audio/wav",
-            sampleRate: data.sample_rate || 24000,
-            durationMs: data.duration_ms || Math.floor(bytes.length / 48),
-            chunkIndex: index,
-          };
+      audioId = match[1];
+      const audioResponse = await fetch(`${baseUrl}/v1/audio/${audioId}.wav`, {
+        headers: {
+          Authorization: `Bearer ${this.authToken}`,
+          Accept: "audio/wav",
+        },
+        signal: signal || AbortSignal.timeout(30_000),
+      });
+      if (
+        !audioResponse.ok ||
+        !audioResponse.headers
+          .get("content-type")
+          ?.toLowerCase()
+          .startsWith("audio/wav")
+      )
+        throw new Error("tts audio fetch failed its response contract");
+      const bytes = await readBoundedResponse(audioResponse, MAX_AUDIO_BYTES);
+      if (
+        bytes.length < 44 ||
+        bytes.length > MAX_AUDIO_BYTES ||
+        bytes.toString("ascii", 0, 4) !== "RIFF" ||
+        bytes.toString("ascii", 8, 12) !== "WAVE" ||
+        bytes.readUInt32LE(24) !== 24000
+      )
+        throw new Error("tts returned an invalid 24 kHz WAV");
+      return {
+        bytes,
+        mime: "audio/wav",
+        sampleRate: 24000,
+        durationMs: result.duration_ms,
+        chunkIndex: index,
+      };
+    } catch (error) {
+      if (signal?.aborted || error?.name === "AbortError") {
+        throw new ValidationError("RUN_CANCELLED", "TTS synthesis cancelled.");
+      }
+      throw new ValidationError(
+        "AUDIO_UNAVAILABLE",
+        "Local F5 speech synthesis failed.",
+      );
+    } finally {
+      if (audioId) {
+        try {
+          await fetch(`${baseUrl}/v1/audio/${audioId}.wav`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${this.authToken}` },
+            signal: AbortSignal.timeout(2_000),
+          });
+        } catch {
+          // TTS service's in-memory TTL performs fallback cleanup.
         }
       }
-    } catch {
-      // Non-blocking fallback
     }
-
-    // High-fidelity local PCM WAV fallback
-    const durationMs = Math.max(200, (text?.length || 10) * 80);
-    const sampleRate = 24000;
-    const numSamples = Math.floor((durationMs / 1000) * sampleRate);
-    const byteLength = numSamples * 2;
-
-    const buffer = Buffer.alloc(44 + byteLength);
-    buffer.write("RIFF", 0);
-    buffer.writeUInt32LE(36 + byteLength, 4);
-    buffer.write("WAVE", 8);
-    buffer.write("fmt ", 12);
-    buffer.writeUInt32LE(16, 16);
-    buffer.writeUInt16LE(1, 20); // PCM
-    buffer.writeUInt16LE(1, 22); // Mono
-    buffer.writeUInt32LE(sampleRate, 24);
-    buffer.writeUInt32LE(sampleRate * 2, 28);
-    buffer.writeUInt16LE(2, 32);
-    buffer.writeUInt16LE(16, 34);
-    buffer.write("data", 36);
-    buffer.writeUInt32LE(byteLength, 40);
-
-    return {
-      bytes: buffer,
-      mime: "audio/wav",
-      sampleRate,
-      durationMs,
-      chunkIndex: index,
-    };
   }
 }

@@ -19,7 +19,15 @@ const keys = [
   "SUPABASE_PUBLISHABLE_KEY",
   "AUTH_REDIRECT_URL",
   "NATIVE_AUTH_REDIRECT_URL",
+  "SYSTEM_DATA_BACKEND",
+  "SYSTEM_MEMORY_ENABLED",
+  "SYSTEM_FILE_STORAGE_ENABLED",
+  "SYSTEM_DOCUMENT_RAG_ENABLED",
+  "SYSTEM_AUDIO_ENABLED",
+  "REMOTE_RELAY_ENABLED",
+  "PUBLIC_SIGNUP_ENABLED",
 ];
+const optionalVercelKeys = new Set(["SYSTEM_DOCUMENT_RAG_ENABLED"]);
 const localHttpHosts = new Set(["localhost", "127.0.0.1", "::1", "10.0.2.2"]);
 
 function parseEnv(source) {
@@ -108,13 +116,26 @@ const exampleValues = await readOptionalEnv(
   path.join(clientRoot, ".env.example"),
 );
 const localValues = await readOptionalEnv(path.join(clientRoot, ".env"));
+const isVercelBuild = process.env.VERCEL === "1";
+if (isVercelBuild) {
+  const missingKeys = keys.filter(
+    (key) => !optionalVercelKeys.has(key) && !process.env[key]?.trim(),
+  );
+  if (missingKeys.length > 0) {
+    throw new Error(
+      `Vercel builds require explicit runtime configuration: ${missingKeys.join(", ")}.`,
+    );
+  }
+}
 const configuration = Object.fromEntries(
   keys.map((key) => [
     key,
-    process.env[key]?.trim() ||
-      localValues.get(key) ||
-      exampleValues.get(key) ||
-      "",
+    isVercelBuild
+      ? process.env[key]?.trim() || exampleValues.get(key) || ""
+      : process.env[key]?.trim() ||
+        localValues.get(key) ||
+        exampleValues.get(key) ||
+        "",
   ]),
 );
 
@@ -138,6 +159,52 @@ if (!nativeAuthRedirectUrl.protocol.endsWith(":")) {
   );
 }
 rejectPrivilegedKey(configuration.SUPABASE_PUBLISHABLE_KEY);
+const systemDataBackend = configuration.SYSTEM_DATA_BACKEND?.trim() || "local";
+if (systemDataBackend !== "supabase" && systemDataBackend !== "local") {
+  throw new Error("SYSTEM_DATA_BACKEND must be supabase or local.");
+}
+const systemMemoryEnabledValue =
+  configuration.SYSTEM_MEMORY_ENABLED?.trim().toLowerCase() || "false";
+if (
+  systemMemoryEnabledValue !== "true" &&
+  systemMemoryEnabledValue !== "false"
+) {
+  throw new Error("SYSTEM_MEMORY_ENABLED must be true or false.");
+}
+const systemFileStorageEnabledValue =
+  configuration.SYSTEM_FILE_STORAGE_ENABLED?.trim().toLowerCase() || "false";
+if (
+  systemFileStorageEnabledValue !== "true" &&
+  systemFileStorageEnabledValue !== "false"
+) {
+  throw new Error("SYSTEM_FILE_STORAGE_ENABLED must be true or false.");
+}
+const systemDocumentRagEnabledValue =
+  configuration.SYSTEM_DOCUMENT_RAG_ENABLED?.trim().toLowerCase() || "false";
+if (
+  systemDocumentRagEnabledValue !== "true" &&
+  systemDocumentRagEnabledValue !== "false"
+) {
+  throw new Error("SYSTEM_DOCUMENT_RAG_ENABLED must be true or false.");
+}
+const systemAudioEnabledValue =
+  configuration.SYSTEM_AUDIO_ENABLED?.trim().toLowerCase() || "false";
+if (systemAudioEnabledValue !== "true" && systemAudioEnabledValue !== "false") {
+  throw new Error("SYSTEM_AUDIO_ENABLED must be true or false.");
+}
+const remoteRelayEnabledValue =
+  configuration.REMOTE_RELAY_ENABLED?.trim().toLowerCase() || "false";
+if (remoteRelayEnabledValue !== "true" && remoteRelayEnabledValue !== "false") {
+  throw new Error("REMOTE_RELAY_ENABLED must be true or false.");
+}
+const publicSignupEnabledValue =
+  configuration.PUBLIC_SIGNUP_ENABLED?.trim().toLowerCase() || "false";
+if (
+  publicSignupEnabledValue !== "true" &&
+  publicSignupEnabledValue !== "false"
+) {
+  throw new Error("PUBLIC_SIGNUP_ENABLED must be true or false.");
+}
 
 const output = {
   apiBaseUrl,
@@ -145,6 +212,13 @@ const output = {
   supabasePublishableKey: configuration.SUPABASE_PUBLISHABLE_KEY,
   webAuthRedirectUrl,
   nativeAuthRedirectUrl: nativeAuthRedirectUrl.toString(),
+  systemDataBackend,
+  systemMemoryEnabled: systemMemoryEnabledValue === "true",
+  systemFileStorageEnabled: systemFileStorageEnabledValue === "true",
+  systemDocumentRagEnabled: systemDocumentRagEnabledValue === "true",
+  systemAudioEnabled: systemAudioEnabledValue === "true",
+  remoteRelayEnabled: remoteRelayEnabledValue === "true",
+  publicSignupEnabled: publicSignupEnabledValue === "true",
 };
 
 await mkdir(path.dirname(configPath), { recursive: true });

@@ -34,4 +34,17 @@ export default tseslint.config(
     files: ["**/*.mjs"],
     extends: [...tseslint.configs.recommended],
   },
+  {
+    files: ["api/**/*.js"],
+    extends: [...tseslint.configs.recommended],
+    languageOptions: {
+      globals: {
+        AbortSignal: "readonly",
+        TextEncoder: "readonly",
+        URL: "readonly",
+        fetch: "readonly",
+        process: "readonly",
+      },
+    },
+  },
 );

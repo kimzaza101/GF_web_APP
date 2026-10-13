@@ -35,10 +35,11 @@ export class EventApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const value = await this.api.request<unknown>(ApiRoutes.events, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      const value = await this.api.requestBusinessData<unknown>(
+        ApiRoutes.events,
+        `${ApiRoutes.systemData}/events`,
+        { method: "POST", body: JSON.stringify(payload) },
+      );
       const created = EventSchema.parse(value);
       this.events.update((items) => [...items, created].sort(compareEvents));
       return created;
@@ -54,12 +55,14 @@ export class EventApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const value = await this.api.request<unknown>(
+      const requestPatch =
+        this.api.usesLocalBusinessData && patch.expected_version === undefined
+          ? { ...patch, expected_version: await this.versionFor(id) }
+          : patch;
+      const value = await this.api.requestBusinessData<unknown>(
         `${ApiRoutes.events}/${id}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(patch),
-        },
+        `${ApiRoutes.systemData}/events/${id}`,
+        { method: "PATCH", body: JSON.stringify(requestPatch) },
       );
       const updated = EventSchema.parse(value);
       this.events.update((items) =>
@@ -80,9 +83,11 @@ export class EventApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      await this.api.request<unknown>(`${ApiRoutes.events}/${id}`, {
-        method: "DELETE",
-      });
+      await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.events}/${id}`,
+        `${ApiRoutes.systemData}/events/${id}`,
+        { method: "DELETE" },
+      );
       this.events.update((items) => items.filter((item) => item.id !== id));
     } catch (error) {
       this.error.set(errorMessage(error, "ลบนัดหมายไม่สำเร็จ"));
@@ -109,8 +114,10 @@ export class EventApiService {
         limit: "100",
       });
       if (cursor) params.set("cursor", cursor);
-      const value = await this.api.request<unknown>(
-        `${ApiRoutes.events}?${params.toString()}`,
+      const query = params.toString();
+      const value = await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.events}?${query}`,
+        `${ApiRoutes.systemData}/events?${query}`,
       );
       const parsed = EventListResponseSchema.parse(value);
       this.events.update((items) =>
@@ -124,6 +131,16 @@ export class EventApiService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private async versionFor(id: string): Promise<number> {
+    const cached = this.events().find((item) => item.id === id);
+    if (cached) return cached.version;
+    const value = await this.api.requestBusinessData<unknown>(
+      `${ApiRoutes.events}/${id}`,
+      `${ApiRoutes.systemData}/events/${id}`,
+    );
+    return EventSchema.parse(value).version;
   }
 }
 

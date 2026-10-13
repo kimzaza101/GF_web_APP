@@ -1,14 +1,80 @@
+import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
-import { TasksRepository } from "./tasks.repository.js";
+import {
+  EventCreateSchema,
+  EventPatchSchema,
+  NoteCreateSchema,
+  NotePatchSchema,
+  TaskCreateSchema,
+  TaskPatchSchema,
+} from "@secretary/contracts";
 import { EventsRepository } from "./events.repository.js";
 import { NotesRepository } from "./notes.repository.js";
-import type { Task, Event, Note } from "@secretary/contracts";
+import { TasksRepository } from "./tasks.repository.js";
+import type { Event, Note, Task } from "@secretary/contracts";
 
 export interface WriteToolResult {
   tool: string;
   action: "created" | "updated" | "completed";
   entityId: string;
   entity: Task | Event | Note | null;
+}
+
+type ParsedSchema<T> = {
+  safeParse(
+    value: unknown,
+  ): { success: true; data: T } | { success: false; error: unknown };
+};
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function readRecord(value: unknown, tool: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`Invalid arguments for ${tool}.`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function assertAllowedKeys(
+  value: Record<string, unknown>,
+  allowed: readonly string[],
+  tool: string,
+): void {
+  const allowedSet = new Set(allowed);
+  if (Object.keys(value).some((key) => !allowedSet.has(key))) {
+    throw new Error(`Invalid arguments for ${tool}.`);
+  }
+}
+
+function parseToolArgs<T>(
+  schema: ParsedSchema<T>,
+  value: unknown,
+  tool: string,
+): T {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new Error(`Invalid arguments for ${tool}.`);
+  return result.data;
+}
+
+function readId(value: unknown, tool: string): string {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`Invalid arguments for ${tool}.`);
+  }
+  return value;
+}
+
+function readExpectedVersion(value: unknown, tool: string): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    throw new Error(`Invalid arguments for ${tool}.`);
+  }
+  return value;
+}
+
+function payloadHash(tool: string, value: unknown): string {
+  return createHash("sha256")
+    .update(JSON.stringify({ tool, value }))
+    .digest("hex");
 }
 
 @Injectable()
@@ -22,29 +88,42 @@ export class WriteToolExecutor {
   public execute(
     ownerId: string,
     toolName: string,
-    args: Record<string, unknown>,
+    rawArgs: Record<string, unknown>,
   ): WriteToolResult {
+    const args = readRecord(rawArgs, toolName);
     switch (toolName) {
       case "tasks.create":
       case "create_task": {
-        const title = String(args["title"] || "").trim();
-        if (!title) throw new Error("Task title is required.");
-        const priority = (args["priority"] as "low" | "medium" | "high") || "medium";
-        const description = typeof args["description"] === "string" ? args["description"] : undefined;
-        const dueDate = typeof args["due_date"] === "string" ? args["due_date"] : undefined;
-        const dueAt = typeof args["due_at"] === "string" ? args["due_at"] : undefined;
-        const idempotencyKey = typeof args["idempotency_key"] === "string" ? args["idempotency_key"] : undefined;
-
+        assertAllowedKeys(
+          args,
+          [
+            "title",
+            "description",
+            "priority",
+            "due_date",
+            "due_at",
+            "idempotency_key",
+          ],
+          toolName,
+        );
+        const { idempotency_key: idempotencyKey, ...taskInput } = args;
+        if (
+          idempotencyKey !== undefined &&
+          (typeof idempotencyKey !== "string" ||
+            !UUID_PATTERN.test(idempotencyKey))
+        ) {
+          throw new Error(`Invalid arguments for ${toolName}.`);
+        }
+        const parsed = parseToolArgs(TaskCreateSchema, taskInput, toolName);
         const task = this.tasksRepo.create(
           ownerId,
-          {
-            title,
-            description,
-            priority,
-            due_date: dueDate,
-            due_at: dueAt,
-            idempotencyKey,
-          },
+          parsed,
+          typeof idempotencyKey === "string"
+            ? {
+                key: idempotencyKey,
+                hash: payloadHash("tasks.create", parsed),
+              }
+            : undefined,
         );
 
         return {
@@ -57,10 +136,26 @@ export class WriteToolExecutor {
 
       case "tasks.complete":
       case "complete_task": {
-        const id = String(args["id"] || "");
-        if (!id) throw new Error("Task id is required.");
-        const expectedVersion = Number(args["expected_version"] || 1);
-        const task = this.tasksRepo.patch(ownerId, id, { status: "done" }, expectedVersion);
+        assertAllowedKeys(args, ["id", "expected_version"], toolName);
+        const id = readId(args["id"], toolName);
+        const expectedVersion = readExpectedVersion(
+          args["expected_version"],
+          toolName,
+        );
+        const patch = parseToolArgs(
+          TaskPatchSchema,
+          {
+            status: "done",
+            expected_version: expectedVersion,
+          },
+          toolName,
+        );
+        const task = this.tasksRepo.patch(
+          ownerId,
+          id,
+          { status: patch.status },
+          expectedVersion,
+        );
         return {
           tool: "tasks.complete",
           action: "completed",
@@ -71,16 +166,36 @@ export class WriteToolExecutor {
 
       case "tasks.update":
       case "update_task": {
-        const id = String(args["id"] || "");
-        if (!id) throw new Error("Task id is required.");
-        const expectedVersion = Number(args["expected_version"] || 1);
-        const patch = (args["patch"] as Record<string, unknown>) || {};
-        const task = this.tasksRepo.patch(ownerId, id, {
-          title: typeof patch["title"] === "string" ? patch["title"] : undefined,
-          status: patch["status"] as "todo" | "doing" | "done" | undefined,
-          priority: patch["priority"] as "low" | "medium" | "high" | undefined,
-          description: typeof patch["description"] === "string" ? patch["description"] : undefined,
-        }, expectedVersion);
+        assertAllowedKeys(args, ["id", "expected_version", "patch"], toolName);
+        const id = readId(args["id"], toolName);
+        const expectedVersion = readExpectedVersion(
+          args["expected_version"],
+          toolName,
+        );
+        const patchInput = readRecord(args["patch"], toolName);
+        assertAllowedKeys(
+          patchInput,
+          ["title", "description", "status", "priority", "due_date", "due_at"],
+          toolName,
+        );
+        const patch = parseToolArgs(
+          TaskPatchSchema,
+          { ...patchInput, expected_version: expectedVersion },
+          toolName,
+        );
+        const task = this.tasksRepo.patch(
+          ownerId,
+          id,
+          {
+            title: patch.title,
+            status: patch.status,
+            priority: patch.priority,
+            description: patch.description,
+            due_date: patch.due_date,
+            due_at: patch.due_at,
+          },
+          expectedVersion,
+        );
         return {
           tool: "tasks.update",
           action: "updated",
@@ -91,41 +206,53 @@ export class WriteToolExecutor {
 
       case "events.create":
       case "create_event": {
-        const title = String(args["title"] || "").trim();
-        if (!title) throw new Error("Event title is required.");
-        const startAt = String(args["start_at"] || new Date().toISOString());
-        const endAt = typeof args["end_at"] === "string"
-          ? args["end_at"]
-          : new Date(Date.parse(startAt) + 3600000).toISOString();
-        const location = typeof args["location"] === "string" ? args["location"] : undefined;
-
-        const event = this.eventsRepo.create(ownerId, {
-          title,
-          start_at: startAt,
-          end_at: endAt,
-          location,
+        const event = parseToolArgs(EventCreateSchema, args, toolName);
+        const created = this.eventsRepo.create(ownerId, {
+          title: event.title,
+          description: event.description,
+          start_at: event.start_at,
+          end_at: event.end_at ?? null,
+          location: event.location,
         });
-
         return {
           tool: "events.create",
           action: "created",
-          entityId: event.id,
-          entity: event,
+          entityId: created.id,
+          entity: created,
         };
       }
 
       case "events.update":
       case "update_event": {
-        const id = String(args["id"] || "");
-        if (!id) throw new Error("Event id is required.");
-        const expectedVersion = Number(args["expected_version"] || 1);
-        const patch = (args["patch"] as Record<string, unknown>) || {};
-        const event = this.eventsRepo.patch(ownerId, id, {
-          title: typeof patch["title"] === "string" ? patch["title"] : undefined,
-          start_at: typeof patch["start_at"] === "string" ? patch["start_at"] : undefined,
-          end_at: typeof patch["end_at"] === "string" ? patch["end_at"] : undefined,
-          location: typeof patch["location"] === "string" ? patch["location"] : undefined,
-        }, expectedVersion);
+        assertAllowedKeys(args, ["id", "expected_version", "patch"], toolName);
+        const id = readId(args["id"], toolName);
+        const expectedVersion = readExpectedVersion(
+          args["expected_version"],
+          toolName,
+        );
+        const patchInput = readRecord(args["patch"], toolName);
+        assertAllowedKeys(
+          patchInput,
+          ["title", "description", "start_at", "end_at", "location"],
+          toolName,
+        );
+        const patch = parseToolArgs(
+          EventPatchSchema,
+          { ...patchInput, expected_version: expectedVersion },
+          toolName,
+        );
+        const event = this.eventsRepo.patch(
+          ownerId,
+          id,
+          {
+            title: patch.title,
+            description: patch.description,
+            start_at: patch.start_at,
+            end_at: patch.end_at,
+            location: patch.location,
+          },
+          expectedVersion,
+        );
         return {
           tool: "events.update",
           action: "updated",
@@ -136,15 +263,8 @@ export class WriteToolExecutor {
 
       case "notes.create":
       case "create_note": {
-        const title = String(args["title"] || "").trim();
-        const content = String(args["content"] || "").trim();
-        if (!title && !content) throw new Error("Note title or content is required.");
-
-        const note = this.notesRepo.create(ownerId, {
-          title: title || "บันทึกไม่มีชื่อ",
-          content,
-        });
-
+        const noteInput = parseToolArgs(NoteCreateSchema, args, toolName);
+        const note = this.notesRepo.create(ownerId, noteInput);
         return {
           tool: "notes.create",
           action: "created",
@@ -155,14 +275,25 @@ export class WriteToolExecutor {
 
       case "notes.update":
       case "update_note": {
-        const id = String(args["id"] || "");
-        if (!id) throw new Error("Note id is required.");
-        const expectedVersion = Number(args["expected_version"] || 1);
-        const patch = (args["patch"] as Record<string, unknown>) || {};
-        const note = this.notesRepo.patch(ownerId, id, {
-          title: typeof patch["title"] === "string" ? patch["title"] : undefined,
-          content: typeof patch["content"] === "string" ? patch["content"] : undefined,
-        }, expectedVersion);
+        assertAllowedKeys(args, ["id", "expected_version", "patch"], toolName);
+        const id = readId(args["id"], toolName);
+        const expectedVersion = readExpectedVersion(
+          args["expected_version"],
+          toolName,
+        );
+        const patchInput = readRecord(args["patch"], toolName);
+        assertAllowedKeys(patchInput, ["title", "content"], toolName);
+        const patch = parseToolArgs(
+          NotePatchSchema,
+          { ...patchInput, expected_version: expectedVersion },
+          toolName,
+        );
+        const note = this.notesRepo.patch(
+          ownerId,
+          id,
+          { title: patch.title, content: patch.content },
+          expectedVersion,
+        );
         return {
           tool: "notes.update",
           action: "updated",

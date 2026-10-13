@@ -1,9 +1,9 @@
 {
-  "fixtureVersion": "r4-ipc-fixtures/0.1",
+  "fixtureVersion": "r4-ipc-fixtures/0.2",
   "id": "conversation-greeting",
   "schema": {
-    "version": "r4-ipc/0.1",
-    "sha256": "a511ebbfd07d1b073f64d3431d5767e876184427ae3df3abbd7f3a48a19942da"
+    "version": "r4-ipc/0.2",
+    "sha256": "0d62d0d140f535ef4e2c154b45a0e403ef1ccbb13e2cffb835915ef75c2d7717"
   },
   "schemaRefs": {
     "coreInput": "#/$defs/CoreInput",
@@ -12,7 +12,7 @@
   },
   "description": "Synthetic greeting stays on the conversation route and receives no business tool grant.",
   "coreInput": {
-    "contractVersion": "r4-ipc/0.1",
+    "contractVersion": "r4-ipc/0.2",
     "runId": "10000000-0000-4000-8000-000000000001",
     "requestId": "10000000-0000-4000-8000-000000000002",
     "conversationId": "10000000-0000-4000-8000-000000000003",
@@ -49,48 +49,54 @@
     "expiresAt": "2026-10-10T02:10:00Z",
     "jti": "10000000-0000-4000-8000-000000000006",
     "keyId": "draft-key-1",
-    "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    "signature": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "contractVersion": "r4-ipc/0.2",
+    "toolBudget": 1
   },
   "events": [
     {
-      "contractVersion": "r4-ipc/0.1",
+      "contractVersion": "r4-ipc/0.2",
       "runId": "10000000-0000-4000-8000-000000000001",
       "epoch": 1,
       "seq": 1,
       "type": "run.state",
       "data": {
         "state": "accepted"
-      }
+      },
+      "timestamp": "2026-10-10T15:30:00.000Z"
     },
     {
-      "contractVersion": "r4-ipc/0.1",
+      "contractVersion": "r4-ipc/0.2",
       "runId": "10000000-0000-4000-8000-000000000001",
       "epoch": 1,
       "seq": 2,
       "type": "run.state",
       "data": {
         "state": "running"
-      }
+      },
+      "timestamp": "2026-10-10T15:30:00.000Z"
     },
     {
-      "contractVersion": "r4-ipc/0.1",
+      "contractVersion": "r4-ipc/0.2",
       "runId": "10000000-0000-4000-8000-000000000001",
       "epoch": 1,
       "seq": 3,
       "type": "text.final",
       "data": {
         "text": "สวัสดีครับ วันนี้มีอะไรให้ช่วยไหมครับ"
-      }
+      },
+      "timestamp": "2026-10-10T15:30:00.000Z"
     },
     {
-      "contractVersion": "r4-ipc/0.1",
+      "contractVersion": "r4-ipc/0.2",
       "runId": "10000000-0000-4000-8000-000000000001",
       "epoch": 1,
       "seq": 4,
       "type": "run.state",
       "data": {
         "state": "completed"
-      }
+      },
+      "timestamp": "2026-10-10T15:30:00.000Z"
     }
   ],
   "toolReceipt": null,

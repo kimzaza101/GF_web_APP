@@ -1,6 +1,7 @@
 import { copyFile, mkdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertBuildPath } from "./assert-build-path.mjs";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -20,15 +21,9 @@ const outputRoot = path.join(
   "core",
 );
 
-function assertOnDDrive(directory, label) {
-  if (path.parse(directory).root.toUpperCase() !== "D:\\") {
-    throw new Error(`${label} must stay on D:, received ${directory}`);
-  }
-}
-
-assertOnDDrive(repositoryRoot, "Repository");
-assertOnDDrive(sdkRoot, "Cubism SDK path");
-assertOnDDrive(outputRoot, "Cubism Core output");
+assertBuildPath(repositoryRoot, "Repository", repositoryRoot);
+assertBuildPath(sdkRoot, "Cubism SDK path", repositoryRoot);
+assertBuildPath(outputRoot, "Cubism Core output", repositoryRoot);
 
 const source = path.join(sdkRoot, "Core", "live2dcubismcore.min.js");
 try {

@@ -15,6 +15,7 @@
     "@nestjs/platform-express": "12.1.2",
     "@secretary/contracts": "1.0.0",
     "@supabase/supabase-js": "2.117.2",
+    "better-sqlite3-multiple-ciphers": "13.0.3",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "reflect-metadata": "0.2.2",

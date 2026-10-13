@@ -1,17 +1,94 @@
 import { z } from "zod";
 
+export {
+  ReminderCreateSchema,
+  ReminderListSchema,
+  ReminderListQuerySchema,
+  ReminderSchema,
+  ReminderStatusSchema,
+  ReminderTargetTypeSchema,
+  type Reminder,
+  type ReminderCreate,
+  type ReminderListQuery,
+  type ReminderStatus,
+  type ReminderTargetType,
+} from "./reminders.js";
+
 export { Rev4CoreEventSchema, type Rev4CoreEvent } from "./rev4-events.js";
 export {
+  REV4_AUDIO_OBJECT_MAX_BYTES,
+  REV4_AUDIO_RELAY_CHUNK_BYTES,
+  Rev4AudioRelayChunkSchema,
+  type Rev4AudioRelayChunk,
+} from "./rev4-audio.js";
+export {
+  Rev4CoreInputSchema,
+  Rev4ToolDefinitionSchema,
+  type Rev4CoreInput,
+  type Rev4ToolDefinition,
+} from "./rev4-core.js";
+export {
+  DevicePairingCodeSchema,
+  DeviceSessionListSchema,
+  DeviceSessionRevokeResponseSchema,
+  DeviceSessionSchema,
+  DeviceSessionSummarySchema,
+  type DevicePairingCode,
+  type DeviceSession,
+  type DeviceSessionSummary,
+} from "./device-sessions.js";
+export {
+  Rev4ConversationListSchema,
+  Rev4ConversationDeleteResponseSchema,
+  Rev4ConversationMessageListSchema,
+  Rev4ConversationMessageSchema,
+  Rev4ConversationSummarySchema,
+  Rev4RunCancelResponseSchema,
+  Rev4RunSubmitResponseSchema,
+  type Rev4ConversationMessage,
+  type Rev4ConversationDeleteResponse,
+  type Rev4ConversationSummary,
+  type Rev4RunCancelResponse,
+  type Rev4RunSubmitResponse,
+} from "./rev4-conversations.js";
+export {
   Rev4AgendaTodayDataSchema,
+  Rev4TasksTodayDataSchema,
+  Rev4EventsTodayDataSchema,
   Rev4ExecuteToolRequestSchema,
   Rev4RunGrantSchema,
   Rev4ToolProposalSchema,
   Rev4ToolReceiptSchema,
+  Rev4MemoryStageRequestSchema,
+  Rev4MemoryStageReceiptSchema,
+  Rev4MemoryAutoStoreRequestSchema,
+  Rev4MemoryAutoStoreReceiptSchema,
+  Rev4AudioPublishRequestSchema,
+  Rev4AudioPublishReceiptSchema,
+  Rev4VectorMemoryCandidateSchema,
+  Rev4VectorMemorySearchRequestSchema,
+  Rev4VectorMemorySearchResponseSchema,
+  Rev4DocumentSearchRequestSchema,
+  Rev4DocumentSearchItemSchema,
+  Rev4DocumentSearchResponseSchema,
   type Rev4AgendaTodayData,
+  type Rev4TasksTodayData,
+  type Rev4EventsTodayData,
   type Rev4ExecuteToolRequest,
   type Rev4RunGrant,
   type Rev4ToolReceipt,
   type Rev4ToolProposal,
+  type Rev4MemoryStageRequest,
+  type Rev4MemoryStageReceipt,
+  type Rev4MemoryAutoStoreRequest,
+  type Rev4MemoryAutoStoreReceipt,
+  type Rev4AudioPublishRequest,
+  type Rev4AudioPublishReceipt,
+  type Rev4VectorMemoryCandidate,
+  type Rev4VectorMemorySearchRequest,
+  type Rev4VectorMemorySearchResponse,
+  type Rev4DocumentSearchRequest,
+  type Rev4DocumentSearchResponse,
 } from "./rev4-system-port.js";
 
 export const ApiHealthResponseSchema = z
@@ -23,6 +100,21 @@ export const ApiHealthResponseSchema = z
   .strict();
 
 export type ApiHealthResponse = z.infer<typeof ApiHealthResponseSchema>;
+
+export const ApiReadinessResponseSchema = z
+  .object({
+    status: z.literal("ready"),
+    service: z.literal("api"),
+    checks: z
+      .object({
+        localDatabase: z.literal("ok"),
+      })
+      .strict(),
+    timestamp: z.iso.datetime({ offset: true }),
+  })
+  .strict();
+
+export type ApiReadinessResponse = z.infer<typeof ApiReadinessResponseSchema>;
 
 export const ApiErrorSchema = z
   .object({
@@ -378,10 +470,25 @@ export type NoteListResponse = z.infer<typeof NoteListResponseSchema>;
 
 export const ApiRoutes = {
   health: "/health",
+  readiness: "/ready",
   profile: "/auth/profile",
   aiHealth: "/ai/health",
   aiChat: "/ai/chat",
   tasks: "/tasks",
   events: "/events",
   notes: "/notes",
+  reminders: "/reminders",
+  systemData: "/system-data/v1",
+  localFiles: "/system-data/v1/files",
+  personalMemory: "/system-data/v1/memory",
+  personalMemoryPreferences: "/system-data/v1/memory/preferences",
+  deviceSessions: "/device-sessions",
+  conversations: "/conversations",
+  runs: "/runs",
 } as const;
+
+export * from "./personal-memory.js";
+export * from "./personal-memory-preferences.js";
+export * from "./personal-memory-auto.js";
+export * from "./local-files.js";
+export * from "./rev4-connectors.js";

@@ -15,13 +15,18 @@ Never invent parameter values. If a required parameter is missing from the reque
 export const DEEP_PLANNER_SYSTEM_PROMPT = `You are a multi-step task and reasoning planner for an AI assistant.
 Analyze the user request, constraints, and current context.
 Break down complex requests into ordered execution steps and required tool calls.
+When an available tool can fulfill a requested action, invoke it using native tool calling.
+Do not describe tool calls only in prose, tables, or code blocks.
 Do not fabricate tool results.`;
 
 export class PlannerEngine {
   constructor(ollamaClient, config) {
     this.ollama = ollamaClient;
-    this.fastModel = config.defaultModel || "qwen2.5-coder:7b";
+    this.fastModel =
+      config.plannerModel || config.defaultModel || "qwen2.5-coder:7b";
     this.deepModel = config.deepModel || "qwen3.5:9b";
+    this.numCtx = config.numCtx || 8192;
+    this.numPredict = config.numPredict || 1024;
   }
 
   async planFast({
@@ -35,9 +40,10 @@ export class PlannerEngine {
       throw new Error("Message is required for tool planning.");
     }
 
-    const tools = Array.isArray(customTools) && customTools.length > 0
-      ? customTools
-      : getDynamicToolSchemas(domains);
+    const tools =
+      Array.isArray(customTools) && customTools.length > 0
+        ? customTools
+        : getDynamicToolSchemas(domains);
 
     const messages = [
       { role: "system", content: FAST_PLANNER_SYSTEM_PROMPT },
@@ -48,9 +54,10 @@ export class PlannerEngine {
       model: modelOverride || this.fastModel,
       messages,
       tools,
+      think: false,
       temperature: 0.1,
-      numCtx: 8192,
-      numPredict: 512,
+      numCtx: this.numCtx,
+      numPredict: Math.min(this.numPredict, 512),
       signal,
     });
 
@@ -76,9 +83,10 @@ export class PlannerEngine {
       throw new Error("Message is required for deep planning.");
     }
 
-    const tools = Array.isArray(availableTools) && availableTools.length > 0
-      ? availableTools
-      : getDynamicToolSchemas();
+    const tools =
+      Array.isArray(availableTools) && availableTools.length > 0
+        ? availableTools
+        : getDynamicToolSchemas();
 
     const messages = [
       { role: "system", content: DEEP_PLANNER_SYSTEM_PROMPT },
@@ -92,9 +100,10 @@ export class PlannerEngine {
       model: modelOverride || this.deepModel,
       messages,
       tools,
+      think: false,
       temperature: 0.2,
-      numCtx: 16384,
-      numPredict: 1024,
+      numCtx: this.numCtx,
+      numPredict: this.numPredict,
       signal,
     });
 

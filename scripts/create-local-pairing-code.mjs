@@ -1,19 +1,34 @@
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { openLocalSqliteDatabase } from "../apps/api/dist/local-data/database-key.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ownerId = process.env.LOCAL_OWNER_ID;
-const dbPath = path.resolve(
-  process.env.LOCAL_DB_PATH || path.join(process.cwd(), ".local-data", "local_secretary.db"),
+const projectRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
 );
+const ownerId = process.env.LOCAL_OWNER_ID;
+const configuredDbPath =
+  process.env.LOCAL_DB_PATH || path.join(".local-data", "local_secretary.db");
+const dbPath = path.isAbsolute(configuredDbPath)
+  ? configuredDbPath
+  : path.resolve(projectRoot, configuredDbPath);
 
 if (!ownerId || !UUID_REGEX.test(ownerId)) {
-  throw new Error("Set LOCAL_OWNER_ID to the configured owner UUID before pairing.");
+  throw new Error(
+    "Set LOCAL_OWNER_ID to the configured owner UUID before pairing.",
+  );
+}
+if (!fs.existsSync(dbPath)) {
+  throw new Error(
+    "Start the System API once so its local database is initialized.",
+  );
 }
 
-const db = new DatabaseSync(dbPath);
+const db = openLocalSqliteDatabase(dbPath, projectRoot, process.env);
 try {
   const table = db
     .prepare(
@@ -21,7 +36,9 @@ try {
     )
     .get();
   if (!table) {
-    throw new Error("Start the System API once so it can initialize the local schema.");
+    throw new Error(
+      "Start the System API once so it can initialize the local schema.",
+    );
   }
 
   const codeHash = (code) =>
@@ -38,12 +55,16 @@ try {
   let pairingCode;
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const candidate = crypto.randomInt(100000, 1000000).toString();
-    if (insert.run(codeHash(candidate), ownerId, createdAt, expiresAt).changes === 1) {
+    if (
+      insert.run(codeHash(candidate), ownerId, createdAt, expiresAt).changes ===
+      1
+    ) {
       pairingCode = candidate;
       break;
     }
   }
-  if (!pairingCode) throw new Error("Unable to allocate a unique pairing code.");
+  if (!pairingCode)
+    throw new Error("Unable to allocate a unique pairing code.");
   process.stdout.write(`Pairing code: ${pairingCode}\nExpires: ${expiresAt}\n`);
 } finally {
   db.close();

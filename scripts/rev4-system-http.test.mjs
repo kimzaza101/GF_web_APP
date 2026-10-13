@@ -83,6 +83,7 @@ test("Rev4 SystemPort is registered in Nest and enforces its HTTP guard", async 
     const runId = crypto.randomUUID();
     const stepId = crypto.randomUUID();
     const validGrant = signRev4RunGrant({
+      contractVersion: "r4-ipc/0.2",
       issuer: "rev4-system",
       audience: "rev4-ai-core",
       runId,
@@ -92,6 +93,7 @@ test("Rev4 SystemPort is registered in Nest and enforces its HTTP guard", async 
       epoch: 1,
       tools: ["agenda.today.read"],
       serviceScopes: ["agenda.today.read"],
+      toolBudget: 1,
       issuedAt,
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       jti: crypto.randomUUID(),

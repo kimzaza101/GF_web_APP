@@ -1,6 +1,32 @@
 # Home AI Queue Worker
 
-This earlier P07 worker implementation documents the host-pull route that replaces the inbound cloud-to-home tunnel described by older plan text. It polls Supabase Queues over outbound HTTPS, calls only the loopback Home AI Gateway, publishes a result message, then acknowledges the request. Node-RED is now the selected runtime; this package remains reference/test code. See ADR-0006.
+## Rev4 encrypted PC relay worker
+
+`src/relay-worker.mjs` is the selected Rev4 PC-pull worker. It signs in as a dedicated Supabase Auth user, claims only `ai_relay_*` relay jobs, decrypts HPKE envelopes in memory, calls an allowlisted System HTTP route on `127.0.0.1:3001` (the managed System default), encrypts the bounded response to the requesting Client key, and completes the lease. The relay payload cannot choose a host, port, or internal System endpoint. It does not receive a Supabase service-role/secret key.
+
+On Windows, create protected settings for the currently signed-in user with:
+
+~~~powershell
+npm run worker:relay:setup
+~~~
+
+The setup prompts for the hosted Supabase URL, publishable key, and a dedicated worker Auth account. It creates a PC HPKE keypair, stores the full worker configuration under current-user DPAPI protection and a restrictive Windows ACL in `infra/home-ai-worker.local-user/`, and writes `relay-pc-public.json` beside it. Only that file's device ID, key ID, and public key belong in the Vercel variables `PC_RELAY_DEVICE_ID`, `PC_RELAY_KEY_ID`, and `PC_RELAY_PUBLIC_KEY`; never upload or copy `relay-worker.dpapi` or the private key. The worker Auth user's protected `app_metadata.ai_queue_worker` claim must be boolean `true`.
+
+For a separately launched development System on another port, pass `-SystemBaseUrl http://127.0.0.1:<port>` to `scripts/initialize-relay-worker.ps1`. Setup accepts only the loopback HTTP origin.
+
+After the hosted relay migration and the Vercel server/client environment have been reviewed and configured, start the PC worker with:
+
+~~~powershell
+npm run worker:relay
+~~~
+
+The DPAPI file is tied to the Windows account that created it; run the worker as that same account. The worker polls over outbound HTTPS only. It uses at-least-once queue delivery, so System write routes must keep their own idempotency protections. Native Client private keys use the OS-backed Capacitor Secure Storage plugin; browser/PWA keys are tab-memory only, so closing that tab loses pending response decryption state. Client request/response plaintext and authorization values are never logged.
+
+The implementation has local HPKE/dispatch tests only. No hosted migration, worker Auth user, DPAPI configuration, Vercel environment, deployment, or cross-network relay has been accepted or verified yet.
+
+## Earlier P07 queue worker
+
+The remaining `src/worker.mjs` implementation below documents an earlier P07 worker for the smoke envelope. The selected G07 runtime is Node-RED; this P07 code remains reference/test code. See ADR-0006.
 
 ## Security boundary
 

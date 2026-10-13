@@ -19,28 +19,33 @@ const OLLAMA_BASE_URL =
   process.env.D05_OLLAMA_BASE_URL || "http://127.0.0.1:11435";
 const GOLDEN_SET_PATH = path.resolve("docs/evidence/P08/thai-golden-set.json");
 const OUTPUT_DIR = path.resolve("docs/evidence/D05");
+const REQUIRED_MODEL_ROOT = path.resolve(".cache/d05-isolated-models");
 const TEMPERATURE = 0.1;
+const MIN_START_GPU_FREE_MIB = 4096;
+const MIN_LOADED_GPU_FREE_MIB = 2048;
+const MIN_START_HOST_FREE_BYTES = 8 * 1024 ** 3;
+const MIN_LOADED_HOST_FREE_BYTES = 3.5 * 1024 ** 3;
+let activeCandidate = null;
 
 function readBoundedIntegerEnv(name, fallback, minimum, maximum) {
   const raw = process.env[name];
   if (raw === undefined) return fallback;
   if (!/^\d+$/.test(raw)) {
-    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`);
+    throw new Error(
+      `${name} must be an integer from ${minimum} to ${maximum}.`,
+    );
   }
   const value = Number(raw);
   if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
-    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`);
+    throw new Error(
+      `${name} must be an integer from ${minimum} to ${maximum}.`,
+    );
   }
   return value;
 }
 
 const NUM_CTX = readBoundedIntegerEnv("D05_NUM_CTX", 4096, 128, 131072);
-const NUM_PREDICT = readBoundedIntegerEnv(
-  "D05_NUM_PREDICT",
-  256,
-  1,
-  32768,
-);
+const NUM_PREDICT = readBoundedIntegerEnv("D05_NUM_PREDICT", 256, 1, 32768);
 
 // P08 ALLOW-LIST: STRICTLY get_today_agenda ONLY!
 const P08_TOOLS = [
@@ -99,16 +104,22 @@ const ALL_CANDIDATES = [
 ];
 
 const requestedCandidates = process.env.D05_CANDIDATES
-  ? process.env.D05_CANDIDATES.split(",").map((name) => name.trim()).filter(Boolean)
+  ? process.env.D05_CANDIDATES.split(",")
+      .map((name) => name.trim())
+      .filter(Boolean)
   : null;
 const unknownCandidates = requestedCandidates
-  ? requestedCandidates.filter((name) => !ALL_CANDIDATES.some((candidate) => candidate.name === name))
+  ? requestedCandidates.filter(
+      (name) => !ALL_CANDIDATES.some((candidate) => candidate.name === name),
+    )
   : [];
 if (unknownCandidates.length > 0) {
   throw new Error(`Unknown D05_CANDIDATES: ${unknownCandidates.join(", ")}`);
 }
 const CANDIDATES = requestedCandidates
-  ? ALL_CANDIDATES.filter((candidate) => requestedCandidates.includes(candidate.name))
+  ? ALL_CANDIDATES.filter((candidate) =>
+      requestedCandidates.includes(candidate.name),
+    )
   : ALL_CANDIDATES;
 if (CANDIDATES.length === 0) {
   throw new Error("D05_CANDIDATES selected no models.");
@@ -242,12 +253,39 @@ function captureHostMemory() {
   };
 }
 
+function assertStartReserve(gpu, host, stage) {
+  const freeGpuMiB = gpu.totalMiB - gpu.usedMiB;
+  if (
+    !Number.isFinite(freeGpuMiB) ||
+    freeGpuMiB < MIN_START_GPU_FREE_MIB ||
+    host.freeBytes < MIN_START_HOST_FREE_BYTES
+  ) {
+    throw new Error(
+      `${stage} stopped before inference: require at least ${MIN_START_GPU_FREE_MIB} MiB free GPU and 8 GiB free host RAM; observed ${freeGpuMiB} MiB GPU and ${host.freeGiB} GiB RAM.`,
+    );
+  }
+}
+
+function assertLoadedReserve(gpu, host, stage) {
+  const freeGpuMiB = gpu.totalMiB - gpu.usedMiB;
+  if (
+    !Number.isFinite(freeGpuMiB) ||
+    freeGpuMiB < MIN_LOADED_GPU_FREE_MIB ||
+    host.freeBytes < MIN_LOADED_HOST_FREE_BYTES
+  ) {
+    throw new Error(
+      `${stage} reserve breach: require at least ${MIN_LOADED_GPU_FREE_MIB} MiB free GPU and 3.5 GiB free host RAM; observed ${freeGpuMiB} MiB GPU and ${host.freeGiB} GiB RAM.`,
+    );
+  }
+}
+
 function captureOllamaProcessMemory() {
   const endpoint = new URL(OLLAMA_BASE_URL);
   if (process.platform !== "win32" || endpoint.hostname !== "127.0.0.1") {
     return {
       status: "unavailable",
-      reason: "Process-tree RSS capture requires Windows and a 127.0.0.1 Ollama endpoint.",
+      reason:
+        "Process-tree RSS capture requires Windows and a 127.0.0.1 Ollama endpoint.",
     };
   }
 
@@ -294,11 +332,13 @@ $processes = @($all | Where-Object { $ids -contains [int]$_.ProcessId } | ForEac
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     ).trim();
     const snapshot = JSON.parse(output);
-    const processes = (Array.isArray(snapshot.processes)
-      ? snapshot.processes
-      : snapshot.processes
-        ? [snapshot.processes]
-        : []).map((item) => ({
+    const processes = (
+      Array.isArray(snapshot.processes)
+        ? snapshot.processes
+        : snapshot.processes
+          ? [snapshot.processes]
+          : []
+    ).map((item) => ({
       ...item,
       role:
         Number(item.pid) === Number(snapshot.serverPid)
@@ -323,10 +363,7 @@ $processes = @($all | Where-Object { $ids -contains [int]$_.ProcessId } | ForEac
       processes,
       processTreeWorkingSetBytes: sumBytes(processes, "workingSetBytes"),
       processTreePrivateBytes: sumBytes(processes, "privateBytes"),
-      ollamaServerWorkingSetBytes: sumBytes(
-        serverProcesses,
-        "workingSetBytes",
-      ),
+      ollamaServerWorkingSetBytes: sumBytes(serverProcesses, "workingSetBytes"),
       ollamaServerPrivateBytes: sumBytes(serverProcesses, "privateBytes"),
       runnerWorkingSetBytes: sumBytes(runnerProcesses, "workingSetBytes"),
       runnerPrivateBytes: sumBytes(runnerProcesses, "privateBytes"),
@@ -334,10 +371,7 @@ $processes = @($all | Where-Object { $ids -contains [int]$_.ProcessId } | ForEac
         otherDescendants,
         "workingSetBytes",
       ),
-      otherDescendantPrivateBytes: sumBytes(
-        otherDescendants,
-        "privateBytes",
-      ),
+      otherDescendantPrivateBytes: sumBytes(otherDescendants, "privateBytes"),
     };
   } catch (err) {
     return { status: "unavailable", reason: err.message };
@@ -489,6 +523,14 @@ async function runBenchmark() {
       "D05 benchmark is restricted to the isolated loopback Ollama service at 127.0.0.1:11435.",
     );
   }
+  if (
+    !process.env.OLLAMA_MODELS ||
+    path.resolve(process.env.OLLAMA_MODELS) !== REQUIRED_MODEL_ROOT
+  ) {
+    throw new Error(
+      `D05 benchmark requires OLLAMA_MODELS=${REQUIRED_MODEL_ROOT}; refusing a shared or unspecified model store.`,
+    );
+  }
 
   console.log("=== Starting D05 Model Benchmark ===");
   const startedAt = new Date().toISOString();
@@ -512,7 +554,9 @@ async function runBenchmark() {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
   if (fs.existsSync(progressPath) || fs.existsSync(completedPath)) {
-    throw new Error(`Refusing to overwrite existing D05 run artifact for ${runId}`);
+    throw new Error(
+      `Refusing to overwrite existing D05 run artifact for ${runId}`,
+    );
   }
 
   const versionResponse = await fetch(`${OLLAMA_BASE_URL}/api/version`);
@@ -543,8 +587,19 @@ async function runBenchmark() {
     `Workload: ${CANDIDATES.length} candidates × (1 cold + 3 warm + ${testCases.length} fixture requests) = ${requestCount} model requests.`,
   );
 
-  const baselineGpu = getGpuMemory();
+  const baselineGpuSamples = [];
+  for (let sample = 0; sample < 5; sample += 1) {
+    baselineGpuSamples.push({
+      capturedAt: new Date().toISOString(),
+      ...getGpuMemory(),
+    });
+    if (sample < 4) await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  const baselineGpu = baselineGpuSamples.reduce((mostUsed, sample) =>
+    sample.usedMiB > mostUsed.usedMiB ? sample : mostUsed,
+  );
   const baselineHostMemory = captureHostMemory();
+  assertStartReserve(baselineGpu, baselineHostMemory, "D05 baseline");
   const baselineOllamaProcessMemory = captureOllamaProcessMemory();
   console.log(
     `Baseline GPU: ${baselineGpu.usedMiB} / ${baselineGpu.totalMiB} MiB used`,
@@ -618,6 +673,13 @@ async function runBenchmark() {
     },
     gpu: {
       baseline: baselineGpu,
+      baselineSamples: baselineGpuSamples,
+      reservePolicy: {
+        minStartFreeGpuMiB: MIN_START_GPU_FREE_MIB,
+        minLoadedFreeGpuMiB: MIN_LOADED_GPU_FREE_MIB,
+        minStartFreeHostBytes: MIN_START_HOST_FREE_BYTES,
+        minLoadedFreeHostBytes: MIN_LOADED_HOST_FREE_BYTES,
+      },
       nvidiaSmi: runCommand(
         "nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu,driver_version --format=csv,noheader",
       ),
@@ -680,7 +742,9 @@ async function runBenchmark() {
     await new Promise((r) => setTimeout(r, 1000));
     const preColdGpu = captureGpu();
     const preColdHost = captureHostMemory();
+    assertStartReserve(preColdGpu, preColdHost, `Before ${candidate.name}`);
     const preColdOllamaProcessMemory = captureOllamaProcessMemory();
+    activeCandidate = candidate.name;
 
     // Cold and warm probes use the same system and user messages.
     console.log("Running Cold Run (READ-01)...");
@@ -696,6 +760,7 @@ async function runBenchmark() {
     );
     const coldGpu = captureGpu();
     const coldHost = captureHostMemory();
+    assertLoadedReserve(coldGpu, coldHost, `After cold ${candidate.name}`);
     const coldOllamaProcessMemory = captureOllamaProcessMemory();
     const coldPs = await getOllamaPs();
     const coldLoaded =
@@ -729,6 +794,7 @@ async function runBenchmark() {
 
     const warmGpu = captureGpu();
     const warmHost = captureHostMemory();
+    assertLoadedReserve(warmGpu, warmHost, `After warm ${candidate.name}`);
     const warmOllamaProcessMemory = captureOllamaProcessMemory();
     const warmPs = await getOllamaPs();
     const warmLoaded =
@@ -759,7 +825,8 @@ async function runBenchmark() {
     const inProgressCandidate = {
       candidate: candidate.name,
       description: candidate.description,
-      digest: candidateVariants.length === 1 ? candidateVariants[0].digest : null,
+      digest:
+        candidateVariants.length === 1 ? candidateVariants[0].digest : null,
       modelVariants: candidateVariants,
       options: candidate.options,
       cold: {
@@ -836,6 +903,13 @@ async function runBenchmark() {
 
       const content = (res.message?.content || "").trim();
       const evaluation = evaluateFixture(tc, res);
+      const fixtureGpu = captureGpu();
+      const fixtureHost = captureHostMemory();
+      assertLoadedReserve(
+        fixtureGpu,
+        fixtureHost,
+        `After ${candidate.name} fixture ${tc.id}`,
+      );
       console.log(
         `  [${evaluation.passed ? "PASS" : "FAIL"}] ${tc.id} (${tc.category}): ${evaluation.issues.join("; ") || "structural checks passed"}`,
       );
@@ -854,6 +928,8 @@ async function runBenchmark() {
         promptTokens: res.promptTokens,
         evalTokens: res.evalTokens,
         evalDurationMs: res.evalDurationMs,
+        gpuAfter: fixtureGpu,
+        hostFreeBytesAfter: fixtureHost.freeBytes,
       });
       checkpointActiveCandidate();
     }
@@ -881,7 +957,8 @@ async function runBenchmark() {
     results.push({
       candidate: candidate.name,
       description: candidate.description,
-      digest: candidateVariants.length === 1 ? candidateVariants[0].digest : null,
+      digest:
+        candidateVariants.length === 1 ? candidateVariants[0].digest : null,
       modelVariants: candidateVariants,
       options: candidate.options,
       status: "SUCCESS",
@@ -941,15 +1018,16 @@ async function runBenchmark() {
 
     saveProgress("in_progress");
 
-    if (candidate.name !== CANDIDATES.at(-1).name) {
-      await unloadModelAndWait(candidate.name);
-    } else {
-      console.log(
-        "Leaving the final candidate resident until Ollama keep_alive expires; no final unload request will run.",
-      );
-    }
+    await unloadModelAndWait(candidate.name);
+    activeCandidate = null;
   }
 
+  const finalLoadedModels = await getOllamaPs();
+  if (finalLoadedModels.length > 0) {
+    throw new Error(
+      `D05 run did not finish cleanly; isolated Ollama still has loaded models: ${finalLoadedModels.map((model) => model.name).join(", ")}`,
+    );
+  }
   const complete =
     results.length === CANDIDATES.length &&
     results.every((result) => result.status === "SUCCESS");
@@ -959,6 +1037,7 @@ async function runBenchmark() {
       ...runtime,
       completedAt: new Date().toISOString(),
       baselineHostMemory,
+      finalLoadedModels,
       status: complete ? "complete" : "incomplete",
     },
     results,
@@ -975,7 +1054,23 @@ async function runBenchmark() {
   return { output, completedPath, progressPath, artifactSha256 };
 }
 
-runBenchmark().catch((err) => {
+runBenchmark().catch(async (err) => {
+  if (activeCandidate) {
+    try {
+      const loaded = await getOllamaPs();
+      if (
+        loaded.some(
+          (model) =>
+            model.name === activeCandidate ||
+            model.name.startsWith(`${activeCandidate}-`),
+        )
+      ) {
+        await unloadModelAndWait(activeCandidate);
+      }
+    } catch (cleanupError) {
+      console.error("D05 owned model cleanup failed:", cleanupError.message);
+    }
+  }
   console.error("Fatal benchmark error:", err);
   process.exit(1);
 });

@@ -49,6 +49,10 @@ export class AudioQueueCore {
     }
   }
 
+  onPlaybackBlocked(): void {
+    if (this._currentItem) this._state = "paused";
+  }
+
   onEnded(): AudioQueueItem | null {
     return this.advanceNext();
   }

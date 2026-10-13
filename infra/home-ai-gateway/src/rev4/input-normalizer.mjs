@@ -2,7 +2,7 @@
  * Input Normalizer
  * Phase C0 Draft
  *
- * Validates, sanitizes, and normalizes incoming CoreInput payloads according to R4-IPC v0.1.
+ * Validates, sanitizes, and normalizes incoming CoreInput payloads according to R4-IPC v0.2.
  */
 
 import { validateCoreInput, ValidationError } from "./contracts.mjs";
@@ -12,7 +12,10 @@ export function normalizeCoreInput(rawInput) {
 
   const text = rawInput.input.text.normalize("NFC").trim();
   if (text.length === 0) {
-    throw new ValidationError("INVALID_ARGUMENTS", "User input text must not be empty after trimming.");
+    throw new ValidationError(
+      "INVALID_ARGUMENTS",
+      "User input text must not be empty after trimming.",
+    );
   }
 
   const normalized = {

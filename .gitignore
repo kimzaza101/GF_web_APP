@@ -2,8 +2,10 @@
 node_modules/
 .cache/
 .gradle/
+apps/client/android/.gradle-user-home/
 .local-user/
 .local-data/
+infra/home-ai-worker.local-user/
 .angular/
 apps/**/dist/
 packages/**/dist/
@@ -12,6 +14,13 @@ apps/client/src/assets/live2d/core/
 apps/client/src/assets/live2d/model/
 apps/client/src/assets/live2d/shaders/
 apps/client/android/.gradle/
+/.gradle-cache/
+apps/client/android/caches/
+apps/client/android/daemon/
+apps/client/android/kotlin-profile/
+apps/client/android/native/
+apps/client/android/notifications/
+GF_web_APP.cachetmppytest-tts/
 apps/client/android/local.properties
 coverage/
 *.log
@@ -59,3 +68,6 @@ infra/n8n/logs/
 Thumbs.db
 Desktop.ini
 
+
+.vercel
+.env*

@@ -8,6 +8,8 @@ import {
   Res,
 } from "@nestjs/common";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
+import { Rev4CoreEventSchema } from "@secretary/contracts";
 import { Rev4RunsService, type ClientRunPayload } from "./rev4-runs.service.js";
 
 const UUID_REGEX =
@@ -45,7 +47,10 @@ export class Rev4RunsController {
 
     // Default single-owner local user if not authenticated via JWT
     const ownerId = "10000000-0000-4000-8000-000000000001";
-    const deviceId = "dev_local_primary";
+    const deviceId = "10000000-0000-4000-8000-000000000002";
+    const runId = randomUUID();
+    const requestId = randomUUID();
+    const messageId = randomUUID();
 
     const abortController = new AbortController();
     res.on("close", () => {
@@ -59,7 +64,9 @@ export class Rev4RunsController {
       "X-Accel-Buffering": "no",
     });
 
+    const emittedEvents: Array<Record<string, unknown>> = [];
     const onEvent = (event: Record<string, unknown>) => {
+      emittedEvents.push(event);
       if (!res.writableEnded && !res.destroyed) {
         res.write(JSON.stringify(event) + "\n");
       }
@@ -72,22 +79,59 @@ export class Rev4RunsController {
         deviceId,
         onEvent,
         abortController.signal,
+        { runId, requestId, messageId },
       );
-    } catch (error: unknown) {
+    } catch {
       if (!res.writableEnded && !res.destroyed) {
-        res.write(
-          JSON.stringify({
-            contractVersion: "r4-ipc/0.1",
-            type: "run.error",
-            data: {
-              code: "SERVICE_UNAVAILABLE",
-              message:
-                error instanceof Error
-                  ? error.message
-                  : "Run execution failed.",
-            },
-          }) + "\n",
+        const hasFinal = emittedEvents.some(
+          (event) => event.type === "text.final",
         );
+        const hasState = (event: Record<string, unknown>, state: string) =>
+          event.type === "run.state" &&
+          typeof event.data === "object" &&
+          event.data !== null &&
+          "state" in event.data &&
+          event.data.state === state;
+        const hasTerminal = emittedEvents.some(
+          (event) =>
+            hasState(event, "completed") ||
+            hasState(event, "failed") ||
+            hasState(event, "cancelled"),
+        );
+        if (!hasFinal && !hasTerminal) {
+          let sequence = Number(emittedEvents.at(-1)?.seq || 0) + 1;
+          const emitFallback = (
+            type: "run.state" | "run.error",
+            data: Record<string, unknown>,
+          ): void => {
+            const event = Rev4CoreEventSchema.parse({
+              contractVersion: "r4-ipc/0.2",
+              runId,
+              epoch: 1,
+              seq: sequence++,
+              timestamp: new Date().toISOString(),
+              type,
+              data,
+            }) as unknown as Record<string, unknown>;
+            emittedEvents.push(event);
+            res.write(JSON.stringify(event) + "\n");
+          };
+          const hasAccepted = emittedEvents.some((event) =>
+            hasState(event, "accepted"),
+          );
+          const hasRunning = emittedEvents.some((event) =>
+            hasState(event, "running"),
+          );
+          if (!hasAccepted) emitFallback("run.state", { state: "accepted" });
+          if (!hasRunning) emitFallback("run.state", { state: "running" });
+          if (!emittedEvents.some((event) => event.type === "run.error")) {
+            emitFallback("run.error", {
+              code: "MODEL_UNAVAILABLE",
+              retryable: true,
+            });
+          }
+          emitFallback("run.state", { state: "failed" });
+        }
       }
     } finally {
       if (!res.writableEnded && !res.destroyed) {

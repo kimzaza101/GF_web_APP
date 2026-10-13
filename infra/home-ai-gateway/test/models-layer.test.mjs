@@ -29,7 +29,9 @@ test("Model Layer Endpoints: validates Auth and Schema on all dedicated endpoint
 
   try {
     // 1. /v1/embeddings/embed Auth & Validation
-    const unauthEmbed = await fetch(`${baseUrl}/v1/embeddings/embed`, { method: "POST" });
+    const unauthEmbed = await fetch(`${baseUrl}/v1/embeddings/embed`, {
+      method: "POST",
+    });
     assert.equal(unauthEmbed.status, 401);
 
     const badEmbed = await fetch(`${baseUrl}/v1/embeddings/embed`, {
@@ -40,7 +42,9 @@ test("Model Layer Endpoints: validates Auth and Schema on all dedicated endpoint
     assert.equal(badEmbed.status, 400);
 
     // 2. /v1/planner/plan Auth & Validation
-    const unauthPlan = await fetch(`${baseUrl}/v1/planner/plan`, { method: "POST" });
+    const unauthPlan = await fetch(`${baseUrl}/v1/planner/plan`, {
+      method: "POST",
+    });
     assert.equal(unauthPlan.status, 401);
 
     const badPlan = await fetch(`${baseUrl}/v1/planner/plan`, {
@@ -51,7 +55,9 @@ test("Model Layer Endpoints: validates Auth and Schema on all dedicated endpoint
     assert.equal(badPlan.status, 400);
 
     // 3. /v1/deep-planner/plan Auth & Validation
-    const unauthDeep = await fetch(`${baseUrl}/v1/deep-planner/plan`, { method: "POST" });
+    const unauthDeep = await fetch(`${baseUrl}/v1/deep-planner/plan`, {
+      method: "POST",
+    });
     assert.equal(unauthDeep.status, 401);
 
     const badDeep = await fetch(`${baseUrl}/v1/deep-planner/plan`, {
@@ -62,11 +68,15 @@ test("Model Layer Endpoints: validates Auth and Schema on all dedicated endpoint
     assert.equal(badDeep.status, 400);
 
     // 4. /v1/persona/speak Auth
-    const unauthPersona = await fetch(`${baseUrl}/v1/persona/speak`, { method: "POST" });
+    const unauthPersona = await fetch(`${baseUrl}/v1/persona/speak`, {
+      method: "POST",
+    });
     assert.equal(unauthPersona.status, 401);
 
     // 5. /v1/assistant/chat Auth & Validation
-    const unauthChat = await fetch(`${baseUrl}/v1/assistant/chat`, { method: "POST" });
+    const unauthChat = await fetch(`${baseUrl}/v1/assistant/chat`, {
+      method: "POST",
+    });
     assert.equal(unauthChat.status, 401);
 
     const badChat = await fetch(`${baseUrl}/v1/assistant/chat`, {

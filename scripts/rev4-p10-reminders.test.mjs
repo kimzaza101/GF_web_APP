@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RemindersRepository } from "../apps/api/dist/local-data/reminders.repository.js";
+import { useIsolatedRev4Database } from "./rev4-test-db.mjs";
+
+useIsolatedRev4Database("p10-reminders");
 
 const testUser1 = "aaaa0001-0000-4000-8000-000000000001";
 const testUser2 = "aaaa0002-0000-4000-8000-000000000002";
@@ -13,7 +16,7 @@ test("P10B: RemindersRepository lifecycle (create, due query, markFired, cancel)
     title: "นัดหมายในอนาคต",
     remind_at: "2026-10-15T10:00:00Z",
     target_type: "event",
-    target_id: "evt_123",
+    target_id: "eeee0001-0000-4000-8000-000000000001",
   });
   assert.ok(reminderFuture.id);
   assert.equal(reminderFuture.status, "pending");

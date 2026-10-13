@@ -1,4 +1,6 @@
-import { provideAppInitializer, inject } from "@angular/core";
+import { provideAppInitializer, inject, isDevMode } from "@angular/core";
+import { Capacitor } from "@capacitor/core";
+import { SplashScreen } from "@capacitor/splash-screen";
 import { provideIonicAngular } from "@ionic/angular";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
@@ -6,13 +8,40 @@ import { provideRouter } from "@angular/router";
 import { AppComponent } from "./app/app.component";
 import { appRoutes } from "./app/app.routes";
 import { NativeAuthLifecycleService } from "./app/core/native-auth-lifecycle.service";
-import { RUNTIME_CONFIG, type RuntimeConfig } from "./app/core/runtime-config";
+import { RUNTIME_CONFIG } from "./app/core/runtime-config";
+import { parseRuntimeConfig } from "./app/core/runtime-config-validation";
+import { provideServiceWorker } from "@angular/service-worker";
+
+async function hideNativeSplash(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+
+  try {
+    await SplashScreen.hide();
+  } catch (error: unknown) {
+    console.warn("Could not hide the native startup screen.", error);
+  }
+}
 
 async function bootstrap(): Promise<void> {
   const configUrl = new URL("assets/runtime-config.json", document.baseURI);
+  if (Capacitor.isNativePlatform()) {
+    // A prior Android WebView session may have a Service Worker cache from an
+    // older sideloaded build. Give this packaged config a fresh cache key.
+    configUrl.searchParams.set("nativeBuild", String(Date.now()));
+    if ("serviceWorker" in navigator) {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          registrations.map((registration) => registration.unregister()),
+        );
+      } catch {
+        // Native startup must still load the packaged config if cleanup fails.
+      }
+    }
+  }
   const response = await fetch(configUrl, { cache: "no-store" });
   if (!response.ok) throw new Error("Client runtime config is missing.");
-  const runtimeConfig = (await response.json()) as RuntimeConfig;
+  const runtimeConfig = parseRuntimeConfig(await response.json());
 
   if (
     typeof window !== "undefined" &&
@@ -48,12 +77,28 @@ async function bootstrap(): Promise<void> {
       provideAppInitializer(() =>
         inject(NativeAuthLifecycleService).initialize(),
       ),
+      provideServiceWorker("ngsw-worker.js", {
+        enabled: !isDevMode() && !Capacitor.isNativePlatform(),
+        registrationStrategy: "registerWhenStable:30000",
+      }),
     ],
   });
+  document.getElementById("app-startup")?.remove();
+  await hideNativeSplash();
 }
 
 void bootstrap().catch((error: unknown) => {
   console.error("Client bootstrap failed.", error);
-  document.body.textContent =
-    "ตั้งค่าแอปไม่สำเร็จ กรุณาตรวจ runtime config แล้วลองใหม่";
+  const startup = document.getElementById("app-startup");
+  if (startup) {
+    startup.classList.add("is-error");
+    startup.setAttribute("role", "alert");
+    startup.removeAttribute("aria-live");
+    startup.textContent =
+      "ตั้งค่าแอปไม่สำเร็จ กรุณาตรวจ runtime config แล้วลองใหม่";
+  } else {
+    document.body.textContent =
+      "ตั้งค่าแอปไม่สำเร็จ กรุณาตรวจ runtime config แล้วลองใหม่";
+  }
+  requestAnimationFrame(() => void hideNativeSplash());
 });

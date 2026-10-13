@@ -35,7 +35,7 @@ test("Rev4 System rejects disabled audio capabilities before contacting Core", a
       OWNER_ID,
       DEVICE_ID,
     ),
-    /Audio input and output are disabled in R4-IPC v0.1\./,
+    /Audio input is disabled in R4-IPC v0.2\./,
   );
   await assert.rejects(
     systemRuns.executeRun(
@@ -47,7 +47,7 @@ test("Rev4 System rejects disabled audio capabilities before contacting Core", a
       OWNER_ID,
       DEVICE_ID,
     ),
-    /Audio input and output are disabled in R4-IPC v0.1\./,
+    /Audio output is disabled or missing a paired session\./,
   );
 });
 
@@ -110,7 +110,7 @@ test("Rev4 C0 System-run service ↔ Node Gateway cross-check uses the read-only
     assert.equal(result.events.at(-1).type, "run.state");
     assert.equal(result.events.at(-1).data.state, "completed");
     assert.equal(result.events[0].runId, result.runId);
-    assert.equal(result.events[0].contractVersion, "r4-ipc/0.1");
+    assert.equal(result.events[0].contractVersion, "r4-ipc/0.2");
     assert.deepEqual(
       result.events.map((event) => event.seq),
       result.events.map((_event, index) => index + 1),

@@ -1,14 +1,26 @@
 import { loadConfig } from "./config.mjs";
 import { createGatewayApp } from "./app.mjs";
+import { RuntimeResourceGuard } from "./rev4/runtime-resource-guard.mjs";
 
 const config = loadConfig();
-const { server } = createGatewayApp(config);
+const modelResourceGuard = new RuntimeResourceGuard({
+  ollamaBaseUrl: config.ollamaBaseUrl,
+  gpuRequired: config.numGpu !== 0,
+  maxLoadedModels: process.env.OLLAMA_MAX_LOADED_MODELS,
+});
+const { server } = createGatewayApp(config, { modelResourceGuard });
 
 server.listen(config.port, config.host, () => {
-  console.log(`[Home AI Gateway] Listening on http://${config.host}:${config.port}`);
+  console.log(
+    `[Home AI Gateway] Listening on http://${config.host}:${config.port}`,
+  );
   console.log(`[Home AI Gateway] Upstream Ollama: ${config.ollamaBaseUrl}`);
-  console.log(`[Home AI Gateway] Default Model: ${config.defaultModel} (num_gpu: ${config.numGpu ?? "auto"})`);
-  console.log(`[Home AI Gateway] Auth Token: ${config.gatewayToken ? "Configured" : "MISSING (Requests will be rejected)"}`);
+  console.log(
+    `[Home AI Gateway] Default Model: ${config.defaultModel} (num_gpu: ${config.numGpu ?? "auto"})`,
+  );
+  console.log(
+    `[Home AI Gateway] Auth Token: ${config.gatewayToken ? "Configured" : "MISSING (Requests will be rejected)"}`,
+  );
 });
 
 process.on("SIGTERM", () => {

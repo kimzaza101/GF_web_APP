@@ -25,15 +25,20 @@ export class TaskApiService {
     this.error.set(null);
     try {
       let path: string = ApiRoutes.tasks;
+      const params = new URLSearchParams();
       if (query) {
-        const params = new URLSearchParams();
         if (query.status) params.set("status", query.status);
         if (query.priority) params.set("priority", query.priority);
-        const qStr = params.toString();
-        if (qStr) path = `${path}?${qStr}`;
+        if (query.limit !== undefined) params.set("limit", String(query.limit));
+        if (query.cursor) params.set("cursor", query.cursor);
       }
+      const qStr = params.toString();
+      if (qStr) path = `${path}?${qStr}`;
 
-      const res = await this.api.request<unknown>(path);
+      const res = await this.api.requestBusinessData<unknown>(
+        path,
+        `${ApiRoutes.systemData}/tasks${qStr ? `?${qStr}` : ""}`,
+      );
       const parsedResponse = TaskListResponseSchema.parse(res);
       const parsed = parsedResponse.items;
       if (query?.cursor) {
@@ -57,11 +62,16 @@ export class TaskApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const res = await this.api.request<unknown>(ApiRoutes.tasks, {
+      const init: RequestInit = {
         method: "POST",
         headers: { "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify(payload),
-      });
+      };
+      const res = await this.api.requestBusinessData<unknown>(
+        ApiRoutes.tasks,
+        `${ApiRoutes.systemData}/tasks`,
+        init,
+      );
       const created = TaskSchema.parse(res);
       this.tasks.update((list) => [created, ...list]);
       return created;
@@ -78,10 +88,15 @@ export class TaskApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const res = await this.api.request<unknown>(`${ApiRoutes.tasks}/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      });
+      const requestPatch =
+        this.api.usesLocalBusinessData && patch.expected_version === undefined
+          ? { ...patch, expected_version: await this.versionFor(id) }
+          : patch;
+      const res = await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.tasks}/${id}`,
+        `${ApiRoutes.systemData}/tasks/${id}`,
+        { method: "PATCH", body: JSON.stringify(requestPatch) },
+      );
       const updated = TaskSchema.parse(res);
       this.tasks.update((list) =>
         list.map((item) => (item.id === id ? updated : item)),
@@ -100,9 +115,11 @@ export class TaskApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      await this.api.request<unknown>(`${ApiRoutes.tasks}/${id}`, {
-        method: "DELETE",
-      });
+      await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.tasks}/${id}`,
+        `${ApiRoutes.systemData}/tasks/${id}`,
+        { method: "DELETE" },
+      );
       this.tasks.update((list) => list.filter((item) => item.id !== id));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "ลบงานไม่สำเร็จ";
@@ -115,10 +132,23 @@ export class TaskApiService {
 
   async completeTask(id: string): Promise<Task> {
     try {
-      const res = await this.api.request<unknown>(
-        `${ApiRoutes.tasks}/${id}/complete`,
-        { method: "POST" },
-      );
+      const res = this.api.usesLocalBusinessData
+        ? await this.api.requestBusinessData<unknown>(
+            `${ApiRoutes.tasks}/${id}/complete`,
+            `${ApiRoutes.systemData}/tasks/${id}`,
+            {
+              method: "PATCH",
+              body: JSON.stringify({
+                status: "done",
+                expected_version: await this.versionFor(id),
+              }),
+            },
+          )
+        : await this.api.requestBusinessData<unknown>(
+            `${ApiRoutes.tasks}/${id}/complete`,
+            `${ApiRoutes.systemData}/tasks/${id}`,
+            { method: "POST" },
+          );
       const updated = TaskSchema.parse(res);
       this.tasks.update((list) =>
         list.map((item) => (item.id === id ? updated : item)),
@@ -143,5 +173,15 @@ export class TaskApiService {
     const cursor = this.nextCursor();
     if (!cursor) return [];
     return this.loadTasks({ cursor, limit: 50 });
+  }
+
+  private async versionFor(id: string): Promise<number> {
+    const cached = this.tasks().find((item) => item.id === id);
+    if (cached) return cached.version;
+    const value = await this.api.requestBusinessData<unknown>(
+      `${ApiRoutes.tasks}/${id}`,
+      `${ApiRoutes.systemData}/tasks/${id}`,
+    );
+    return TaskSchema.parse(value).version;
   }
 }

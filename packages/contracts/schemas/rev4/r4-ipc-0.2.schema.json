@@ -1,0 +1,3346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gf-web-app:rev4:ipc:0.2",
+  "title": "GF Web App Rev4 IPC v0.2 (draft)",
+  "$comment": "Proposed C0 draft. Multi-step read-only planning uses signed bounded toolBudget; Vector Memory is optional and requires explicit feature gates, owner/temporal filtering, model pinning, and user-reviewed candidate activation. This schema is not frozen and does not by itself authorize production endpoints.",
+  "$ref": "#/$defs/CoreInput",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "$comment": "RFC3339 UTC only. Consumers must also enforce temporal relations such as deadline and grant expiry."
+    },
+    "Timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "$comment": "Must be validated as an IANA timezone by the runtime; JSON Schema has no portable IANA timezone format."
+    },
+    "Locale": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35,
+      "$comment": "Must be validated as a BCP 47 locale by the runtime."
+    },
+    "RunState": {
+      "enum": ["accepted", "running", "completed", "failed", "cancelled"]
+    },
+    "ErrorCode": {
+      "enum": [
+        "UNAUTHORIZED",
+        "DEVICE_REVOKED",
+        "RUN_EXPIRED",
+        "RUN_CANCELLED",
+        "CONTRACT_MISMATCH",
+        "TOOL_NOT_ALLOWED",
+        "INVALID_ARGUMENTS",
+        "VERSION_CONFLICT",
+        "CONFIRMATION_REQUIRED",
+        "MODEL_UNAVAILABLE",
+        "CONTEXT_LIMIT",
+        "AUDIO_UNAVAILABLE",
+        "MEMORY_UNAVAILABLE",
+        "DOCUMENTS_UNAVAILABLE",
+        "TOOL_BUDGET_EXCEEDED",
+        "CONNECTOR_UNAVAILABLE",
+        "CONNECTOR_FAILED"
+      ]
+    },
+    "AgendaArgumentsSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "required": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "additionalProperties": {
+          "const": false
+        }
+      },
+      "required": ["type", "properties", "required", "additionalProperties"],
+      "additionalProperties": false
+    },
+    "ToolDefinition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "get_today_agenda"
+            },
+            "executorKey": {
+              "const": "agenda.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "$ref": "#/$defs/AgendaArgumentsSchema"
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "get_today_tasks"
+            },
+            "executorKey": {
+              "const": "tasks.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "$ref": "#/$defs/AgendaArgumentsSchema"
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "get_today_events"
+            },
+            "executorKey": {
+              "const": "events.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "$ref": "#/$defs/AgendaArgumentsSchema"
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "get_google_calendar_events"
+            },
+            "executorKey": {
+              "const": "plugin.google-calendar.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "const": {
+                "type": "object",
+                "properties": {
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  }
+                },
+                "required": ["startAt", "endAt"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "search_gmail_metadata"
+            },
+            "executorKey": {
+              "const": "plugin.gmail.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "const": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": ["query"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "search_google_drive_metadata"
+            },
+            "executorKey": {
+              "const": "plugin.google-drive.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "const": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": ["query"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "const": "get_moodle_assignments"
+            },
+            "executorKey": {
+              "const": "plugin.moodle.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "effect": {
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "const": {
+                "type": "object",
+                "properties": {
+                  "courseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "maxItems": 50
+                  },
+                  "dueFrom": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "dueBefore": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "required": ["dueFrom", "dueBefore"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClientRunRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "conversationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "input": {
+          "$ref": "#/$defs/ClientInput"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "idempotencyKey",
+        "conversationId",
+        "input"
+      ],
+      "additionalProperties": false,
+      "$comment": "System-normalized request DTO, not the raw HTTP JSON body. The public endpoint takes the canonical idempotency key from the Idempotency-Key header and maps it to this DTO field before validation; retries reuse the same key and canonical payload, while changed payload conflicts. Owner/device identity, run/message IDs, epoch, timezone, grants, tool allow-list, and history are derived or loaded by System and cannot be overridden by the client."
+    },
+    "ClientInput": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "source": {
+          "enum": ["text", "voice"]
+        },
+        "audioObjectId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": ["text", "source"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "voice"
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "required": ["audioObjectId"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "text"
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "not": {
+              "required": ["audioObjectId"]
+            }
+          }
+        }
+      ]
+    },
+    "CoreInput": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "conversationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "principal": {
+          "type": "object",
+          "properties": {
+            "ownerId": {
+              "$ref": "#/$defs/Id"
+            },
+            "deviceId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["ownerId", "deviceId"],
+          "additionalProperties": false,
+          "$comment": "System-derived identity. This object is never accepted from a client run request."
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "source": {
+              "enum": ["text", "voice"]
+            },
+            "audioObjectId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["text", "source"],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "source": {
+                    "const": "voice"
+                  }
+                },
+                "required": ["source"]
+              },
+              "then": {
+                "required": ["audioObjectId"]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source": {
+                    "const": "text"
+                  }
+                },
+                "required": ["source"]
+              },
+              "then": {
+                "not": {
+                  "required": ["audioObjectId"]
+                }
+              }
+            }
+          ],
+          "$comment": "Runtime must enforce UTF-8 byte length <= 8192; maxLength counts JSON string characters."
+        },
+        "referenceNow": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "timezone": {
+          "$ref": "#/$defs/Timezone"
+        },
+        "locale": {
+          "$ref": "#/$defs/Locale"
+        },
+        "deadlineAt": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "grantId": {
+          "$ref": "#/$defs/Id"
+        },
+        "allowedTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolDefinition"
+          },
+          "maxItems": 8
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/Id"
+              },
+              "role": {
+                "enum": ["user", "assistant"]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 131072
+              }
+            },
+            "required": ["id", "role", "text"],
+            "additionalProperties": false
+          },
+          "$comment": "Runtime must enforce aggregate token and UTF-8 byte budgets before dispatch."
+        },
+        "personaKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "contractVersion",
+        "runId",
+        "requestId",
+        "conversationId",
+        "messageId",
+        "epoch",
+        "principal",
+        "input",
+        "referenceNow",
+        "timezone",
+        "locale",
+        "deadlineAt",
+        "grantId",
+        "allowedTools",
+        "history",
+        "personaKey"
+      ],
+      "additionalProperties": false
+    },
+    "ToolProposal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "agenda.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "tasks.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "events.today.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "plugin.google-calendar.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "$ref": "#/$defs/CalendarConnectorArguments"
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "plugin.gmail.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "$ref": "#/$defs/GmailConnectorArguments"
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "plugin.google-drive.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "$ref": "#/$defs/DriveConnectorArguments"
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "plugin.moodle.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "$ref": "#/$defs/MoodleConnectorArguments"
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AgendaTask": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "enum": ["todo", "doing"]
+        },
+        "priority": {
+          "enum": ["low", "medium", "high"]
+        },
+        "due_date": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "due_at_local": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "[+-][0-9]{2}:[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["title", "status", "priority", "due_date", "due_at_local"],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "due_date": {
+              "type": "string"
+            },
+            "due_at_local": {
+              "type": "null"
+            }
+          },
+          "required": ["due_date", "due_at_local"]
+        },
+        {
+          "properties": {
+            "due_date": {
+              "type": "null"
+            },
+            "due_at_local": {
+              "type": "string"
+            }
+          },
+          "required": ["due_date", "due_at_local"]
+        }
+      ],
+      "$comment": "Undated tasks are excluded. Exactly one local due field is populated; record IDs are not sent to Core."
+    },
+    "AgendaEvent": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "start_at_local": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "[+-][0-9]{2}:[0-9]{2}$"
+        },
+        "end_at_local": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "[+-][0-9]{2}:[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["title", "start_at_local", "end_at_local"],
+      "additionalProperties": false
+    },
+    "AgendaTodayData": {
+      "type": "object",
+      "properties": {
+        "agenda_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "timezone": {
+          "$ref": "#/$defs/Timezone"
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/AgendaTask"
+          }
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/AgendaEvent"
+          }
+        },
+        "truncated": {
+          "type": "object",
+          "properties": {
+            "tasks": {
+              "type": "boolean"
+            },
+            "events": {
+              "type": "boolean"
+            }
+          },
+          "required": ["tasks", "events"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["agenda_date", "timezone", "tasks", "events", "truncated"],
+      "additionalProperties": false,
+      "$comment": "Mirrors the proposed P08 result semantics: profile-local date/times, no record IDs/descriptions/locations, undated tasks excluded, nullable event end, 100 rows per collection, and explicit deterministic truncation flags. Runtime enforces owner/date/overlap filters, ordering, round-robin byte-budget truncation, and the 16 KiB serialized receipt limit."
+    },
+    "ToolReceipt": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "receiptId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "enum": ["succeeded", "rejected", "failed", "awaiting_confirmation"]
+        },
+        "effect": {
+          "const": "read"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AgendaTodayData"
+            },
+            {
+              "$ref": "#/$defs/TasksTodayData"
+            },
+            {
+              "$ref": "#/$defs/EventsTodayData"
+            },
+            {
+              "$ref": "#/$defs/GoogleCalendarConnectorData"
+            },
+            {
+              "$ref": "#/$defs/GmailConnectorData"
+            },
+            {
+              "$ref": "#/$defs/GoogleDriveConnectorData"
+            },
+            {
+              "$ref": "#/$defs/MoodleConnectorData"
+            }
+          ]
+        },
+        "errorCode": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "executorKey": {
+          "enum": [
+            "agenda.today.read",
+            "tasks.today.read",
+            "events.today.read",
+            "plugin.google-calendar.read",
+            "plugin.gmail.read",
+            "plugin.google-drive.read",
+            "plugin.moodle.read"
+          ]
+        }
+      },
+      "required": [
+        "runId",
+        "stepId",
+        "receiptId",
+        "executorKey",
+        "status",
+        "effect"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["data"],
+            "not": {
+              "required": ["errorCode"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": ["rejected", "failed", "awaiting_confirmation"]
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["errorCode"],
+            "not": {
+              "required": ["data"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "agenda.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/AgendaTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "tasks.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TasksTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "events.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/EventsTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "agenda.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/AgendaTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "tasks.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TasksTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "events.today.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/EventsTodayData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "plugin.google-calendar.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/GoogleCalendarConnectorData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "plugin.gmail.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/GmailConnectorData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "plugin.google-drive.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/GoogleDriveConnectorData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "plugin.moodle.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/MoodleConnectorData"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EmotionName": {
+      "enum": [
+        "neutral",
+        "happy",
+        "excited",
+        "thinking",
+        "worried",
+        "annoyed",
+        "shy",
+        "sad",
+        "sleepy",
+        "surprised"
+      ]
+    },
+    "CharacterAppState": {
+      "enum": [
+        "idle",
+        "listening",
+        "thinking",
+        "speaking",
+        "success",
+        "error",
+        "offline"
+      ]
+    },
+    "LogicalParameterTarget": {
+      "type": "object",
+      "properties": {
+        "headX": {
+          "type": "number"
+        },
+        "headY": {
+          "type": "number"
+        },
+        "headZ": {
+          "type": "number"
+        },
+        "eyeX": {
+          "type": "number"
+        },
+        "eyeY": {
+          "type": "number"
+        },
+        "eyeOpen": {
+          "type": "number"
+        },
+        "mouthForm": {
+          "type": "number"
+        },
+        "browY": {
+          "type": "number"
+        },
+        "browAngle": {
+          "type": "number"
+        },
+        "bodyX": {
+          "type": "number"
+        },
+        "bodyY": {
+          "type": "number"
+        },
+        "blush": {
+          "type": "number"
+        },
+        "tears": {
+          "type": "number"
+        },
+        "sweat": {
+          "type": "number"
+        },
+        "energy": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BehaviorIntent": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/CharacterAppState"
+        },
+        "primaryEmotion": {
+          "$ref": "#/$defs/EmotionName"
+        },
+        "emotionWeights": {
+          "type": "object",
+          "properties": {
+            "neutral": {
+              "type": "number"
+            },
+            "happy": {
+              "type": "number"
+            },
+            "excited": {
+              "type": "number"
+            },
+            "thinking": {
+              "type": "number"
+            },
+            "worried": {
+              "type": "number"
+            },
+            "annoyed": {
+              "type": "number"
+            },
+            "shy": {
+              "type": "number"
+            },
+            "sad": {
+              "type": "number"
+            },
+            "sleepy": {
+              "type": "number"
+            },
+            "surprised": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "neutral",
+            "happy",
+            "excited",
+            "thinking",
+            "worried",
+            "annoyed",
+            "shy",
+            "sad",
+            "sleepy",
+            "surprised"
+          ],
+          "additionalProperties": false
+        },
+        "intensity": {
+          "type": "number"
+        },
+        "gesture": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "motion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "speaking": {
+          "type": "boolean"
+        },
+        "target": {
+          "$ref": "#/$defs/LogicalParameterTarget"
+        },
+        "transitionMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "holdMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        "priority": {
+          "type": "number"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "variationId": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "source": {
+              "enum": ["ai", "app", "fallback"]
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "state",
+        "primaryEmotion",
+        "emotionWeights",
+        "intensity",
+        "speaking",
+        "target",
+        "transitionMs",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "$comment": "Shape mirrors the existing public BehaviorIntent type. Runtime must apply policy/allow-lists and map logical values to model parameters; raw Cubism IDs are not part of this contract."
+    },
+    "MemoryCandidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "sourceMessageIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "validFrom": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "validUntil": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "action": {
+          "enum": ["stored", "updated", "ignored"]
+        },
+        "reason": {
+          "enum": [
+            "accepted",
+            "low_confidence",
+            "unsupported_evidence",
+            "sensitive_data",
+            "duplicate",
+            "pending_conflict",
+            "temporal_conflict",
+            "limit_reached",
+            "disabled"
+          ]
+        },
+        "memoryId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "candidateId",
+        "kind",
+        "sourceMessageIds",
+        "validFrom",
+        "action",
+        "reason",
+        "memoryId"
+      ],
+      "additionalProperties": false
+    },
+    "AudioChunk": {
+      "type": "object",
+      "properties": {
+        "audioObjectId": {
+          "$ref": "#/$defs/Id"
+        },
+        "utteranceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "chunkId": {
+          "$ref": "#/$defs/Id"
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        },
+        "mime": {
+          "const": "audio/wav"
+        },
+        "sampleRate": {
+          "const": 24000
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        }
+      },
+      "required": [
+        "audioObjectId",
+        "utteranceId",
+        "chunkId",
+        "chunkIndex",
+        "mime",
+        "sampleRate",
+        "durationMs"
+      ],
+      "additionalProperties": false,
+      "$comment": "The System publishes authenticated bounded 24 kHz WAV objects; event payloads contain IDs and metadata only."
+    },
+    "CoreEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RunStateEvent"
+        },
+        {
+          "$ref": "#/$defs/TextDeltaEvent"
+        },
+        {
+          "$ref": "#/$defs/TextFinalEvent"
+        },
+        {
+          "$ref": "#/$defs/ResponseCompletedEvent"
+        },
+        {
+          "$ref": "#/$defs/ToolProposalEvent"
+        },
+        {
+          "$ref": "#/$defs/BehaviorIntentEvent"
+        },
+        {
+          "$ref": "#/$defs/AudioChunkEvent"
+        },
+        {
+          "$ref": "#/$defs/MemoryCandidateEvent"
+        },
+        {
+          "$ref": "#/$defs/RunErrorEvent"
+        }
+      ]
+    },
+    "RunStateEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "run.state"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/RunState"
+            }
+          },
+          "required": ["state"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "TextDeltaEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "text.delta"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "TextFinalEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "text.final"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 131072
+            }
+          },
+          "required": ["text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "ResponseCompletedEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "response.completed"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["messageId"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "ToolProposalEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "tool.proposal"
+        },
+        "data": {
+          "$ref": "#/$defs/ToolProposal"
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "BehaviorIntentEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "behavior.intent"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "$ref": "#/$defs/BehaviorIntent"
+            },
+            "chunkIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1023
+            },
+            "utteranceId": {
+              "$ref": "#/$defs/Id"
+            },
+            "chunkId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["intent"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false,
+      "$comment": "Current producers associate behavior with sentence audio IDs; timestamp and correlation fields remain optional for legacy stored v0.2 events."
+    },
+    "AudioChunkEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "audio.chunk"
+        },
+        "data": {
+          "$ref": "#/$defs/AudioChunk"
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "MemoryCandidateEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "memory.candidate"
+        },
+        "data": {
+          "$ref": "#/$defs/MemoryCandidate"
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "RunErrorEvent": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "type": {
+          "const": "run.error"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["code", "retryable"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contractVersion", "runId", "epoch", "seq", "type", "data"],
+      "additionalProperties": false
+    },
+    "ServiceScope": {
+      "enum": [
+        "agenda.today.read",
+        "tasks.today.read",
+        "events.today.read",
+        "memory.search",
+        "memory.stage",
+        "memory.auto-store",
+        "documents.search",
+        "audio.publish",
+        "plugin.google-calendar.read",
+        "plugin.gmail.read",
+        "plugin.google-drive.read",
+        "plugin.moodle.read"
+      ]
+    },
+    "RunGrant": {
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "const": "rev4-system"
+        },
+        "audience": {
+          "const": "rev4-ai-core"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "ownerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "agenda.today.read",
+              "tasks.today.read",
+              "events.today.read",
+              "memory.search",
+              "memory.stage",
+              "memory.auto-store",
+              "documents.search",
+              "audio.publish",
+              "plugin.google-calendar.read",
+              "plugin.gmail.read",
+              "plugin.google-drive.read",
+              "plugin.moodle.read"
+            ]
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "serviceScopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServiceScope"
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "jti": {
+          "$ref": "#/$defs/Id"
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^ed25519:[A-Za-z0-9_-]{86}$"
+        },
+        "contractVersion": {
+          "const": "r4-ipc/0.2"
+        },
+        "toolBudget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      "required": [
+        "contractVersion",
+        "issuer",
+        "audience",
+        "runId",
+        "requestId",
+        "ownerId",
+        "deviceId",
+        "epoch",
+        "tools",
+        "serviceScopes",
+        "toolBudget",
+        "issuedAt",
+        "expiresAt",
+        "jti",
+        "keyId",
+        "signature"
+      ],
+      "additionalProperties": false,
+      "$comment": "Ed25519 v2 signatures bind contractVersion and toolBudget with every identity, scope, and expiry claim. Tools and service scopes must grant identical capability sets. Runtime enforces key ID, signature, expiry <= run deadline, and per-grant multi-step idempotency.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "documents.search"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "documents.search"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "documents.search"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "documents.search"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "agenda.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "agenda.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "agenda.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "agenda.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "tasks.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "tasks.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "tasks.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "tasks.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "events.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "events.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "events.today.read"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "events.today.read"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.search"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.search"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.search"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.search"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.stage"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.stage"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.stage"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.stage"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.auto-store"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.auto-store"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "memory.auto-store"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "memory.auto-store"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "audio.publish"
+                }
+              }
+            },
+            "required": ["tools"]
+          },
+          "then": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "audio.publish"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "serviceScopes": {
+                "contains": {
+                  "const": "audio.publish"
+                }
+              }
+            },
+            "required": ["serviceScopes"]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "contains": {
+                  "const": "audio.publish"
+                }
+              }
+            },
+            "required": ["tools"]
+          }
+        }
+      ]
+    },
+    "ExecuteToolRequest": {
+      "type": "object",
+      "properties": {
+        "proposal": {
+          "$ref": "#/$defs/ToolProposal"
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": ["proposal", "grant"],
+      "additionalProperties": false
+    },
+    "SearchContextRequest": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "queryVector": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 512,
+              "maxItems": 512
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 768,
+              "maxItems": 768
+            }
+          ]
+        },
+        "embeddingModelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": [
+        "stepId",
+        "queryVector",
+        "embeddingModelKey",
+        "maxResults",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "$comment": "Runtime validates memory.search in both signed tool and service scope arrays, grant budget, owner, active status, temporal validity, embedding model key, and encrypted local storage."
+    },
+    "ContextCandidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "enum": ["memory", "task", "event", "note"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "validFrom": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "validUntil": {
+          "$ref": "#/$defs/UtcTimestamp"
+        }
+      },
+      "required": ["id", "source", "text", "sourceIds"],
+      "additionalProperties": false
+    },
+    "SearchContextResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/VectorMemoryCandidate"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "DocumentSearchRequest": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": ["stepId", "query", "maxResults", "grant"],
+      "additionalProperties": false,
+      "$comment": "Requires a System-signed documents.search capability and uses only chunks indexed in the paired owner's encrypted local System database."
+    },
+    "DocumentSearchItem": {
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "$ref": "#/$defs/Id"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1800
+        }
+      },
+      "required": ["fileId", "fileName", "chunkIndex", "content"],
+      "additionalProperties": false
+    },
+    "DocumentSearchResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/DocumentSearchItem"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "StageMemoryRequest": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "candidate": {
+          "$ref": "#/$defs/PersonalMemoryCandidate"
+        },
+        "embeddingModelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "embedding": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 512,
+              "maxItems": 512
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 768,
+              "maxItems": 768
+            }
+          ]
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": [
+        "stepId",
+        "candidate",
+        "embeddingModelKey",
+        "embedding",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "$comment": "Requires a signed memory.stage capability granted only for an explicit remember request. System validates source ownership, stores the candidate as pending and the vector in encrypted local SQLite; user review is required before activation."
+    },
+    "StageMemoryReceipt": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "receiptId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "const": "pending"
+        }
+      },
+      "required": ["candidateId", "receiptId", "status"],
+      "additionalProperties": false
+    },
+    "PersonalMemoryAutoCandidate": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": ["preference", "project"]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source_conversation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_message_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_created_at": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "valid_from": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "valid_until": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/UtcTimestamp"
+        }
+      },
+      "required": [
+        "kind",
+        "key",
+        "value",
+        "evidence",
+        "confidence",
+        "source_conversation_id",
+        "source_message_id",
+        "source_run_id",
+        "valid_from"
+      ],
+      "additionalProperties": false,
+      "$comment": "Automatic capture supports exact-evidence preference, profile occupation/education, and explicitly owned project facts. Evidence and value are exact user-message text capped at 200 characters; System independently revalidates policy and provenance."
+    },
+    "AutoStoreMemoryRequest": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "candidate": {
+          "$ref": "#/$defs/PersonalMemoryAutoCandidate"
+        },
+        "embeddingModelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "embedding": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 512,
+              "maxItems": 512
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 768,
+              "maxItems": 768
+            }
+          ]
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": [
+        "stepId",
+        "candidate",
+        "embeddingModelKey",
+        "embedding",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "$comment": "Requires the System-signed memory.auto-store capability, exact deterministic per-run step ID, source ownership and message-role validation, and the System Memory policy."
+    },
+    "AutoStoreMemoryReceipt": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": ["stored", "updated", "ignored"]
+        },
+        "reason": {
+          "enum": [
+            "accepted",
+            "low_confidence",
+            "unsupported_evidence",
+            "sensitive_data",
+            "duplicate",
+            "pending_conflict",
+            "temporal_conflict",
+            "limit_reached",
+            "disabled"
+          ]
+        },
+        "memoryId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receiptId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": ["action", "reason", "memoryId", "receiptId"],
+      "additionalProperties": false
+    },
+    "AudioPublishRequest": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "chunkId": {
+          "$ref": "#/$defs/Id"
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        },
+        "mime": {
+          "const": "audio/wav"
+        },
+        "sampleRate": {
+          "const": 24000
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "audioBase64": {
+          "type": "string",
+          "minLength": 60,
+          "maxLength": 2796204
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "chunkId",
+        "chunkIndex",
+        "mime",
+        "sampleRate",
+        "durationMs",
+        "audioBase64",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "$comment": "Requires a signed run grant with matching audio.publish tool and service scope, an active owned System run, and a paired device session."
+    },
+    "AudioPublishReceipt": {
+      "type": "object",
+      "properties": {
+        "audioObjectId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": ["audioObjectId"],
+      "additionalProperties": false
+    },
+    "AudioObjectRequest": {
+      "type": "object",
+      "properties": {
+        "audioObjectId": {
+          "$ref": "#/$defs/Id"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grant": {
+          "$ref": "#/$defs/RunGrant"
+        }
+      },
+      "required": ["audioObjectId", "runId", "epoch", "grant"],
+      "additionalProperties": false,
+      "$comment": "Audio object access is scoped to the authenticated owner and paired device session."
+    },
+    "TasksTodayData": {
+      "type": "object",
+      "properties": {
+        "agenda_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "timezone": {
+          "$ref": "#/$defs/Timezone"
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/AgendaTask"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["agenda_date", "timezone", "tasks", "truncated"],
+      "additionalProperties": false
+    },
+    "EventsTodayData": {
+      "type": "object",
+      "properties": {
+        "agenda_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "timezone": {
+          "$ref": "#/$defs/Timezone"
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/AgendaEvent"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["agenda_date", "timezone", "events", "truncated"],
+      "additionalProperties": false
+    },
+    "VectorMemoryCandidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "owner_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "status": {
+          "const": "active"
+        },
+        "valid_from": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "valid_until": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "embedding_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "embedding": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 512,
+              "maxItems": 512
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 768,
+              "maxItems": 768
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "value",
+        "status",
+        "valid_from",
+        "valid_until",
+        "expires_at",
+        "embedding_model",
+        "embedding"
+      ],
+      "additionalProperties": false
+    },
+    "PersonalMemoryCandidate": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "preference",
+            "profile_fact",
+            "project",
+            "habit",
+            "schedule_pattern",
+            "important_fact",
+            "open_loop",
+            "temporary_state"
+          ]
+        },
+        "key": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "source_conversation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_message_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_created_at": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "valid_from": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "valid_until": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["kind", "value"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": ["source_conversation_id"]
+              },
+              {
+                "required": ["source_message_id"]
+              },
+              {
+                "required": ["source_run_id"]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "source_conversation_id",
+              "source_message_id",
+              "source_run_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": ["source_created_at"]
+            }
+          }
+        }
+      ],
+      "$comment": "Runtime additionally requires exactly one of valid_until/expires_at constraints to follow valid_from and verifies source ownership against the persisted user message."
+    },
+    "CalendarConnectorArguments": {
+      "type": "object",
+      "properties": {
+        "startAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": ["startAt", "endAt"],
+      "additionalProperties": false
+    },
+    "GmailConnectorArguments": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    },
+    "DriveConnectorArguments": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    },
+    "MoodleConnectorArguments": {
+      "type": "object",
+      "properties": {
+        "courseIds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "maxItems": 50
+        },
+        "dueFrom": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dueBefore": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": ["dueFrom", "dueBefore"],
+      "additionalProperties": false
+    },
+    "GoogleCalendarConnectorData": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "startAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "endAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              }
+            },
+            "required": ["title", "startAt", "endAt"],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["items", "truncated"],
+      "additionalProperties": false
+    },
+    "GmailConnectorData": {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "threadId": {
+                "type": ["string", "null"],
+                "maxLength": 128
+              },
+              "from": {
+                "type": ["string", "null"],
+                "maxLength": 160
+              },
+              "subject": {
+                "type": ["string", "null"],
+                "maxLength": 240
+              },
+              "date": {
+                "type": ["string", "null"],
+                "maxLength": 96
+              },
+              "snippet": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "id",
+              "threadId",
+              "from",
+              "subject",
+              "date",
+              "snippet"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["messages", "truncated"],
+      "additionalProperties": false
+    },
+    "GoogleDriveConnectorData": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "mimeType": {
+                "type": ["string", "null"],
+                "maxLength": 128
+              },
+              "modifiedTime": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "webViewLink": {
+                "type": ["string", "null"],
+                "format": "uri",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "mimeType",
+              "modifiedTime",
+              "webViewLink"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["files", "truncated"],
+      "additionalProperties": false
+    },
+    "MoodleConnectorData": {
+      "type": "object",
+      "properties": {
+        "assignments": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "courseName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "assignmentId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "dueAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "courseId",
+              "courseName",
+              "assignmentId",
+              "title",
+              "dueAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": ["assignments", "truncated"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { cp, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertBuildPath } from "./assert-build-path.mjs";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -27,19 +28,13 @@ const assetsRoot = path.join(
 const modelOutput = path.join(assetsRoot, "model", "sparks");
 const shaderOutput = path.join(assetsRoot, "shaders", "WebGL");
 
-function assertOnDDrive(directory, label) {
-  if (path.parse(directory).root.toUpperCase() !== "D:\\") {
-    throw new Error(`${label} must stay on D:, received ${directory}`);
-  }
-}
-
 for (const [directory, label] of [
   [repositoryRoot, "Repository"],
   [modelSource, "Model source"],
   [shaderSource, "Shader source"],
   [assetsRoot, "Live2D assets output"],
 ]) {
-  assertOnDDrive(directory, label);
+  assertBuildPath(directory, label, repositoryRoot);
 }
 
 await mkdir(modelOutput, { recursive: true });

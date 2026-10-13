@@ -3,9 +3,10 @@
 
 This utility uses only Python's standard library. It is Windows-only because
 backup containers are protected with CryptProtectData for the current user.
-The SQLite online backup API produces a consistent snapshot, including data
-committed in a WAL. Temporary SQLite snapshots are plaintext and must stay on
-the caller-selected D: temporary directory; they are removed after each run.
+The legacy plaintext SQLite mode uses the online backup API and temporary
+plaintext snapshots. The SQLCipher mode only wraps/unpacks a snapshot already
+validated by the Node encryption-aware caller; the snapshot itself stays
+encrypted throughout.
 """
 
 from __future__ import annotations
@@ -203,6 +204,43 @@ def _check_temp_relationship(source: Path, destination: Path, temp_root: Path) -
         raise ValueError("destination must not be inside its temporary directory")
 
 
+def _protect_snapshot_file(snapshot: Path, staged_container: Path) -> dict[str, object]:
+    plain_size, digest = _sha256_file(snapshot)
+    if plain_size <= 0:
+        raise sqlite3.DatabaseError("SQLite snapshot is empty")
+    chunk_count = (plain_size + CHUNK_SIZE - 1) // CHUNK_SIZE
+    if chunk_count > 0xFFFFFFFF:
+        raise ValueError("SQLite snapshot is too large for this backup format")
+
+    with snapshot.open("rb") as plain_stream, staged_container.open("xb") as container:
+        container.write(HEADER.pack(MAGIC, CHUNK_SIZE, plain_size, chunk_count, digest))
+        for index in range(chunk_count):
+            plain_chunk = plain_stream.read(CHUNK_SIZE)
+            if not plain_chunk:
+                raise OSError("SQLite snapshot ended before its declared size")
+            protected = _dpapi(
+                plain_chunk,
+                entropy=_chunk_entropy(index, chunk_count, plain_size),
+                decrypt=False,
+            )
+            container.write(LENGTH_PREFIX.pack(len(protected)))
+            container.write(protected)
+        if plain_stream.read(1):
+            raise OSError("SQLite snapshot changed while it was being encrypted")
+        container.flush()
+        os.fsync(container.fileno())
+
+    container_size, container_digest = _sha256_file(staged_container)
+    return {
+        "sqlite_bytes": plain_size,
+        "container_bytes": container_size,
+        "chunk_count": chunk_count,
+        "sqlite_sha256": digest.hex(),
+        "container_sha256": container_digest.hex(),
+        "dpapi_scope": "current-user",
+    }
+
+
 def backup_sqlite(source: Path, destination: Path, temp_root: Path) -> dict[str, object]:
     """Create a DPAPI-encrypted online SQLite snapshot at a new D: path."""
     _require_windows()
@@ -225,41 +263,32 @@ def backup_sqlite(source: Path, destination: Path, temp_root: Path) -> dict[str,
                 snapshot_connection.commit()
                 _check_integrity(snapshot_connection)
 
-        plain_size, digest = _sha256_file(snapshot)
-        if plain_size <= 0:
-            raise sqlite3.DatabaseError("SQLite snapshot is empty")
-        chunk_count = (plain_size + CHUNK_SIZE - 1) // CHUNK_SIZE
-        if chunk_count > 0xFFFFFFFF:
-            raise ValueError("SQLite snapshot is too large for this backup format")
-
-        with snapshot.open("rb") as plain_stream, staged_container.open("xb") as container:
-            container.write(HEADER.pack(MAGIC, CHUNK_SIZE, plain_size, chunk_count, digest))
-            for index in range(chunk_count):
-                plain_chunk = plain_stream.read(CHUNK_SIZE)
-                if not plain_chunk:
-                    raise OSError("SQLite snapshot ended before its declared size")
-                protected = _dpapi(
-                    plain_chunk,
-                    entropy=_chunk_entropy(index, chunk_count, plain_size),
-                    decrypt=False,
-                )
-                container.write(LENGTH_PREFIX.pack(len(protected)))
-                container.write(protected)
-            if plain_stream.read(1):
-                raise OSError("SQLite snapshot changed while it was being encrypted")
-            container.flush()
-            os.fsync(container.fileno())
-
-        container_size, container_digest = _sha256_file(staged_container)
+        metadata = _protect_snapshot_file(snapshot, staged_container)
         _publish_exclusive(staged_container, destination)
-        return {
-            "sqlite_bytes": plain_size,
-            "container_bytes": container_size,
-            "chunk_count": chunk_count,
-            "sqlite_sha256": digest.hex(),
-            "container_sha256": container_digest.hex(),
-            "dpapi_scope": "current-user",
-        }
+        return metadata
+
+
+def protect_sqlcipher_snapshot(
+    snapshot: Path, destination: Path, temp_root: Path
+) -> dict[str, object]:
+    """Wrap a prevalidated, encrypted SQLCipher snapshot in the DPAPI container."""
+    _require_windows()
+    snapshot = _resolved_d_path(snapshot, must_exist=True)
+    destination = _destination_path(destination)
+    temp_root = _resolved_d_path(temp_root, must_exist=True)
+    _require_distinct(snapshot, destination, temp_root)
+    _check_temp_relationship(snapshot, destination, temp_root)
+    if not snapshot.is_file() or not temp_root.is_dir():
+        raise ValueError("snapshot must be a file and temporary path a directory")
+    with snapshot.open("rb") as stream:
+        if stream.read(16) == b"SQLite format 3\0":
+            raise ValueError("refusing an unencrypted SQLite snapshot")
+
+    with tempfile.TemporaryDirectory(prefix="sqlcipher-protect-", dir=temp_root) as temp_name:
+        staged_container = Path(temp_name) / "encrypted-container.partial"
+        metadata = _protect_snapshot_file(snapshot, staged_container)
+        _publish_exclusive(staged_container, destination)
+    return metadata
 
 
 def _read_exact(stream: BinaryIO, byte_count: int) -> bytes:
@@ -343,6 +372,34 @@ def restore_sqlite(backup: Path, destination: Path, temp_root: Path) -> dict[str
             "container_sha256": container_digest.hex(),
             "dpapi_scope": "current-user",
         }
+
+
+def restore_sqlcipher_snapshot(
+    backup: Path, destination: Path, temp_root: Path
+) -> dict[str, object]:
+    """Unwrap a DPAPI container holding an encrypted SQLCipher snapshot."""
+    _require_windows()
+    backup = _resolved_d_path(backup, must_exist=True)
+    destination = _destination_path(destination)
+    temp_root = _resolved_d_path(temp_root, must_exist=True)
+    _require_distinct(backup, destination, temp_root)
+    if not backup.is_file() or not temp_root.is_dir():
+        raise ValueError("backup must be a file and temporary path a directory")
+    _check_temp_relationship(backup, destination, temp_root)
+    with tempfile.TemporaryDirectory(prefix="sqlcipher-restore-", dir=temp_root) as temp_name:
+        staged_snapshot = Path(temp_name) / "restored-snapshot.sqlcipher"
+        metadata = _decrypt_container(backup, staged_snapshot)
+        with staged_snapshot.open("rb") as stream:
+            if stream.read(16) == b"SQLite format 3\0":
+                raise ValueError("backup contains an unencrypted SQLite snapshot")
+        _publish_exclusive(staged_snapshot, destination)
+    container_size, container_digest = _sha256_file(backup)
+    return {
+        **metadata,
+        "container_bytes": container_size,
+        "container_sha256": container_digest.hex(),
+        "dpapi_scope": "current-user",
+    }
 
 
 def _logical_rows(connection: sqlite3.Connection) -> list[tuple[int, str, str]]:
@@ -485,6 +542,22 @@ def _parser() -> argparse.ArgumentParser:
     restore_parser.add_argument("--destination", required=True, help="new absolute D: SQLite path")
     restore_parser.add_argument("--temp-dir", required=True, help="existing D: temporary directory")
 
+    protect_parser = subparsers.add_parser(
+        "protect-sqlcipher-snapshot",
+        help="wrap a prevalidated encrypted SQLCipher snapshot in a DPAPI container",
+    )
+    protect_parser.add_argument("--source", required=True, help="absolute D: encrypted SQLite snapshot")
+    protect_parser.add_argument("--destination", required=True, help="new absolute D: .dpapi path")
+    protect_parser.add_argument("--temp-dir", required=True, help="existing D: temporary directory")
+
+    unprotect_parser = subparsers.add_parser(
+        "unprotect-sqlcipher-snapshot",
+        help="unwrap a DPAPI container into a new encrypted SQLCipher snapshot file",
+    )
+    unprotect_parser.add_argument("--backup", required=True, help="absolute D: .dpapi backup path")
+    unprotect_parser.add_argument("--destination", required=True, help="new absolute D: snapshot path")
+    unprotect_parser.add_argument("--temp-dir", required=True, help="existing D: temporary directory")
+
     rehearsal_parser = subparsers.add_parser(
         "self-test", help="run a synthetic backup/restore test under ignored workspace storage"
     )
@@ -502,6 +575,14 @@ def main(argv: list[str] | None = None) -> int:
             result = backup_sqlite(Path(args.source), Path(args.destination), Path(args.temp_dir))
         elif args.command == "restore":
             result = restore_sqlite(Path(args.backup), Path(args.destination), Path(args.temp_dir))
+        elif args.command == "protect-sqlcipher-snapshot":
+            result = protect_sqlcipher_snapshot(
+                Path(args.source), Path(args.destination), Path(args.temp_dir)
+            )
+        elif args.command == "unprotect-sqlcipher-snapshot":
+            result = restore_sqlcipher_snapshot(
+                Path(args.backup), Path(args.destination), Path(args.temp_dir)
+            )
         else:
             result = run_synthetic_rehearsal(Path(args.work_root))
     except (OSError, sqlite3.Error, ValueError, RuntimeError, AssertionError) as error:

@@ -37,10 +37,11 @@ export class NoteApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const value = await this.api.request<unknown>(ApiRoutes.notes, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      const value = await this.api.requestBusinessData<unknown>(
+        ApiRoutes.notes,
+        `${ApiRoutes.systemData}/notes`,
+        { method: "POST", body: JSON.stringify(payload) },
+      );
       const created = NoteSchema.parse(value);
       if (!this.searchQuery || matchesQuery(created, this.searchQuery)) {
         this.notes.update((items) => [created, ...items]);
@@ -58,12 +59,14 @@ export class NoteApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const value = await this.api.request<unknown>(
+      const requestPatch =
+        this.api.usesLocalBusinessData && patch.expected_version === undefined
+          ? { ...patch, expected_version: await this.versionFor(id) }
+          : patch;
+      const value = await this.api.requestBusinessData<unknown>(
         `${ApiRoutes.notes}/${id}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(patch),
-        },
+        `${ApiRoutes.systemData}/notes/${id}`,
+        { method: "PATCH", body: JSON.stringify(requestPatch) },
       );
       const updated = NoteSchema.parse(value);
       this.notes.update((items) => {
@@ -85,9 +88,11 @@ export class NoteApiService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      await this.api.request<unknown>(`${ApiRoutes.notes}/${id}`, {
-        method: "DELETE",
-      });
+      await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.notes}/${id}`,
+        `${ApiRoutes.systemData}/notes/${id}`,
+        { method: "DELETE" },
+      );
       this.notes.update((items) => items.filter((item) => item.id !== id));
     } catch (error) {
       this.error.set(errorMessage(error, "ลบบันทึกไม่สำเร็จ"));
@@ -110,8 +115,10 @@ export class NoteApiService {
       const params = new URLSearchParams({ limit: String(this.pageSize) });
       if (this.searchQuery) params.set("query", this.searchQuery);
       if (cursor) params.set("cursor", cursor);
-      const value = await this.api.request<unknown>(
-        `${ApiRoutes.notes}?${params.toString()}`,
+      const query = params.toString();
+      const value = await this.api.requestBusinessData<unknown>(
+        `${ApiRoutes.notes}?${query}`,
+        `${ApiRoutes.systemData}/notes?${query}`,
       );
       const parsed = NoteListResponseSchema.parse(value);
       this.notes.set(
@@ -125,6 +132,16 @@ export class NoteApiService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private async versionFor(id: string): Promise<number> {
+    const cached = this.notes().find((item) => item.id === id);
+    if (cached) return cached.version;
+    const value = await this.api.requestBusinessData<unknown>(
+      `${ApiRoutes.notes}/${id}`,
+      `${ApiRoutes.systemData}/notes/${id}`,
+    );
+    return NoteSchema.parse(value).version;
   }
 }
 

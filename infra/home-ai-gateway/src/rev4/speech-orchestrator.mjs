@@ -6,6 +6,7 @@
  * via SystemPort to generate valid AudioChunk events.
  */
 
+import crypto from "node:crypto";
 import { ValidationError } from "./contracts.mjs";
 
 export class SpeechOrchestrator {
@@ -14,7 +15,14 @@ export class SpeechOrchestrator {
     this.systemPort = systemPort;
   }
 
-  async synthesizeAndPublish({ sentence, chunkIndex, grant, signal = null }) {
+  async synthesizeAndPublish({
+    sentence,
+    chunkIndex,
+    chunkId: requestedChunkId = null,
+    coreInput,
+    grant,
+    signal = null,
+  }) {
     if (signal?.aborted) {
       throw new ValidationError("RUN_CANCELLED", "Speech synthesis cancelled.");
     }
@@ -26,22 +34,33 @@ export class SpeechOrchestrator {
     });
 
     if (signal?.aborted) {
-      throw new ValidationError("RUN_CANCELLED", "Speech publication cancelled.");
+      throw new ValidationError(
+        "RUN_CANCELLED",
+        "Speech publication cancelled.",
+      );
     }
 
+    const chunkId = requestedChunkId || crypto.randomUUID();
+    const metadata = {
+      conversationId: coreInput.conversationId,
+      messageId: coreInput.messageId,
+      chunkId,
+      chunkIndex,
+      mime: synthesis.mime,
+      sampleRate: synthesis.sampleRate,
+      durationMs: synthesis.durationMs,
+    };
     const audioObjectId = await this.systemPort.publishAudio(
       synthesis.bytes,
-      {
-        mime: synthesis.mime,
-        sampleRate: synthesis.sampleRate,
-        durationMs: synthesis.durationMs,
-        chunkIndex,
-      },
+      metadata,
       grant,
+      { signal },
     );
 
     return {
       audioObjectId,
+      utteranceId: coreInput.messageId,
+      chunkId,
       chunkIndex,
       mime: synthesis.mime,
       sampleRate: synthesis.sampleRate,

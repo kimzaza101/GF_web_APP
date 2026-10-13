@@ -2,12 +2,17 @@ import "reflect-metadata";
 
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { ApiExceptionFilter } from "./api-exception.filter.js";
 import { AppModule } from "./app.module.js";
+import { resolveSystemBindHost } from "./server-host.js";
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bodyParser: false,
+  });
+  app.useBodyParser("json", { limit: "4mb" });
   const allowedOriginsEnv = process.env["ALLOWED_ORIGINS"];
   const defaultOrigins = [
     "http://localhost:4200",
@@ -16,7 +21,10 @@ async function bootstrap(): Promise<void> {
     "capacitor://localhost",
   ];
   const allowedOrigins = allowedOriginsEnv
-    ? allowedOriginsEnv.split(",").map((origin) => origin.trim()).filter(Boolean)
+    ? allowedOriginsEnv
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean)
     : (
         origin: string | undefined,
         callback: (err: Error | null, allow?: boolean) => void,
@@ -44,7 +52,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new ApiExceptionFilter());
 
   const port = Number(process.env["PORT"] ?? 3001);
-  const host = process.env["HOST"] ?? "0.0.0.0";
+  const host = resolveSystemBindHost(process.env["HOST"]);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535.");
   }

@@ -6,6 +6,7 @@ import { Rev4RunsService } from "./rev4-runs.service.js";
 interface RunPrincipal {
   ownerId: string;
   deviceId: string;
+  sessionId: string;
 }
 
 @Injectable()
@@ -23,8 +24,39 @@ export class Rev4ConversationService {
     return this.repository.listConversations(ownerId);
   }
 
+  async deleteConversation(ownerId: string, conversationId: string) {
+    const activeRunIds = this.repository.beginDeleteConversation(
+      ownerId,
+      conversationId,
+    );
+    for (const runId of activeRunIds) {
+      try {
+        await this.coreRuns.cancelRun(runId);
+      } catch {
+        // The System-side terminal state is authoritative even if Core is offline.
+      }
+    }
+    const deletedMemories = this.repository.purgeDeletedConversation(
+      ownerId,
+      conversationId,
+    );
+    return { success: true as const, id: conversationId, deletedMemories };
+  }
+
   listMessages(ownerId: string, conversationId: string) {
     return this.repository.listMessages(ownerId, conversationId);
+  }
+
+  getCompletedAssistantMessage(
+    ownerId: string,
+    conversationId: string,
+    messageId: string,
+  ) {
+    return this.repository.getCompletedAssistantMessage(
+      ownerId,
+      conversationId,
+      messageId,
+    );
   }
 
   submitMessage(
@@ -32,6 +64,7 @@ export class Rev4ConversationService {
     conversationId: string,
     idempotencyKey: string,
     text: string,
+    enableAudio = false,
   ) {
     if (!idempotencyKey || !/^[A-Za-z0-9._:-]{1,128}$/.test(idempotencyKey)) {
       throw new ConflictException(
@@ -39,10 +72,12 @@ export class Rev4ConversationService {
       );
     }
     if (!text.trim() || Buffer.byteLength(text, "utf8") > 8192) {
-      throw new ConflictException("Message text must be non-empty and at most 8 KiB.");
+      throw new ConflictException(
+        "Message text must be non-empty and at most 8 KiB.",
+      );
     }
     const inputHash = createHash("sha256")
-      .update(JSON.stringify({ conversationId, text }), "utf8")
+      .update(JSON.stringify({ conversationId, text, enableAudio }), "utf8")
       .digest("hex");
     const result = this.repository.createRun({
       ownerId: principal.ownerId,
@@ -54,7 +89,12 @@ export class Rev4ConversationService {
     });
     if (result.created) {
       setImmediate(() => {
-        void this.executeRun(result.run, text);
+        void this.executeRun(
+          result.run,
+          text,
+          enableAudio,
+          principal.sessionId,
+        );
       });
     }
     return {
@@ -73,7 +113,10 @@ export class Rev4ConversationService {
     return this.repository.listEvents(ownerId, runId, afterSequence);
   }
 
-  async cancelRun(ownerId: string, runId: string): Promise<{ cancelled: boolean }> {
+  async cancelRun(
+    ownerId: string,
+    runId: string,
+  ): Promise<{ cancelled: boolean }> {
     const cancelled = this.repository.cancelRun(ownerId, runId);
     if (cancelled) await this.coreRuns.cancelRun(runId);
     return { cancelled };
@@ -82,8 +125,12 @@ export class Rev4ConversationService {
   private async executeRun(
     run: ReturnType<Rev4ConversationRepository["getRun"]>,
     text: string,
+    enableAudio: boolean,
+    sessionId: string,
   ): Promise<void> {
     try {
+      if (this.repository.getRun(run.ownerId, run.id).state !== "accepted")
+        return;
       const history = this.repository.history(
         run.ownerId,
         run.conversationId,
@@ -93,6 +140,7 @@ export class Rev4ConversationService {
         {
           conversationId: run.conversationId,
           input: { text, source: "text" },
+          enableAudio,
         },
         run.ownerId,
         run.deviceId,
@@ -105,6 +153,7 @@ export class Rev4ConversationService {
           requestId: run.requestId,
           messageId: run.userMessageId,
           history,
+          sessionId,
         },
       );
     } catch {

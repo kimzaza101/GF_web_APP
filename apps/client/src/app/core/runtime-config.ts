@@ -6,6 +6,13 @@ export interface RuntimeConfig {
   supabasePublishableKey: string;
   webAuthRedirectUrl: string;
   nativeAuthRedirectUrl: string;
+  systemDataBackend: "supabase" | "local";
+  systemMemoryEnabled: boolean;
+  systemFileStorageEnabled: boolean;
+  systemDocumentRagEnabled: boolean;
+  systemAudioEnabled: boolean;
+  remoteRelayEnabled: boolean;
+  publicSignupEnabled: boolean;
 }
 
 export const RUNTIME_CONFIG = new InjectionToken<RuntimeConfig>(

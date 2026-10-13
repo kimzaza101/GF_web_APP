@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { assertBuildPath } from "./assert-build-path.mjs";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -23,9 +24,7 @@ for (const [directory, label] of [
   [clientRoot, "Client workspace"],
   [tempRoot, "Angular temporary directory"],
 ]) {
-  if (path.parse(directory).root.toUpperCase() !== "D:\\") {
-    throw new Error(`${label} must stay on D:, received ${directory}`);
-  }
+  assertBuildPath(directory, label, repositoryRoot);
 }
 
 await mkdir(tempRoot, { recursive: true });

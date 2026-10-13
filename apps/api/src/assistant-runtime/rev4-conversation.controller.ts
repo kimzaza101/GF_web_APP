@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   Param,
@@ -10,17 +11,21 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ServerResponse } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import {
+  bearerToken,
   LocalSessionGuard,
   type LocalAuthenticatedRequest,
 } from "../local-auth/local-session.guard.js";
 import { LocalSessionService } from "../local-auth/local-session.service.js";
+import { SupabaseRequestAuthenticator } from "../auth/supabase-request-authenticator.js";
 import { Rev4ConversationService } from "./rev4-conversation.service.js";
+import { AudioCacheService } from "./audio-cache.service.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SESSION_RECHECK_MS = 5_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -38,14 +43,18 @@ function assertOnlyKeys(
 @Controller("conversations")
 @UseGuards(LocalSessionGuard)
 export class Rev4ConversationController {
-  constructor(private readonly conversations: Rev4ConversationService) {}
+  constructor(
+    private readonly conversations: Rev4ConversationService,
+    private readonly audioCache: AudioCacheService,
+  ) {}
 
   @Post()
   createConversation(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
   ) {
-    if (!isRecord(body)) throw new BadRequestException("Body must be an object.");
+    if (!isRecord(body))
+      throw new BadRequestException("Body must be an object.");
     assertOnlyKeys(body, []);
     const principal = this.principal(request);
     return this.conversations.createConversation(principal.ownerId);
@@ -56,6 +65,21 @@ export class Rev4ConversationController {
     return this.conversations.listConversations(
       this.principal(request).ownerId,
     );
+  }
+
+  @Delete(":id")
+  async deleteConversation(
+    @Param("id") conversationId: string,
+    @Req() request: LocalAuthenticatedRequest,
+  ) {
+    this.assertUuid(conversationId, "Conversation ID");
+    const ownerId = this.principal(request).ownerId;
+    const result = await this.conversations.deleteConversation(
+      ownerId,
+      conversationId,
+    );
+    this.audioCache.deleteConversation(ownerId, conversationId);
+    return result;
   }
 
   @Get(":id/messages")
@@ -78,10 +102,17 @@ export class Rev4ConversationController {
     @Req() request: LocalAuthenticatedRequest,
   ) {
     this.assertUuid(conversationId, "Conversation ID");
-    if (!isRecord(body)) throw new BadRequestException("Body must be an object.");
-    assertOnlyKeys(body, ["text"]);
+    if (!isRecord(body))
+      throw new BadRequestException("Body must be an object.");
+    assertOnlyKeys(body, ["text", "enableAudio"]);
     if (typeof body.text !== "string") {
       throw new BadRequestException("Message text is required.");
+    }
+    if (
+      body.enableAudio !== undefined &&
+      typeof body.enableAudio !== "boolean"
+    ) {
+      throw new BadRequestException("enableAudio must be a boolean.");
     }
     if (!idempotencyKey) {
       throw new BadRequestException("Idempotency-Key header is required.");
@@ -92,11 +123,13 @@ export class Rev4ConversationController {
       conversationId,
       idempotencyKey,
       body.text,
+      body.enableAudio === true,
     );
   }
 
   private principal(request: LocalAuthenticatedRequest) {
-    if (!request.rev4Principal) throw new BadRequestException("Session is missing.");
+    if (!request.rev4Principal)
+      throw new BadRequestException("Session is missing.");
     return request.rev4Principal;
   }
 
@@ -113,6 +146,7 @@ export class Rev4RunController {
   constructor(
     private readonly conversations: Rev4ConversationService,
     private readonly sessions: LocalSessionService,
+    private readonly supabaseAuth: SupabaseRequestAuthenticator,
   ) {}
 
   @Get(":id")
@@ -146,14 +180,18 @@ export class Rev4RunController {
     let cursor = 0;
     if (lastEventId !== undefined) {
       if (!/^\d{1,10}$/.test(lastEventId)) {
-        throw new BadRequestException("Last-Event-ID must be a sequence number.");
+        throw new BadRequestException(
+          "Last-Event-ID must be a sequence number.",
+        );
       }
       cursor = Number(lastEventId);
     }
-    const sessionToken = this.readBearer(request);
+    const sessionToken = bearerToken(request);
     const principal = request.rev4Principal;
     if (!sessionToken || !principal) {
-      throw new BadRequestException("Authenticated device session is required.");
+      throw new BadRequestException(
+        "Authenticated device session is required.",
+      );
     }
 
     response.writeHead(200, {
@@ -165,12 +203,17 @@ export class Rev4RunController {
     response.write("retry: 1500\n\n");
 
     let lastHeartbeat = Date.now();
+    let lastSessionCheck = Date.now();
     const deadline = Date.now() + 30 * 60 * 1000;
     try {
       while (!response.destroyed && Date.now() < deadline) {
-        const currentSession = this.sessions.validateAccessToken(sessionToken);
-        if (!currentSession || currentSession.sessionId !== principal.sessionId) {
-          break;
+        if (Date.now() - lastSessionCheck >= SESSION_RECHECK_MS) {
+          if (
+            !(await this.isSessionCurrent(request, sessionToken, principal))
+          ) {
+            break;
+          }
+          lastSessionCheck = Date.now();
         }
         const run = this.conversations.getRun(ownerId, runId);
         const events = this.conversations.listEvents(ownerId, runId, cursor);
@@ -208,14 +251,34 @@ export class Rev4RunController {
   }
 
   private owner(request: LocalAuthenticatedRequest): string {
-    if (!request.rev4Principal) throw new BadRequestException("Session is missing.");
+    if (!request.rev4Principal)
+      throw new BadRequestException("Session is missing.");
     return request.rev4Principal.ownerId;
   }
 
-  private readBearer(request: IncomingMessage): string | null {
-    const authorization = request.headers.authorization;
-    if (typeof authorization !== "string") return null;
-    return /^Bearer ([A-Za-z0-9_-]{40,128})$/.exec(authorization)?.[1] ?? null;
+  private async isSessionCurrent(
+    request: LocalAuthenticatedRequest,
+    token: string,
+    principal: NonNullable<LocalAuthenticatedRequest["rev4Principal"]>,
+  ): Promise<boolean> {
+    if (request.rev4Authentication === "supabase") {
+      try {
+        const { user } = await this.supabaseAuth.authenticate(
+          request.headers.authorization,
+        );
+        return user.id === principal.userId && user.id === principal.ownerId;
+      } catch {
+        return false;
+      }
+    }
+
+    const currentSession = this.sessions.validateAccessToken(token);
+    return (
+      request.rev4Authentication === "device-session" &&
+      currentSession?.sessionId === principal.sessionId &&
+      currentSession.ownerId === principal.ownerId &&
+      currentSession.deviceId === principal.deviceId
+    );
   }
 
   private assertUuid(value: string): void {

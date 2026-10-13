@@ -2,19 +2,25 @@ import type { Routes } from "@angular/router";
 
 import { CalendarPageComponent } from "./calendar/calendar.page";
 import { Live2dDebugPageComponent } from "./character/live2d/live2d-debug.page";
-import { requireAuthGuard, publicOnlyGuard } from "./core/auth.guard";
+import {
+  publicSignupGuard,
+  requireAuthGuard,
+  requireDeviceSessionGuard,
+  publicOnlyGuard,
+} from "./core/auth.guard";
 import { AuthCallbackPageComponent } from "./pages/auth-callback.page";
 import { ForgotPasswordPageComponent } from "./pages/forgot-password.page";
 import { HomePageComponent } from "./pages/home.page";
 import { LoginPageComponent } from "./pages/login.page";
 import { NotesPageComponent } from "./notes/notes.page";
 import { ChatPageComponent } from "./pages/chat.page";
-import { PagePlaceholderComponent } from "./pages/page-placeholder.component";
 import { ProfileSettingsPageComponent } from "./pages/profile-settings.page";
 import { RegisterPageComponent } from "./pages/register.page";
 import { ResetPasswordPageComponent } from "./pages/reset-password.page";
 import { TasksPageComponent } from "./pages/tasks.page";
 import { TabsShellComponent } from "./tabs/tabs-shell.component";
+import { PersonalMemoryPageComponent } from "./pages/personal-memory.page";
+import { LocalFilesPageComponent } from "./pages/local-files.page";
 
 export const appRoutes: Routes = [
   {
@@ -29,7 +35,7 @@ export const appRoutes: Routes = [
   {
     path: "register",
     component: RegisterPageComponent,
-    canActivate: [publicOnlyGuard],
+    canActivate: [publicSignupGuard, publicOnlyGuard],
   },
   {
     path: "forgot-password",
@@ -50,6 +56,7 @@ export const appRoutes: Routes = [
     path: "",
     component: TabsShellComponent,
     canActivate: [requireAuthGuard],
+    canActivateChild: [requireDeviceSessionGuard],
     children: [
       { path: "", pathMatch: "full", redirectTo: "home" },
       {
@@ -71,6 +78,14 @@ export const appRoutes: Routes = [
       {
         path: "notes",
         component: NotesPageComponent,
+      },
+      {
+        path: "memory",
+        component: PersonalMemoryPageComponent,
+      },
+      {
+        path: "files",
+        component: LocalFilesPageComponent,
       },
       {
         path: "settings",

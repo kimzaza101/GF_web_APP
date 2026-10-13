@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Evaluate an isolated Thai Memory V1 embedding fallback on synthetic data.
+"""Evaluate the current Thai Memory V1 embedding profile on synthetic data.
 
 The active database is a temporary SQLCipher prototype on D:. Embeddings are
-created by a separately started, loopback-only Ollama process. Nothing in this
-script connects to the user's shared Ollama service or opens application data.
+created by a separately started, loopback-only Ollama process with automatic
+GPU placement. Nothing in this script connects to the user's shared Ollama
+service or opens application data.
 """
 
 from __future__ import annotations
@@ -27,12 +28,17 @@ from pathlib import Path
 
 from sqlcipher3 import dbapi2 as sqlcipher
 from r2_sqlcipher_rehearsal import _connect, _d_path, _wrap_key
+from r2_memory_embedding_guard import check_preflight
 
 
-VERSION = "r2-memory-embedding-0.1"
-SCHEMA = "memory-v1-embedding-prototype-1"
-MODEL = "embeddinggemma:latest"
-MODEL_DIGEST = "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e"
+VERSION = "r2-memory-embedding-0.4"
+SCHEMA = "memory-v1-embedding-prototype-4"
+DEFAULT_MODEL = "embeddinggemma:latest"
+SUPPORTED_MODELS = ("embeddinggemma:latest", "embeddinggemma-2:270m")
+PROMPT_PROFILES = {
+    "current": ("eg-ollama-rqd-v2-d512", 512),
+    "legacy": ("eg-ollama-rqd-v1-d768", 768),
+}
 OWNER = "00000000-0000-4000-8000-000000000001"
 OTHER = "00000000-0000-4000-8000-000000000002"
 NOW = "2026-10-09T06:58:00+00:00"
@@ -96,26 +102,34 @@ def _post_json(url: str, payload: dict) -> dict:
         raise RuntimeError(f"isolated Ollama request failed: {error}") from error
 
 
-def _vectors(texts: list[str]) -> tuple[list[list[float]], dict]:
-    payload = _post_json(
-        f"{API}/api/embed",
-        {
-            "model": MODEL,
-            "input": texts,
-            "truncate": False,
-            "keep_alive": "2m",
-            "options": {"num_gpu": 0},
-        },
-    )
-    vectors = payload.get("embeddings")
-    if not isinstance(vectors, list) or len(vectors) != len(texts):
-        raise RuntimeError("Ollama returned a different embedding count")
-    if not vectors or any(not isinstance(v, list) or not v for v in vectors):
-        raise RuntimeError("Ollama returned an empty embedding")
-    dimension = len(vectors[0])
-    if any(len(v) != dimension or not all(math.isfinite(x) for x in v) for v in vectors):
-        raise RuntimeError("Ollama returned inconsistent or non-finite vectors")
-    return vectors, payload
+def _normalize(vector: list[float]) -> list[float]:
+    if not vector or not all(math.isfinite(value) for value in vector):
+        raise RuntimeError("Ollama returned an empty or non-finite embedding")
+    norm = math.sqrt(sum(value * value for value in vector))
+    if not math.isfinite(norm) or norm <= 0:
+        raise RuntimeError("Ollama returned a zero-length embedding")
+    return [value / norm for value in vector]
+
+
+def _vectors(
+    texts: list[str], dimensions: int, model_name: str
+) -> tuple[list[list[float]], dict]:
+    # The application sends one formatted input at a time through this exact
+    # endpoint and asks Ollama for the pinned Memory dimension.
+    responses = [
+        _post_json(
+            f"{API}/api/embed",
+            {"model": model_name, "input": text, "dimensions": dimensions},
+        )
+        for text in texts
+    ]
+    accepted_response_names = {model_name, model_name.split(":", maxsplit=1)[0]}
+    if any(response.get("model") not in accepted_response_names for response in responses):
+        raise RuntimeError("Ollama returned an unexpected embedding model")
+    vectors = [response.get("embeddings", [None])[0] for response in responses]
+    if any(not isinstance(vector, list) or len(vector) != dimensions for vector in vectors):
+        raise RuntimeError(f"Ollama did not return the requested {dimensions}-dimensional vectors")
+    return [_normalize(vector) for vector in vectors], responses[-1]
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
@@ -145,7 +159,14 @@ def _get_json(url: str) -> dict:
         raise RuntimeError(f"isolated Ollama read failed: {error}") from error
 
 
-def _prototype(root: Path, threshold: float) -> dict:
+def _prototype(
+    root: Path, threshold: float, profile_name: str, model_name: str
+) -> dict:
+    if model_name not in SUPPORTED_MODELS:
+        raise ValueError("unknown Memory embedding model")
+    if profile_name not in PROMPT_PROFILES:
+        raise ValueError("unknown Memory embedding profile")
+    prompt_profile, dimensions = PROMPT_PROFILES[profile_name]
     now = datetime.fromisoformat(NOW)
     before_gpu = _nvidia_used_mib()
     key = os.urandom(32)
@@ -192,19 +213,39 @@ def _prototype(root: Path, threshold: float) -> dict:
             connection.execute("DELETE FROM memories WHERE item_id='M-DELETED-PROJECT'")
 
         documents = [f"{row[2]}. {row[3]}. {row[4]}" for row in MEMORIES]
-        texts = documents + [case[1] for case in CASES]
-        vectors, model_response = _vectors(texts)
-        if model_response.get("model") not in {MODEL, "embeddinggemma"}:
+        queries = [case[1] for case in CASES]
+        texts = [f"title: none | text: {text}" for text in documents] + [
+            f"task: search result | query: {text}" for text in queries
+        ]
+        vectors, model_response = _vectors(texts, dimensions, model_name)
+        if model_response.get("model") not in {
+            model_name,
+            model_name.split(":", maxsplit=1)[0],
+        }:
             raise RuntimeError(f"unexpected model returned: {model_response.get('model')}")
         doc_vectors = vectors[: len(MEMORIES)]
         query_vectors = vectors[len(MEMORIES) :]
         ps_models = _get_json(f"{API}/api/ps").get("models", [])
-        loaded = [model for model in ps_models if model.get("name") == MODEL]
+        loaded = [model for model in ps_models if model.get("name") == model_name]
         if not loaded:
             raise RuntimeError("M01 model is not visible on the isolated Ollama process")
-        if any(int(model.get("size_vram", 0)) != 0 for model in loaded):
-            raise RuntimeError("M01 embedding model used VRAM despite CPU-only request options")
-        model_tags = [model for model in _get_json(f"{API}/api/tags").get("models", []) if model.get("name") == MODEL]
+        model_vram_bytes = int(loaded[0].get("size_vram", 0))
+        if model_vram_bytes <= 0:
+            raise RuntimeError("M01 embedding model was not placed on the GPU")
+        model_tags = [
+            model
+            for model in _get_json(f"{API}/api/tags").get("models", [])
+            if model.get("name") == model_name
+        ]
+        loaded_digests = {model.get("digest", "").lower() for model in loaded}
+        if len(loaded_digests) != 1 or not next(iter(loaded_digests)):
+            raise RuntimeError("M01 loaded model digest is missing or ambiguous")
+        model_digest = next(iter(loaded_digests))
+        expected_digest = os.environ.get("M01_EXPECTED_MODEL_DIGEST", "").strip().lower()
+        if expected_digest and model_digest != expected_digest:
+            raise RuntimeError("M01 loaded model digest does not match the pinned profile")
+        if not any(model.get("digest", "").lower() == model_digest for model in model_tags):
+            raise RuntimeError("M01 loaded model digest is absent from the local tag list")
         vector_by_id = {row[0]: doc_vectors[i] for i, row in enumerate(MEMORIES)}
         valid_rows = connection.execute(
             """SELECT item_id,owner_id,item_key,status,valid_from,valid_until,expires_at,untrusted
@@ -218,7 +259,7 @@ def _prototype(root: Path, threshold: float) -> dict:
                     continue
                 connection.execute(
                     "INSERT INTO memory_embeddings VALUES (?,?,?,?)",
-                    (item_id, MODEL_DIGEST, len(vector), array.array("f", vector).tobytes()),
+                    (item_id, model_digest, len(vector), array.array("f", vector).tobytes()),
                 )
 
         expected_relevant = sum(len(case[2]) for case in CASES if case[2])
@@ -383,13 +424,17 @@ def _prototype(root: Path, threshold: float) -> dict:
             "encrypted_db_sha256": hashlib.sha256(database_bytes).hexdigest(),
             "wrapped_key_sha256": wrapped_key_sha256,
             "sqlcipher_version": sqlcipher_version,
-            "model": MODEL,
-            "model_digest": MODEL_DIGEST,
+            "model": model_name,
+            "model_digest": model_digest,
+            "expected_model_digest": expected_digest or None,
+            "memory_model_key": f"{model_name}@{model_digest}/{prompt_profile}",
+            "embedding_prompt_profile": prompt_profile,
             "model_tag_digests": sorted({model.get("digest", "") for model in model_tags}),
             "loaded_model_digests": sorted({model.get("digest", "") for model in loaded}),
             "ollama_endpoint": API,
             "ollama_version": _get_json(f"{API}/api/version").get("version"),
-            "ollama_model_vram_bytes": int(loaded[0].get("size_vram", 0)),
+            "inference_placement": "automatic-gpu",
+            "ollama_model_vram_bytes": model_vram_bytes,
             "isolated_server_pid": int(Path(r"D:\GF_web_APP\.cache\m01-ollama.pid").read_text().strip()),
             "embedding_dimensions": len(vectors[0]),
             "gpu_memory_used_mib_before": before_gpu,
@@ -408,12 +453,18 @@ def main() -> int:
     parser.add_argument("--work-root", default=r"D:\GF_web_APP\.cache\r2-memory-embedding")
     parser.add_argument("--output", required=True, help="new JSON evidence file on D:; overwrite is refused")
     parser.add_argument("--threshold", type=float, default=0.42)
+    parser.add_argument("--profile", choices=tuple(PROMPT_PROFILES), default="current")
+    parser.add_argument(
+        "--model",
+        choices=SUPPORTED_MODELS,
+        default=DEFAULT_MODEL,
+        help="exact isolated Ollama model tag to evaluate",
+    )
     args = parser.parse_args()
     if not 0.0 <= args.threshold <= 1.0:
         parser.error("--threshold must be between 0 and 1")
-    if not API.startswith("http://127.0.0.1:"):
-        parser.error("M01_OLLAMA_URL must use 127.0.0.1")
     try:
+        preflight = check_preflight(API)
         work_root = _d_path(args.work_root)
         output = _d_path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -421,7 +472,9 @@ def main() -> int:
             raise FileExistsError("evidence output already exists; refusing to overwrite")
         work_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="r2-m01-embedding-", dir=work_root) as temp_name:
-            result = _prototype(Path(temp_name), args.threshold)
+            result = _prototype(
+                Path(temp_name), args.threshold, args.profile, args.model
+            )
         result["status"] = "measured-not-accepted"
         result["scope"] = "synthetic-thai-memory-embedding-prototype-only"
         result["evaluator_version"] = VERSION
@@ -431,11 +484,17 @@ def main() -> int:
         result["python_version"] = sys.version.split()[0]
         result["privacy"] = "synthetic-only; query and Memory text are not included in this artifact"
         result["temporary_files_removed"] = True
+        result["resource_preflight"] = preflight
         result["generated_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with output.open("x", encoding="utf-8", newline="\n") as stream:
             json.dump(result, stream, ensure_ascii=False, indent=2)
             stream.write("\n")
+        output_sha256 = hashlib.sha256(output.read_bytes()).hexdigest()
+        sidecar = output.with_name(f"{output.name}.sha256")
+        with sidecar.open("x", encoding="ascii", newline="\n") as stream:
+            stream.write(f"{output_sha256}  {output.name}\n")
         print(json.dumps({k: v for k, v in result.items() if k != "fixture_observations"}, ensure_ascii=False, indent=2))
+        print(f"EVIDENCE_SHA256 {output_sha256}")
         print("FIXTURES " + json.dumps(result["fixture_observations"], ensure_ascii=False))
     except (OSError, ValueError, sqlcipher.Error, AssertionError, RuntimeError) as error:
         parser.exit(2, f"error: {type(error).__name__}: {error}\n")

@@ -143,7 +143,7 @@ test("Rev4 Live E2E: Full loopback turn with SQLite tool execution and Live2D be
     const deadline = new Date(Date.now() + 60000);
 
     const coreInput = {
-      contractVersion: "r4-ipc/0.1",
+      contractVersion: "r4-ipc/0.2",
       runId,
       requestId,
       conversationId,
@@ -181,6 +181,7 @@ test("Rev4 Live E2E: Full loopback turn with SQLite tool execution and Live2D be
     };
 
     const grant = signRev4RunGrant({
+      contractVersion: "r4-ipc/0.2",
       issuer: "rev4-system",
       audience: "rev4-ai-core",
       runId,
@@ -190,6 +191,7 @@ test("Rev4 Live E2E: Full loopback turn with SQLite tool execution and Live2D be
       epoch: 1,
       tools: ["agenda.today.read"],
       serviceScopes: ["agenda.today.read"],
+      toolBudget: 1,
       issuedAt: now.toISOString(),
       expiresAt: deadline.toISOString(),
       jti: crypto.randomUUID(),

@@ -3,6 +3,9 @@ import test from "node:test";
 
 const { SupabaseRequestAuthenticator } =
   await import("../apps/api/dist/auth/supabase-request-authenticator.js");
+const { LocalSessionGuard } =
+  await import("../apps/api/dist/local-auth/local-session.guard.js");
+const { ServiceUnavailableException } = await import("@nestjs/common");
 
 const validUser = {
   id: "e8ac0d49-6fb5-4f72-9c64-c9db1cb517af",
@@ -136,5 +139,30 @@ test("Auth rejection fails closed for wrong-issuer or wrong-audience", async () 
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+});
+
+test("device-session guard preserves Supabase Auth outages as retryable 503", async () => {
+  const guard = new LocalSessionGuard(
+    { validateAccessToken: () => null, getBoundOwnerId: () => null },
+    {
+      authenticate: async () => {
+        throw new ServiceUnavailableException(
+          "Supabase Auth could not be reached.",
+        );
+      },
+    },
+  );
+  const context = {
+    switchToHttp: () => ({
+      getRequest: () => ({
+        headers: { authorization: `Bearer ${"x".repeat(48)}` },
+      }),
+    }),
+  };
+
+  await assert.rejects(guard.canActivate(context), {
+    status: 503,
+    message: "Supabase Auth could not be reached.",
   });
 });

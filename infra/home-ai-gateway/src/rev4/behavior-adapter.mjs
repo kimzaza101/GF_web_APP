@@ -17,20 +17,34 @@ export class BehaviorAdapter {
     const text = (sentenceText || "").toLowerCase();
 
     // Semantic emotion extraction from sentence content
-    if (text.includes("ดีใจ") || text.includes("ยินดี") || text.includes("สำเร็จ") || text.includes("พร้อม")) {
+    if (
+      text.includes("ดีใจ") ||
+      text.includes("ยินดี") ||
+      text.includes("สำเร็จ") ||
+      text.includes("พร้อม")
+    ) {
       return { emotion: "happy", intensity: 0.8 };
     }
-    if (text.includes("เหนื่อย") || text.includes("ขออภัย") || text.includes("กังวล") || text.includes("ผิดพลาด")) {
+    if (
+      text.includes("เหนื่อย") ||
+      text.includes("ขออภัย") ||
+      text.includes("กังวล") ||
+      text.includes("ผิดพลาด")
+    ) {
       return { emotion: "worried", intensity: 0.7 };
     }
-    if (text.includes("กำลังคิด") || text.includes("ตรวจสอบ") || text.includes("รอยืนยัน")) {
+    if (
+      text.includes("กำลังคิด") ||
+      text.includes("ตรวจสอบ") ||
+      text.includes("รอยืนยัน")
+    ) {
       return { emotion: "thinking", intensity: 0.6 };
     }
 
     return { emotion: "neutral", intensity: 0.5 };
   }
 
-  planForSentence(sentenceText, chunkIndex = 0) {
+  planForSentence(sentenceText, chunkIndex = 0, correlation = {}) {
     const { emotion, intensity } = this.analyzeSentence(sentenceText);
 
     const intent = this.policy.predict({
@@ -42,6 +56,8 @@ export class BehaviorAdapter {
 
     return {
       intent,
+      utteranceId: correlation.utteranceId,
+      chunkId: correlation.chunkId,
       chunkIndex,
     };
   }
