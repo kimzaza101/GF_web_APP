@@ -4,15 +4,15 @@
 
 | รายการ                      | ค่า                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Revision                    | 1.7                                                                                                                        |
+| Revision                    | 1.8                                                                                                                        |
 | วันที่จัดทำ                 | 13 ตุลาคม 2026, Asia/Bangkok                                                                                               |
-| ช่วงตรวจข้อมูล              | W00 clean checkout + build/config hash verification; W01/W02/W03 candidate full CI และ W03 targeted C0 suite ผ่านถึง 14:11 ICT, 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13 |
+| ช่วงตรวจข้อมูล              | W00 clean checkout + build/config hash verification; W01/W02/W03 candidate full CI และ W03 targeted C0 suite ผ่านถึง 14:22 ICT, 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13 |
 | Workspace                   | `D:\GF_web_APP`                                                                                                            |
-| Branch / source commit      | `codex/rev4-ai-core` / W03 C0 candidate `1ebe37d84013fdd48f89a1eafc890c88356854bf`                                           |
+| Branch / source commit      | `codex/rev4-ai-core` / W03 C0 candidate `bc678431f28b47de57d4fc47b072ea05f919ef4e`                                           |
 | ฐานการตรวจ                  | W00–W03 source commits, CI logs, JSON evidence, public config, health และ isolated fixtures; C0 ยังไม่ freeze/accept             |
 | ข้อกำหนดใหม่ที่ผู้ใช้ยืนยัน | ต้องจับคู่อุปกรณ์ก่อนใช้ข้อมูลและ Chat; Supabase JWT ไม่เป็น fallback สำหรับสิทธิ์ business/Chat ใน System                 |
 | ขอบเขตเสียงที่ผู้ใช้ยืนยัน  | STT ถูกตัดออกจากแผนและเกณฑ์จบเมื่อ 13 ตุลาคม 2026; รับ input เป็นข้อความ; คง TTS output/playback/Live2D lip-sync           |
-| สถานะรวม                    | W00–W02 implementation/fixture exits ปิด; W03 source candidate และ fixtures ผ่านแต่ C0 รอ Owner scope/key/recovery policy; live Owner/device, playback, recovery และ release acceptance ยังเปิด |
+| สถานะรวม                    | W00–W02 implementation/fixture exits ปิด; W03 source candidate และ fixtures ผ่านแต่ C0 รอ Owner scope/key/custody/retention approval; live Owner/device, playback, recovery และ release acceptance ยังเปิด |
 
 ## 0. อำนาจของไฟล์นี้และกติกาป้องกันสถานะผิด
 
@@ -445,7 +445,7 @@ BUG-AUDIO-01: Gateway app.mjs เรียก new LiveSpeechProvider แต่�
 
 RuntimeResourceGuard serialize model calls และตรวจ Ollama ps/host/GPU ก่อน operation GPU placement automatic เป็น default; num_gpu=0 ใช้เฉพาะ intentional CPU-only mode ไม่ใช้ผล CPU พิสูจน์ GPU และไม่ลด guards เพื่อให้ benchmark ผ่าน
 
-Shared error codes: UNAUTHORIZED, DEVICE_REVOKED, RUN_EXPIRED, RUN_CANCELLED, CONTRACT_MISMATCH, TOOL_NOT_ALLOWED, INVALID_ARGUMENTS, VERSION_CONFLICT, CONFIRMATION_REQUIRED, MODEL_UNAVAILABLE, CONTEXT_LIMIT, AUDIO_UNAVAILABLE, MEMORY_UNAVAILABLE, DOCUMENTS_UNAVAILABLE, CONNECTOR_UNAVAILABLE, CONNECTOR_FAILED และ TOOL_BUDGET_EXCEEDED
+Shared error codes: UNAUTHORIZED, DEVICE_REVOKED, RUN_EXPIRED, RUN_CANCELLED, RUN_INTERRUPTED, CONTRACT_MISMATCH, TOOL_NOT_ALLOWED, INVALID_ARGUMENTS, VERSION_CONFLICT, CONFIRMATION_REQUIRED, MODEL_UNAVAILABLE, CONTEXT_LIMIT, AUDIO_UNAVAILABLE, MEMORY_UNAVAILABLE, DOCUMENTS_UNAVAILABLE, CONNECTOR_UNAVAILABLE, CONNECTOR_FAILED และ TOOL_BUDGET_EXCEEDED
 
 MODEL_UNAVAILABLE ไม่ได้พิสูจน์ว่าเป็น OOM ต้องตรวจ stage, runtime และ resource cause แยกกัน
 
@@ -468,7 +468,7 @@ MODEL_UNAVAILABLE ไม่ได้พิสูจน์ว่าเป็น O
 | E13 | Audio-on factory regression ที่พบก่อนแก้: `LiveSpeechProvider is not defined`; แก้ import/wiring ใน W00 source snapshot และตรวจซ้ำด้วย factory fixtures + clean CI (E14)                                                                      | reproduction ใช้ synthetic token/no TTS model; ไม่ได้ listen บริการหรือเปลี่ยน Audio flag                                                                                                                                                          |
 | E14 | [W00 source manifest](D:/GF_web_APP/docs/evidence/W00/w00-source-manifest-20261013.json) (`schemaVersion: 2`): curated source snapshot `499016a` (329 staged paths) + portable format fix `f802ea5` (snapshot tree รวม 834 tracked paths); clean detached checkout `npm ci` + `npm run ci` ผ่าน; Gateway 123/123, worker 16/16; บันทึก `configHashes` (31 ไฟล์) และ `buildHashes` (directory manifests + key artifacts, [sidecar 385 รายการ](D:/GF_web_APP/.cache/repo-audit-20261013/w00-clone-build-config-hashes.sha256)) ผูกกับ snapshot `f802ea5` | แยกสิ่งที่ไม่ได้เพิ่มใน commit W00 ออกจากสิ่งที่ไม่มีใน snapshot (snapshot `f802ea5` ยังมีไฟล์จากประวัติเดิม `1cce67b` ได้แก่ `infra/tts-service/*` 96 paths รวม `.pyc` 24 ไฟล์และไฟล์เสียง `.wav` 35 + `.m4a` 3 = 38 ไฟล์ และ `docs/evidence/*` เดิม 99 paths; ส่วน runtime `.env`/credentials, `dist`/`node_modules`/`.cache`, `.apk`/`.pdf`/`.db` ไม่มีใน snapshot tree); CI รวม 440 passed, 0 failed, 2 skipped; build มี Live2D SDK fallback; ไม่มี Android/physical/live-model/Owner acceptance |
 | E15 | [W01 auth manifest](D:/GF_web_APP/docs/evidence/W01/w01-auth-policy-20261013.json), [full CI log](D:/GF_web_APP/.cache/repo-audit-20261013/w01-full-ci.log): 306 root + 123 Gateway + 16 worker tests ผ่าน; production Client/API builds, typecheck และ health smoke ผ่าน | actual Nest AppModule/isolated SQLite/real LocalSessionService with fake Supabase Auth และ fake Gateway; ไม่มีบัญชี Owner จริงหรือ physical device flow; live Owner acceptance ยังคงเปิด |
-| E17 | [W03 C0 candidate manifest](D:/GF_web_APP/docs/evidence/W03/w03-c0-candidate-20261013.json): text-only contract alignment; targeted C0 36/36; full CI root 308/308 + Gateway 127/127 + worker 16/16, รวม 451/451 | actual Nest AppModule HTTP กับ isolated DB/fake Auth/Gateway; restart reservation และ Ed25519 ใช้ fixture; ไม่มี protected key custody/real rotation/Owner/device acceptance; stranded `pending` recovery policy ยังเปิด และ C0 ยังไม่ freeze |
+| E17 | [W03 C0 candidate manifest](D:/GF_web_APP/docs/evidence/W03/w03-c0-candidate-20261013.json): text-only contract alignment + `RUN_INTERRUPTED` startup recovery; targeted C0 37/37; full CI root 309/309 + Gateway 127/127 + worker 16/16, รวม 452/452 | actual Nest AppModule HTTP กับ isolated DB/fake Auth/Gateway; repository restart/keyring ใช้ fixtures, ไม่มี process kill/restart จริงหรือ protected key custody/rotation; crash policy implement candidate แต่ยังรอ C0 scope/key/retention approval |
 
 ก่อน W00 source อยู่ใน working tree ที่มี 185 modified และ 851 untracked paths ตาม snapshot เดิม; curated commit `499016ad6fc08dd819b0e938b3bcf0002ed0d0e4` เลือก stage เฉพาะ 329 explicit source/config/test paths โดยไม่ได้เพิ่ม working-tree changes/untracked ของ `infra/tts-service` หรือ `docs/evidence` เข้าใน commit W00 (ทั้งนี้ git tree ของ snapshot `f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9` รวม 834 tracked paths ยังคงมีไฟล์ที่ tracked จากประวัติเดิม `1cce67b` ได้แก่ `infra/tts-service/*` 96 paths ซึ่งรวม `.pyc` 24 ไฟล์และไฟล์เสียง `.wav` 35 + `.m4a` 3 = 38 ไฟล์ และ `docs/evidence/*` เดิม 99 paths โดยไม่ได้ลบออก ส่วน runtime `.env`/credentials, generated `dist`/`node_modules`/`.cache`, `.apk`, `.pdf`, `.db`/`.sqlite` และ untracked evidence ใหม่ไม่มีอยู่ใน snapshot tree) การสร้าง detached clean checkout จาก source commit บวก portability fix `f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9` แล้ว `npm ci` และ `npm run ci` ผ่านพร้อมบันทึก build/config hashes ตาม E14
 
@@ -488,10 +488,10 @@ MODEL_UNAVAILABLE ไม่ได้พิสูจน์ว่าเป็น O
 | E14 source manifest        | `b3db7476e76f1172d92e588b7bbc13f915516055b92fbb83079108e90d3c8b72` |
 | E15 W01 full CI log         | `419d122fa85d5b5041e4558074ee16543a4e696cd6fc8dea5f809c463a0af66f` |
 | E15 W01 manifest            | `bb1401bf946d49254322ee6b9d9982d22d88d44ec5515f89f7b102b321c46a69` |
-| E17 W03 manifest             | `921d788eafd37e23730b81e515ecd84b4ea6ec1700fbffc71dbc059493ff6f52c` |
-| E17 W03 targeted C0 log      | `60c3b2388c5a7e58cca1b6c526b3f0dc5e30e5f34b7105ab523d7bca3358837c` |
-| E17 W03 full CI log          | `a6fa43f77728201ece060b75e115ff707aa14108476a966048b3e14ffb089df6` |
-| E17 R4-IPC v0.2 schema        | `8f9ab6a388cc2454a6778d07712a019e803453426bc06488a6a24a14daf07f2f` |
+| E17 W03 manifest             | `7a749af9b2b3ccf3a82cf7c7e489f93a7ed69e2f36e95a01d08b1623b0534ee4` |
+| E17 W03 targeted C0 log      | `9ac3f4731eaad05c57d024823b3223a7725c79fbfda6ea54d109aa99af33efd8` |
+| E17 W03 full CI log          | `fe116a7aa3917b4e80eb5609e95bbb70e8cfda133f318e9a214b9e4fdb25c1bd` |
+| E17 R4-IPC v0.2 schema        | `bbb6ee2e7f4f10daabe2f8853d7d061742a3a89fd5b5d91d28be47b168708571` |
 
 Hash match พิสูจน์ file consistency ไม่พิสูจน์ว่าทดสอบออกแบบครบหรือได้ rerun แล้ว; E15 บันทึก full CI ที่ rerun หลัง W01 source changes แต่ไม่ได้ rerun live-model benchmarks หรือ real Owner/device acceptance.
 
@@ -548,7 +548,7 @@ flowchart TB
 | W00 | CLOSED | Source snapshot `499016a` + line-ending portable CI fix `f802ea5`; clean detached checkout `npm ci`/`npm run ci` ผ่าน; บันทึก `ci.sha256` 64 ตัวอักษรตรงไฟล์, `configHashes`/`buildHashes` ผูกกับ `f802ea5`, และแยก `excludedCategories` ครบตาม Exit (E14) |
 | W01 | CLOSED (implementation + fixture exit); OWNER-ACCEPTANCE-OPEN | `50668a1`; E15: paired-only guards, local Settings gating, refresh/revoke/cancel behavior; fake Supabase Auth/isolated DB; fresh real Owner/device flow ยังต้องตรวจแยก |
 | W02 | CLOSED (implementation + fixture exit); PHYSICAL-PLAYBACK-OPEN | `3d17afd`; E16: direct Memory profile validation, Audio factory matrix, TTS unavailable/cancel/late-chunk fixtures; full CI ผ่าน |
-| W03 | IN-PROGRESS (implementation candidate; C0 NOT FROZEN; Owner decision pending) | Commit `1ebe37d`; E17: Zod/JSON/Gateway/System/Client boundary เป็น text-only; targeted 36/36 และ full CI 451/451 ผ่าน. ยังต้องรับรอง scope/tool/event profile, key custody/rotation/revocation และ recovery ของ stranded `pending`; keyring/restart checks เป็น fixture ไม่ใช่ live key/Owner/device acceptance |
+| W03 | IN-PROGRESS (implementation candidate; C0 NOT FROZEN; Owner decision pending) | Commits `1ebe37d` + `bc67843`; E17: Zod/JSON/Gateway/System/Client boundary เป็น text-only; interrupted-run startup recovery ไม่ replay provider; targeted 37/37 และ full CI 452/452 ผ่าน. ยังต้องรับรอง scope/tool/event profile, key custody/rotation/revocation และ retention; keyring/restart checks เป็น fixture ไม่ใช่ live key/Owner/device acceptance |
 | W04–W10 | QUEUED | ทำตาม dependency diagram และ Entry/Exit/Evidence ของแต่ละ work package; ห้ามสรุปจาก W00–W03 candidate CI แทน integration/Owner/device/recovery gates |
 
 ### W00 — ทำ source snapshot และชุดตรวจให้ทำซ้ำได้
@@ -609,9 +609,9 @@ flowchart TB
 
 **Evidence:** compatibility matrix, System/Gateway HTTP fixtures, negative-case journal และ hashes ต้องระบุ fake/live model ให้ชัด การทดสอบ key rotation จริงทำหลังเลือก policy และได้รับมอบหมายงานนั้น
 
-**W03 implementation checkpoint — C0 ยังไม่ freeze (13 ตุลาคม 2026):** commit `1ebe37d84013fdd48f89a1eafc890c88356854bf` แก้ public Client/Core contract ให้รับ text-only input ตรงกับ STT-01; actual Nest AppModule HTTP test ยืนยัน voice request ถูกปฏิเสธก่อนเรียก Gateway. Restart fixture ยืนยัน durable `pending` ไม่ rerun provider, exact failed retry replay ได้ครั้งเดียว และ changed payload ถูกปฏิเสธ. Targeted C0 suite 36/36; full CI 451/451 พร้อม format/lint/typecheck/build/smoke. ทั้งหมดเป็น source/isolated fixture; keyring ใช้ generated Ed25519 keys. ยังไม่มี accepted key custody/rotation policy หรือ operator recovery สำหรับ reservation ค้าง จึงยังไม่ผ่าน Exit และ W04–W10 ยังไม่เริ่ม.
+**W03 implementation checkpoint — C0 ยังไม่ freeze (13 ตุลาคม 2026):** commits `1ebe37d84013fdd48f89a1eafc890c88356854bf` และ `bc678431f28b47de57d4fc47b072ea05f919ef4e` ทำ public Client/Core contract เป็น text-only ตรงกับ STT-01 และเพิ่ม `RUN_INTERRUPTED` startup recovery หลัง API bind สำเร็จ; actual Nest AppModule HTTP test ยืนยัน voice request ถูกปฏิเสธก่อนเรียก Gateway. Reopened SQLite fixture ตรวจ run ที่ crash ก่อน `text.final` (failed terminal, retry เดิมไม่เรียก provider), หลัง `text.final` (final text ถูกปิด response) และหลัง `response.completed` (เติม terminal state); pending receipt ไม่ถูก rerun. Targeted C0 suite 37/37; full CI 452/452 พร้อม format/lint/typecheck/build/smoke. ทั้งหมดเป็น source/isolated fixture; keyring ใช้ generated Ed25519 keys และไม่ได้ kill/restart API process จริง. ยังไม่มี Owner-approved C0 scope, signing-key custody/rotation หรือ final retention policy จึงยังไม่ผ่าน Exit และ W04–W10 ยังไม่เริ่ม.
 
-**Evidence:** [W03 E17 manifest](D:/GF_web_APP/docs/evidence/W03/w03-c0-candidate-20261013.json), manifest SHA-256 `921d788eafd37e23730b81e515ecd84b4ea6ec1700fbffc71dbc059493ff6f52c`; targeted/full-CI logs and schema hashes are listed in §6.1.
+**Evidence:** [W03 E17 manifest](D:/GF_web_APP/docs/evidence/W03/w03-c0-candidate-20261013.json), manifest SHA-256 `7a749af9b2b3ccf3a82cf7c7e489f93a7ed69e2f36e95a01d08b1623b0534ee4`; targeted/full-CI logs and schema hashes are listed in §6.1.
 
 ### W04 — ปิด independent recovery และ R2
 
@@ -952,3 +952,4 @@ Goal ใช้เก็บเป้าหมายต่อเนื่องข
 | 1.5      | 2026-10-13 | ปิด W02 สำหรับ implementation/fixture exit ด้วย commit `3d17afd`; แก้ invalid direct Memory profile fallback; เพิ่ม Audio factory matrix, provider cancel และ CoreRunner late-TTS fixtures; full CI 450/450 ผ่าน; เพิ่ม W02-E16; physical playback/quality และ W03–W10 ยังคงเปิด |
 | 1.6      | 2026-10-13 | ตรวจและแก้หลักฐาน W00-E14 (`w00-source-manifest-20261013.json` `schemaVersion: 2`, SHA-256 `b3db7476e76f1172d92e588b7bbc13f915516055b92fbb83079108e90d3c8b72`): (1) แก้ `ci.sha256` จาก 65 ตัวอักษรเป็น SHA-256 จริง 64 ตัวอักษร (`288cb8c19b63c3ead69874f6e206c4412ea27273f646dc5914c9508485bc80ae`); (2) เพิ่ม `configHashes` (31 ไฟล์), `buildHashes` (directory manifests + key artifacts) และ sidecar 385 รายการที่ตรวจยืนยันจาก clean checkout `.cache/w00-clone-499016a` ณ snapshot `f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9` โดยไม่ปะปนกับ working tree ของ W01/W02; (3) แก้ `excludedCategories` และคำอธิบายในแผนหลักให้แยกระหว่างสิ่งที่ไม่ได้เพิ่มใน commit W00 กับสิ่งที่ไม่มีใน snapshot tree (`834` tracked paths ที่ยังมี `.pyc` 24 ไฟล์และไฟล์เสียง 38 ไฟล์จากประวัติเดิม `1cce67b`); W00 ครบเกณฑ์ Exit และคงสถานะ CLOSED |
 | 1.7      | 2026-10-13 | เพิ่ม W03 candidate commit `1ebe37d`, ทำ R4-IPC v0.2 text-only ให้ตรงกันข้าม Zod/JSON/Gateway/System/Client, เพิ่ม HTTP negative/restart-ledger fixtures, อัปเดต fixture schema hashes และบันทึก pending-crash/key-custody gaps; E17 targeted 36/36 + full CI 451/451 ผ่าน แต่ C0 ยังไม่ freeze และ W03 Exit/W04 ยังรอ Owner scope/key/recovery policy |
+| 1.8      | 2026-10-13 | เพิ่ม startup recovery commit `bc67843`: after API bind, failed interrupted runs terminate as `RUN_INTERRUPTED` without provider replay; persisted final responses finish cleanly; add 3 crash-point fixtures and update shared error schema. E17 rerun targeted 37/37 + full CI 452/452; C0 still awaits Owner approval for exact scope, signing-key custody/rotation, and retention; W03/W04 remain open |

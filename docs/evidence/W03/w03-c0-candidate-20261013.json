@@ -1,32 +1,36 @@
 {
   "schemaVersion": 1,
   "evidenceId": "W03-E17",
-  "recordedAt": "2026-10-13T14:11:22+07:00",
+  "recordedAt": "2026-10-13T14:22:29+07:00",
   "workPackage": "W03",
   "verdict": "IMPLEMENTATION_CANDIDATE_C0_NOT_FROZEN",
-  "sourceCommit": "1ebe37d84013fdd48f89a1eafc890c88356854bf",
+  "sourceCommits": [
+    "1ebe37d84013fdd48f89a1eafc890c88356854bf",
+    "bc678431f28b47de57d4fc47b072ea05f919ef4e"
+  ],
   "contract": {
     "version": "r4-ipc/0.2",
     "publicClientInput": "text-only; input object permits only text",
     "coreInput": "text-only; source is fixed to text; voice and audioObjectId are rejected",
-    "schemaSha256": "8f9ab6a388cc2454a6778d07712a019e803453426bc06488a6a24a14daf07f2f"
+    "schemaSha256": "bbb6ee2e7f4f10daabe2f8853d7d061742a3a89fd5b5d91d28be47b168708571",
+    "interruptedRunCode": "RUN_INTERRUPTED"
   },
   "checks": {
     "targetedCommand": "npm.cmd run test:rev4:c0:system",
-    "targetedTests": 36,
-    "targetedPassed": 36,
+    "targetedTests": 37,
+    "targetedPassed": 37,
     "targetedFailed": 0,
-    "targetedLog": ".cache/repo-audit-20261013/w03-c0-targeted.log",
-    "targetedLogSha256": "60c3b2388c5a7e58cca1b6c526b3f0dc5e30e5f34b7105ab523d7bca3358837c",
+    "targetedLog": ".cache/repo-audit-20261013/w03-c0-targeted-final.log",
+    "targetedLogSha256": "9ac3f4731eaad05c57d024823b3223a7725c79fbfda6ea54d109aa99af33efd8",
     "fullCiCommand": "npm.cmd run ci",
     "fullCiBreakdown": {
-      "rootPassed": 308,
+      "rootPassed": 309,
       "gatewaySafePassed": 127,
       "workerPassed": 16,
       "failed": 0
     },
-    "fullCiLog": ".cache/repo-audit-20261013/w03-full-ci-rerun.log",
-    "fullCiLogSha256": "a6fa43f77728201ece060b75e115ff707aa14108476a966048b3e14ffb089df6",
+    "fullCiLog": ".cache/repo-audit-20261013/w03-full-ci-final.log",
+    "fullCiLogSha256": "fe116a7aa3917b4e80eb5609e95bbb70e8cfda133f318e9a214b9e4fdb25c1bd",
     "otherChecks": [
       "format, lint, typecheck, contracts/behavior/API builds, production Client/API builds passed",
       "health/readiness smoke passed against isolated local SQLite readiness"
@@ -38,12 +42,13 @@
     "grantAndEvents": "Fixture keyring tests cover overlap and removed-key rejection; event-stream tests cover order, run/epoch/sequence binding, terminal transitions, post-final content, and authorized audio ordering.",
     "reservationRestart": "Isolated SQLite restart fixture observes a durable pending reservation as in_progress without repeating provider execution; exact failure retry replays once and a changed request hash is rejected.",
     "keyTestLimit": "Generated Ed25519 fixture keys only; no protected key custody, production key rotation, live Owner, or paired physical device acceptance was performed.",
-    "crashRecoveryLimit": "A stranded pending reservation is not automatically reclaimed and has no operator recovery procedure. Terminal run artifacts are purged after 30 days; active-run receipts are retained until the run is terminal."
+    "startupRecovery": "After the API binds its loopback port, startup recovery marks active runs without final text as failed RUN_INTERRUPTED; a persisted text.final is finalized without re-executing the provider; pending receipts remain attached to the terminal run and are purged after 30 days.",
+    "crashRecoveryEvidenceLimit": "Restart behavior is tested with a reopened isolated SQLite repository and the startup recovery service method; no live API process kill/restart or Owner data was used."
   },
   "openC0Decisions": [
     "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile",
     "Actual System signing-key custody, rotation, overlap, compromise, and revocation policy",
-    "Recovery/reconciliation policy for a pending reservation left by a process crash",
+    "Owner approval of the startup crash policy: terminalize interrupted runs, preserve final text, never re-execute a pending provider step, and retain its receipt to the terminal 30-day purge",
     "Final retention policy and live acceptance evidence required by W03 Exit"
   ],
   "acceptanceLimits": [
