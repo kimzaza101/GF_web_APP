@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "evidenceId": "W03-E17",
-  "recordedAt": "2026-10-13T14:46:20+07:00",
+  "recordedAt": "2026-10-13T14:51:15+07:00",
   "workPackage": "W03",
   "verdict": "IMPLEMENTATION_CANDIDATE_C0_NOT_FROZEN",
   "sourceCommits": [
     "1ebe37d84013fdd48f89a1eafc890c88356854bf",
     "bc678431f28b47de57d4fc47b072ea05f919ef4e",
     "7c868f271178573a4d8ad2d630a197b22cca1cdf",
-    "19fa622ce90abdc7eeebd0835504077e6c1f2676"
+    "19fa622ce90abdc7eeebd0835504077e6c1f2676",
+    "1be73126203ac966ade2cc199db765d873bd9cf4"
   ],
   "contract": {
     "version": "r4-ipc/0.2",
@@ -19,25 +20,26 @@
   },
   "checks": {
     "targetedCommand": "npm.cmd run test:rev4:c0:system",
-    "targetedTests": 41,
-    "targetedPassed": 41,
+    "targetedTests": 42,
+    "targetedPassed": 42,
     "targetedFailed": 0,
-    "targetedLog": ".cache/repo-audit-20261013/w03-production-key-preflight-targeted.log",
-    "targetedLogSha256": "5cb2df6ea2ad85eca840e5b20874cc3d22436326140d004e039c2affb1edadda",
+    "targetedLog": ".cache/repo-audit-20261013/w03-production-key-preflight-v2-targeted.log",
+    "targetedLogSha256": "8151c92a1a6597b06685cbf170320384f4efa56a4d571853ccfed827e0877548",
     "fullCiCommand": "npm.cmd run ci",
     "fullCiBreakdown": {
-      "rootPassed": 313,
+      "rootPassed": 314,
       "gatewaySafePassed": 127,
       "workerPassed": 16,
       "failed": 0
     },
-    "fullCiLog": ".cache/repo-audit-20261013/w03-production-key-preflight-full-ci.log",
-    "fullCiLogSha256": "5e52ecc61f5f18076ae779a0dd99be42b20e45af699c0dbbad94d7e8902946e4",
+    "fullCiLog": ".cache/repo-audit-20261013/w03-production-key-preflight-v2-full-ci.log",
+    "fullCiLogSha256": "e47c594d1c5592dad85c2930f8031472d22ccaa6d9dfcaf7b1f9a82d2a0cc02b",
     "otherChecks": [
       "format, lint, typecheck, contracts/behavior/API builds, production Client/API builds passed",
       "health/readiness smoke passed against isolated local SQLite readiness",
       "Current-user DPAPI signer test, overlap/revocation test, process-level API startup-recovery test, production-mode sign/verify using the real protected store, and local-data ACL verification passed",
-      "Production-mode API child process exits nonzero before binding when the CurrentUser DPAPI grant-key store is missing; health smoke explicitly uses NODE_ENV=test and remains isolated."
+      "Production-mode API child process exits nonzero before binding when the CurrentUser DPAPI grant-key store is missing; health smoke explicitly uses NODE_ENV=test and remains isolated.",
+      "Production-mode API child process accepted a valid CurrentUser DPAPI key store and became healthy/ready before the missing-store fixture verified fail-before-bind; both used isolated SQLite and temporary protected material cleanup."
     ]
   },
   "ownerApprovals": {
@@ -58,7 +60,7 @@
     "productionKeyRotationPerformed": false
   },
   "runtimeSnapshot": {
-    "capturedAt": "2026-10-13T14:46:19.994+07:00",
+    "capturedAt": "2026-10-13T14:51:14.824+07:00",
     "command": "npm.cmd run system:services",
     "localServicesResponding": true,
     "api": "responding",
@@ -76,7 +78,7 @@
     "startupRecovery": "After the API binds its loopback port, startup recovery marks active runs without final text as failed RUN_INTERRUPTED; a persisted text.final is finalized without re-executing the provider; pending receipts remain attached to the terminal run and are purged after 30 days.",
     "processStartupRecovery": "A compiled API child process bound localhost and became ready against an isolated .cache/test-dbs SQLite fixture seeded with three interrupted-run checkpoints; it failed one pre-final run and completed two saved-final runs. The pending receipt remained attached to the terminal run.",
     "crashRecoveryEvidenceLimit": "The API child-process startup path was exercised against isolated fixture data; no live Owner database or production API kill/restart was performed.",
-    "productionStartupPreflight": "A compiled production-mode API child process used a unique missing key-store path under .local-data, exited nonzero with the expected unavailable-store diagnostic, and did not open its loopback port."
+    "productionStartupPreflight": "Two compiled production-mode API child-process fixtures: a temporary CurrentUser DPAPI key store permitted localhost health/readiness on isolated SQLite; a unique missing key-store path exited nonzero with the expected diagnostic before opening its loopback port. Temporary DPAPI and SQLite artifacts were removed."
   },
   "openC0Decisions": [
     "Owner approval of the frozen v0.2 scope and exact event/tool/capability profile"
