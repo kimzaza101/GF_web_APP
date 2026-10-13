@@ -1,0 +1,70 @@
+{
+  "evidenceId": "W00-E14",
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "workspace": "D:\\GF_web_APP",
+  "branch": "codex/rev4-ai-core",
+  "sourceSnapshotCommit": "499016ad6fc08dd819b0e938b3bcf0002ed0d0e4",
+  "portabilityFixCommit": "f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9",
+  "cleanCheckout": ".cache/w00-clone-499016a",
+  "reviewedSourcePathsInSnapshotCommit": 329,
+  "excludedCategories": [
+    "infra/tts-service implementation and voice/audio datasets",
+    "docs/evidence existing user evidence except this W00 manifest",
+    "generated binaries/builds/APKs/PDFs/databases/caches",
+    "runtime .env and credentials; only .env.example templates included"
+  ],
+  "environment": {
+    "node": "v24.18.0",
+    "npm": "11.12.1",
+    "operatingSystem": "Windows PowerShell",
+    "checkoutCleanAfterRun": true
+  },
+  "npmCi": {
+    "command": "npm ci",
+    "packagesAdded": 536,
+    "packagesAudited": 541,
+    "vulnerabilities": 0,
+    "log": ".cache/repo-audit-20261013/w00-final-clone-npm-ci.log",
+    "sha256": "c982bdd084661879b2440bf60e42ff54d68f03647a5b678272601978c2881021",
+    "installScriptWarnings": [
+      "five dependency install scripts were not allowlisted; no approval change was made"
+    ]
+  },
+  "ci": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "log": ".cache/repo-audit-20261013/w00-final-clone-full-ci.log",
+    "sha256": "288cb8c19b63c3eada69874f6e206c4412ea27273f646dc5914c9508485bc80ae",
+    "suites": {
+      "mainNodeTests": "301 passed, 2 skipped, 0 failed (303 tests)",
+      "gatewaySafe": "123 passed, 0 failed",
+      "workerSafe": "16 passed, 0 failed",
+      "combined": "440 passed, 2 skipped, 0 failed (442 test cases across reported suites)"
+    },
+    "stages": [
+      "Prettier format check",
+      "ESLint",
+      "TypeScript typecheck",
+      "contracts and behavior builds",
+      "Client/API builds",
+      "safe root tests",
+      "Gateway safe tests excluding real gateway-live suite",
+      "worker safe tests",
+      "isolated GET /health and /ready plus local SQLite readiness"
+    ],
+    "buildLimitations": [
+      "local ignored Live2D SDK absent; the documented copy script fallback allowed the Client build to pass",
+      "no Android APK/signing or physical device run",
+      "no live model inference or Owner data operation"
+    ]
+  },
+  "sourceChanges": [
+    "Gateway production factory now imports and wires LiveSpeechProvider; factory regression coverage includes Audio on/off and config validation",
+    "root format check includes Gateway and worker source/tests with --end-of-line auto for CRLF clean checkout",
+    "root lint and safe Gateway/worker test scopes included; real Gateway live-model suite remains opt-in"
+  ],
+  "result": "W00 CLOSED: clean npm ci checkout and full CI succeeded; source snapshot, Audio factory regression coverage, and reproducible safe CI scope are recorded.",
+  "nextDependency": "W01 paired-only System policy and W02 Audio startup/config branches",
+  "secretsIncluded": false
+}
