@@ -495,10 +495,8 @@ test("supervisor starts only absent services with allowlisted loopback environme
         SYSTEM_SUPERVISOR_GATEWAY_TOKEN: token,
         AI_GATEWAY_URL: "https://untrusted.example.invalid",
         SUPABASE_SECRET_KEY: "must-not-be-inherited",
-        REV4_GRANT_KEY_ID: "test-key-v1",
-        REV4_GRANT_PRIVATE_KEY_PEM_B64: "private-key-only-to-system-api",
-        REV4_GRANT_PUBLIC_KEY_PEM_B64: "public-key-only-to-system-api",
-        REV4_GRANT_PUBLIC_KEYRING_JSON: '{"test-key-v1":"active-public"}',
+        REV4_GRANT_KEY_STORE_PATH:
+          "D:\\GF_web_APP\\.local-data\\pc-system\\rev4-run-grant-keyring.dpapi",
         LOCAL_AUDIO_ENABLED: "false",
         LOCAL_TTS_BASE_URL: "http://127.0.0.1:8090",
         LOCAL_TTS_AUTH_TOKEN: "tts-private-test-token",
@@ -551,10 +549,7 @@ test("supervisor starts only absent services with allowlisted loopback environme
   );
   assert.equal(calls.length, 2);
   assert.equal(calls[0].executable, process.execPath);
-  assert.deepEqual(calls[0].args, [
-    "--env-file-if-exists=apps/api/.env",
-    "apps/api/dist/main.js",
-  ]);
+  assert.deepEqual(calls[0].args, ["apps/api/dist/main.js"]);
   assert.ok(calls.every(({ args }) => !args.includes(token)));
   assert.equal(calls[0].options.env.LOCAL_DB_PATH, dbPath);
   assert.equal(calls[0].options.env.AI_GATEWAY_TOKEN, token);
@@ -565,11 +560,14 @@ test("supervisor starts only absent services with allowlisted loopback environme
   assert.equal(calls[1].options.env.PROGRAMW6432, "C:\\Program Files");
   assert.equal("OLLAMA_NUM_CTX" in calls[1].options.env, false);
   assert.ok(calls[0].options.env.SYSTEM_INTERNAL_TOKEN.length >= 32);
-  assert.equal(calls[0].options.env.REV4_GRANT_KEY_ID, "test-key-v1");
   assert.equal(
-    calls[0].options.env.REV4_GRANT_PUBLIC_KEYRING_JSON,
-    '{"test-key-v1":"active-public"}',
+    calls[0].options.env.REV4_GRANT_KEY_STORE_PATH,
+    "D:\\GF_web_APP\\.local-data\\pc-system\\rev4-run-grant-keyring.dpapi",
   );
+  assert.equal("REV4_GRANT_KEY_ID" in calls[0].options.env, false);
+  assert.equal("REV4_GRANT_PRIVATE_KEY_PEM_B64" in calls[0].options.env, false);
+  assert.equal("REV4_GRANT_PUBLIC_KEY_PEM_B64" in calls[0].options.env, false);
+  assert.equal("REV4_GRANT_PUBLIC_KEYRING_JSON" in calls[0].options.env, false);
   assert.equal(calls[0].options.env.LOCAL_AUDIO_ENABLED, "false");
   assert.equal(
     calls[0].options.env.LOCAL_TTS_BASE_URL,
@@ -600,10 +598,6 @@ test("supervisor starts only absent services with allowlisted loopback environme
   assert.equal("GOOGLE_OAUTH_CLIENT_SECRET" in calls[1].options.env, false);
   assert.equal("GOOGLE_GMAIL_REFRESH_TOKEN" in calls[1].options.env, false);
   assert.equal("MOODLE_WS_TOKEN" in calls[1].options.env, false);
-  assert.equal(
-    calls[0].options.env.REV4_GRANT_PRIVATE_KEY_PEM_B64,
-    "private-key-only-to-system-api",
-  );
   assert.equal(calls[0].options.env.HOST, "127.0.0.1");
   assert.equal(calls[0].options.env.PORT, "3001");
   assert.equal(calls[0].options.env.AI_GATEWAY_URL, "http://127.0.0.1:3002");
@@ -882,7 +876,7 @@ test("supervisor restarts an owned service after repeated readiness failures", a
       maxRestarts: 1,
       portIsAvailableImpl: async () => true,
       spawnImpl: (_executable, args) => {
-        if (args[0] === "--env-file-if-exists=apps/api/.env") {
+        if (args.includes("apps/api/dist/main.js")) {
           apiLaunches += 1;
           if (apiLaunches > 1) apiIsReady = true;
           running.add("api");

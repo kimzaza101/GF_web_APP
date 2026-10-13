@@ -61,7 +61,8 @@ const WINDOWS_CHILD_ENV_KEYS = [
   "PROGRAMFILES",
   "PROGRAMW6432",
 ];
-const API_RUN_GRANT_ENV_KEYS = [
+const API_GRANT_KEY_STORE_ENV_KEYS = ["REV4_GRANT_KEY_STORE_PATH"];
+const LEGACY_GRANT_KEY_ENV_KEYS = [
   "REV4_GRANT_KEY_ID",
   "REV4_GRANT_PRIVATE_KEY_PEM_B64",
   "REV4_GRANT_PUBLIC_KEY_PEM_B64",
@@ -878,7 +879,7 @@ function childEnvironment(service, config, rootDir, parentEnv) {
         path.join(rootDir, ".local-data", "local_secretary.key.dpapi");
     env.AI_GATEWAY_TOKEN = config.gatewayToken;
     env.SYSTEM_INTERNAL_TOKEN = config.systemInternalToken;
-    for (const key of API_RUN_GRANT_ENV_KEYS) {
+    for (const key of API_GRANT_KEY_STORE_ENV_KEYS) {
       if (parentEnv[key]) env[key] = parentEnv[key];
     }
     for (const key of API_AUDIO_ENV_KEYS) {
@@ -969,7 +970,7 @@ function serviceCommand(service, rootDir, config, parentEnv) {
   if (service === "api") {
     return {
       executable: process.execPath,
-      args: ["--env-file-if-exists=apps/api/.env", "apps/api/dist/main.js"],
+      args: ["apps/api/dist/main.js"],
       options: common,
     };
   }
@@ -1416,6 +1417,9 @@ function ensureWorkspaceTemp(rootDir) {
 }
 
 async function main() {
+  for (const key of LEGACY_GRANT_KEY_ENV_KEYS) {
+    delete process.env[key];
+  }
   const command = process.argv[2];
   const rootDir = workspaceRoot();
   if (command === "check") {
