@@ -1,0 +1,69 @@
+{
+  "evidenceId": "W01-E15",
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "workspace": "D:\\GF_web_APP",
+  "branch": "codex/rev4-ai-core",
+  "implementationCommit": "50668a1eecf35af3031f9b35343d8ead999a84e5",
+  "ci": {
+    "command": "npm.cmd run ci",
+    "exitCode": 0,
+    "log": ".cache/repo-audit-20261013/w01-full-ci.log",
+    "logSha256": "419d122fa85d5b5041e4558074ee16543a4e696cd6fc8dea5f809c463a0af66f",
+    "results": {
+      "root": "306 passed, 0 failed",
+      "gatewaySafe": "123 passed, 0 failed",
+      "workerSafe": "16 passed, 0 failed",
+      "combined": "445 passed, 0 failed"
+    },
+    "stages": [
+      "Prettier format check",
+      "ESLint",
+      "TypeScript typecheck",
+      "contracts and behavior builds",
+      "production Client and API builds",
+      "root tests",
+      "Gateway safe tests",
+      "worker safe tests",
+      "isolated GET /health and /ready plus local SQLite readiness"
+    ]
+  },
+  "authenticationFixture": {
+    "supabaseAuth": "fake Auth HTTP fixture with generated test JWTs; no real account or production token",
+    "systemApi": "actual Nest AppModule",
+    "database": "isolated test SQLite database",
+    "pairedSession": "actual LocalSessionService and persisted test session",
+    "gateway": "fake held run for cancellation and post-revoke grant rejection"
+  },
+  "coverage": [
+    "unpaired verified Supabase JWT denied on Chat, runs, profile, reminders, Memory, files, plugins, audio, legacy business routes, and legacy AI run route in local mode",
+    "pairing bootstrap accepts verified Supabase Auth and rejects anonymous bootstrap; pairing redemption remains available",
+    "wrong owner, revoked device session, expired access token, consumed refresh replay, and invalid refresh are rejected",
+    "session refresh keeps the paired owner session; client route recovery refreshes once and clears only on a device-session rejection",
+    "session revoke cancels the active Gateway run and an old signed grant cannot execute a System tool afterward",
+    "SystemPort audio, Memory, document search, and agenda calls require an active matching run and device session",
+    "local Settings gates profile, reminders, and Live2D behind a restored paired device session"
+  ],
+  "sourceHashes": {
+    "apps/api/src/local-auth/local-session.guard.ts": "63a5d07dd514374eed21e989fff4db62a7392dd018fde18d532873eb15680a93",
+    "apps/api/src/local-auth/local-session.controller.ts": "bfa7d0be9ef1e5deb02bc1a0ceba2a372d77dde4568f24bf240b1ea23a94b362",
+    "apps/api/src/local-auth/local-session.service.ts": "d67a989b097932f9246142324f6924cd9e43c03ff1154e5c8e08d80439f1aba9",
+    "apps/api/src/auth/supabase-auth.guard.ts": "4a564a34df4529235b9ecb5cc8789202b8c5c97d16800c9be649b017cd3b7822",
+    "apps/api/src/assistant-runtime/rev4-system-port.controller.ts": "98f33a3f1aaba3794d39a349f44b3f4b587eb2415d500451b93aa6360295c05b",
+    "apps/api/src/assistant-runtime/rev4-conversation.service.ts": "6a34a494cf37b2670876a48295ac615a7b157d90028c92fbb79d0e5ce44e5090",
+    "apps/client/src/app/core/auth.guard.ts": "049acf484464ff55aca3dc38b2f72f4b49ecc77feb14cc2b65abcbc0815cc5b1",
+    "apps/client/src/app/core/device-session-route-policy.mjs": "d10f47752d3f945b660694d86832ee124bc0b756e72782d6d88fcaa11dfffb5d",
+    "apps/client/src/app/core/local-settings-policy.mjs": "c53cb01ce90f2341b5daa8e4248f1c135fbe92fc952f92cd815535eab60f2f3d",
+    "apps/client/src/app/pages/profile-settings.page.ts": "d9fe300490bd2d6a4e656b551a83de57aa2b4498330906554d1eb785299dc2e9",
+    "scripts/rev4-p08-http.test.mjs": "e5d7f535c027ff54dfc170fd190bf48c4237d346e32cca87ddfabe72686a7a4c",
+    "scripts/client-auth-guard.test.mjs": "463241c3ed8826ef6b1b4ad4691e2cd7f6e89bd07fdfd812470693d7ecace73d"
+  },
+  "acceptanceLimits": [
+    "No live Owner login or account-backed pairing acceptance was performed; the Supabase Auth edge is mocked and must be checked separately",
+    "No physical browser or Android device flow was exercised",
+    "CI ran in the shared working tree; no fresh npm ci or clean checkout was performed for W01",
+    "Production deployment, relay cutover, session revocation of real devices, and Owner data operations were not performed"
+  ],
+  "result": "W01 implementation and isolated-fixture exit criteria passed. Live Owner and device acceptance remain open.",
+  "secretsIncluded": false
+}

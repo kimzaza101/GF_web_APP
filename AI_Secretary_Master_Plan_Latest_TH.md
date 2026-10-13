@@ -4,15 +4,15 @@
 
 | รายการ                      | ค่า                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Revision                    | 1.3                                                                                                                        |
+| Revision                    | 1.4                                                                                                                        |
 | วันที่จัดทำ                 | 13 ตุลาคม 2026, Asia/Bangkok                                                                                               |
-| ช่วงตรวจข้อมูล              | W00 clean checkout `npm ci` และ `npm run ci` ผ่าน 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13             |
+| ช่วงตรวจข้อมูล              | W00 clean checkout และ W01 full `npm run ci` ผ่าน 13 ตุลาคม 2026; runtime snapshot อื่นตามเวลาที่ระบุใน E01–E13             |
 | Workspace                   | `D:\GF_web_APP`                                                                                                            |
-| Branch / HEAD               | `codex/rev4-ai-core` / `f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9`                                                          |
-| ฐานการตรวจ                  | working tree จริง รวม untracked source; logs ของการทดสอบ; JSON artifacts; public config; health ของ services               |
+| Branch / source commit      | `codex/rev4-ai-core` / W01 implementation `50668a1eecf35af3031f9b35343d8ead999a84e5`                                       |
+| ฐานการตรวจ                  | W00/W01 source commits, shared working tree, CI logs, JSON evidence, public config, health และ isolated fixtures             |
 | ข้อกำหนดใหม่ที่ผู้ใช้ยืนยัน | ต้องจับคู่อุปกรณ์ก่อนใช้ข้อมูลและ Chat; Supabase JWT ไม่เป็น fallback สำหรับสิทธิ์ business/Chat ใน System                 |
 | ขอบเขตเสียงที่ผู้ใช้ยืนยัน  | STT ถูกตัดออกจากแผนและเกณฑ์จบเมื่อ 13 ตุลาคม 2026; รับ input เป็นข้อความ; คง TTS output/playback/Live2D lip-sync           |
-| สถานะรวม                    | W00 ปิดด้วย clean checkout และ CI; W01 พร้อมเริ่ม, W02 ยังทำต่อ; final production/recovery/Owner acceptance ยังเปิด          |
+| สถานะรวม                    | W00/W01 implementation และ fixture exits ปิด; W02 ทำต่อ; live Owner/device, production, recovery และ release acceptance ยังเปิด |
 
 ## 0. อำนาจของไฟล์นี้และกติกาป้องกันสถานะผิด
 
@@ -73,7 +73,7 @@
 - AI Reminders และ AI delete ยังไม่เป็น tools ใน grant ปัจจุบัน
 - AI business reads ปัจจุบันเป็นข้อมูล **วันนี้**; การอ่านวันอื่นและ `search_notes` ไม่มี approved tool ใน run catalog ปัจจุบัน
 - Provider accounts จริงถูกเลื่อนไปช่วงท้าย; source ของ read-only adapters มีแล้ว
-- Audio output ปิดอยู่และยังมีงาน TTS ตาม W08; STT ถูกตัดออกโดยผู้ใช้แล้ว ใช้ text-only Chat input
+- Audio output ปิดอยู่; W00 แก้ Gateway Audio-on factory wiring และเพิ่ม fixtures แล้ว; W02/W08 ยังต้องตรวจ failure/cancel/late chunks และ playback จริง; STT ถูกตัดออก ใช้ text-only input
 - ไม่มี remote binary file download ใน Client relay mode
 - OCR/malware scanning และ document vector index ยังไม่มี implementation
 - ไม่ได้มี offline-first business-write queue ใน Client
@@ -96,7 +96,7 @@ flowchart TB
   A -->|"typed SystemPort request"| S
   A --> O["Ollama local models<br/>serialized / RAM-VRAM guards"]
   S -.-> P["System-owned provider adapters<br/>Calendar / Gmail / Drive / Moodle"]
-  A -.-> T["TTS 8090 → F5 warm service 8092<br/>Audio ปิด; wiring bug ยังอยู่"]
+  A -.-> T["TTS 8090 → F5 warm service 8092<br/>factory wiring ผ่าน fixture; Audio ปิดจน W08"]
   T -.-> S
   C --> L["AudioQueue → RMS LipSync → CharacterController<br/>BehaviorPlanner / Live2D"]
 ```
@@ -118,7 +118,7 @@ flowchart TB
 | ID  | ส่วน                                  | สถานะปัจจุบัน                                        | สิ่งที่ยังไม่ครบ                                                          | หลักฐาน                                                          |
 | --- | ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | S01 | workspace/toolchain/CI                | IMPLEMENTED + TESTED-FIXTURE                         | clone/release จาก tracked snapshot เดียว; CI ยังไม่ครอบคลุม infra ทั้งหมด | E01, source `package.json`                                       |
-| S02 | Auth/Profile                          | IMPLEMENTED; historical Auth evidence                | paired-only server policy ตาม AUTH-01; fresh Owner flow                   | `local-session.guard.ts`, Client Auth sources                    |
+| S02 | Auth/Profile                          | IMPLEMENTED + TESTED-FIXTURE; AUTH-01 local policy enforced | fresh real Owner login/pairing/reload/revoke acceptance              | E15, `local-session.guard.ts`, Client Auth sources               |
 | S03 | Tasks/Events/Notes                    | IMPLEMENTED + TESTED-FIXTURE; historical live CRUD   | remote Owner writes/retry/reload; non-empty migration                     | E01, `system-data.controller.ts`/repositories                    |
 | S04 | SQLCipher/WAL/FTS5                    | IMPLEMENTED + TESTED-FIXTURE; runtime ready          | full independent recovery/cutover/deletion replay                         | E04, E10                                                         |
 | S05 | device pairing/refresh/revoke         | IMPLEMENTED + TESTED-FIXTURE + PARTIAL-REAL          | final physical fresh login/expiry/revoke/key lifecycle                    | E01, E09                                                         |
@@ -138,7 +138,7 @@ flowchart TB
 | A04 | ContextComposer/Persona/policy guards | IMPLEMENTED + LIVE-SYNTHETIC                         | context/tokenizer and Owner response-quality acceptance                   | E05, source pipeline                                             |
 | A05 | Memory extractor/retrievers           | IMPLEMENTED + LIVE-SYNTHETIC                         | exact-route M01 + Owner privacy/quality acceptance                        | E05, E08                                                         |
 | A06 | Behavior Planner/CharacterController  | IMPLEMENTED; G05/G06/GBP historical passes           | normal Chat stage ใหม่ + real playback mouth sync                         | E12, Client source                                               |
-| A07 | Audio/TTS                             | source/tests exist; REPRODUCED-BUG; Audio disabled   | Gateway Audio-on startup + actual integrated playback                     | E02, E13                                                         |
+| A07 | Audio/TTS                             | Gateway factory wiring fixed + TESTED-FIXTURE; Audio disabled | TTS failure/cancel/late-chunk checks and actual integrated playback | E02, E13, E14                                                    |
 | A08 | STT                                   | USER-EXCLUDED; Studio/Whisper source เดิมยังอยู่     | ไม่มีงาน STT ที่ต้องปิดก่อนจบหรือ release; ใช้ text-only input            | STT-01: คำสั่งผู้ใช้ 2026-10-13; run service rejects voice input |
 
 `IMPLEMENTED` ไม่ได้ทำให้ `ACCEPTANCE-OPEN` หายไป ห้ามใช้ rows เหล่านี้รวมคะแนนเป็น production readiness
@@ -178,13 +178,9 @@ API bind host ถูกบังคับ loopback ใน `server-host.ts` ค�
 
 ขอบเขตคำว่า JWT ใน AUTH-01 คือ **สิทธิ์งานที่ NestJS System**: Vercel relay ยังต้อง verify Supabase JWT ชั้นนอกเพื่อทราบ cloud Owner และคุม queue ตัว JWT ชั้นนอกไม่ได้อนุญาต business operation; payload ที่ถอดรหัสแล้วต้องมี device session และผ่าน System policy ต่างหาก
 
-พฤติกรรมปัจจุบันที่พบ:
+สิ่งที่พบก่อน W01 และแก้แล้ว: `LocalSessionGuard` เคย fallback จาก device token ไป verified Supabase JWT พร้อม placeholder device/session identity; local-mode legacy Tasks/Events/Notes/Profile/AI-run routes ยังใช้ `SupabaseAuthGuard`; run grants เดิมไม่ถูกผูกกับ active device session ตลอดอายุ run.
 
-- `LocalSessionGuard` ลอง local access token ก่อน แล้ว fallback ไป `SupabaseRequestAuthenticator`
-- fallback สร้าง principal ของ verified Owner พร้อม placeholder device ID และ `supa-...` session ID
-- เมื่อ local Owner ถูก bind แล้ว business/Chat controllers บางส่วนยอมรับ principal นี้; Memory/Files/Plugins มี device-session check เพิ่ม
-- Client local API ปกติใช้ device token และ route guard ต้อง pairing ก่อนอยู่แล้ว แต่ Client guard ไม่ทดแทน server enforcement
-- ดังนั้น **AUTH-01 ยังไม่ได้ implement ครบ** ต้องแก้ server allowlist และ negative tests ก่อนนำไปอ้างว่า paired-only
+ผลหลัง W01: `LocalSessionGuard` รับเฉพาะ token ที่ `LocalSessionService` ยืนยันเป็น paired device session; Supabase JWT ใช้ได้เฉพาะ `/device-sessions/pairing-code` และ `/device-sessions/pair` สำหรับ owner binding/start pairing; legacy Supabase business/AI-run routes ปิดใน default/local backend; Client local routes บังคับ pairing และหน้า Settings ซ่อน Profile/Reminders/Live2D จน restore session สำเร็จ; SystemPort ตรวจ active run, owner/device/epoch และ session ใน DB พร้อม cancel active runs เมื่อ session ถูก revoke หรือ refresh token ถูก replay. E15 ผ่าน AppModule/isolated SQLite และ fake Auth fixtures; live Owner flow ยังไม่ตรวจรับ.
 
 session mechanics ที่มีจริง: access TTL 15 นาที, refresh TTL 30 วัน, pairing TTL 10 นาที; code one-time; source rate window 15 นาที/10 attempts; code attempts 5; token hashes เก็บใน DB; consumed refresh replay ถูกปฏิเสธและ revoke session
 
@@ -471,6 +467,7 @@ MODEL_UNAVAILABLE ไม่ได้พิสูจน์ว่าเป็น O
 | E12 | [Chat Live2D JSON](D:/GF_web_APP/docs/evidence/REV4/system/system-chat-live2d-integration-20261013T1120-ict.json) +current Client source                                                                                                        | source/build/fixture coverage; actual authenticated Chat visual/streamedlip-sync ยังไม่มี                                                                                                                                                          |
 | E13 | Audio-on factory regression ที่พบก่อนแก้: `LiveSpeechProvider is not defined`; แก้ import/wiring ใน W00 source snapshot และตรวจซ้ำด้วย factory fixtures + clean CI (E14)                                                                      | reproduction ใช้ synthetic token/no TTS model; ไม่ได้ listen บริการหรือเปลี่ยน Audio flag                                                                                                                                                          |
 | E14 | [W00 source manifest](D:/GF_web_APP/docs/evidence/W00/w00-source-manifest-20261013.json): curated source snapshot `499016a`; portable format fix `f802ea5`; clean detached checkout `npm ci` + `npm run ci` ผ่าน; Gateway 123/123, worker 16/16 | 329 explicit source paths; CI รวม 440 passed, 0 failed, 2 skipped; build มี Live2D SDK fallback; ไม่มี Android/physical/live-model/Owner acceptance                                                                                                                                 |
+| E15 | [W01 auth manifest](D:/GF_web_APP/docs/evidence/W01/w01-auth-policy-20261013.json), [full CI log](D:/GF_web_APP/.cache/repo-audit-20261013/w01-full-ci.log): 306 root + 123 Gateway + 16 worker tests ผ่าน; production Client/API builds, typecheck และ health smoke ผ่าน | actual Nest AppModule/isolated SQLite/real LocalSessionService with fake Supabase Auth และ fake Gateway; ไม่มีบัญชี Owner จริงหรือ physical device flow; live Owner acceptance ยังคงเปิด |
 
 ก่อน W00 source อยู่ใน working tree ที่มี 185 modified และ 851 untracked paths ตาม snapshot เดิม; curated commit `499016ad6fc08dd819b0e938b3bcf0002ed0d0e4` เก็บ 329 explicit source/config/test paths โดยตัด generated/evidence เดิม/ข้อมูลเสียง/credentials ออก ไม่ใช่ snapshot ของ untracked evidence ทั้งหมด การสร้าง detached clean checkout จาก source commit บวก portability fix `f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9` แล้ว `npm ci` และ `npm run ci` ผ่านตาม E14
 
@@ -487,14 +484,17 @@ MODEL_UNAVAILABLE ไม่ได้พิสูจน์ว่าเป็น O
 | E14 clean CI log           | `288cb8c19b63c3eada69874f6e206c4412ea27273f646dc5914c9508485bc80ae` |
 | E14 npm ci log             | `c982bdd084661879b2440bf60e42ff54d68f03647a5b678272601978c2881021` |
 | E14 source manifest        | `7d4f447a4625d6170bd447a0a1ad3defb56f3d2c26445f57fd5578f23906cc2e` |
+| E15 W01 full CI log         | `419d122fa85d5b5041e4558074ee16543a4e696cd6fc8dea5f809c463a0af66f` |
+| E15 W01 manifest            | `bb1401bf946d49254322ee6b9d9982d22d88d44ec5515f89f7b102b321c46a69` |
 
-Hash match พิสูจน์ file consistency ไม่พิสูจน์ว่าทดสอบออกแบบครบหรือได้ rerun แล้ว FreshrootCI ก่อนหน้าใน chat นี้เป็นผลจริงที่อ่าน log ซ้ำ; รอบสร้างแผนไม่ได้ rerun benchmark/CI ที่ source ไม่เปลี่ยน
+Hash match พิสูจน์ file consistency ไม่พิสูจน์ว่าทดสอบออกแบบครบหรือได้ rerun แล้ว; E15 บันทึก full CI ที่ rerun หลัง W01 source changes แต่ไม่ได้ rerun live-model benchmarks หรือ real Owner/device acceptance.
 
 ## 7. Gate verdict ปัจจุบัน
 
 | Gate        | Verdict ที่ใช้ต่อ                                 | เหตุผล                                                                                                 |
 | ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | W00         | CLOSED                                            | curated 329-path source snapshot; clean `npm ci` and full safe CI passed (E14)                          |
+| W01         | CLOSED FOR IMPLEMENTATION / OWNER ACCEPTANCE OPEN | local paired-only System policy and fake-Auth/isolated-DB CI passed (E15); real Owner/device flow open |
 | G00–G06/GBP | historical closed ตาม scope ของแต่ละ phase        | ไม่ย้อนใช้ ข้อความ G05 BLOCKED เก่า; ไม่ขยาย pass ไป Chat-audio ใหม่                                   |
 | G07         | passed เฉพาะ old hosted synthetic tool-free queue | ไม่ใช่ Rev4relay/G08/AI tools acceptance                                                               |
 | P08         | IN PROGRESS                                       | implementation ได้รับ release แล้ว; local/live-synthetic route มีจริง                                  |
@@ -509,7 +509,7 @@ Hash match พิสูจน์ file consistency ไม่พิสูจน์
 | D05         | IN QUALIFICATION; ไม่เลือก production model       | E05–E07 เป็น qualification จำลองที่ใช้ models จริง                                                     |
 | M01/D19     | MEASURED / ACCEPTANCE-OPEN                        | active profile มี metrics แต่ Owner privacy/semantics/recovery ยังไม่ accept                           |
 | R2          | PARTIAL / NOT PASSED                              | profile-only merge และ same-account restore มี; independent recovery/nonempty reconciliation ยังไม่ครบ |
-| AUTH-01     | USER-ACCEPTED TARGET / IMPLEMENTATION-PENDING     | ผู้ใช้ยืนยัน paired-only ใน turn นี้; โค้ดยัง fallback บาง routes                                      |
+| AUTH-01     | IMPLEMENTED / TESTED-FIXTURE / OWNER-ACCEPTANCE-OPEN | paired-only local System policy และ post-revoke grant checks ผ่าน E15; real Owner/device flow ยังเปิด |
 
 ## 8. แผนดำเนินงานจากฐานที่มีแล้ว
 
@@ -540,7 +540,7 @@ flowchart TB
 | Work package | สถานะ | หลักฐาน/งานค้าง |
 | --- | --- | --- |
 | W00 | CLOSED | Source snapshot `499016a` + line-ending portable CI fix `f802ea5`; clean detached checkout `npm ci`/`npm run ci` ผ่าน; E14 |
-| W01 | READY | AUTH-01 ได้รับการยืนยันแล้ว; เริ่มตรวจ current System/Client guards และ negative HTTP fixtures ต่อ |
+| W01 | CLOSED (implementation + fixture exit); OWNER-ACCEPTANCE-OPEN | `50668a1`; E15: paired-only guards, local Settings gating, refresh/revoke/cancel behavior; fake Supabase Auth/isolated DB; fresh real Owner/device flow ยังต้องตรวจแยก |
 | W02 | IN-PROGRESS | Production Gateway factory import/wiring และ 5 factory fixtures อยู่ใน W00 snapshot; ต้องปิด invalid direct-config fallback และ TTS unavailable/cancel/late-chunk paths |
 | W03–W10 | QUEUED | ทำตาม dependency diagram และ Entry/Exit/Evidence ของแต่ละ work package; ห้ามสรุปจาก W00 CI แทน integration/Owner/device/recovery gates |
 
@@ -570,13 +570,17 @@ flowchart TB
 
 **Evidence:** HTTP tests ผ่าน actual AppModule บน isolated DB/fake Auth, Client guard/error-recovery tests และ Owner flow ที่ตรวจแยกภายหลัง ต้องระบุว่า Auth ส่วนใดเป็น mock และส่วนใดใช้บัญชีจริง
 
+**ผลปิด W01 — CLOSED สำหรับ implementation และ isolated-fixture exit (13 ตุลาคม 2026):** commit `50668a1eecf35af3031f9b35343d8ead999a84e5` ปิด Supabase JWT fallback ใน System guard, ปิด legacy business/AI-run routes ใน local mode, gate Client local routes/Settings ด้วย paired session, และยกเลิก active Core runs เมื่อ revoke/replay พร้อมปฏิเสธ grants เก่าที่ SystemPort. Full `npm.cmd run ci` exit 0: root 306/306, Gateway safe 123/123, worker 16/16; รวม 445 ผ่าน ไม่มี fail; รวม format/lint/typecheck/production Client+API builds/health smoke. P08 ใช้ actual Nest AppModule, isolated SQLite และ fake Supabase Auth/Gateway fixtures; ไม่มีบัญชี Owner จริงหรือ device visual flow. AUTH-01 live Owner/device acceptance ยังเปิดและไม่ถูกนับว่าผ่าน.
+
+**Evidence:** [W01 manifest E15](D:/GF_web_APP/docs/evidence/W01/w01-auth-policy-20261013.json); full CI log `.cache/repo-audit-20261013/w01-full-ci.log` SHA-256 `419d122fa85d5b5041e4558074ee16543a4e696cd6fc8dea5f809c463a0af66f`. รายการ source hashes และขอบเขต mock อยู่ใน E15.
+
 ### W02 — แก้ Audio startup โดยยังไม่เปิด Production Audio
 
 **Owner:** AI Core; System Audio/TTS ร่วมตรวจ contract
 
 **Entry:** BUG-AUDIO-01 มี source และ reproduction แล้ว คง Owner Audio configuration เดิม
 
-**Actions:** import LiveSpeechProvider ให้ถูกต้อง แก้ undefined embedding fallback หรือ validate invalid config ให้ชัด ทดสอบ Gateway factory ใน Audio on/off ทั้งมีและไม่มี credentials ตรวจ synthetic TTS unavailable/cancel/late-chunk paths และยืนยันว่า production provider ไม่ fallback เป็น FakeSpeechProvider หรือ silence แล้วอ้างว่าเป็นเสียงจริง
+**Actions:** ยืนยัน LiveSpeechProvider import/wiring ที่แก้ใน W00/E14; แก้ undefined embedding fallback หรือ validate invalid config ให้ชัด; ทดสอบ Gateway factory ใน Audio on/off ทั้งมีและไม่มี credentials; ตรวจ synthetic TTS unavailable/cancel/late-chunk paths และยืนยันว่า production provider ไม่ fallback เป็น FakeSpeechProvider หรือ silence แล้วอ้างว่าเป็นเสียงจริง
 
 **Exit:** Audio-on factory สร้างได้ Invalid config ถูกปฏิเสธตาม contract Text-only behavior ไม่เสีย Fixtures ผ่าน แต่ยังไม่ถือว่า physical playback หรือคุณภาพเสียงผ่าน
 
@@ -735,7 +739,7 @@ npm run system:data-acl
 npm run system:secrets-acl
 ```
 
-Root CI ปัจจุบันครอบคลุม Gateway/worker lint, format และ safe fixture suites แล้ว (W00/E14); live Gateway suite และ TTS listening ยังแยกจาก ordinary CI ตามขอบเขต W00/W02/W08. STT tests/Owner voice dataset อยู่นอก scope ตาม STT-01 และไม่เป็นเงื่อนไขก่อนจบ อย่าเอา generic pytest fallback ที่อ่าน voices มารวมโดยไม่ review
+Root CI ปัจจุบันครอบคลุม Gateway/worker lint, format และ safe fixture suites แล้ว (W00/E14, W01/E15); live Gateway suite และ TTS listening ยังแยกจาก ordinary CI ตาม W02/W08. STT tests/Owner voice dataset อยู่นอก scope ตาม STT-01 และไม่เป็นเงื่อนไขก่อนจบ อย่าเอา generic pytest fallback ที่อ่าน voices มารวมโดยไม่ review
 
 เมื่อปิดงานให้แก้ **current status/verdict/work package เดียวกันในไฟล์นี้** ไม่ append เรื่องใหม่ที่ขัดกับต้นไฟล์ เพิ่ม revision/วันที่/changed source/evidence ID+hash/scope/result/remaining gap/เหตุผลที่เปลี่ยนสถานะ ถ้า model/config/schema/key/session/transport เปลี่ยน ต้องทำ affected checks ใหม่และ invalidate หลักฐานที่ใช้แทนไม่ได้
 
@@ -929,3 +933,4 @@ Goal ใช้เก็บเป้าหมายต่อเนื่องข
 | 1.1      | 2026-10-13 | บันทึก STT-01 ตามคำสั่งผู้ใช้: ตัด STT ออกจาก scope/งานค้าง/เกณฑ์จบ ใช้ text-only input; คง TTS output/playback/Live2D lip-sync และงาน W08; ไม่ลบหรือแก้ application source                                                                                  |
 | 1.2      | 2026-10-13 | ขยายหัวข้อ 13 เป็นพร้อมท์ตั้ง Goal และ implementation ต่อเนื่องแบบละเอียด: objective/success/evidence/dependencies/Owner decisions/Goal lifecycle/final audit/progress ledger; คง STT excluded |
 | 1.3      | 2026-10-13 | ตั้ง Goal ตามคำสั่งผู้ใช้; ปิด W00 หลัง explicit 329-path source snapshot, Audio factory fix/fixtures, CRLF-portable format check, clean detached `npm ci` และ full `npm run ci` exit 0; เพิ่ม W00-E14 manifest, hashes และ progress ledger; W01/W02 ดำเนินต่อ; final Owner/device/recovery/release gates ยังคงเปิด |
+| 1.4      | 2026-10-13 | ปิด W01 สำหรับ implementation/fixture exit ด้วย commit `50668a1`; บังคับ AUTH-01 paired-only ใน local System, ปิด legacy bypass routes, gate Settings, cancel/reject post-revoke runs; เพิ่ม W01-E15 และ full CI log/hash; real Owner/device acceptance ยังเปิด; W02 ดำเนินต่อ |
