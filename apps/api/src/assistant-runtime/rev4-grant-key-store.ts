@@ -336,9 +336,15 @@ export function getRev4GrantKeyringForRuntime(
   projectRoot: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Rev4GrantKeyring {
-  if (env.NODE_ENV !== "production") {
+  // Off Windows there is no DPAPI, so hosted deployments keep the keyring in platform secrets.
+  if (env.NODE_ENV !== "production" || process.platform !== "win32") {
     const environmentKeyring = createRev4GrantKeyringFromEnvironment(env);
     if (environmentKeyring) return environmentKeyring;
+    if (process.platform !== "win32") {
+      throw new Rev4GrantKeyStoreError(
+        "Set REV4_GRANT_KEY_ID, REV4_GRANT_PRIVATE_KEY_PEM_B64 and REV4_GRANT_PUBLIC_KEY_PEM_B64; the DPAPI key store is Windows-only.",
+      );
+    }
   }
   const filePath = getRev4GrantKeyStorePath(projectRoot, env);
   let encrypted: Buffer;

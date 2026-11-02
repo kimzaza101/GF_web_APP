@@ -4,7 +4,9 @@ export function assertBuildPath(directory, label, repositoryRoot) {
   const resolvedDirectory = path.resolve(directory);
   const resolvedRepositoryRoot = path.resolve(repositoryRoot);
 
+  // The D: rule (D15) is for the Windows dev PC; Linux container builds use the repo boundary.
   const isHostedBuild =
+    process.platform !== "win32" ||
     process.env.VERCEL === "1" ||
     process.env.CI?.toLowerCase() === "true" ||
     process.env.GITHUB_ACTIONS?.toLowerCase() === "true";

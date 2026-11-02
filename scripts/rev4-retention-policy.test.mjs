@@ -164,3 +164,36 @@ test(
     }
   },
 );
+
+test(
+  "POST /internal/maintenance is hidden without a token and needs the exact bearer token",
+  { skip: pgSkip },
+  async () => {
+    const previous = process.env.MAINTENANCE_TOKEN;
+    const { AppModule } = await import("../apps/api/dist/app.module.js");
+    const app = await NestFactory.create(AppModule, { logger: false });
+    try {
+      await app.listen(0, "127.0.0.1");
+      const url = `${await app.getUrl()}/internal/maintenance`;
+      const post = (token) =>
+        fetch(url, {
+          method: "POST",
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+        });
+      delete process.env.MAINTENANCE_TOKEN;
+      assert.equal((await post("x".repeat(40))).status, 404);
+      process.env.MAINTENANCE_TOKEN = "m".repeat(40);
+      assert.equal((await post()).status, 401);
+      assert.equal((await post("m".repeat(39))).status, 401);
+      const ok = await post("m".repeat(40));
+      assert.equal(ok.status, 200);
+      const body = await ok.json();
+      assert.equal(typeof body.fileUploads, "number");
+      assert.equal(typeof body.runArtifacts.runEvents, "number");
+    } finally {
+      if (previous === undefined) delete process.env.MAINTENANCE_TOKEN;
+      else process.env.MAINTENANCE_TOKEN = previous;
+      await app.close();
+    }
+  },
+);

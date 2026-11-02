@@ -476,8 +476,10 @@ test("System API bind host defaults to loopback and rejects non-loopback interfa
   assert.equal(resolveSystemBindHost(" localhost "), "localhost");
   assert.equal(resolveSystemBindHost("::1"), "::1");
   for (const host of ["0.0.0.0", "::", "192.168.1.20", "api.example.com"]) {
-    assert.throws(() => resolveSystemBindHost(host), /loopback/u);
+    assert.throws(() => resolveSystemBindHost(host, false), /loopback/u);
   }
+  assert.equal(resolveSystemBindHost(undefined, true), "0.0.0.0");
+  assert.equal(resolveSystemBindHost("::", true), "::");
 });
 
 const ipcSchema = JSON.parse(

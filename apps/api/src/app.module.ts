@@ -40,6 +40,7 @@ import { Rev4ConversationService } from "./assistant-runtime/rev4-conversation.s
 import { Rev4ConversationRepository } from "./assistant-runtime/rev4-conversation.repository.js";
 import { Rev4RunsService } from "./assistant-runtime/rev4-runs.service.js";
 import { Rev4RetentionService } from "./assistant-runtime/rev4-retention.service.js";
+import { MaintenanceController } from "./maintenance.controller.js";
 import {
   OwnerSessionGuard,
   OwnerSessionService,
@@ -58,6 +59,7 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
 @Module({
   controllers: [
     HealthController,
+    MaintenanceController,
     ProfileController,
     TaskController,
     EventController,

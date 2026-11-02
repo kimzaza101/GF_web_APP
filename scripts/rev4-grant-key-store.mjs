@@ -46,6 +46,13 @@ try {
     const next = revokeRev4GrantPublicKey(current, keyId);
     writeRev4GrantKeyring(next, projectRoot, process.env, { overwrite: true });
     process.stdout.write(`Immediately revoked System grant key ${keyId}.\n`);
+  } else if (command === "env") {
+    // Hosted (non-Windows) System: paste these into the platform's secret env.
+    const keyring = createInitialRev4GrantKeyring();
+    const b64 = (pem) => Buffer.from(pem, "utf8").toString("base64");
+    process.stdout.write(
+      `REV4_GRANT_KEY_ID=${keyring.active.keyId}\nREV4_GRANT_PRIVATE_KEY_PEM_B64=${b64(keyring.active.privateKeyPem)}\nREV4_GRANT_PUBLIC_KEY_PEM_B64=${b64(keyring.active.publicKeyPem)}\n`,
+    );
   } else if (command === "status") {
     const keyring = readProtectedRev4GrantKeyring(projectRoot);
     const entries = Object.entries(keyring.publicKeys).map(([id, record]) => ({
@@ -58,7 +65,7 @@ try {
     );
   } else {
     process.stderr.write(
-      "Usage: npm run local:grant-key:init | rotate | revoke <key-id> | status\n",
+      "Usage: npm run local:grant-key:init | rotate | revoke <key-id> | status | env\n",
     );
     process.exitCode = 2;
   }
