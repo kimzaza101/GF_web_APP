@@ -15,7 +15,6 @@ const validConfig = {
   systemFileStorageEnabled: false,
   systemDocumentRagEnabled: false,
   systemAudioEnabled: false,
-  remoteRelayEnabled: false,
   publicSignupEnabled: false,
 };
 

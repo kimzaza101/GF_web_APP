@@ -3,10 +3,11 @@ import test from "node:test";
 
 const {
   probeSystemConnectivity,
+  waitForSystemHealth,
   DIRECT_CONNECTIVITY_TIMEOUT_MS,
-  RELAY_CONNECTIVITY_TIMEOUT_MS,
+  SYSTEM_WAKE_DEADLINE_MS,
 } = await import("../apps/client/src/app/core/system-connectivity-probe.ts");
-const { localApiErrorMessage, recoverRejectedDeviceSession } =
+const { localApiErrorMessage } =
   await import("../apps/client/src/app/core/local-api-error.mjs");
 
 const checkedAt = "2026-10-10T12:00:00.000Z";
@@ -67,26 +68,6 @@ test("connectivity probe requests only the unauthenticated API health endpoint",
   assert.ok(invocation[1].signal instanceof AbortSignal);
 });
 
-test("relay connectivity allows queued PC health checks more time than direct API checks", async () => {
-  assert.equal(DIRECT_CONNECTIVITY_TIMEOUT_MS, 5_000);
-  assert.equal(RELAY_CONNECTIVITY_TIMEOUT_MS, 20_000);
-
-  let capturedTimeoutMs = null;
-  const result = await probeSystemConnectivity(
-    options({
-      timeoutMs: RELAY_CONNECTIVITY_TIMEOUT_MS,
-      fetchImpl: async () => healthyResponse(),
-      setTimeoutImpl: (_callback, timeoutMs) => {
-        capturedTimeoutMs = timeoutMs;
-        return 42;
-      },
-    }),
-  );
-
-  assert.deepEqual(result, { state: "online", checkedAt });
-  assert.equal(capturedTimeoutMs, 20_000);
-});
-
 test("connectivity probe reports non-healthy responses and malformed health bodies", async () => {
   const unhealthy = await probeSystemConnectivity(
     options({ fetchImpl: async () => healthyResponse(503) }),
@@ -104,27 +85,7 @@ test("connectivity probe reports non-healthy responses and malformed health bodi
   assert.deepEqual(malformed, { state: "api-unreachable", checkedAt });
 });
 
-test("connectivity probe distinguishes a missing paired-device session", async () => {
-  const result = await probeSystemConnectivity(
-    options({
-      fetchImpl: async () =>
-        new Response(
-          JSON.stringify({
-            error: { message: "A valid device session is required." },
-          }),
-          { status: 401, headers: { "content-type": "application/json" } },
-        ),
-    }),
-  );
-
-  assert.deepEqual(result, { state: "pairing-required", checkedAt });
-  assert.equal(
-    localApiErrorMessage(
-      { error: { message: "A valid device session is required." } },
-      "fallback",
-    ),
-    "เว็บนี้ยังไม่ได้จับคู่กับเครื่องหลัก ไปที่ตั้งค่าเพื่อจับคู่อุปกรณ์ก่อน",
-  );
+test("API error messages come from the System error body or fall back", () => {
   assert.equal(
     localApiErrorMessage(
       { error: { message: "A different server error." } },
@@ -132,145 +93,7 @@ test("connectivity probe distinguishes a missing paired-device session", async (
     ),
     "A different server error.",
   );
-});
-
-test("an API-rejected device access token rotates once and retries the request", async () => {
-  const seenTokens = [];
-  let clearCount = 0;
-  const response = await recoverRejectedDeviceSession(
-    new Response(
-      JSON.stringify({
-        error: { message: "A valid device session is required." },
-      }),
-      { status: 401 },
-    ),
-    "rejected-access-token",
-    {
-      refreshAccessToken: async (token) => {
-        assert.equal(token, "rejected-access-token");
-        return "rotated-access-token";
-      },
-      retryRequest: async (token) => {
-        seenTokens.push(token);
-        return new Response(JSON.stringify({ ok: true }), { status: 200 });
-      },
-      clearSession: () => {
-        clearCount += 1;
-      },
-    },
-  );
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(seenTokens, ["rotated-access-token"]);
-  assert.equal(clearCount, 0);
-});
-
-test("an expired or revoked refresh token clears local pairing after rejection", async () => {
-  let clearCount = 0;
-  const rejected = new Response(
-    JSON.stringify({
-      error: { message: "A valid device session is required." },
-    }),
-    { status: 401 },
-  );
-  const response = await recoverRejectedDeviceSession(
-    rejected,
-    "rejected-access-token",
-    {
-      refreshAccessToken: async () => null,
-      retryRequest: async () => {
-        assert.fail("request must not retry without a new token");
-      },
-      clearSession: () => {
-        clearCount += 1;
-      },
-    },
-  );
-
-  assert.equal(response, rejected);
-  assert.equal(clearCount, 1);
-});
-
-test("a second server rejection clears a session that could not be recovered", async () => {
-  let clearCount = 0;
-  const response = await recoverRejectedDeviceSession(
-    new Response(
-      JSON.stringify({
-        error: { message: "A valid device session is required." },
-      }),
-      { status: 401 },
-    ),
-    "rejected-access-token",
-    {
-      refreshAccessToken: async () => "rotated-access-token",
-      retryRequest: async () =>
-        new Response(
-          JSON.stringify({
-            error: { message: "A valid device session is required." },
-          }),
-          { status: 401 },
-        ),
-      clearSession: () => {
-        clearCount += 1;
-      },
-    },
-  );
-
-  assert.equal(response.status, 401);
-  assert.equal(clearCount, 1);
-});
-
-test("unrelated authorization failures do not clear device pairing", async () => {
-  let clearCount = 0;
-  let refreshCount = 0;
-  const response = new Response(
-    JSON.stringify({ error: { message: "Owner permission is required." } }),
-    { status: 403 },
-  );
-  const result = await recoverRejectedDeviceSession(response, "access-token", {
-    refreshAccessToken: async () => {
-      refreshCount += 1;
-      return "rotated-access-token";
-    },
-    retryRequest: async () => {
-      assert.fail("unrelated authorization errors must not retry");
-    },
-    clearSession: () => {
-      clearCount += 1;
-    },
-  });
-
-  assert.equal(result, response);
-  assert.equal(refreshCount, 0);
-  assert.equal(clearCount, 0);
-});
-
-test("a refresh transport failure preserves the paired session", async () => {
-  let clearCount = 0;
-  await assert.rejects(
-    recoverRejectedDeviceSession(
-      new Response(
-        JSON.stringify({
-          error: { message: "A valid device session is required." },
-        }),
-        { status: 401 },
-      ),
-      "rejected-access-token",
-      {
-        refreshAccessToken: async () => {
-          throw new Error("network unavailable");
-        },
-        retryRequest: async () => {
-          assert.fail("request must not retry without a refreshed token");
-        },
-        clearSession: () => {
-          clearCount += 1;
-        },
-      },
-    ),
-    /network unavailable/u,
-  );
-  assert.equal(clearCount, 0);
+  assert.equal(localApiErrorMessage(null, "fallback"), "fallback");
 });
 
 test("connectivity probe records the check time after fetch failures and clears timeout", async () => {
@@ -323,4 +146,62 @@ test("connectivity probe maps timeout aborts to API-unreachable and records chec
   );
 
   assert.deepEqual(result, { state: "api-unreachable", checkedAt });
+});
+
+test("waking a sleeping System polls health until it answers", async () => {
+  assert.equal(DIRECT_CONNECTIVITY_TIMEOUT_MS, 5_000);
+  assert.equal(SYSTEM_WAKE_DEADLINE_MS, 120_000);
+  let clock = 0;
+  let requests = 0;
+  let waitingCalls = 0;
+  const sleeps = [];
+  const result = await waitForSystemHealth(
+    options({
+      now: () => new Date(Date.parse(checkedAt) + clock),
+      fetchImpl: async () => {
+        requests += 1;
+        return requests < 3 ? healthyResponse(502) : healthyResponse();
+      },
+      onWaiting: () => {
+        waitingCalls += 1;
+      },
+      sleep: async (milliseconds) => {
+        sleeps.push(milliseconds);
+        clock += milliseconds;
+      },
+    }),
+  );
+
+  assert.equal(result.state, "online");
+  assert.equal(requests, 3);
+  assert.equal(waitingCalls, 1);
+  assert.deepEqual(sleeps, [3_000, 3_000]);
+});
+
+test("waking gives up at the deadline and stops at once when offline", async () => {
+  let clock = 0;
+  let requests = 0;
+  const unreachable = await waitForSystemHealth(
+    options({
+      now: () => new Date(Date.parse(checkedAt) + clock),
+      deadlineMs: 10_000,
+      fetchImpl: async () => {
+        requests += 1;
+        throw new TypeError("sleeping");
+      },
+      sleep: async (milliseconds) => {
+        clock += milliseconds;
+      },
+    }),
+  );
+  assert.equal(unreachable.state, "api-unreachable");
+  assert.equal(requests, 4);
+
+  const offline = await waitForSystemHealth(
+    options({
+      isOnline: () => false,
+      sleep: async () => assert.fail("must not wait while offline"),
+    }),
+  );
+  assert.equal(offline.state, "offline");
 });

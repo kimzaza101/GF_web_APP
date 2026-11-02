@@ -24,7 +24,6 @@ const keys = [
   "SYSTEM_FILE_STORAGE_ENABLED",
   "SYSTEM_DOCUMENT_RAG_ENABLED",
   "SYSTEM_AUDIO_ENABLED",
-  "REMOTE_RELAY_ENABLED",
   "PUBLIC_SIGNUP_ENABLED",
 ];
 const optionalVercelKeys = new Set(["SYSTEM_DOCUMENT_RAG_ENABLED"]);
@@ -192,11 +191,6 @@ const systemAudioEnabledValue =
 if (systemAudioEnabledValue !== "true" && systemAudioEnabledValue !== "false") {
   throw new Error("SYSTEM_AUDIO_ENABLED must be true or false.");
 }
-const remoteRelayEnabledValue =
-  configuration.REMOTE_RELAY_ENABLED?.trim().toLowerCase() || "false";
-if (remoteRelayEnabledValue !== "true" && remoteRelayEnabledValue !== "false") {
-  throw new Error("REMOTE_RELAY_ENABLED must be true or false.");
-}
 const publicSignupEnabledValue =
   configuration.PUBLIC_SIGNUP_ENABLED?.trim().toLowerCase() || "false";
 if (
@@ -217,7 +211,6 @@ const output = {
   systemFileStorageEnabled: systemFileStorageEnabledValue === "true",
   systemDocumentRagEnabled: systemDocumentRagEnabledValue === "true",
   systemAudioEnabled: systemAudioEnabledValue === "true",
-  remoteRelayEnabled: remoteRelayEnabledValue === "true",
   publicSignupEnabled: publicSignupEnabledValue === "true",
 };
 

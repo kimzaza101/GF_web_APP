@@ -69,20 +69,6 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                 เมื่อเปิดใช้ Document RAG ระบบจะแบ่งเนื้อหาเป็นส่วนเพื่อค้นเฉพาะ
                 ตอนถามเรื่องไฟล์ และแนบชื่อไฟล์กับเลขส่วนเป็นแหล่งอ้างอิง
               </p>
-              @if (files.uploadProgress() !== null) {
-                <progress
-                  max="100"
-                  [value]="uploadPercent()"
-                  aria-label="ความคืบหน้าการส่งไฟล์แบบเข้ารหัส"
-                ></progress>
-                <p>กำลังส่งไฟล์แบบเข้ารหัส {{ uploadPercent() }}%</p>
-              }
-              @if (config.remoteRelayEnabled) {
-                <ion-note color="medium">
-                  ดาวน์โหลดไฟล์บนเว็บผ่าน relay ยังไม่เปิด; ใช้เครื่อง PC
-                  เพื่อดาวน์โหลด
-                </ion-note>
-              }
               <input
                 #filePicker
                 type="file"
@@ -122,7 +108,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   <ion-button
                     slot="end"
                     fill="outline"
-                    [disabled]="busy() || config.remoteRelayEnabled"
+                    [disabled]="busy()"
                     (click)="download(file)"
                     >ดาวน์โหลด</ion-button
                   >
@@ -248,10 +234,6 @@ export class LocalFilesPageComponent {
     if (value < 1024) return `${value} B`;
     if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KiB`;
     return `${(value / (1024 * 1024)).toFixed(1)} MiB`;
-  }
-
-  uploadPercent(): number {
-    return Math.round((this.files.uploadProgress() ?? 0) * 100);
   }
 
   indexStatusLabel(status: LocalFile["index_status"]): string {

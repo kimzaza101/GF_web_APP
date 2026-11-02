@@ -29,12 +29,11 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
       </section>
     } @else if (connectivity.state() === "api-unreachable") {
       <section class="connectivity-banner" role="status" aria-live="polite">
-        ติดต่อ API ของระบบไม่ได้ — ตรวจเครือข่ายส่วนตัวหรือสถานะ PC
+        ติดต่อระบบไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่
       </section>
-    } @else if (connectivity.state() === "pairing-required") {
+    } @else if (connectivity.state() === "waking") {
       <section class="connectivity-banner" role="status" aria-live="polite">
-        เว็บนี้ยังไม่ได้จับคู่กับเครื่องหลัก —
-        ไปที่ตั้งค่าเพื่อจับคู่อุปกรณ์ก่อน
+        กำลังปลุกระบบ — อาจใช้เวลาถึง 2 นาที
       </section>
     }
     @if (reminders.due().length > 0) {

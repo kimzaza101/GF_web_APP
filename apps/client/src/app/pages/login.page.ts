@@ -18,7 +18,6 @@ import {
 } from "@ionic/angular";
 
 import { AuthService } from "../core/auth.service";
-import { DeviceSessionService } from "../core/device-session.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
 
 @Component({
@@ -93,20 +92,6 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   >{{ error }}</ion-note
                 >
               }
-              @if (auth.user() && !deviceSessions.paired()) {
-                <ion-note
-                  color="warning"
-                  class="auth-message"
-                  aria-live="polite"
-                >
-                  เข้าสู่ระบบบัญชีแล้ว แต่ยังจับคู่กับเครื่องหลักไม่สำเร็จ
-                  @if (pairingError) {
-                    รายละเอียด: {{ pairingError }}
-                  } @else {
-                    เลื่อนลงไปตรวจสถานะการจับคู่
-                  }
-                </ion-note>
-              }
               @if (signupDisabled) {
                 <ion-note
                   color="medium"
@@ -133,69 +118,12 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
             </nav>
           </ion-card-content>
         </ion-card>
-        <ion-card class="auth-card">
-          <ion-card-header
-            ><ion-card-title
-              >จับคู่กับเครื่องหลัก</ion-card-title
-            ></ion-card-header
-          >
-          <ion-card-content>
-            <p class="auth-help">
-              หลังเข้าสู่ระบบ บัญชีเจ้าของสามารถยืนยันการจับคู่กับเครื่องหลัก
-              ผ่าน relay ได้โดยตรง หรือใช้รหัสครั้งเดียวที่สร้างบนเครื่องหลัก
-            </p>
-            <p class="auth-help">
-              @if (deviceSessions.usesNativeSecureStorage) {
-                session จะเก็บใน secure storage ของอุปกรณ์
-              } @else {
-                เว็บเก็บ session ใน sessionStorage ของแท็บนี้ เพื่อรองรับ
-                reload; เมื่อปิดแท็บจะจับคู่ใหม่
-              }
-            </p>
-            @if (auth.user()) {
-              <ion-button
-                expand="block"
-                fill="outline"
-                [disabled]="pairingBusy || !deviceSessions.ready()"
-                (click)="pairCurrentOwner()"
-                >จับคู่ด้วยบัญชีเจ้าของที่เข้าสู่ระบบ</ion-button
-              >
-            }
-            <form (ngSubmit)="pairDevice()">
-              <ion-item>
-                <ion-label position="stacked">รหัสจับคู่ 6 หลัก</ion-label>
-                <ion-input
-                  [(ngModel)]="pairingCode"
-                  name="devicePairingCode"
-                  type="password"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                  maxlength="6"
-                  required
-                />
-              </ion-item>
-              @if (pairingError) {
-                <ion-note
-                  color="danger"
-                  class="auth-message"
-                  aria-live="polite"
-                >
-                  {{ pairingError }}
-                </ion-note>
-              }
-              <ion-button expand="block" type="submit" [disabled]="pairingBusy">
-                {{ pairingBusy ? "กำลังจับคู่…" : "จับคู่และเข้าสู่ระบบ" }}
-              </ion-button>
-            </form>
-          </ion-card-content>
-        </ion-card>
       </main>
     </ion-content>
   `,
 })
 export class LoginPageComponent {
   readonly auth = inject(AuthService);
-  readonly deviceSessions = inject(DeviceSessionService);
   readonly config = inject(RUNTIME_CONFIG);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -203,24 +131,11 @@ export class LoginPageComponent {
   password = "";
   busy = false;
   error = "";
-  pairingCode = "";
-  pairingBusy = false;
-  pairingError = "";
   readonly signupDisabled =
     this.route.snapshot.queryParamMap.get("signupDisabled") === "true";
 
-  constructor() {
-    void this.deviceSessions.initialize().catch((cause: unknown) => {
-      this.pairingError =
-        cause instanceof Error
-          ? cause.message
-          : "เปิด secure storage ไม่สำเร็จ";
-    });
-  }
-
   async submit(): Promise<void> {
     this.error = "";
-    this.pairingError = "";
     const email = this.email.trim();
     if (!email || !this.password) {
       this.error = "กรุณากรอกอีเมลและรหัสผ่าน";
@@ -233,16 +148,6 @@ export class LoginPageComponent {
     this.busy = true;
     try {
       await this.auth.signIn(email, this.password);
-      await this.deviceSessions.initialize();
-      if (!this.deviceSessions.paired()) {
-        try {
-          await this.deviceSessions.pairCurrentOwner();
-        } catch (cause) {
-          this.pairingError =
-            cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
-          return;
-        }
-      }
       const requestedPath = this.route.snapshot.queryParamMap.get("returnUrl");
       const returnUrl =
         requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
@@ -254,48 +159,6 @@ export class LoginPageComponent {
         cause instanceof Error ? cause.message : "เข้าสู่ระบบไม่สำเร็จ";
     } finally {
       this.busy = false;
-    }
-  }
-
-  async pairDevice(): Promise<void> {
-    this.pairingError = "";
-    if (!/^\d{6}$/.test(this.pairingCode.trim())) {
-      this.pairingError = "กรุณากรอกรหัสจับคู่ 6 หลัก";
-      return;
-    }
-    this.pairingBusy = true;
-    try {
-      await this.deviceSessions.pair(this.pairingCode.trim());
-      const requestedPath = this.route.snapshot.queryParamMap.get("returnUrl");
-      const returnUrl =
-        requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-          ? requestedPath
-          : "/home";
-      await this.router.navigateByUrl(returnUrl, { replaceUrl: true });
-    } catch (cause) {
-      this.pairingError =
-        cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
-    } finally {
-      this.pairingBusy = false;
-    }
-  }
-
-  async pairCurrentOwner(): Promise<void> {
-    this.pairingError = "";
-    this.pairingBusy = true;
-    try {
-      await this.deviceSessions.pairCurrentOwner();
-      const requestedPath = this.route.snapshot.queryParamMap.get("returnUrl");
-      const returnUrl =
-        requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-          ? requestedPath
-          : "/home";
-      await this.router.navigateByUrl(returnUrl, { replaceUrl: true });
-    } catch (cause) {
-      this.pairingError =
-        cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
-    } finally {
-      this.pairingBusy = false;
     }
   }
 }

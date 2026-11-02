@@ -7,8 +7,6 @@ import {
   Rev4ConversationSummarySchema,
   Rev4CoreEventSchema,
   REV4_AUDIO_OBJECT_MAX_BYTES,
-  REV4_AUDIO_RELAY_CHUNK_BYTES,
-  Rev4AudioRelayChunkSchema,
   Rev4RunCancelResponseSchema,
   Rev4RunSubmitResponseSchema,
   type Rev4ConversationMessage,
@@ -179,9 +177,7 @@ export class ChatApiService {
     if (!AUDIO_ID_PATTERN.test(audioObjectId)) {
       throw new Error("รหัสเสียงไม่ถูกต้อง");
     }
-    const blob = this.config.remoteRelayEnabled
-      ? await this.fetchRelayAudioObject(audioObjectId)
-      : await this.api.requestLocalBlob("/audio/" + audioObjectId);
+    const blob = await this.api.requestLocalBlob("/audio/" + audioObjectId);
     if (
       blob.type.toLowerCase().split(";")[0] !== "audio/wav" ||
       blob.size < 44 ||
@@ -205,79 +201,6 @@ export class ChatApiService {
       throw new Error("ไฟล์เสียงไม่ใช่ WAV 24 kHz");
     }
     return blob;
-  }
-
-  private async fetchRelayAudioObject(audioId: string): Promise<Blob> {
-    const chunks: Uint8Array[] = [];
-    let totalBytes: number | null = null;
-    let chunkCount: number | null = null;
-    let audioSha256: string | null = null;
-    let nextOffset = 0;
-
-    for (let index = 0; chunkCount === null || index < chunkCount; index += 1) {
-      const raw: unknown = await this.api.requestLocal<unknown>(
-        "/audio/" + audioId + "/chunks/" + index,
-      );
-      const chunk = Rev4AudioRelayChunkSchema.parse(raw);
-      if (chunk.audioId !== audioId || chunk.index !== index) {
-        throw new Error("ข้อมูลชิ้นเสียงไม่ตรงกับไฟล์ที่ร้องขอ");
-      }
-      if (totalBytes === null) {
-        totalBytes = chunk.totalBytes;
-        chunkCount = chunk.chunkCount;
-        audioSha256 = chunk.audioSha256;
-      } else if (
-        chunk.totalBytes !== totalBytes ||
-        chunk.chunkCount !== chunkCount ||
-        chunk.audioSha256 !== audioSha256
-      ) {
-        throw new Error("ข้อมูลชิ้นเสียงไม่สอดคล้องกัน");
-      }
-      if (
-        chunk.offset !== nextOffset ||
-        chunk.chunkByteLength > REV4_AUDIO_RELAY_CHUNK_BYTES
-      ) {
-        throw new Error("ลำดับชิ้นเสียงไม่ถูกต้อง");
-      }
-
-      let binary: string;
-      try {
-        binary = atob(chunk.audioBase64);
-      } catch {
-        throw new Error("ข้อมูลเสียงเข้ารหัสไม่ถูกต้อง");
-      }
-      const bytes = new Uint8Array(binary.length);
-      for (let byteIndex = 0; byteIndex < binary.length; byteIndex += 1) {
-        bytes[byteIndex] = binary.charCodeAt(byteIndex);
-      }
-      if (bytes.byteLength !== chunk.chunkByteLength) {
-        throw new Error("ขนาดชิ้นเสียงไม่ตรงกับข้อมูลกำกับ");
-      }
-      if ((await sha256Hex(bytes)) !== chunk.chunkSha256) {
-        throw new Error("ตรวจสอบความถูกต้องของชิ้นเสียงไม่ผ่าน");
-      }
-      chunks.push(bytes);
-      nextOffset += bytes.byteLength;
-    }
-
-    if (
-      totalBytes === null ||
-      audioSha256 === null ||
-      nextOffset !== totalBytes ||
-      totalBytes > REV4_AUDIO_OBJECT_MAX_BYTES
-    ) {
-      throw new Error("ขนาดไฟล์เสียงรวมไม่ถูกต้อง");
-    }
-    const bytes = new Uint8Array(totalBytes);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    if ((await sha256Hex(bytes)) !== audioSha256) {
-      throw new Error("ตรวจสอบความถูกต้องของไฟล์เสียงไม่ผ่าน");
-    }
-    return new Blob([bytes], { type: "audio/wav" });
   }
 
   async sendMessage(
@@ -460,15 +383,6 @@ export class ChatApiService {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const copy = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(copy).set(bytes);
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", copy));
-  return Array.from(digest, (value) =>
-    value.toString(16).padStart(2, "0"),
-  ).join("");
 }
 
 function abortableDelay(

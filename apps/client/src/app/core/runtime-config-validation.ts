@@ -45,11 +45,6 @@ export function parseRuntimeConfig(value: unknown): RuntimeConfig {
       "Client runtime config systemAudioEnabled must be a boolean.",
     );
   }
-  if (typeof config["remoteRelayEnabled"] !== "boolean") {
-    throw new Error(
-      "Client runtime config remoteRelayEnabled must be a boolean.",
-    );
-  }
   if (typeof config["publicSignupEnabled"] !== "boolean") {
     throw new Error(
       "Client runtime config publicSignupEnabled must be a boolean.",

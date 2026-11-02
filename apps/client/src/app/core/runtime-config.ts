@@ -11,7 +11,6 @@ export interface RuntimeConfig {
   systemFileStorageEnabled: boolean;
   systemDocumentRagEnabled: boolean;
   systemAudioEnabled: boolean;
-  remoteRelayEnabled: boolean;
   publicSignupEnabled: boolean;
 }
 

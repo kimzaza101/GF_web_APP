@@ -1,14 +1,16 @@
 import { ApiHealthResponseSchema } from "@secretary/contracts";
-import { requiresDevicePairing } from "./local-api-error.mjs";
 
 export type SystemConnectivityState =
-  "checking" | "online" | "offline" | "api-unreachable" | "pairing-required";
+  "checking" | "online" | "offline" | "waking" | "api-unreachable";
 
 export const DIRECT_CONNECTIVITY_TIMEOUT_MS = 5_000;
-export const RELAY_CONNECTIVITY_TIMEOUT_MS = 20_000;
+// A sleeping free-tier host can take about a minute to start; give it two.
+export const SYSTEM_WAKE_DEADLINE_MS = 120_000;
+export const SYSTEM_WAKE_PROBE_TIMEOUT_MS = 15_000;
+export const SYSTEM_WAKE_RETRY_DELAY_MS = 3_000;
 
 export interface SystemConnectivityProbeResult {
-  state: Exclude<SystemConnectivityState, "checking">;
+  state: Exclude<SystemConnectivityState, "checking" | "waking">;
   checkedAt: string;
 }
 
@@ -53,15 +55,42 @@ export async function probeSystemConnectivity({
     const parsed = ApiHealthResponseSchema.safeParse(body);
     const state = !isOnline()
       ? "offline"
-      : requiresDevicePairing(response.status, body)
-        ? "pairing-required"
-        : response.ok && parsed.success
-          ? "online"
-          : "api-unreachable";
+      : response.ok && parsed.success
+        ? "online"
+        : "api-unreachable";
     return result(state, now);
   } catch {
     return result(isOnline() ? "api-unreachable" : "offline", now);
   } finally {
     clearTimeoutImpl(timeout);
+  }
+}
+
+export interface SystemWakeOptions extends SystemConnectivityProbeOptions {
+  deadlineMs?: number;
+  retryDelayMs?: number;
+  /** Called once when the first probe fails, so the UI can show "waking up". */
+  onWaiting?: () => void;
+  sleep?: (milliseconds: number) => Promise<void>;
+}
+
+/** Polls /health until the System answers, the device goes offline, or the deadline passes. */
+export async function waitForSystemHealth({
+  deadlineMs = SYSTEM_WAKE_DEADLINE_MS,
+  retryDelayMs = SYSTEM_WAKE_RETRY_DELAY_MS,
+  timeoutMs = SYSTEM_WAKE_PROBE_TIMEOUT_MS,
+  onWaiting,
+  sleep = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  ...probeOptions
+}: SystemWakeOptions): Promise<SystemConnectivityProbeResult> {
+  const now = probeOptions.now ?? (() => new Date());
+  const deadline = now().getTime() + deadlineMs;
+  for (let attempt = 0; ; attempt += 1) {
+    const probe = await probeSystemConnectivity({ ...probeOptions, timeoutMs });
+    if (probe.state !== "api-unreachable") return probe;
+    if (now().getTime() + retryDelayMs >= deadline) return probe;
+    if (attempt === 0) onWaiting?.();
+    await sleep(retryDelayMs);
   }
 }

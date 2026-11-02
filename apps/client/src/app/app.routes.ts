@@ -5,7 +5,6 @@ import { Live2dDebugPageComponent } from "./character/live2d/live2d-debug.page";
 import {
   publicSignupGuard,
   requireAuthGuard,
-  requireDeviceSessionGuard,
   publicOnlyGuard,
 } from "./core/auth.guard";
 import { AuthCallbackPageComponent } from "./pages/auth-callback.page";
@@ -56,7 +55,6 @@ export const appRoutes: Routes = [
     path: "",
     component: TabsShellComponent,
     canActivate: [requireAuthGuard],
-    canActivateChild: [requireDeviceSessionGuard],
     children: [
       { path: "", pathMatch: "full", redirectTo: "home" },
       {
