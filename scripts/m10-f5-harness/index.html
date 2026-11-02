@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M10 F5 Harness</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        background: #fff;
+        color: #111;
+      }
+      pre {
+        background: #f4f4f4;
+        padding: 8px;
+        white-space: pre-wrap;
+      }
+      input {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>M10: F5-TTS-THAI in browser (WebGPU)</h1>
+    <p>
+      <input id="text" value="สวัสดีค่ะ วันนี้มีนัดประชุมตอนบ่ายสองโมงนะคะ" />
+    </p>
+    <p>
+      <button id="run">Run</button> runs:
+      <input id="runs" type="number" value="3" style="width: 4em" />
+    </p>
+    <audio id="player" controls></audio>
+    <pre id="log"></pre>
+    <script type="module">
+      import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.webgpu.bundle.min.mjs";
+      import {
+        F5OnnxEngine,
+        checkF5Support,
+        toWavBlob,
+      } from "/engine/f5-onnx-engine";
+
+      const $ = (id) => document.getElementById(id);
+      const report = {
+        userAgent: navigator.userAgent,
+        ortVersion: "1.30.0",
+        startedAt: new Date().toISOString(),
+      };
+      const log = (msg, data) => {
+        $("log").textContent +=
+          msg + (data === undefined ? "" : " " + JSON.stringify(data)) + "\n";
+        console.log(msg, data ?? "");
+      };
+      const memory = async () => {
+        const m = {
+          jsHeapUsedMB: performance.memory
+            ? performance.memory.usedJSHeapSize / 2 ** 20
+            : null,
+        };
+        if (crossOriginIsolated && performance.measureUserAgentSpecificMemory) {
+          try {
+            m.uaSpecificMB =
+              (await performance.measureUserAgentSpecificMemory()).bytes /
+              2 ** 20;
+          } catch {
+            /* optional */
+          }
+        }
+        return m;
+      };
+      const params = new URLSearchParams(location.search);
+      const nfeStep = params.has("nfe") ? Number(params.get("nfe")) : undefined;
+      const f32 = async (url) =>
+        new Float32Array(await (await fetch(url)).arrayBuffer());
+
+      async function run() {
+        $("run").disabled = true;
+        try {
+          report.support = await checkF5Support();
+          log("support", report.support);
+          if (report.support.status !== "supported") return;
+          report.memBefore = await memory();
+
+          const engine = await F5OnnxEngine.load(ort, "/models");
+          report.load = engine.loadTiming;
+          report.memAfterLoad = await memory();
+          log("load", report.load);
+
+          if (params.get("parity") !== "0") {
+            // Parity: same tokens/duration/noise as export_onnx.py fixture (ORT CPU) -> compare waveforms.
+            const fx = await (
+              await fetch("/models/fixture/fixture.json")
+            ).json();
+            const noise = await f32("/models/fixture/noise.f32");
+            const expected = await f32("/models/fixture/expected.f32");
+            const p = await engine.synthesize(fx.text, {
+              parity: { noise, duration: fx.duration },
+            });
+            const n = Math.min(p.samples.length, expected.length);
+            let dot = 0,
+              ee = 0,
+              pp = 0,
+              maxDiff = 0;
+            for (let i = 0; i < n; i++) {
+              dot += p.samples[i] * expected[i];
+              ee += expected[i] ** 2;
+              pp += p.samples[i] ** 2;
+              maxDiff = Math.max(maxDiff, Math.abs(p.samples[i] - expected[i]));
+            }
+            const tokens = Array.from(engine.tokenize(fx.normalized), Number);
+            report.parity = {
+              tokensMatch: JSON.stringify(tokens) === JSON.stringify(fx.tokens),
+              jsDuration: engine.durationFrames(
+                fx.normalized,
+                tokens.length,
+                1,
+              ),
+              pyDuration: fx.duration,
+              samples: [p.samples.length, expected.length],
+              correlation: dot / Math.sqrt(ee * pp),
+              maxDiff,
+              firstRunMs: p.synthMs,
+            };
+            log("parity", report.parity);
+          }
+
+          report.nfeStep = nfeStep ?? "manifest";
+          report.runs = [];
+          for (let r = 0; r < Number($("runs").value); r++) {
+            const res = await engine.synthesize($("text").value, { nfeStep });
+            const { samples, ...rest } = res;
+            report.runs.push({
+              ...rest,
+              peakAbs: samples.reduce((a, s) => Math.max(a, Math.abs(s)), 0),
+            });
+            log(`run ${r}`, {
+              synthMs: Math.round(res.synthMs),
+              audioSeconds: res.audioSeconds.toFixed(2),
+              rtf: res.rtf.toFixed(3),
+            });
+            $("player").src = URL.createObjectURL(
+              toWavBlob(samples, res.sampleRate),
+            );
+          }
+          report.memAfterRuns = await memory();
+          await engine.release();
+        } catch (error) {
+          report.error = String(error?.stack ?? error);
+          log("ERROR", report.error);
+        } finally {
+          report.finishedAt = new Date().toISOString();
+          const saved = await fetch("/report", {
+            method: "POST",
+            body: JSON.stringify(report, null, 1),
+          }).then((r) => r.text());
+          log("report saved", saved);
+          window.__m10 = report;
+          $("run").disabled = false;
+        }
+      }
+      $("run").onclick = run;
+      if (params.has("runs")) $("runs").value = params.get("runs");
+      if (params.has("auto")) run();
+    </script>
+  </body>
+</html>
