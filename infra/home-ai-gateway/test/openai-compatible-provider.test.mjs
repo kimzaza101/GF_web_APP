@@ -132,8 +132,9 @@ test("malformed SSE fails closed", async () => {
     async () => {
       await assert.rejects(
         (async () => {
-          for await (const _ of provider().streamText({ messages: [] })) {
-            // drain
+          const tokens = [];
+          for await (const token of provider().streamText({ messages: [] })) {
+            tokens.push(token);
           }
         })(),
         (error) => error.code === "MODEL_UNAVAILABLE",

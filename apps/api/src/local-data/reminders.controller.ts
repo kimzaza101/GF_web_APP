@@ -19,15 +19,15 @@ import {
   ReminderListSchema,
   ReminderSchema,
 } from "@secretary/contracts";
-import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
-import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
+import { OwnerSessionGuard } from "../auth/owner-session.guard.js";
+import type { OwnerAuthenticatedRequest } from "../auth/owner-session.guard.js";
 import { EventsRepository } from "./events.repository.js";
 import { NotesRepository } from "./notes.repository.js";
 import { RemindersRepository } from "./reminders.repository.js";
 import { TasksRepository } from "./tasks.repository.js";
 
 @Controller("reminders")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class RemindersController {
   constructor(
     private readonly reminders: RemindersRepository,
@@ -38,7 +38,7 @@ export class RemindersController {
 
   @Get()
   async list(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
     const parsed = ReminderListQuerySchema.safeParse(query);
@@ -54,7 +54,7 @@ export class RemindersController {
   }
 
   @Get("due")
-  async listDue(@Req() request: LocalAuthenticatedRequest) {
+  async listDue(@Req() request: OwnerAuthenticatedRequest) {
     return this.parseList(
       await this.reminders.listDue(
         this.ownerId(request),
@@ -65,7 +65,7 @@ export class RemindersController {
 
   @Post()
   async create(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ) {
     const parsed = ReminderCreateSchema.safeParse(body);
@@ -88,7 +88,7 @@ export class RemindersController {
 
   @Get(":id")
   async getById(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.validateId(id);
@@ -99,7 +99,7 @@ export class RemindersController {
 
   @Post(":id/fired")
   async markFired(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.validateId(id);
@@ -113,7 +113,7 @@ export class RemindersController {
 
   @Post(":id/cancel")
   async cancel(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.validateId(id);
@@ -122,7 +122,7 @@ export class RemindersController {
     return this.parseReminder(reminder);
   }
 
-  private ownerId(request: LocalAuthenticatedRequest): string {
+  private ownerId(request: OwnerAuthenticatedRequest): string {
     const ownerId = request.rev4Principal?.ownerId;
     if (!ownerId) throw new UnauthorizedException();
     return ownerId;

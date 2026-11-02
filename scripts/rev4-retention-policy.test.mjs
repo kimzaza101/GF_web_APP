@@ -3,46 +3,49 @@ import crypto from "node:crypto";
 import test from "node:test";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { useIsolatedRev4Database } from "./rev4-test-db.mjs";
+import { pgSkip, useTestOwners } from "./rev4-test-db.mjs";
 
-useIsolatedRev4Database("retention-policy");
+const [ownerId] = useTestOwners();
 
-test("Rev4 retention purges aged terminal artifacts and retains conversations and active runs", async () => {
-  const { AppModule } = await import("../apps/api/dist/app.module.js");
-  const app = await NestFactory.create(AppModule, { logger: false });
-  try {
-    await app.init();
-    const { Rev4ConversationRepository } =
-      await import("../apps/api/dist/assistant-runtime/rev4-conversation.repository.js");
-    const { LocalDatabase } =
-      await import("../apps/api/dist/local-data/database.js");
-    const { LocalFileRepository } =
-      await import("../apps/api/dist/local-data/local-file.repository.js");
-    const { Rev4RetentionService } =
-      await import("../apps/api/dist/assistant-runtime/rev4-retention.service.js");
-    const conversations = app.get(Rev4ConversationRepository);
-    const db = app.get(LocalDatabase).db;
-    const files = app.get(LocalFileRepository);
-    const ownerId = crypto.randomUUID();
-    const deviceId = crypto.randomUUID();
-    const now = new Date();
-    const old = new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000);
-    const recent = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+test(
+  "Rev4 retention purges aged terminal artifacts and retains conversations and active runs",
+  { skip: pgSkip },
+  async () => {
+    const { AppModule } = await import("../apps/api/dist/app.module.js");
+    const app = await NestFactory.create(AppModule, { logger: false });
+    try {
+      await app.init();
+      const { Rev4ConversationRepository } =
+        await import("../apps/api/dist/assistant-runtime/rev4-conversation.repository.js");
+      const { PostgresDatabase } =
+        await import("../apps/api/dist/local-data/postgres-database.js");
+      const { LocalFileRepository } =
+        await import("../apps/api/dist/local-data/local-file.repository.js");
+      const { Rev4RetentionService } =
+        await import("../apps/api/dist/assistant-runtime/rev4-retention.service.js");
+      const conversations = app.get(Rev4ConversationRepository);
+      const db = PostgresDatabase.getInstance();
+      const files = app.get(LocalFileRepository);
+      const deviceId = crypto.randomUUID();
+      const now = new Date();
+      const old = new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000);
+      const recent = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+      const count = async (sql, params) =>
+        Number((await db.get(sql, params)).count);
 
-    const createRun = (text) => {
-      const conversation = conversations.createConversation(ownerId);
-      const { run } = conversations.createRun({
-        ownerId,
-        deviceId,
-        conversationId: conversation.id,
-        idempotencyKey: crypto.randomUUID(),
-        inputHash: crypto.randomBytes(32).toString("hex"),
-        text,
-      });
-      return { conversation, run };
-    };
-    const finishRun = (run, timestamp) => {
-      const append = (seq, type, data) =>
+      const createRun = async (text) => {
+        const conversation = await conversations.createConversation(ownerId);
+        const { run } = await conversations.createRun({
+          ownerId,
+          deviceId,
+          conversationId: conversation.id,
+          idempotencyKey: crypto.randomUUID(),
+          inputHash: crypto.randomBytes(32).toString("hex"),
+          text,
+        });
+        return { conversation, run };
+      };
+      const append = (run, seq, timestamp, type, data) =>
         conversations.appendEvent(run.id, {
           contractVersion: "r4-ipc/0.2",
           runId: run.id,
@@ -52,110 +55,112 @@ test("Rev4 retention purges aged terminal artifacts and retains conversations an
           type,
           data,
         });
-      append(1, "run.state", { state: "accepted" });
-      append(2, "run.state", { state: "running" });
-      append(3, "text.final", { text: "retained assistant reply" });
-      append(4, "run.state", { state: "completed" });
-    };
-    const addReceipt = (jti, runId, createdAt) =>
-      db
-        .prepare(
+      const finishRun = async (run, timestamp) => {
+        await append(run, 1, timestamp, "run.state", { state: "accepted" });
+        await append(run, 2, timestamp, "run.state", { state: "running" });
+        await append(run, 3, timestamp, "text.final", {
+          text: "retained assistant reply",
+        });
+        await append(run, 4, timestamp, "run.state", { state: "completed" });
+      };
+      const receiptIds = [];
+      const addReceipt = (runId, createdAt) => {
+        const jti = crypto.randomUUID();
+        receiptIds.push(jti);
+        return db.run(
           `INSERT INTO rev4_tool_receipts
             (jti, run_id, request_hash, receipt_json, created_at)
            VALUES (?, ?, ?, ?, ?)`,
-        )
-        .run(
-          jti,
-          runId,
-          crypto.randomBytes(32).toString("hex"),
-          "{}",
-          createdAt,
+          [jti, runId, crypto.randomBytes(32).toString("hex"), "{}", createdAt],
         );
+      };
 
-    const expired = createRun("expired run");
-    finishRun(expired.run, old);
-    addReceipt(crypto.randomUUID(), expired.run.id, old.toISOString());
+      const expired = await createRun("expired run");
+      await finishRun(expired.run, old);
+      await addReceipt(expired.run.id, old.toISOString());
 
-    const active = createRun("active run");
-    for (const [seq, state] of ["accepted", "running"].entries()) {
-      conversations.appendEvent(active.run.id, {
-        contractVersion: "r4-ipc/0.2",
-        runId: active.run.id,
-        epoch: active.run.epoch,
-        seq: seq + 1,
-        timestamp: old.toISOString(),
-        type: "run.state",
-        data: { state },
-      });
+      const active = await createRun("active run");
+      await append(active.run, 1, old, "run.state", { state: "accepted" });
+      await append(active.run, 2, old, "run.state", { state: "running" });
+      await addReceipt(active.run.id, old.toISOString());
+
+      const recentRun = await createRun("recent run");
+      await finishRun(recentRun.run, recent);
+      await addReceipt(recentRun.run.id, recent.toISOString());
+      await addReceipt(null, old.toISOString());
+
+      // Other test files share this database, so purge totals are lower bounds.
+      const result = await conversations.purgeExpiredRunArtifacts(now);
+      assert.ok(result.runEvents >= 4, `runEvents ${result.runEvents}`);
+      assert.ok(
+        result.toolReceipts >= 2,
+        `toolReceipts ${result.toolReceipts}`,
+      );
+      assert.equal(
+        (await conversations.listEvents(ownerId, expired.run.id, 0)).length,
+        0,
+      );
+      assert.equal(
+        (await conversations.getRun(ownerId, expired.run.id)).state,
+        "completed",
+      );
+      assert.equal(
+        (await conversations.listMessages(ownerId, expired.conversation.id))
+          .length,
+        2,
+        "user and assistant conversation content must remain retained",
+      );
+      assert.equal(
+        (await conversations.listEvents(ownerId, active.run.id, 0)).length,
+        2,
+      );
+      assert.equal(
+        (await conversations.listEvents(ownerId, recentRun.run.id, 0)).length,
+        4,
+      );
+      assert.equal(
+        await count(
+          "SELECT count(*) AS count FROM rev4_tool_receipts WHERE jti = ANY(?)",
+          [receiptIds],
+        ),
+        2,
+        "active and recent receipts remain after aged terminal receipts are purged",
+      );
+
+      const expiredUpload = await files.beginUpload(ownerId, "staged.txt", 4);
+      const stagedChunk = Buffer.from("data");
+      await files.putUploadChunk(
+        ownerId,
+        expiredUpload.upload_id,
+        0,
+        stagedChunk,
+        crypto.createHash("sha256").update(stagedChunk).digest("hex"),
+      );
+      await db.run(
+        "UPDATE local_file_uploads SET expires_at = ? WHERE upload_id = ?",
+        [old.toISOString(), expiredUpload.upload_id],
+      );
+      const uploadRows = (table) =>
+        count(`SELECT count(*) AS count FROM ${table} WHERE upload_id = ?`, [
+          expiredUpload.upload_id,
+        ]);
+      assert.equal(await uploadRows("local_file_upload_chunks"), 1);
+
+      const retention = app.get(Rev4RetentionService);
+      const cleanup = await retention.runCleanup(now);
+      assert.ok(cleanup.fileUploads >= 1);
+      assert.equal(
+        await uploadRows("local_file_uploads"),
+        0,
+        "expired staging sessions are removed by System retention cleanup",
+      );
+      assert.equal(
+        await uploadRows("local_file_upload_chunks"),
+        0,
+        "expired staging cleanup cascades deletion of uploaded chunk bytes",
+      );
+    } finally {
+      await app.close();
     }
-    addReceipt(crypto.randomUUID(), active.run.id, old.toISOString());
-
-    const recentRun = createRun("recent run");
-    finishRun(recentRun.run, recent);
-    addReceipt(crypto.randomUUID(), recentRun.run.id, recent.toISOString());
-    addReceipt(crypto.randomUUID(), null, old.toISOString());
-
-    const result = conversations.purgeExpiredRunArtifacts(now);
-    assert.deepEqual(result, { runEvents: 4, toolReceipts: 2 });
-    assert.equal(
-      conversations.listEvents(ownerId, expired.run.id, 0).length,
-      0,
-    );
-    assert.equal(
-      conversations.getRun(ownerId, expired.run.id).state,
-      "completed",
-    );
-    assert.equal(
-      conversations.listMessages(ownerId, expired.conversation.id).length,
-      2,
-      "user and assistant conversation content must remain retained",
-    );
-    assert.equal(conversations.listEvents(ownerId, active.run.id, 0).length, 2);
-    assert.equal(
-      conversations.listEvents(ownerId, recentRun.run.id, 0).length,
-      4,
-    );
-    assert.equal(
-      db.prepare("SELECT count(*) AS count FROM rev4_tool_receipts").get()
-        .count,
-      2,
-      "active and recent receipts remain after aged terminal receipts are purged",
-    );
-
-    const expiredUpload = files.beginUpload(ownerId, "staged.txt", 4);
-    const stagedChunk = Buffer.from("data");
-    files.putUploadChunk(
-      ownerId,
-      expiredUpload.upload_id,
-      0,
-      stagedChunk,
-      crypto.createHash("sha256").update(stagedChunk).digest("hex"),
-    );
-    db.prepare(
-      "UPDATE local_file_uploads SET expires_at = ? WHERE upload_id = ?",
-    ).run(old.toISOString(), expiredUpload.upload_id);
-    assert.equal(
-      db.prepare("SELECT count(*) AS count FROM local_file_upload_chunks").get()
-        .count,
-      1,
-    );
-
-    const retention = app.get(Rev4RetentionService);
-    const cleanup = retention.runCleanup(now);
-    assert.equal(cleanup.fileUploads, 1);
-    assert.equal(
-      db.prepare("SELECT count(*) AS count FROM local_file_uploads").get()
-        .count,
-      0,
-      "expired staging sessions are removed by System retention cleanup",
-    );
-    assert.equal(
-      db.prepare("SELECT count(*) AS count FROM local_file_upload_chunks").get()
-        .count,
-      0,
-      "expired staging cleanup cascades deletion of uploaded chunk bytes",
-    );
-  } finally {
-    await app.close();
-  }
-});
+  },
+);

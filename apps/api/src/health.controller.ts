@@ -5,12 +5,10 @@ import {
   type ApiHealthResponse,
   type ApiReadinessResponse,
 } from "@secretary/contracts";
-import { LocalDatabase } from "./local-data/database.js";
+import { PostgresDatabase } from "./local-data/postgres-database.js";
 
 @Controller()
 export class HealthController {
-  constructor(private readonly localDatabase: LocalDatabase) {}
-
   @Get("health")
   health(): ApiHealthResponse {
     return ApiHealthResponseSchema.parse({
@@ -21,13 +19,13 @@ export class HealthController {
   }
 
   @Get("ready")
-  ready(): ApiReadinessResponse {
+  async ready(): Promise<ApiReadinessResponse> {
     try {
-      const probe = this.localDatabase.db.prepare("SELECT 1 AS ready").get() as
-        { ready?: unknown } | undefined;
+      const probe =
+        await PostgresDatabase.getInstance().get("SELECT 1 AS ready");
       if (probe?.ready !== 1) throw new Error("Database probe failed.");
     } catch {
-      throw new ServiceUnavailableException("Local database is unavailable.");
+      throw new ServiceUnavailableException("Database is unavailable.");
     }
 
     return ApiReadinessResponseSchema.parse({

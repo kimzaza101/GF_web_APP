@@ -15,20 +15,20 @@ import {
   UseGuards,
   GatewayTimeoutException,
 } from "@nestjs/common";
-import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
-import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
+import { OwnerSessionGuard } from "../auth/owner-session.guard.js";
+import type { OwnerAuthenticatedRequest } from "../auth/owner-session.guard.js";
 import { PluginExecutionError, PluginRegistry } from "./plugin-registry.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 @Controller("system-data/v1/plugins")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class ReadOnlyPluginsController {
   public constructor(private readonly plugins: PluginRegistry) {}
 
   @Get()
-  catalog(@Req() request: LocalAuthenticatedRequest) {
+  catalog(@Req() request: OwnerAuthenticatedRequest) {
     const ownerId = this.assertConnectorOwner(request);
     return {
       plugins: this.plugins
@@ -49,7 +49,7 @@ export class ReadOnlyPluginsController {
 
   @Post(":pluginId/read")
   async read(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("pluginId") pluginId: string,
     @Body() input: unknown,
   ) {
@@ -81,10 +81,10 @@ export class ReadOnlyPluginsController {
     }
   }
 
-  private assertConnectorOwner(request: LocalAuthenticatedRequest): string {
-    if (request.rev4Authentication !== "device-session") {
+  private assertConnectorOwner(request: OwnerAuthenticatedRequest): string {
+    if (request.rev4Authentication !== "owner-session") {
       throw new UnauthorizedException(
-        "External connectors require a paired device session.",
+        "External connectors require the owner's sign-in session.",
       );
     }
     const ownerId = request.rev4Principal?.ownerId;

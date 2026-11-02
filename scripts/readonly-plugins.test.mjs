@@ -359,7 +359,7 @@ test("plugin HTTP controller binds all reads to the one configured paired owner"
       new PluginRegistry([plugin]),
     );
     const request = {
-      rev4Authentication: "device-session",
+      rev4Authentication: "owner-session",
       rev4Principal: { ownerId: OWNER_A },
     };
     assert.deepEqual(

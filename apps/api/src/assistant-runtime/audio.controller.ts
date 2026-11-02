@@ -20,9 +20,9 @@ import {
   REV4_AUDIO_RELAY_CHUNK_BYTES,
 } from "@secretary/contracts";
 import {
-  LocalSessionGuard,
-  type LocalAuthenticatedRequest,
-} from "../local-auth/local-session.guard.js";
+  OwnerSessionGuard,
+  type OwnerAuthenticatedRequest,
+} from "../auth/owner-session.guard.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 import { Rev4ConversationService } from "./rev4-conversation.service.js";
 
@@ -137,7 +137,7 @@ async function readBoundedAudio(response: Response): Promise<Buffer> {
 }
 
 @Controller("audio")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class AudioController {
   constructor(
     private readonly audioCache: AudioCacheService,
@@ -147,7 +147,7 @@ export class AudioController {
   @Post("synthesize")
   async synthesize(
     @Body() body: unknown,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ): Promise<{
     items: AudioChunkResponse[];
     totalDurationMs: number;
@@ -331,7 +331,7 @@ export class AudioController {
   @Get(":id")
   getAudio(
     @Param("id") id: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Res() response: ServerResponse,
   ): void {
     if (!UUID_REGEX.test(id))
@@ -355,7 +355,7 @@ export class AudioController {
   getAudioRelayChunk(
     @Param("id") id: string,
     @Param("index") rawIndex: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Res() response: ServerResponse,
   ): void {
     const principal = request.rev4Principal;
@@ -418,7 +418,7 @@ export class AudioController {
   @HttpCode(204)
   deleteAudio(
     @Param("id") id: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ): void {
     const principal = request.rev4Principal;
     if (

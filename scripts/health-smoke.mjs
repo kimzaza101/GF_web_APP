@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
@@ -23,17 +20,16 @@ async function getFreePort() {
   return address.port;
 }
 
+// The API needs the System Postgres; CI has none, so the smoke runs locally only.
+if (!process.env.DATABASE_URL) {
+  process.stdout.write("Health smoke skipped: DATABASE_URL is not set.\n");
+  process.exit(0);
+}
+
 const port = await getFreePort();
-const testDatabaseDirectory = path.resolve(process.cwd(), ".cache", "test-dbs");
-fs.mkdirSync(testDatabaseDirectory, { recursive: true });
-const testDatabasePath = path.join(
-  testDatabaseDirectory,
-  `health-ready-smoke-${process.pid}-${crypto.randomUUID()}.db`,
-);
 const apiEnvironment = {
   ...process.env,
   NODE_ENV: "test",
-  LOCAL_DB_PATH: testDatabasePath,
   PORT: String(port),
   ALLOWED_ORIGINS: "http://127.0.0.1:4200",
 };
@@ -93,7 +89,7 @@ try {
     true,
   );
   process.stdout.write(
-    "GET /health and /ready returned valid responses; local SQLite readiness passed.\n",
+    "GET /health and /ready returned valid responses; Postgres readiness passed.\n",
   );
 } finally {
   api.kill();

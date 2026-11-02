@@ -14,11 +14,10 @@ import {
 import type { ServerResponse } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import {
-  bearerToken,
-  LocalSessionGuard,
-  type LocalAuthenticatedRequest,
-} from "../local-auth/local-session.guard.js";
-import { LocalSessionService } from "../local-auth/local-session.service.js";
+  OwnerSessionGuard,
+  type OwnerAuthenticatedRequest,
+} from "../auth/owner-session.guard.js";
+import { OwnerSessionService } from "../auth/owner-session.guard.js";
 import { Rev4ConversationService } from "./rev4-conversation.service.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 
@@ -40,7 +39,7 @@ function assertOnlyKeys(
 }
 
 @Controller("conversations")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class Rev4ConversationController {
   constructor(
     private readonly conversations: Rev4ConversationService,
@@ -49,7 +48,7 @@ export class Rev4ConversationController {
 
   @Post()
   async createConversation(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ) {
     if (!isRecord(body))
@@ -60,7 +59,7 @@ export class Rev4ConversationController {
   }
 
   @Get()
-  async listConversations(@Req() request: LocalAuthenticatedRequest) {
+  async listConversations(@Req() request: OwnerAuthenticatedRequest) {
     return await this.conversations.listConversations(
       this.principal(request).ownerId,
     );
@@ -69,7 +68,7 @@ export class Rev4ConversationController {
   @Delete(":id")
   async deleteConversation(
     @Param("id") conversationId: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ) {
     this.assertUuid(conversationId, "Conversation ID");
     const ownerId = this.principal(request).ownerId;
@@ -84,7 +83,7 @@ export class Rev4ConversationController {
   @Get(":id/messages")
   async listMessages(
     @Param("id") conversationId: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ) {
     this.assertUuid(conversationId, "Conversation ID");
     return await this.conversations.listMessages(
@@ -98,7 +97,7 @@ export class Rev4ConversationController {
     @Param("id") conversationId: string,
     @Headers("idempotency-key") idempotencyKey: string | undefined,
     @Body() body: unknown,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ) {
     this.assertUuid(conversationId, "Conversation ID");
     if (!isRecord(body))
@@ -126,7 +125,7 @@ export class Rev4ConversationController {
     );
   }
 
-  private principal(request: LocalAuthenticatedRequest) {
+  private principal(request: OwnerAuthenticatedRequest) {
     if (!request.rev4Principal)
       throw new BadRequestException("Session is missing.");
     return request.rev4Principal;
@@ -140,17 +139,17 @@ export class Rev4ConversationController {
 }
 
 @Controller("runs")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class Rev4RunController {
   constructor(
     private readonly conversations: Rev4ConversationService,
-    private readonly sessions: LocalSessionService,
+    private readonly sessions: OwnerSessionService,
   ) {}
 
   @Get(":id")
   async status(
     @Param("id") runId: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ) {
     this.assertUuid(runId);
     const run = await this.conversations.getRun(this.owner(request), runId);
@@ -170,7 +169,7 @@ export class Rev4RunController {
   async events(
     @Param("id") runId: string,
     @Headers("last-event-id") lastEventId: string | undefined,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Res() response: ServerResponse,
   ): Promise<void> {
     this.assertUuid(runId);
@@ -184,9 +183,8 @@ export class Rev4RunController {
       }
       cursor = Number(lastEventId);
     }
-    const sessionToken = bearerToken(request);
     const principal = request.rev4Principal;
-    if (!sessionToken || !principal) {
+    if (!principal) {
       throw new BadRequestException(
         "Authenticated device session is required.",
       );
@@ -206,9 +204,7 @@ export class Rev4RunController {
     try {
       while (!response.destroyed && Date.now() < deadline) {
         if (Date.now() - lastSessionCheck >= SESSION_RECHECK_MS) {
-          if (
-            !(await this.isSessionCurrent(request, sessionToken, principal))
-          ) {
+          if (!(await this.isSessionCurrent(principal))) {
             break;
           }
           lastSessionCheck = Date.now();
@@ -246,29 +242,25 @@ export class Rev4RunController {
   @Post(":id/cancel")
   async cancel(
     @Param("id") runId: string,
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ) {
     this.assertUuid(runId);
     return await this.conversations.cancelRun(this.owner(request), runId);
   }
 
-  private owner(request: LocalAuthenticatedRequest): string {
+  private owner(request: OwnerAuthenticatedRequest): string {
     if (!request.rev4Principal)
       throw new BadRequestException("Session is missing.");
     return request.rev4Principal.ownerId;
   }
 
   private async isSessionCurrent(
-    _request: LocalAuthenticatedRequest,
-    token: string,
-    principal: NonNullable<LocalAuthenticatedRequest["rev4Principal"]>,
+    principal: NonNullable<OwnerAuthenticatedRequest["rev4Principal"]>,
   ): Promise<boolean> {
-    const currentSession = this.sessions.validateAccessToken(token);
-    return (
-      _request.rev4Authentication === "device-session" &&
-      currentSession?.sessionId === principal.sessionId &&
-      currentSession.ownerId === principal.ownerId &&
-      currentSession.deviceId === principal.deviceId
+    return await this.sessions.isSessionActive(
+      principal.sessionId,
+      principal.ownerId,
+      principal.deviceId,
     );
   }
 

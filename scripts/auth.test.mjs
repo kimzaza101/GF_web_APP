@@ -3,8 +3,8 @@ import test from "node:test";
 
 const { SupabaseRequestAuthenticator } =
   await import("../apps/api/dist/auth/supabase-request-authenticator.js");
-const { LocalSessionGuard } =
-  await import("../apps/api/dist/local-auth/local-session.guard.js");
+const { OwnerSessionGuard } =
+  await import("../apps/api/dist/auth/owner-session.guard.js");
 const { SupabaseAuthGuard } =
   await import("../apps/api/dist/auth/supabase-auth.guard.js");
 
@@ -143,23 +143,63 @@ test("Auth rejection fails closed for wrong-issuer or wrong-audience", async () 
   });
 });
 
-test("device-session guard rejects a Supabase JWT even for the bound owner", async () => {
-  const guard = new LocalSessionGuard({
-    validateAccessToken: () => null,
-    getBoundOwnerId: () => validUser.id,
-  });
-  const context = {
-    switchToHttp: () => ({
-      getRequest: () => ({
-        headers: { authorization: `Bearer ${"x".repeat(48)}` },
-      }),
-    }),
-  };
+function jwtWithSession(sessionId) {
+  const encode = (value) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${encode({ alg: "none" })}.${encode({ session_id: sessionId })}.${"s".repeat(43)}`;
+}
 
-  await assert.rejects(guard.canActivate(context), {
-    status: 401,
-    message: "A valid device session is required.",
-  });
+test("owner-session guard admits only OWNER_USER_ID with a live Supabase session", async () => {
+  const sessionId = "5b7f3c1e-2a4d-4c6b-8e9f-0a1b2c3d4e5f";
+  const otherUser = {
+    ...validUser,
+    id: "11111111-1111-4111-8111-111111111111",
+  };
+  let user = validUser;
+  let active = true;
+  const checks = [];
+  const guard = new OwnerSessionGuard(
+    { authenticate: async () => ({ user, supabase: {} }) },
+    {
+      isSessionActive: async (...args) => {
+        checks.push(args);
+        return active;
+      },
+    },
+  );
+  const request = {
+    headers: { authorization: `Bearer ${jwtWithSession(sessionId)}` },
+  };
+  const context = { switchToHttp: () => ({ getRequest: () => request }) };
+  const previousOwner = process.env.OWNER_USER_ID;
+  try {
+    delete process.env.OWNER_USER_ID;
+    await assert.rejects(guard.canActivate(context), { status: 503 });
+
+    process.env.OWNER_USER_ID = validUser.id.toUpperCase();
+    assert.equal(await guard.canActivate(context), true);
+    assert.deepEqual(request.rev4Principal, {
+      sessionId,
+      userId: validUser.id,
+      ownerId: validUser.id,
+      deviceId: sessionId,
+    });
+    assert.deepEqual(checks.at(-1), [sessionId, validUser.id, sessionId]);
+
+    active = false;
+    await assert.rejects(guard.canActivate(context), { status: 401 });
+
+    active = true;
+    user = otherUser;
+    await assert.rejects(guard.canActivate(context), { status: 401 });
+
+    user = validUser;
+    request.headers.authorization = `Bearer ${jwtWithSession("not-a-uuid")}`;
+    await assert.rejects(guard.canActivate(context), { status: 401 });
+  } finally {
+    if (previousOwner === undefined) delete process.env.OWNER_USER_ID;
+    else process.env.OWNER_USER_ID = previousOwner;
+  }
 });
 
 test("legacy Supabase business routes are hidden in local mode and explicit in Supabase mode", async () => {

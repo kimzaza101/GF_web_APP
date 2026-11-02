@@ -34,8 +34,8 @@ import {
   LocalFileSchema,
   type LocalFile,
 } from "@secretary/contracts";
-import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
-import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
+import { OwnerSessionGuard } from "../auth/owner-session.guard.js";
+import type { OwnerAuthenticatedRequest } from "../auth/owner-session.guard.js";
 import { LocalDocumentIndexer } from "./local-document-indexer.js";
 import { LocalFileRepository } from "./local-file.repository.js";
 
@@ -66,7 +66,7 @@ export class LocalFileStorageEnabledGuard implements CanActivate {
 
 /** Owner-scoped file storage and bounded text indexing inside SQLCipher. */
 @Controller("system-data/v1/files")
-@UseGuards(LocalSessionGuard, LocalFileStorageEnabledGuard)
+@UseGuards(OwnerSessionGuard, LocalFileStorageEnabledGuard)
 export class LocalFilesController {
   public constructor(
     private readonly files: LocalFileRepository,
@@ -74,7 +74,7 @@ export class LocalFilesController {
   ) {}
 
   @Get()
-  async list(@Req() request: LocalAuthenticatedRequest): Promise<LocalFile[]> {
+  async list(@Req() request: OwnerAuthenticatedRequest): Promise<LocalFile[]> {
     this.assertDeviceSession(request);
     return this.parseList(await this.files.list(this.ownerId(request)));
   }
@@ -87,7 +87,7 @@ export class LocalFilesController {
     }),
   )
   async upload(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @UploadedFile() file: unknown,
   ): Promise<LocalFile> {
     this.assertDeviceSession(request);
@@ -128,7 +128,7 @@ export class LocalFilesController {
 
   @Post(":id/index")
   async index(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<LocalFile> {
     this.assertDeviceSession(request);
@@ -145,7 +145,7 @@ export class LocalFilesController {
 
   @Post("uploads")
   async beginUpload(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ) {
     this.assertDeviceSession(request);
@@ -167,7 +167,7 @@ export class LocalFilesController {
 
   @Put("uploads/:uploadId/chunks/:chunkIndex")
   async putUploadChunk(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("uploadId") uploadId: string,
     @Param("chunkIndex") rawChunkIndex: string,
     @Body() body: unknown,
@@ -208,7 +208,7 @@ export class LocalFilesController {
 
   @Post("uploads/:uploadId/complete")
   async completeUpload(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("uploadId") uploadId: string,
   ): Promise<LocalFile> {
     this.assertDeviceSession(request);
@@ -230,7 +230,7 @@ export class LocalFilesController {
 
   @Delete("uploads/:uploadId")
   async cancelUpload(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("uploadId") uploadId: string,
   ) {
     this.assertDeviceSession(request);
@@ -247,7 +247,7 @@ export class LocalFilesController {
 
   @Get(":id/download")
   async download(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
     @Res() response: BinaryResponse,
   ): Promise<void> {
@@ -269,7 +269,7 @@ export class LocalFilesController {
 
   @Delete(":id")
   async delete(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.assertDeviceSession(request);
@@ -284,15 +284,15 @@ export class LocalFilesController {
     });
   }
 
-  private assertDeviceSession(request: LocalAuthenticatedRequest): void {
-    if (request.rev4Authentication !== "device-session") {
+  private assertDeviceSession(request: OwnerAuthenticatedRequest): void {
+    if (request.rev4Authentication !== "owner-session") {
       throw new UnauthorizedException(
         "Local file storage requires a paired device session.",
       );
     }
   }
 
-  private ownerId(request: LocalAuthenticatedRequest): string {
+  private ownerId(request: OwnerAuthenticatedRequest): string {
     const ownerId = request.rev4Principal?.ownerId;
     if (!ownerId) throw new UnauthorizedException();
     return ownerId;

@@ -74,6 +74,8 @@ test(
     const previous = Object.fromEntries(
       envNames.map((name) => [name, process.env[name]]),
     );
+    // A folder this test creates would fail the local data ACL verifier.
+    const createdDataRoot = !fs.existsSync(path.dirname(storePath));
 
     try {
       const initial = keyStoreModule.createInitialRev4GrantKeyring();
@@ -134,6 +136,7 @@ test(
         else process.env[name] = value;
       }
       if (fs.existsSync(storePath)) fs.unlinkSync(storePath);
+      if (createdDataRoot) fs.rmdirSync(path.dirname(storePath));
     }
   },
 );

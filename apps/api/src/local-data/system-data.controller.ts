@@ -37,8 +37,8 @@ import {
 } from "@secretary/contracts";
 import type { Event, Note, Profile, Task } from "@secretary/contracts";
 
-import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
-import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
+import { OwnerSessionGuard } from "../auth/owner-session.guard.js";
+import type { OwnerAuthenticatedRequest } from "../auth/owner-session.guard.js";
 import { EventsRepository } from "./events.repository.js";
 import { NotesRepository } from "./notes.repository.js";
 import { ProfilesRepository } from "./profiles.repository.js";
@@ -54,7 +54,7 @@ type CursorField = "created_at" | "start_at" | "updated_at";
  * client default until the separately gated R2 data migration is accepted.
  */
 @Controller("system-data/v1")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class SystemDataController {
   constructor(
     private readonly profiles: ProfilesRepository,
@@ -65,7 +65,7 @@ export class SystemDataController {
 
   @Get("profile")
   async getProfile(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
   ): Promise<Profile> {
     const profile = await this.profiles.get(this.ownerId(request));
     if (!profile) throw new NotFoundException("Profile was not found.");
@@ -74,7 +74,7 @@ export class SystemDataController {
 
   @Patch("profile")
   async patchProfile(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ): Promise<Profile> {
     const patch = ProfilePatchSchema.safeParse(body);
@@ -90,7 +90,7 @@ export class SystemDataController {
 
   @Get("tasks")
   async listTasks(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
     const parsed = TaskListQuerySchema.safeParse(query);
@@ -126,7 +126,7 @@ export class SystemDataController {
 
   @Post("tasks")
   async createTask(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ): Promise<Task> {
     const parsed = TaskCreateSchema.safeParse(body);
@@ -176,7 +176,7 @@ export class SystemDataController {
 
   @Get("tasks/:id")
   async getTask(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<Task> {
     this.validateId(id, "Task");
@@ -187,7 +187,7 @@ export class SystemDataController {
 
   @Patch("tasks/:id")
   async patchTask(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ): Promise<Task> {
@@ -235,7 +235,7 @@ export class SystemDataController {
 
   @Delete("tasks/:id")
   async deleteTask(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Task");
@@ -247,7 +247,7 @@ export class SystemDataController {
 
   @Get("events")
   async listEvents(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
     const parsed = EventListQuerySchema.safeParse(query);
@@ -282,7 +282,7 @@ export class SystemDataController {
 
   @Post("events")
   async createEvent(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ): Promise<Event> {
     const parsed = EventCreateSchema.safeParse(body);
@@ -304,7 +304,7 @@ export class SystemDataController {
 
   @Get("events/:id")
   async getEvent(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<Event> {
     this.validateId(id, "Event");
@@ -315,7 +315,7 @@ export class SystemDataController {
 
   @Patch("events/:id")
   async patchEvent(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ): Promise<Event> {
@@ -362,7 +362,7 @@ export class SystemDataController {
 
   @Delete("events/:id")
   async deleteEvent(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Event");
@@ -374,7 +374,7 @@ export class SystemDataController {
 
   @Get("notes")
   async listNotes(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
     const parsed = NoteListQuerySchema.safeParse(query);
@@ -408,7 +408,7 @@ export class SystemDataController {
 
   @Post("notes")
   async createNote(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ): Promise<Note> {
     const parsed = NoteCreateSchema.safeParse(body);
@@ -425,7 +425,7 @@ export class SystemDataController {
 
   @Get("notes/:id")
   async getNote(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<Note> {
     this.validateId(id, "Note");
@@ -436,7 +436,7 @@ export class SystemDataController {
 
   @Patch("notes/:id")
   async patchNote(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ): Promise<Note> {
@@ -468,7 +468,7 @@ export class SystemDataController {
 
   @Delete("notes/:id")
   async deleteNote(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Note");
@@ -478,13 +478,13 @@ export class SystemDataController {
     return { success: true, id };
   }
 
-  private ownerId(request: LocalAuthenticatedRequest): string {
+  private ownerId(request: OwnerAuthenticatedRequest): string {
     const ownerId = request.rev4Principal?.ownerId;
     if (!ownerId) throw new UnauthorizedException();
     return ownerId;
   }
 
-  private idempotencyKey(request: LocalAuthenticatedRequest): string | null {
+  private idempotencyKey(request: OwnerAuthenticatedRequest): string | null {
     const value = request.headers["idempotency-key"];
     if (value === undefined) return null;
     if (typeof value !== "string" || !/^[A-Za-z0-9._:-]{8,128}$/u.test(value)) {

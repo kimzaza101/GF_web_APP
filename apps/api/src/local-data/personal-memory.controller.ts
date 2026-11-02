@@ -27,8 +27,8 @@ import {
   PersonalMemorySchema,
   type PersonalMemory,
 } from "@secretary/contracts";
-import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
-import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
+import { OwnerSessionGuard } from "../auth/owner-session.guard.js";
+import type { OwnerAuthenticatedRequest } from "../auth/owner-session.guard.js";
 import { PersonalMemoryRepository } from "./personal-memory.repository.js";
 import { PersonalMemoryPreferencesRepository } from "./personal-memory-preferences.repository.js";
 
@@ -37,7 +37,7 @@ const UUID_REGEX =
 
 /** User-reviewed Memory endpoints. Agent and run-grant routes stay disabled. */
 @Controller("system-data/v1/memory")
-@UseGuards(LocalSessionGuard)
+@UseGuards(OwnerSessionGuard)
 export class PersonalMemoryController {
   public constructor(
     private readonly memories: PersonalMemoryRepository,
@@ -45,7 +45,7 @@ export class PersonalMemoryController {
   ) {}
 
   @Get("preferences")
-  async getPreferences(@Req() request: LocalAuthenticatedRequest) {
+  async getPreferences(@Req() request: OwnerAuthenticatedRequest) {
     this.assertPaired(request);
     return PersonalMemoryPreferencesSchema.parse(
       await this.preferences.get(this.ownerId(request)),
@@ -54,7 +54,7 @@ export class PersonalMemoryController {
 
   @Patch("preferences")
   async updatePreferences(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ) {
     this.assertPaired(request);
@@ -81,7 +81,7 @@ export class PersonalMemoryController {
 
   @Get("active")
   async listActive(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ): Promise<PersonalMemory[]> {
     this.assertEnabled(request);
@@ -96,7 +96,7 @@ export class PersonalMemoryController {
 
   @Get("candidates")
   async listCandidates(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ): Promise<PersonalMemory[]> {
     this.assertEnabled(request);
@@ -111,7 +111,7 @@ export class PersonalMemoryController {
 
   @Post("candidates")
   async createCandidate(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Body() body: unknown,
   ): Promise<PersonalMemory> {
     this.assertEnabled(request);
@@ -142,7 +142,7 @@ export class PersonalMemoryController {
 
   @Post("candidates/:id/review")
   async reviewCandidate(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
   ) {
@@ -189,7 +189,7 @@ export class PersonalMemoryController {
 
   @Delete(":id")
   async deleteMemory(
-    @Req() request: LocalAuthenticatedRequest,
+    @Req() request: OwnerAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.assertEnabled(request);
@@ -204,7 +204,7 @@ export class PersonalMemoryController {
     });
   }
 
-  private assertEnabled(request: LocalAuthenticatedRequest): void {
+  private assertEnabled(request: OwnerAuthenticatedRequest): void {
     if (process.env.LOCAL_MEMORY_ENABLED !== "true") {
       throw new ServiceUnavailableException(
         "Local Memory is disabled by server configuration.",
@@ -213,15 +213,15 @@ export class PersonalMemoryController {
     this.assertPaired(request);
   }
 
-  private assertPaired(request: LocalAuthenticatedRequest): void {
-    if (request.rev4Authentication !== "device-session") {
+  private assertPaired(request: OwnerAuthenticatedRequest): void {
+    if (request.rev4Authentication !== "owner-session") {
       throw new UnauthorizedException(
         "Local Memory requires a paired device session.",
       );
     }
   }
 
-  private ownerId(request: LocalAuthenticatedRequest): string {
+  private ownerId(request: OwnerAuthenticatedRequest): string {
     const ownerId = request.rev4Principal?.ownerId;
     if (!ownerId) throw new UnauthorizedException();
     return ownerId;

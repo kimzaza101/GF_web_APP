@@ -10,8 +10,7 @@ import { TaskController } from "./tasks/task.controller.js";
 import { AiRunsController } from "./ai-runs/ai-runs.controller.js";
 import { InternalAiRunsController } from "./ai-runs/internal-ai-runs.controller.js";
 
-// Local SQLite & Repositories
-import { LocalDatabase } from "./local-data/database.js";
+// Repositories
 import { TasksRepository } from "./local-data/tasks.repository.js";
 import { EventsRepository } from "./local-data/events.repository.js";
 import { NotesRepository } from "./local-data/notes.repository.js";
@@ -28,7 +27,6 @@ import { LocalFilesController } from "./local-data/local-files.controller.js";
 import { LocalFileStorageEnabledGuard } from "./local-data/local-files.controller.js";
 import { LocalFileRepository } from "./local-data/local-file.repository.js";
 import { LocalDocumentIndexer } from "./local-data/local-document-indexer.js";
-import { LocalSessionService } from "./local-auth/local-session.service.js";
 
 // Rev4 Assistant Runtime
 import { Rev4SystemPortController } from "./assistant-runtime/rev4-system-port.controller.js";
@@ -42,8 +40,10 @@ import { Rev4ConversationService } from "./assistant-runtime/rev4-conversation.s
 import { Rev4ConversationRepository } from "./assistant-runtime/rev4-conversation.repository.js";
 import { Rev4RunsService } from "./assistant-runtime/rev4-runs.service.js";
 import { Rev4RetentionService } from "./assistant-runtime/rev4-retention.service.js";
-import { LocalSessionController } from "./local-auth/local-session.controller.js";
-import { LocalSessionGuard } from "./local-auth/local-session.guard.js";
+import {
+  OwnerSessionGuard,
+  OwnerSessionService,
+} from "./auth/owner-session.guard.js";
 import {
   GoogleCalendarReadOnlyPlugin,
   GoogleDriveMetadataReadOnlyPlugin,
@@ -65,7 +65,6 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
     AiRunsController,
     InternalAiRunsController,
     Rev4SystemPortController,
-    LocalSessionController,
     Rev4ConversationController,
     AudioController,
     Rev4RunController,
@@ -78,7 +77,6 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
   providers: [
     SupabaseAuthGuard,
     SupabaseRequestAuthenticator,
-    LocalDatabase,
     TasksRepository,
     EventsRepository,
     NotesRepository,
@@ -90,8 +88,8 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
     AgendaExecutor,
     WriteToolExecutor,
     RemindersRepository,
-    LocalSessionService,
-    LocalSessionGuard,
+    OwnerSessionService,
+    OwnerSessionGuard,
     LocalFileStorageEnabledGuard,
     Rev4SystemPortGuard,
     Rev4GrantExecutionRepository,

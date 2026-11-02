@@ -4,45 +4,42 @@ import { ServiceUnavailableException } from "@nestjs/common";
 
 const { HealthController } =
   await import("../apps/api/dist/health.controller.js");
+const { PostgresDatabase } =
+  await import("../apps/api/dist/local-data/postgres-database.js");
+
+function useDatabase(get) {
+  PostgresDatabase.setInstance({ get });
+  test.after(() => PostgresDatabase.setInstance(null));
+}
 
 test("health remains a liveness check and does not probe the database", () => {
   let probes = 0;
-  const controller = new HealthController({
-    db: {
-      prepare() {
-        probes += 1;
-        throw new Error("database should not be queried by liveness");
-      },
-    },
+  useDatabase(async () => {
+    probes += 1;
+    throw new Error("database should not be queried by liveness");
   });
 
-  assert.equal(controller.health().status, "ok");
+  assert.equal(new HealthController().health().status, "ok");
   assert.equal(probes, 0);
 });
 
-test("readiness reports the local SQLite probe and fails closed if it fails", () => {
-  const healthy = new HealthController({
-    db: {
-      prepare(sql) {
-        assert.equal(sql, "SELECT 1 AS ready");
-        return { get: () => ({ ready: 1 }) };
-      },
-    },
+test("readiness reports the Postgres probe and fails closed if it fails", async () => {
+  useDatabase(async (sql) => {
+    assert.equal(sql, "SELECT 1 AS ready");
+    return { ready: 1 };
   });
-  assert.deepEqual(healthy.ready().checks, { localDatabase: "ok" });
+  assert.deepEqual((await new HealthController().ready()).checks, {
+    localDatabase: "ok",
+  });
 
-  const unavailable = new HealthController({
-    db: {
-      prepare() {
-        throw new Error("simulated unavailable database");
-      },
-    },
+  useDatabase(async () => {
+    throw new Error("simulated unavailable database");
   });
-  assert.throws(
-    () => unavailable.ready(),
+  await assert.rejects(
+    () => new HealthController().ready(),
     (error) =>
       error instanceof ServiceUnavailableException &&
       error.getStatus() === 503 &&
-      error.message === "Local database is unavailable.",
+      error.message === "Database is unavailable.",
   );
 });

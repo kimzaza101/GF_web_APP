@@ -8,9 +8,9 @@ import { createServer } from "node:net";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { pgSkip, useTestOwners } from "./rev4-test-db.mjs";
 
-const testDbDirectory = path.resolve(process.cwd(), ".cache", "test-dbs");
-fs.mkdirSync(testDbDirectory, { recursive: true });
+const [ownerId] = useTestOwners(crypto.randomUUID());
 
 async function getFreePort() {
   const server = createServer();
@@ -27,7 +27,7 @@ async function getFreePort() {
 }
 
 function appendRunState(repository, run, seq, state) {
-  repository.appendEvent(run.id, {
+  return repository.appendEvent(run.id, {
     contractVersion: "r4-ipc/0.2",
     runId: run.id,
     epoch: run.epoch,
@@ -39,7 +39,7 @@ function appendRunState(repository, run, seq, state) {
 }
 
 function appendFinalText(repository, run, seq, text) {
-  repository.appendEvent(run.id, {
+  return repository.appendEvent(run.id, {
     contractVersion: "r4-ipc/0.2",
     runId: run.id,
     epoch: run.epoch,
@@ -50,47 +50,40 @@ function appendFinalText(repository, run, seq, text) {
   });
 }
 
-async function seedInterruptedRuns(databasePath) {
-  process.env.LOCAL_DB_PATH = databasePath;
-  process.env.LOCAL_DB_ENCRYPTION_REQUIRED = "false";
-  delete process.env.LOCAL_DB_KEY_HEX;
-  delete process.env.LOCAL_DB_KEY_PATH;
-
-  const { LocalDatabase } = await loadApiModule(
-    "apps/api/dist/local-data/database.js",
+async function seedInterruptedRuns() {
+  const { PostgresDatabase } = await loadApiModule(
+    "apps/api/dist/local-data/postgres-database.js",
   );
   const { Rev4ConversationRepository } = await loadApiModule(
     "apps/api/dist/assistant-runtime/rev4-conversation.repository.js",
   );
-  const database = new LocalDatabase(databasePath);
+  const database = PostgresDatabase.getInstance();
   const repository = new Rev4ConversationRepository(database, undefined);
-  const ownerId = crypto.randomUUID();
   const deviceId = crypto.randomUUID();
-  const makeRun = (label) => {
-    const conversation = repository.createConversation(ownerId);
-    return repository.createRun({
+  const makeRun = async (label) => {
+    const conversation = await repository.createConversation(ownerId);
+    const { run } = await repository.createRun({
       ownerId,
       deviceId,
       conversationId: conversation.id,
-      idempotencyKey: `process-recovery-${label}`,
-      inputHash: crypto.randomUUID(),
+      idempotencyKey: `process-recovery-${label}-${crypto.randomUUID()}`,
+      inputHash: crypto.randomBytes(32).toString("hex"),
       text: `fixture ${label}`,
-    }).run;
+    });
+    return run;
   };
 
-  const beforeFinal = makeRun("before-final");
-  appendRunState(repository, beforeFinal, 1, "accepted");
-  appendRunState(repository, beforeFinal, 2, "running");
+  const beforeFinal = await makeRun("before-final");
+  await appendRunState(repository, beforeFinal, 1, "accepted");
+  await appendRunState(repository, beforeFinal, 2, "running");
   const pendingJti = crypto.randomUUID();
-  database.db
-    .prepare(
-      `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
-    )
-    .run(
+  await database.run(
+    `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
       pendingJti,
       beforeFinal.id,
-      `grant:${pendingJti}`,
+      crypto.createHash("sha256").update(pendingJti).digest("hex"),
       JSON.stringify({
         version: 3,
         entries: [
@@ -103,23 +96,24 @@ async function seedInterruptedRuns(databasePath) {
         ],
       }),
       new Date().toISOString(),
-    );
+    ],
+  );
 
-  const afterFinal = makeRun("after-final");
-  appendRunState(repository, afterFinal, 1, "accepted");
-  appendRunState(repository, afterFinal, 2, "running");
-  appendFinalText(repository, afterFinal, 3, "persisted response");
+  const afterFinal = await makeRun("after-final");
+  await appendRunState(repository, afterFinal, 1, "accepted");
+  await appendRunState(repository, afterFinal, 2, "running");
+  await appendFinalText(repository, afterFinal, 3, "persisted response");
 
-  const afterResponseCompleted = makeRun("after-response-completed");
-  appendRunState(repository, afterResponseCompleted, 1, "accepted");
-  appendRunState(repository, afterResponseCompleted, 2, "running");
-  appendFinalText(
+  const afterResponseCompleted = await makeRun("after-response-completed");
+  await appendRunState(repository, afterResponseCompleted, 1, "accepted");
+  await appendRunState(repository, afterResponseCompleted, 2, "running");
+  await appendFinalText(
     repository,
     afterResponseCompleted,
     3,
     "already completed response",
   );
-  repository.appendEvent(afterResponseCompleted.id, {
+  await repository.appendEvent(afterResponseCompleted.id, {
     contractVersion: "r4-ipc/0.2",
     runId: afterResponseCompleted.id,
     epoch: afterResponseCompleted.epoch,
@@ -129,9 +123,9 @@ async function seedInterruptedRuns(databasePath) {
     data: { messageId: afterResponseCompleted.userMessageId },
   });
 
-  database.db.close();
   return {
-    ownerId,
+    database,
+    repository,
     runs: { beforeFinal, afterFinal, afterResponseCompleted },
     pendingJti,
   };
@@ -185,7 +179,10 @@ async function stopApi(api) {
 
 test(
   "production API passes key-store preflight and becomes ready with a usable CurrentUser DPAPI key store",
-  { skip: process.platform !== "win32", timeout: 25000 },
+  {
+    skip: process.platform !== "win32" ? "Windows DPAPI only" : pgSkip,
+    timeout: 25000,
+  },
   async (t) => {
     const projectRoot = process.cwd();
     const keyStorePath = path.join(
@@ -194,18 +191,18 @@ test(
       "pc-system",
       `rev4-api-startup-keyring-${process.pid}-${crypto.randomUUID()}.dpapi`,
     );
-    const databasePath = path.join(
-      testDbDirectory,
-      `rev4-api-production-startup-${process.pid}-${crypto.randomUUID()}.db`,
-    );
     const relativeKeyStorePath = path.relative(projectRoot, keyStorePath);
     assert.equal(fs.existsSync(keyStorePath), false);
+    // Folders this test creates would fail the local data ACL verifier.
+    const createdDirectories = [
+      path.dirname(keyStorePath),
+      path.dirname(path.dirname(keyStorePath)),
+    ].filter((directory) => !fs.existsSync(directory));
     t.after(() => {
-      for (const suffix of ["", "-wal", "-shm"]) {
-        const filePath = `${databasePath}${suffix}`;
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      }
       if (fs.existsSync(keyStorePath)) fs.unlinkSync(keyStorePath);
+      for (const directory of createdDirectories) {
+        if (fs.existsSync(directory)) fs.rmdirSync(directory);
+      }
     });
 
     const keyStoreModule = await loadApiModule(
@@ -229,8 +226,7 @@ test(
         NODE_ENV: "production",
         REV4_GRANT_KEY_STORE_PATH: relativeKeyStorePath,
         SYSTEM_DATA_BACKEND: "local",
-        LOCAL_DB_PATH: databasePath,
-        LOCAL_DB_ENCRYPTION_REQUIRED: "false",
+        DATABASE_URL: process.env.DATABASE_URL,
         LOCAL_MEMORY_ENABLED: "false",
         LOCAL_VECTOR_MEMORY_ENABLED: "false",
         LOCAL_DOCUMENT_RAG_ENABLED: "false",
@@ -252,7 +248,7 @@ test(
     try {
       await waitForReady(api, port, () => output);
       t.diagnostic(
-        "Production-mode API loaded the protected CurrentUser DPAPI key store before binding localhost, then returned healthy and ready against an isolated SQLite fixture.",
+        "Production-mode API loaded the protected CurrentUser DPAPI key store before binding localhost, then returned healthy and ready against the System Postgres.",
       );
     } finally {
       await stopApi(api);
@@ -288,11 +284,7 @@ test(
           missingKeyStorePath,
         ),
         SYSTEM_DATA_BACKEND: "local",
-        LOCAL_DB_PATH: path.join(
-          testDbDirectory,
-          `rev4-missing-keyring-${process.pid}-${crypto.randomUUID()}.db`,
-        ),
-        LOCAL_DB_ENCRYPTION_REQUIRED: "false",
+
         PORT: String(port),
         HOST: "127.0.0.1",
       },
@@ -326,21 +318,14 @@ test(
 
 test(
   "API process startup recovers persisted Rev4 runs after binding its port",
-  { timeout: 35000 },
+  { skip: pgSkip, timeout: 35000 },
   async (t) => {
-    const previousDatabasePath = process.env.LOCAL_DB_PATH;
-    const previousEncryptionRequired = process.env.LOCAL_DB_ENCRYPTION_REQUIRED;
-    const previousKeyHex = process.env.LOCAL_DB_KEY_HEX;
-    const previousKeyPath = process.env.LOCAL_DB_KEY_PATH;
-    const databasePath = path.join(
-      testDbDirectory,
-      `rev4-startup-recovery-${process.pid}-${crypto.randomUUID()}.db`,
-    );
     let api;
     let apiOutput = "";
 
     try {
-      const fixture = await seedInterruptedRuns(databasePath);
+      const fixture = await seedInterruptedRuns();
+      const { database, repository } = fixture;
       const port = await getFreePort();
       const inheritedEnvironment = process.env;
       const apiEnvironment = {
@@ -351,8 +336,7 @@ test(
         TMP: inheritedEnvironment.TMP,
         NODE_ENV: "test",
         SYSTEM_DATA_BACKEND: "local",
-        LOCAL_DB_PATH: databasePath,
-        LOCAL_DB_ENCRYPTION_REQUIRED: "false",
+        DATABASE_URL: inheritedEnvironment.DATABASE_URL,
         LOCAL_MEMORY_ENABLED: "false",
         LOCAL_VECTOR_MEMORY_ENABLED: "false",
         LOCAL_DOCUMENT_RAG_ENABLED: "false",
@@ -374,109 +358,69 @@ test(
       }
 
       await waitForReady(api, port, () => apiOutput);
+      // Recovery runs right after the port binds; wait for its writes.
+      const deadline = Date.now() + 10000;
+      while (
+        Date.now() < deadline &&
+        (await repository.getRun(ownerId, fixture.runs.afterFinal.id)).state !==
+          "completed"
+      ) {
+        await delay(100);
+      }
 
-      const { LocalDatabase } = await loadApiModule(
-        "apps/api/dist/local-data/database.js",
+      const failed = await repository.getRun(
+        ownerId,
+        fixture.runs.beforeFinal.id,
       );
-      const { Rev4ConversationRepository } = await loadApiModule(
-        "apps/api/dist/assistant-runtime/rev4-conversation.repository.js",
+      assert.equal(failed.state, "failed");
+      assert.equal(failed.errorCode, "RUN_INTERRUPTED");
+      const failedEvents = (
+        await repository.listEvents(ownerId, failed.id, 0)
+      ).map(({ event }) => event);
+      assert.equal(
+        failedEvents.some((event) => event.type === "text.final"),
+        false,
       );
-      const recoveredDatabase = new LocalDatabase(databasePath);
-      const repository = new Rev4ConversationRepository(
-        recoveredDatabase,
-        undefined,
+      assert.equal(
+        failedEvents.at(-1)?.type === "run.state" &&
+          failedEvents.at(-1)?.data.state === "failed",
+        true,
+      );
+      const retainedReceipt = await database.get(
+        "SELECT receipt_json FROM rev4_tool_receipts WHERE jti = ? AND run_id = ?",
+        [fixture.pendingJti, failed.id],
+      );
+      assert.ok(retainedReceipt);
+      assert.equal(
+        JSON.parse(retainedReceipt.receipt_json).entries[0].status,
+        "pending",
       );
 
-      try {
-        const failed = repository.getRun(
-          fixture.ownerId,
-          fixture.runs.beforeFinal.id,
-        );
-        assert.equal(failed.state, "failed");
-        assert.equal(failed.errorCode, "RUN_INTERRUPTED");
-        const failedEvents = repository
-          .listEvents(fixture.ownerId, failed.id, 0)
-          .map(({ event }) => event);
-        assert.equal(
-          failedEvents.some((event) => event.type === "text.final"),
-          false,
+      for (const run of [
+        fixture.runs.afterFinal,
+        fixture.runs.afterResponseCompleted,
+      ]) {
+        const completed = await repository.getRun(ownerId, run.id);
+        assert.equal(completed.state, "completed");
+        const events = (await repository.listEvents(ownerId, run.id, 0)).map(
+          ({ event }) => event,
         );
         assert.equal(
-          failedEvents.at(-1)?.type === "run.state" &&
-            failedEvents.at(-1)?.data.state === "failed",
-          true,
-        );
-        const retainedReceipt = recoveredDatabase.db
-          .prepare(
-            "SELECT receipt_json FROM rev4_tool_receipts WHERE jti = ? AND run_id = ?",
-          )
-          .get(fixture.pendingJti, failed.id);
-        assert.ok(retainedReceipt);
-        assert.equal(
-          JSON.parse(retainedReceipt.receipt_json).entries[0].status,
-          "pending",
-        );
-
-        const completedAfterText = repository.getRun(
-          fixture.ownerId,
-          fixture.runs.afterFinal.id,
-        );
-        assert.equal(completedAfterText.state, "completed");
-        const afterTextEvents = repository
-          .listEvents(fixture.ownerId, completedAfterText.id, 0)
-          .map(({ event }) => event);
-        assert.ok(
-          afterTextEvents.some((event) => event.type === "response.completed"),
-        );
-        assert.equal(
-          afterTextEvents.at(-1)?.type === "run.state" &&
-            afterTextEvents.at(-1)?.data.state === "completed",
-          true,
-        );
-
-        const completedAfterResponse = repository.getRun(
-          fixture.ownerId,
-          fixture.runs.afterResponseCompleted.id,
-        );
-        assert.equal(completedAfterResponse.state, "completed");
-        const afterResponseEvents = repository
-          .listEvents(fixture.ownerId, completedAfterResponse.id, 0)
-          .map(({ event }) => event);
-        assert.equal(
-          afterResponseEvents.filter(
-            (event) => event.type === "response.completed",
-          ).length,
+          events.filter((event) => event.type === "response.completed").length,
           1,
         );
         assert.equal(
-          afterResponseEvents.at(-1)?.type === "run.state" &&
-            afterResponseEvents.at(-1)?.data.state === "completed",
+          events.at(-1)?.type === "run.state" &&
+            events.at(-1)?.data.state === "completed",
           true,
         );
-      } finally {
-        recoveredDatabase.db.close();
       }
 
       t.diagnostic(
-        "API child process bound localhost and became ready; startup recovery terminalized 1 interrupted run, completed 2 persisted-final runs, and retained the pending receipt in the isolated SQLite fixture.",
+        "API child process bound localhost and became ready; startup recovery terminalized the interrupted run, completed 2 persisted-final runs, and retained the pending receipt.",
       );
     } finally {
       if (api) await stopApi(api);
-      for (const suffix of ["", "-wal", "-shm"]) {
-        const filePath = `${databasePath}${suffix}`;
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      }
-      if (previousDatabasePath === undefined) delete process.env.LOCAL_DB_PATH;
-      else process.env.LOCAL_DB_PATH = previousDatabasePath;
-      if (previousEncryptionRequired === undefined) {
-        delete process.env.LOCAL_DB_ENCRYPTION_REQUIRED;
-      } else {
-        process.env.LOCAL_DB_ENCRYPTION_REQUIRED = previousEncryptionRequired;
-      }
-      if (previousKeyHex === undefined) delete process.env.LOCAL_DB_KEY_HEX;
-      else process.env.LOCAL_DB_KEY_HEX = previousKeyHex;
-      if (previousKeyPath === undefined) delete process.env.LOCAL_DB_KEY_PATH;
-      else process.env.LOCAL_DB_KEY_PATH = previousKeyPath;
     }
   },
 );

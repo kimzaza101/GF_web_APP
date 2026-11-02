@@ -38,7 +38,7 @@ import {
 } from "@secretary/contracts";
 import type { AgendaTodayResult } from "../local-data/agenda-executor.js";
 import { AgendaExecutor } from "../local-data/agenda-executor.js";
-import { LocalSessionService } from "../local-auth/local-session.service.js";
+import { OwnerSessionService } from "../auth/owner-session.guard.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 import { Rev4ConversationRepository } from "./rev4-conversation.repository.js";
 import { Rev4RunsService } from "./rev4-runs.service.js";
@@ -340,8 +340,8 @@ export class Rev4SystemPortController {
     private readonly conversations?: Rev4ConversationRepository,
     @Inject(Rev4RunsService)
     private readonly runs?: Rev4RunsService,
-    @Inject(LocalSessionService)
-    private readonly sessions?: LocalSessionService,
+    @Inject(OwnerSessionService)
+    private readonly sessions?: OwnerSessionService,
     @Inject(PersonalMemoryPreferencesRepository)
     private readonly memoryPreferences?: PersonalMemoryPreferencesRepository,
     @Inject(LocalFileRepository)
@@ -367,7 +367,11 @@ export class Rev4SystemPortController {
       run.deviceId !== grant.deviceId ||
       run.epoch !== grant.epoch ||
       !["accepted", "running"].includes(run.state) ||
-      !this.sessions.isSessionActive(sessionId, grant.ownerId, grant.deviceId)
+      !(await this.sessions.isSessionActive(
+        sessionId,
+        grant.ownerId,
+        grant.deviceId,
+      ))
     ) {
       return null;
     }
