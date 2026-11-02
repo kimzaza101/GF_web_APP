@@ -74,9 +74,9 @@ export class LocalFilesController {
   ) {}
 
   @Get()
-  list(@Req() request: LocalAuthenticatedRequest): LocalFile[] {
+  async list(@Req() request: LocalAuthenticatedRequest): Promise<LocalFile[]> {
     this.assertDeviceSession(request);
-    return this.parseList(this.files.list(this.ownerId(request)));
+    return this.parseList(await this.files.list(this.ownerId(request)));
   }
 
   @Post()
@@ -96,7 +96,11 @@ export class LocalFilesController {
     }
     try {
       const ownerId = this.ownerId(request);
-      const stored = this.files.create(ownerId, file.originalname, file.buffer);
+      const stored = await this.files.create(
+        ownerId,
+        file.originalname,
+        file.buffer,
+      );
       if (process.env.LOCAL_DOCUMENT_RAG_ENABLED !== "true") {
         return this.parseFile(stored);
       }
@@ -140,7 +144,7 @@ export class LocalFilesController {
   }
 
   @Post("uploads")
-  beginUpload(
+  async beginUpload(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
   ) {
@@ -150,7 +154,7 @@ export class LocalFilesController {
       throw new BadRequestException("Invalid local file upload request.");
     }
     try {
-      const upload = this.files.beginUpload(
+      const upload = await this.files.beginUpload(
         this.ownerId(request),
         parsed.data.file_name,
         parsed.data.size_bytes,
@@ -162,7 +166,7 @@ export class LocalFilesController {
   }
 
   @Put("uploads/:uploadId/chunks/:chunkIndex")
-  putUploadChunk(
+  async putUploadChunk(
     @Req() request: LocalAuthenticatedRequest,
     @Param("uploadId") uploadId: string,
     @Param("chunkIndex") rawChunkIndex: string,
@@ -183,7 +187,7 @@ export class LocalFilesController {
       throw new BadRequestException("File upload chunk encoding is invalid.");
     }
     try {
-      const accepted = this.files.putUploadChunk(
+      const accepted = await this.files.putUploadChunk(
         this.ownerId(request),
         uploadId,
         chunkIndex,
@@ -211,7 +215,7 @@ export class LocalFilesController {
     this.validateId(uploadId);
     const ownerId = this.ownerId(request);
     try {
-      const file = this.files.completeUpload(ownerId, uploadId);
+      const file = await this.files.completeUpload(ownerId, uploadId);
       if (!file) throw new NotFoundException("File upload was not found.");
       if (process.env.LOCAL_DOCUMENT_RAG_ENABLED === "true") {
         return this.parseFile(
@@ -225,13 +229,13 @@ export class LocalFilesController {
   }
 
   @Delete("uploads/:uploadId")
-  cancelUpload(
+  async cancelUpload(
     @Req() request: LocalAuthenticatedRequest,
     @Param("uploadId") uploadId: string,
   ) {
     this.assertDeviceSession(request);
     this.validateId(uploadId);
-    if (!this.files.cancelUpload(this.ownerId(request), uploadId)) {
+    if (!(await this.files.cancelUpload(this.ownerId(request), uploadId))) {
       throw new NotFoundException("File upload was not found.");
     }
     return LocalFileUploadCancelSchema.parse({
@@ -242,14 +246,14 @@ export class LocalFilesController {
   }
 
   @Get(":id/download")
-  download(
+  async download(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
     @Res() response: BinaryResponse,
-  ): void {
+  ): Promise<void> {
     this.assertDeviceSession(request);
     this.validateId(id);
-    const item = this.files.getContent(this.ownerId(request), id);
+    const item = await this.files.getContent(this.ownerId(request), id);
     if (!item) throw new NotFoundException("File was not found.");
     response
       .setHeader("Content-Type", "application/octet-stream")
@@ -264,10 +268,13 @@ export class LocalFilesController {
   }
 
   @Delete(":id")
-  delete(@Req() request: LocalAuthenticatedRequest, @Param("id") id: string) {
+  async delete(
+    @Req() request: LocalAuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
     this.assertDeviceSession(request);
     this.validateId(id);
-    if (!this.files.delete(this.ownerId(request), id)) {
+    if (!(await this.files.delete(this.ownerId(request), id))) {
       throw new NotFoundException("File was not found.");
     }
     return LocalFileOperationSchema.parse({

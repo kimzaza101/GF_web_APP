@@ -48,7 +48,7 @@ export class Rev4ConversationController {
   ) {}
 
   @Post()
-  createConversation(
+  async createConversation(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
   ) {
@@ -56,12 +56,12 @@ export class Rev4ConversationController {
       throw new BadRequestException("Body must be an object.");
     assertOnlyKeys(body, []);
     const principal = this.principal(request);
-    return this.conversations.createConversation(principal.ownerId);
+    return await this.conversations.createConversation(principal.ownerId);
   }
 
   @Get()
-  listConversations(@Req() request: LocalAuthenticatedRequest) {
-    return this.conversations.listConversations(
+  async listConversations(@Req() request: LocalAuthenticatedRequest) {
+    return await this.conversations.listConversations(
       this.principal(request).ownerId,
     );
   }
@@ -82,19 +82,19 @@ export class Rev4ConversationController {
   }
 
   @Get(":id/messages")
-  listMessages(
+  async listMessages(
     @Param("id") conversationId: string,
     @Req() request: LocalAuthenticatedRequest,
   ) {
     this.assertUuid(conversationId, "Conversation ID");
-    return this.conversations.listMessages(
+    return await this.conversations.listMessages(
       this.principal(request).ownerId,
       conversationId,
     );
   }
 
   @Post(":id/messages")
-  submitMessage(
+  async submitMessage(
     @Param("id") conversationId: string,
     @Headers("idempotency-key") idempotencyKey: string | undefined,
     @Body() body: unknown,
@@ -117,7 +117,7 @@ export class Rev4ConversationController {
       throw new BadRequestException("Idempotency-Key header is required.");
     }
     const principal = this.principal(request);
-    return this.conversations.submitMessage(
+    return await this.conversations.submitMessage(
       principal,
       conversationId,
       idempotencyKey,
@@ -148,12 +148,12 @@ export class Rev4RunController {
   ) {}
 
   @Get(":id")
-  status(
+  async status(
     @Param("id") runId: string,
     @Req() request: LocalAuthenticatedRequest,
   ) {
     this.assertUuid(runId);
-    const run = this.conversations.getRun(this.owner(request), runId);
+    const run = await this.conversations.getRun(this.owner(request), runId);
     return {
       id: run.id,
       conversationId: run.conversationId,
@@ -213,8 +213,12 @@ export class Rev4RunController {
           }
           lastSessionCheck = Date.now();
         }
-        const run = this.conversations.getRun(ownerId, runId);
-        const events = this.conversations.listEvents(ownerId, runId, cursor);
+        const run = await this.conversations.getRun(ownerId, runId);
+        const events = await this.conversations.listEvents(
+          ownerId,
+          runId,
+          cursor,
+        );
         for (const entry of events) {
           if (response.destroyed) break;
           response.write(
@@ -245,7 +249,7 @@ export class Rev4RunController {
     @Req() request: LocalAuthenticatedRequest,
   ) {
     this.assertUuid(runId);
-    return this.conversations.cancelRun(this.owner(request), runId);
+    return await this.conversations.cancelRun(this.owner(request), runId);
   }
 
   private owner(request: LocalAuthenticatedRequest): string {

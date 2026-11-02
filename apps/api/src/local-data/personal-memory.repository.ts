@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import type {
   PersonalMemoryAutoCandidate,
@@ -10,7 +10,7 @@ import {
   normalizeMemoryEvidence,
   validateAutomaticMemoryCandidate,
 } from "@secretary/contracts";
-import { LocalDatabase } from "./database.js";
+import { PostgresDatabase } from "./postgres-database.js";
 import type { SqliteRow } from "./sqlite-mapping.js";
 
 type MemoryRow = SqliteRow & {
@@ -85,17 +85,17 @@ export interface LocalVectorMemoryCandidate {
 
 @Injectable()
 export class PersonalMemoryRepository {
-  private readonly db: LocalDatabase["db"];
+  private readonly db: PostgresDatabase;
 
-  public constructor(@Inject(LocalDatabase) localDatabase: LocalDatabase) {
-    this.db = localDatabase.db;
+  public constructor(@Optional() database?: PostgresDatabase) {
+    this.db = database ?? PostgresDatabase.getInstance();
   }
 
-  public createCandidate(
+  public async createCandidate(
     ownerId: string,
     input: PersonalMemoryCandidateCreate,
-  ): PersonalMemory {
-    return runImmediateTransaction(this.db, () => {
+  ): Promise<PersonalMemory> {
+    return runImmediateTransaction(this.db, async () => {
       const now = new Date().toISOString();
       const validFrom = input.valid_from ?? now;
       const validUntil = input.valid_until ?? null;
@@ -108,24 +108,22 @@ export class PersonalMemoryRepository {
       if (expiresAt && Date.parse(expiresAt) <= Date.parse(validFrom)) {
         throw new Error("INVALID_MEMORY_VALIDITY");
       }
-      if (this.ownerItemCount(ownerId) >= MAX_OWNER_ITEMS) {
+      if ((await this.ownerItemCount(ownerId)) >= MAX_OWNER_ITEMS) {
         throw new Error("MEMORY_LIMIT_REACHED");
       }
       const sourceCreatedAt = input.source_conversation_id
-        ? this.assertSource(ownerId, input)
+        ? await this.assertSource(ownerId, input)
         : null;
 
       const id = randomUUID();
-      this.db
-        .prepare(
-          `INSERT INTO memory_items
+      await this.db.run(
+        `INSERT INTO memory_items
             (id, fact_group_id, owner_id, kind, key, value, status, confidence,
              source_conversation_id, source_message_id, source_run_id,
              source_created_at, created_at, updated_at, valid_from,
              valid_until, expires_at, supersedes_id, version)
            VALUES (?, ?, ?, ?, ?, ?, 'pending', 1.0, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 1)`,
-        )
-        .run(
+        [
           id,
           id,
           ownerId,
@@ -141,19 +139,20 @@ export class PersonalMemoryRepository {
           new Date(validFrom).toISOString(),
           validUntil ? new Date(validUntil).toISOString() : null,
           expiresAt ? new Date(expiresAt).toISOString() : null,
-        );
-      return this.get(ownerId, id)!;
+        ],
+      );
+      return (await this.get(ownerId, id))!;
     });
   }
 
-  public applyAutomaticPolicy(
+  public async applyAutomaticPolicy(
     ownerId: string,
     input: PersonalMemoryAutoCandidate,
     embeddingModelKey: string,
     embedding: number[],
-  ): AutomaticMemoryPolicyReceipt {
-    return runImmediateTransaction(this.db, () => {
-      const source = this.getSource(ownerId, input);
+  ): Promise<AutomaticMemoryPolicyReceipt> {
+    return runImmediateTransaction(this.db, async () => {
+      const source = await this.getSource(ownerId, input);
       if (!source) throw new Error("MEMORY_SOURCE_NOT_FOUND");
       if (
         input.source_created_at &&
@@ -183,14 +182,12 @@ export class PersonalMemoryRepository {
         now,
         validFrom,
       );
-      const pending = this.db
-        .prepare(
-          `SELECT id FROM memory_items
+      const pending = (await this.db.get(
+        `SELECT id FROM memory_items
            WHERE owner_id = ? AND kind = ? AND key = ? AND status = 'pending'
            LIMIT 1`,
-        )
-        .get(ownerId, input.kind, input.key ?? null) as
-        { id: string } | undefined;
+        [ownerId, input.kind, input.key ?? null],
+      )) as { id: string } | undefined;
       if (pending) {
         return {
           action: "ignored",
@@ -199,17 +196,15 @@ export class PersonalMemoryRepository {
         };
       }
 
-      const existing = this.db
-        .prepare(
-          `SELECT id, value, valid_from FROM memory_items
+      const existing = (await this.db.get(
+        `SELECT id, value, valid_from FROM memory_items
            WHERE owner_id = ? AND kind = ? AND key = ? AND status = 'active'
              AND valid_from <= ?
              AND (valid_until IS NULL OR valid_until > ?)
              AND (expires_at IS NULL OR expires_at > ?)
            ORDER BY valid_from DESC, updated_at DESC, id DESC LIMIT 1`,
-        )
-        .get(ownerId, input.kind, input.key ?? null, now, now, now) as
-        { id: string; value: string; valid_from: string } | undefined;
+        [ownerId, input.kind, input.key ?? null, now, now, now],
+      )) as { id: string; value: string; valid_from: string } | undefined;
       if (
         existing &&
         normalizeMemoryEvidence(existing.value) ===
@@ -231,16 +226,14 @@ export class PersonalMemoryRepository {
           memoryId: existing.id,
         };
       }
-      const future = this.db
-        .prepare(
-          `SELECT id FROM memory_items
+      const future = (await this.db.get(
+        `SELECT id FROM memory_items
            WHERE owner_id = ? AND kind = ? AND key = ? AND status = 'active'
              AND valid_from >= ?
              AND (valid_until IS NULL OR valid_until > ?)
            LIMIT 1`,
-        )
-        .get(ownerId, input.kind, input.key ?? null, validFrom, validFrom) as
-        { id: string } | undefined;
+        [ownerId, input.kind, input.key ?? null, validFrom, validFrom],
+      )) as { id: string } | undefined;
       if (future) {
         return {
           action: "ignored",
@@ -248,22 +241,20 @@ export class PersonalMemoryRepository {
           memoryId: future.id,
         };
       }
-      if (this.ownerItemCount(ownerId) >= MAX_OWNER_ITEMS) {
+      if ((await this.ownerItemCount(ownerId)) >= MAX_OWNER_ITEMS) {
         return { action: "ignored", reason: "limit_reached", memoryId: null };
       }
 
       const id = randomUUID();
       const sourceCreatedAt = source.created_at;
-      this.db
-        .prepare(
-          `INSERT INTO memory_items
+      await this.db.run(
+        `INSERT INTO memory_items
             (id, fact_group_id, owner_id, kind, key, value, status, confidence,
              source_conversation_id, source_message_id, source_run_id,
              source_created_at, created_at, updated_at, valid_from,
              valid_until, expires_at, supersedes_id, version)
            VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-        )
-        .run(
+        [
           id,
           id,
           ownerId,
@@ -281,22 +272,22 @@ export class PersonalMemoryRepository {
           input.valid_until ? new Date(input.valid_until).toISOString() : null,
           expiresAt,
           existing?.id ?? null,
-        );
-      this.db
-        .prepare(
-          `INSERT INTO memory_embeddings
-             (item_id, embedding_model_key, dimensions, vector_json, updated_at)
+        ],
+      );
+      await this.db.run(
+        `INSERT INTO memory_embeddings
+             (item_id, embedding_model_key, dimensions, embedding, updated_at)
            VALUES (?, ?, ?, ?, ?)`,
-        )
-        .run(
+        [
           id,
           embeddingModelKey,
           embedding.length,
           JSON.stringify(embedding),
           now,
-        );
+        ],
+      );
       if (existing)
-        this.supersedeCurrentFact(
+        await this.supersedeCurrentFact(
           ownerId,
           input.kind,
           input.key ?? null,
@@ -312,21 +303,23 @@ export class PersonalMemoryRepository {
     });
   }
 
-  public listPending(ownerId: string, limit = 100): PersonalMemory[] {
-    const rows = this.db
-      .prepare(
-        `${MEMORY_SELECT}
+  public async listPending(
+    ownerId: string,
+    limit = 100,
+  ): Promise<PersonalMemory[]> {
+    const rows = (await this.db.all(
+      `${MEMORY_SELECT}
          WHERE owner_id = ? AND status = 'pending'
          ORDER BY created_at ASC, id ASC LIMIT ?`,
-      )
-      .all(ownerId, clampLimit(limit)) as MemoryRow[];
+      [ownerId, clampLimit(limit)],
+    )) as MemoryRow[];
     return rows.map(mapMemory);
   }
 
-  public listActive(
+  public async listActive(
     ownerId: string,
     options: { query?: string; limit?: number; referenceNow?: string } = {},
-  ): PersonalMemory[] {
+  ): Promise<PersonalMemory[]> {
     const now = options.referenceNow
       ? new Date(options.referenceNow).toISOString()
       : new Date().toISOString();
@@ -336,46 +329,47 @@ export class PersonalMemoryRepository {
       AND m.valid_from <= ? AND (m.valid_until IS NULL OR m.valid_until > ?)
       AND (m.expires_at IS NULL OR m.expires_at > ?)`;
     const parameters: Array<string | number> = [ownerId, now, now, now];
-    let from = "memory_items m";
+    const from = "memory_items m";
     const select = `SELECT m.id, m.fact_group_id, m.owner_id, m.kind, m.key, m.value, m.status,
       m.confidence, m.source_conversation_id, m.source_message_id,
       m.source_run_id, m.source_created_at, m.created_at, m.updated_at,
       m.valid_from, m.valid_until, m.expires_at, m.supersedes_id, m.version`;
     let where = temporal;
-    if (query.length >= 3) {
-      from = "memory_fts JOIN memory_items m ON m.id = memory_fts.item_id";
-      where += " AND memory_fts MATCH ?";
-      parameters.push(`"${query.replaceAll('"', '""')}"`);
-    } else if (query) {
+    if (query) {
+      // Case-insensitive substring match; pg_trgm indexes replace memory_fts.
+      const pattern = `%${query.replace(/[\\%_]/gu, (char) => `\\${char}`)}%`;
       where +=
-        " AND (instr(lower(COALESCE(m.key, '')), lower(?)) > 0 OR instr(lower(m.value), lower(?)) > 0)";
-      parameters.push(query, query);
+        " AND (COALESCE(m.key, '') ILIKE ? ESCAPE '\\' OR m.value ILIKE ? ESCAPE '\\')";
+      parameters.push(pattern, pattern);
     }
     parameters.push(limit);
-    const rows = this.db
-      .prepare(
-        `${select} FROM ${from}
+    const rows = (await this.db.all(
+      `${select} FROM ${from}
          WHERE ${where}
          ORDER BY m.valid_from DESC, m.updated_at DESC, m.id DESC
          LIMIT ?`,
-      )
-      .all(...parameters) as MemoryRow[];
+      parameters,
+    )) as MemoryRow[];
     return rows.map(mapMemory);
   }
 
-  public get(ownerId: string, id: string): PersonalMemory | null {
-    const row = this.db
-      .prepare(`${MEMORY_SELECT} WHERE owner_id = ? AND id = ?`)
-      .get(ownerId, id) as MemoryRow | undefined;
+  public async get(
+    ownerId: string,
+    id: string,
+  ): Promise<PersonalMemory | null> {
+    const row = (await this.db.get(
+      `${MEMORY_SELECT} WHERE owner_id = ? AND id = ?`,
+      [ownerId, id],
+    )) as MemoryRow | undefined;
     return row ? mapMemory(row) : null;
   }
 
-  public storeEmbedding(
+  public async storeEmbedding(
     ownerId: string,
     id: string,
     embeddingModelKey: string,
     embedding: number[],
-  ): boolean {
+  ): Promise<boolean> {
     if (
       !embeddingModelKey.trim() ||
       embeddingModelKey.length > 128 ||
@@ -384,39 +378,39 @@ export class PersonalMemoryRepository {
     ) {
       throw new Error("INVALID_MEMORY_EMBEDDING");
     }
-    const item = this.db
-      .prepare("SELECT status FROM memory_items WHERE id = ? AND owner_id = ?")
-      .get(id, ownerId) as { status: string } | undefined;
+    const item = (await this.db.get(
+      "SELECT status FROM memory_items WHERE id = ? AND owner_id = ?",
+      [id, ownerId],
+    )) as { status: string } | undefined;
     if (!item || !["pending", "active"].includes(item.status)) return false;
 
-    this.db
-      .prepare(
-        `INSERT INTO memory_embeddings
-           (item_id, embedding_model_key, dimensions, vector_json, updated_at)
+    await this.db.run(
+      `INSERT INTO memory_embeddings
+           (item_id, embedding_model_key, dimensions, embedding, updated_at)
          VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(item_id) DO UPDATE SET
            embedding_model_key = excluded.embedding_model_key,
            dimensions = excluded.dimensions,
-           vector_json = excluded.vector_json,
+           embedding = excluded.embedding,
            updated_at = excluded.updated_at`,
-      )
-      .run(
+      [
         id,
         embeddingModelKey,
         embedding.length,
         JSON.stringify(embedding),
         new Date().toISOString(),
-      );
+      ],
+    );
     return true;
   }
 
-  public searchVector(options: {
+  public async searchVector(options: {
     ownerId: string;
     embeddingModelKey: string;
     queryVector: number[];
     referenceNow: string;
     limit: number;
-  }): LocalVectorMemoryCandidate[] {
+  }): Promise<LocalVectorMemoryCandidate[]> {
     const vectorDimensions = embeddingDimensionsForKey(
       options.embeddingModelKey,
     );
@@ -431,11 +425,10 @@ export class PersonalMemoryRepository {
       throw new Error("INVALID_MEMORY_VECTOR_SEARCH");
     }
     const now = new Date(options.referenceNow).toISOString();
-    const rows = this.db
-      .prepare(
-        `SELECT m.id, m.owner_id, m.value, m.status, m.valid_from,
+    const rows = (await this.db.all(
+      `SELECT m.id, m.owner_id, m.value, m.status, m.valid_from,
                 m.valid_until, m.expires_at, e.embedding_model_key,
-                e.vector_json
+                e.embedding::text AS vector_json
          FROM memory_items m
          JOIN memory_embeddings e ON e.item_id = m.id
          WHERE m.owner_id = ? AND m.status = 'active'
@@ -445,8 +438,7 @@ export class PersonalMemoryRepository {
            AND e.embedding_model_key = ? AND e.dimensions = ?
          ORDER BY m.valid_from DESC, m.updated_at DESC, m.id DESC
          LIMIT ?`,
-      )
-      .all(
+      [
         options.ownerId,
         now,
         now,
@@ -454,7 +446,8 @@ export class PersonalMemoryRepository {
         options.embeddingModelKey,
         vectorDimensions,
         MAX_OWNER_ITEMS,
-      ) as Array<{
+      ],
+    )) as Array<{
       id: string;
       owner_id: string;
       value: string;
@@ -516,16 +509,16 @@ export class PersonalMemoryRepository {
       .map((ranked) => ranked.candidate);
   }
 
-  public review(
+  public async review(
     ownerId: string,
     id: string,
     input: PersonalMemoryReview,
-  ): {
+  ): Promise<{
     item: PersonalMemory | null;
     action: "approved" | "edited" | "rejected";
-  } {
-    return runImmediateTransaction(this.db, () => {
-      const candidate = this.get(ownerId, id);
+  }> {
+    return runImmediateTransaction(this.db, async () => {
+      const candidate = await this.get(ownerId, id);
       if (!candidate || candidate.status !== "pending") {
         throw new Error("MEMORY_NOT_FOUND");
       }
@@ -533,14 +526,14 @@ export class PersonalMemoryRepository {
         throw new Error("MEMORY_VERSION_CONFLICT");
       }
       if (input.action === "reject") {
-        this.deleteRows([candidate.id]);
-        this.auditDeletion();
+        await this.deleteRows([candidate.id]);
+        await this.auditDeletion();
         return { item: null, action: "rejected" as const };
       }
 
       const now = new Date().toISOString();
       if (input.action === "edit") {
-        if (this.ownerItemCount(ownerId) >= MAX_OWNER_ITEMS) {
+        if ((await this.ownerItemCount(ownerId)) >= MAX_OWNER_ITEMS) {
           throw new Error("MEMORY_LIMIT_REACHED");
         }
         const validFrom = new Date(input.valid_from).toISOString();
@@ -562,14 +555,13 @@ export class PersonalMemoryRepository {
         const oldEnd = new Date(
           Math.max(Date.parse(now), Date.parse(candidate.valid_from) + 1),
         ).toISOString();
-        this.db
-          .prepare(
-            `UPDATE memory_items SET status = 'superseded', valid_until = ?,
+        await this.db.run(
+          `UPDATE memory_items SET status = 'superseded', valid_until = ?,
                updated_at = ?, version = version + 1
              WHERE id = ? AND owner_id = ? AND status = 'pending' AND version = ?`,
-          )
-          .run(oldEnd, now, candidate.id, ownerId, input.expected_version);
-        const newId = this.insertReviewedVersion(
+          [oldEnd, now, candidate.id, ownerId, input.expected_version],
+        );
+        const newId = await this.insertReviewedVersion(
           ownerId,
           candidate,
           input,
@@ -578,7 +570,7 @@ export class PersonalMemoryRepository {
           expiresAt,
           now,
         );
-        this.supersedeCurrentFact(
+        await this.supersedeCurrentFact(
           ownerId,
           input.kind,
           input.key,
@@ -586,10 +578,13 @@ export class PersonalMemoryRepository {
           newId,
           now,
         );
-        return { item: this.get(ownerId, newId), action: "edited" as const };
+        return {
+          item: await this.get(ownerId, newId),
+          action: "edited" as const,
+        };
       }
 
-      this.supersedeCurrentFact(
+      await this.supersedeCurrentFact(
         ownerId,
         candidate.kind,
         candidate.key,
@@ -597,59 +592,53 @@ export class PersonalMemoryRepository {
         candidate.id,
         now,
       );
-      const changed = this.db
-        .prepare(
-          `UPDATE memory_items SET status = 'active', updated_at = ?,
+      const changed = await this.db.run(
+        `UPDATE memory_items SET status = 'active', updated_at = ?,
              version = version + 1
            WHERE id = ? AND owner_id = ? AND status = 'pending' AND version = ?`,
-        )
-        .run(now, candidate.id, ownerId, input.expected_version);
-      if (changed.changes !== 1) throw new Error("MEMORY_VERSION_CONFLICT");
+        [now, candidate.id, ownerId, input.expected_version],
+      );
+      if (changed !== 1) throw new Error("MEMORY_VERSION_CONFLICT");
       return {
-        item: this.get(ownerId, candidate.id),
+        item: await this.get(ownerId, candidate.id),
         action: "approved" as const,
       };
     });
   }
 
-  public delete(ownerId: string, id: string): boolean {
-    return runImmediateTransaction(this.db, () => {
-      const memory = this.get(ownerId, id);
+  public async delete(ownerId: string, id: string): Promise<boolean> {
+    return runImmediateTransaction(this.db, async () => {
+      const memory = await this.get(ownerId, id);
       if (!memory) return false;
-      this.deleteRows(this.memoryFamily(ownerId, id));
-      this.auditDeletion();
+      await this.deleteRows(await this.memoryFamily(ownerId, id));
+      await this.auditDeletion();
       return true;
     });
   }
 
   /** Apply the selected retention policy to stored rows and purge expired facts. */
-  public enforceRetentionPolicy(referenceNow = new Date()): {
+  public async enforceRetentionPolicy(referenceNow = new Date()): Promise<{
     preferencesWithoutExpiry: number;
     boundedProjectFacts: number;
     purgedProjectFacts: number;
-  } {
+  }> {
     const now = referenceNow.toISOString();
-    return runImmediateTransaction(this.db, () => {
-      const preferencesWithoutExpiry = this.db
-        .prepare(
-          `UPDATE memory_items SET expires_at = NULL
+    return runImmediateTransaction(this.db, async () => {
+      const preferencesWithoutExpiry = await this.db.run(
+        `UPDATE memory_items SET expires_at = NULL
            WHERE kind = 'preference' AND expires_at IS NOT NULL`,
-        )
-        .run().changes;
-      const projects = this.db
-        .prepare(
-          `SELECT id, created_at, valid_from, expires_at FROM memory_items
+        [],
+      );
+      const projects = (await this.db.all(
+        `SELECT id, created_at, valid_from, expires_at FROM memory_items
            WHERE kind = 'project'`,
-        )
-        .all() as Array<{
+        [],
+      )) as Array<{
         id: string;
         created_at: string;
         valid_from: string;
         expires_at: string | null;
       }>;
-      const updateProject = this.db.prepare(
-        "UPDATE memory_items SET expires_at = ? WHERE id = ?",
-      );
       let boundedProjectFacts = 0;
       for (const project of projects) {
         const retentionStart = Math.max(
@@ -663,12 +652,15 @@ export class PersonalMemoryRepository {
           !project.expires_at ||
           Date.parse(project.expires_at) > Date.parse(maximumExpiry)
         ) {
-          updateProject.run(maximumExpiry, project.id);
+          await this.db.run(
+            "UPDATE memory_items SET expires_at = ? WHERE id = ?",
+            [maximumExpiry, project.id],
+          );
           boundedProjectFacts += 1;
         }
       }
       const purgedProjectFacts =
-        this.purgeExpiredProjectFactsInTransaction(now);
+        await this.purgeExpiredProjectFactsInTransaction(now);
       return {
         preferencesWithoutExpiry,
         boundedProjectFacts,
@@ -677,42 +669,52 @@ export class PersonalMemoryRepository {
     });
   }
 
-  public purgeExpiredProjectFacts(referenceNow = new Date()): number {
-    return runImmediateTransaction(this.db, () =>
-      this.purgeExpiredProjectFactsInTransaction(referenceNow.toISOString()),
+  public async purgeExpiredProjectFacts(
+    referenceNow = new Date(),
+  ): Promise<number> {
+    return runImmediateTransaction(
+      this.db,
+      async () =>
+        await this.purgeExpiredProjectFactsInTransaction(
+          referenceNow.toISOString(),
+        ),
     );
   }
 
-  public deleteBySourceConversation(
+  public async deleteBySourceConversation(
     ownerId: string,
     conversationId: string,
-  ): number {
-    return runImmediateTransaction(this.db, () =>
-      this.deleteBySourceConversationInTransaction(ownerId, conversationId),
+  ): Promise<number> {
+    return runImmediateTransaction(
+      this.db,
+      async () =>
+        await this.deleteBySourceConversationInTransaction(
+          ownerId,
+          conversationId,
+        ),
     );
   }
 
-  public deleteBySourceConversationInTransaction(
+  public async deleteBySourceConversationInTransaction(
     ownerId: string,
     conversationId: string,
-  ): number {
-    const rows = this.db
-      .prepare(
-        `SELECT id FROM memory_items
+  ): Promise<number> {
+    const rows = (await this.db.all(
+      `SELECT id FROM memory_items
          WHERE owner_id = ? AND source_conversation_id = ?`,
-      )
-      .all(ownerId, conversationId) as Array<{ id: string }>;
+      [ownerId, conversationId],
+    )) as Array<{ id: string }>;
     if (rows.length === 0) return 0;
     const ids = new Set<string>();
     for (const row of rows) {
-      for (const id of this.memoryFamily(ownerId, row.id)) ids.add(id);
+      for (const id of await this.memoryFamily(ownerId, row.id)) ids.add(id);
     }
-    this.deleteRows([...ids]);
-    this.auditDeletion();
+    await this.deleteRows([...ids]);
+    await this.auditDeletion();
     return ids.size;
   }
 
-  private insertReviewedVersion(
+  private async insertReviewedVersion(
     ownerId: string,
     candidate: PersonalMemory,
     input: Extract<PersonalMemoryReview, { action: "edit" }>,
@@ -720,23 +722,20 @@ export class PersonalMemoryRepository {
     validUntil: string | null,
     expiresAt: string | null,
     now: string,
-  ): string {
+  ): Promise<string> {
     const id = randomUUID();
-    const group = this.db
-      .prepare(
-        "SELECT fact_group_id FROM memory_items WHERE owner_id = ? AND id = ?",
-      )
-      .get(ownerId, candidate.id) as { fact_group_id: string } | undefined;
-    this.db
-      .prepare(
-        `INSERT INTO memory_items
+    const group = (await this.db.get(
+      "SELECT fact_group_id FROM memory_items WHERE owner_id = ? AND id = ?",
+      [ownerId, candidate.id],
+    )) as { fact_group_id: string } | undefined;
+    await this.db.run(
+      `INSERT INTO memory_items
           (id, fact_group_id, owner_id, kind, key, value, status, confidence,
            source_conversation_id, source_message_id, source_run_id,
            source_created_at, created_at, updated_at, valid_from,
            valid_until, expires_at, supersedes_id, version)
          VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      )
-      .run(
+      [
         id,
         group?.fact_group_id ?? candidate.id,
         ownerId,
@@ -754,76 +753,71 @@ export class PersonalMemoryRepository {
         validUntil,
         expiresAt,
         candidate.id,
-      );
+      ],
+    );
     return id;
   }
 
-  private supersedeCurrentFact(
+  private async supersedeCurrentFact(
     ownerId: string,
     kind: PersonalMemory["kind"],
     key: string | null,
     validFrom: string,
     newId: string,
     now: string,
-  ): void {
+  ): Promise<void> {
     if (key === null) return;
-    const futureOverlap = this.db
-      .prepare(
-        `SELECT id FROM memory_items
+    const futureOverlap = await this.db.get(
+      `SELECT id FROM memory_items
          WHERE owner_id = ? AND kind = ? AND key = ? AND status = 'active'
            AND id <> ? AND valid_from >= ?
            AND (valid_until IS NULL OR valid_until > ?)
          LIMIT 1`,
-      )
-      .get(ownerId, kind, key, newId, validFrom, validFrom);
+      [ownerId, kind, key, newId, validFrom, validFrom],
+    );
     if (futureOverlap) throw new Error("MEMORY_TEMPORAL_CONFLICT");
-    const prior = this.db
-      .prepare(
-        `SELECT id, fact_group_id, valid_from FROM memory_items
+    const prior = (await this.db.get(
+      `SELECT id, fact_group_id, valid_from FROM memory_items
          WHERE owner_id = ? AND kind = ? AND key = ? AND status = 'active'
            AND id <> ? AND valid_from < ?
            AND (valid_until IS NULL OR valid_until > ?)
          ORDER BY valid_from DESC, id DESC LIMIT 1`,
-      )
-      .get(ownerId, kind, key, newId, validFrom, validFrom) as
-      { id: string; fact_group_id: string; valid_from: string } | undefined;
+      [ownerId, kind, key, newId, validFrom, validFrom],
+    )) as { id: string; fact_group_id: string; valid_from: string } | undefined;
     if (!prior) return;
     if (Date.parse(prior.valid_from) >= Date.parse(validFrom)) {
       throw new Error("MEMORY_TEMPORAL_CONFLICT");
     }
     const isEffectiveNow = Date.parse(validFrom) <= Date.parse(now);
-    this.db
-      .prepare(
-        `UPDATE memory_items SET status = ?, valid_until = ?,
+    await this.db.run(
+      `UPDATE memory_items SET status = ?, valid_until = ?,
            updated_at = ?, version = version + 1
          WHERE id = ? AND owner_id = ? AND status = 'active'`,
-      )
-      .run(
+      [
         isEffectiveNow ? "superseded" : "active",
         validFrom,
         now,
         prior.id,
         ownerId,
-      );
-    const newGroup = this.db
-      .prepare(
-        "SELECT fact_group_id FROM memory_items WHERE id = ? AND owner_id = ?",
-      )
-      .get(newId, ownerId) as { fact_group_id: string } | undefined;
+      ],
+    );
+    const newGroup = (await this.db.get(
+      "SELECT fact_group_id FROM memory_items WHERE id = ? AND owner_id = ?",
+      [newId, ownerId],
+    )) as { fact_group_id: string } | undefined;
     if (newGroup) {
-      this.db
-        .prepare(
-          "UPDATE memory_items SET fact_group_id = ? WHERE owner_id = ? AND fact_group_id = ?",
-        )
-        .run(prior.fact_group_id, ownerId, newGroup.fact_group_id);
+      await this.db.run(
+        "UPDATE memory_items SET fact_group_id = ? WHERE owner_id = ? AND fact_group_id = ?",
+        [prior.fact_group_id, ownerId, newGroup.fact_group_id],
+      );
     }
   }
 
-  private assertSource(
+  private async assertSource(
     ownerId: string,
     input: PersonalMemoryCandidateCreate,
-  ): string {
-    const row = this.getSource(ownerId, input);
+  ): Promise<string> {
+    const row = await this.getSource(ownerId, input);
     if (!row) throw new Error("MEMORY_SOURCE_NOT_FOUND");
     if (
       input.source_created_at &&
@@ -834,13 +828,13 @@ export class PersonalMemoryRepository {
     return row.created_at;
   }
 
-  private getSource(
+  private async getSource(
     ownerId: string,
     input: Pick<
       PersonalMemoryAutoCandidate,
       "source_conversation_id" | "source_message_id" | "source_run_id"
     >,
-  ): { created_at: string; content: string } | null {
+  ): Promise<{ created_at: string; content: string } | null> {
     if (
       !input.source_conversation_id ||
       !input.source_message_id ||
@@ -848,94 +842,83 @@ export class PersonalMemoryRepository {
     ) {
       throw new Error("MEMORY_SOURCE_NOT_FOUND");
     }
-    const row = this.db
-      .prepare(
-        `SELECT m.id, m.created_at, m.content
+    const row = (await this.db.get(
+      `SELECT m.id, m.created_at, m.content
          FROM rev4_messages m
          JOIN rev4_conversations c
            ON c.id = m.conversation_id AND c.owner_id = m.owner_id
          WHERE m.id = ? AND m.conversation_id = ? AND m.owner_id = ?
            AND m.run_id = ? AND m.role = 'user' AND c.deleted_at IS NULL`,
-      )
-      .get(
+      [
         input.source_message_id,
         input.source_conversation_id,
         ownerId,
         input.source_run_id,
-      ) as { created_at: string; content: string } | undefined;
+      ],
+    )) as { created_at: string; content: string } | undefined;
     if (!row) {
       return null;
     }
     return row;
   }
 
-  private memoryFamily(ownerId: string, id: string): string[] {
-    const row = this.db
-      .prepare(
-        `SELECT fact_group_id FROM memory_items WHERE owner_id = ? AND id = ?`,
-      )
-      .get(ownerId, id) as { fact_group_id: string } | undefined;
+  private async memoryFamily(ownerId: string, id: string): Promise<string[]> {
+    const row = (await this.db.get(
+      `SELECT fact_group_id FROM memory_items WHERE owner_id = ? AND id = ?`,
+      [ownerId, id],
+    )) as { fact_group_id: string } | undefined;
     if (!row) return [];
-    const rows = this.db
-      .prepare(
-        "SELECT id FROM memory_items WHERE owner_id = ? AND fact_group_id = ?",
-      )
-      .all(ownerId, row.fact_group_id) as Array<{ id: string }>;
+    const rows = (await this.db.all(
+      "SELECT id FROM memory_items WHERE owner_id = ? AND fact_group_id = ?",
+      [ownerId, row.fact_group_id],
+    )) as Array<{ id: string }>;
     return rows.map((item) => item.id);
   }
 
-  private deleteRows(ids: string[]): void {
-    const remove = this.db.prepare("DELETE FROM memory_items WHERE id = ?");
-    for (const id of ids) remove.run(id);
+  private async deleteRows(ids: string[]): Promise<void> {
+    for (const id of ids)
+      await this.db.run("DELETE FROM memory_items WHERE id = ?", [id]);
   }
 
-  private purgeExpiredProjectFactsInTransaction(now: string): number {
-    const rows = this.db
-      .prepare(
-        `SELECT id FROM memory_items
+  private async purgeExpiredProjectFactsInTransaction(
+    now: string,
+  ): Promise<number> {
+    const rows = (await this.db.all(
+      `SELECT id FROM memory_items
          WHERE kind = 'project' AND expires_at IS NOT NULL AND expires_at <= ?`,
-      )
-      .all(now) as Array<{ id: string }>;
+      [now],
+    )) as Array<{ id: string }>;
     if (rows.length === 0) return 0;
-    this.deleteRows(rows.map((row) => row.id));
-    this.auditDeletion();
+    await this.deleteRows(rows.map((row) => row.id));
+    await this.auditDeletion();
     return rows.length;
   }
 
-  private auditDeletion(): void {
-    this.db
-      .prepare(
-        "INSERT INTO memory_deletion_audit(operation_id, occurred_at) VALUES (?, ?)",
-      )
-      .run(randomUUID(), new Date().toISOString());
+  private async auditDeletion(): Promise<void> {
+    await this.db.run(
+      "INSERT INTO memory_deletion_audit(operation_id, occurred_at) VALUES (?, ?)",
+      [randomUUID(), new Date().toISOString()],
+    );
   }
 
-  private ownerItemCount(ownerId: string): number {
-    const row = this.db
-      .prepare("SELECT count(*) AS count FROM memory_items WHERE owner_id = ?")
-      .get(ownerId) as { count: number };
+  private async ownerItemCount(ownerId: string): Promise<number> {
+    const row = (await this.db.get(
+      "SELECT count(*) AS count FROM memory_items WHERE owner_id = ?",
+      [ownerId],
+    )) as { count: number };
     return Number(row.count);
   }
 }
 
-function runImmediateTransaction<T>(
-  db: LocalDatabase["db"],
-  operation: () => T,
-): T {
-  if (db.inTransaction) return operation();
-  db.exec("BEGIN IMMEDIATE;");
-  try {
-    const result = operation();
-    db.exec("COMMIT;");
-    return result;
-  } catch (error) {
-    try {
-      db.exec("ROLLBACK;");
-    } catch {
-      // Preserve the original transaction error.
-    }
-    throw error;
-  }
+async function runImmediateTransaction<T>(
+  db: PostgresDatabase,
+  operation: () => Promise<T>,
+): Promise<T> {
+  return db.transaction(async () => {
+    // One Memory write lock, as SQLite's BEGIN IMMEDIATE gave.
+    await db.run("SELECT pg_advisory_xact_lock(hashtext('memory'))");
+    return operation();
+  });
 }
 
 function clampLimit(value: number): number {

@@ -80,40 +80,40 @@ export class PersonalMemoryController {
   }
 
   @Get("active")
-  listActive(
+  async listActive(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
-  ): PersonalMemory[] {
+  ): Promise<PersonalMemory[]> {
     this.assertEnabled(request);
     const parsed = PersonalMemoryListQuerySchema.safeParse(query);
     if (!parsed.success) {
       throw new BadRequestException("Invalid Memory search parameters.");
     }
     return this.parseList(
-      this.memories.listActive(this.ownerId(request), parsed.data),
+      await this.memories.listActive(this.ownerId(request), parsed.data),
     );
   }
 
   @Get("candidates")
-  listCandidates(
+  async listCandidates(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
-  ): PersonalMemory[] {
+  ): Promise<PersonalMemory[]> {
     this.assertEnabled(request);
     const parsed = PersonalMemoryListQuerySchema.safeParse(query);
     if (!parsed.success) {
       throw new BadRequestException("Invalid Memory candidate query.");
     }
     return this.parseList(
-      this.memories.listPending(this.ownerId(request), parsed.data.limit),
+      await this.memories.listPending(this.ownerId(request), parsed.data.limit),
     );
   }
 
   @Post("candidates")
-  createCandidate(
+  async createCandidate(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
-  ): PersonalMemory {
+  ): Promise<PersonalMemory> {
     this.assertEnabled(request);
     const parsed = PersonalMemoryCandidateCreateSchema.safeParse(body);
     if (!parsed.success) {
@@ -124,7 +124,7 @@ export class PersonalMemoryController {
     }
     try {
       return this.parseItem(
-        this.memories.createCandidate(this.ownerId(request), parsed.data),
+        await this.memories.createCandidate(this.ownerId(request), parsed.data),
       );
     } catch (error) {
       if (isMemoryError(error, "MEMORY_SOURCE_NOT_FOUND")) {
@@ -141,7 +141,7 @@ export class PersonalMemoryController {
   }
 
   @Post("candidates/:id/review")
-  reviewCandidate(
+  async reviewCandidate(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
@@ -156,7 +156,7 @@ export class PersonalMemoryController {
       });
     }
     try {
-      const result = this.memories.review(
+      const result = await this.memories.review(
         this.ownerId(request),
         id,
         parsed.data,
@@ -188,13 +188,13 @@ export class PersonalMemoryController {
   }
 
   @Delete(":id")
-  deleteMemory(
+  async deleteMemory(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.assertEnabled(request);
     this.validateId(id);
-    if (!this.memories.delete(this.ownerId(request), id)) {
+    if (!(await this.memories.delete(this.ownerId(request), id))) {
       throw new NotFoundException("Memory item was not found.");
     }
     return PersonalMemoryOperationSchema.parse({

@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { Rev4CoreEventSchema, type Rev4CoreEvent } from "@secretary/contracts";
-import { LocalDatabase } from "../local-data/database.js";
+import { PostgresDatabase } from "../local-data/postgres-database.js";
 import { PersonalMemoryRepository } from "../local-data/personal-memory.repository.js";
 
 const UUID_REGEX =
@@ -84,36 +84,41 @@ interface RawRun {
 @Injectable()
 export class Rev4ConversationRepository {
   constructor(
-    @Inject(LocalDatabase) private readonly localDatabase: LocalDatabase,
+    @Optional() private readonly database: PostgresDatabase | undefined,
     @Inject(PersonalMemoryRepository)
     @Optional()
     private readonly memories: PersonalMemoryRepository | undefined,
   ) {}
 
-  private get db() {
-    return this.localDatabase.db;
+  private get db(): PostgresDatabase {
+    return this.database ?? PostgresDatabase.getInstance();
   }
 
-  createConversation(ownerId: string): ConversationSummary {
+  // One write lock for conversation/run state, as SQLite's BEGIN IMMEDIATE gave.
+  private async lockWrites(): Promise<void> {
+    await this.db.run(
+      "SELECT pg_advisory_xact_lock(hashtext('rev4-conversation'))",
+    );
+  }
+
+  async createConversation(ownerId: string): Promise<ConversationSummary> {
     this.assertUuid(ownerId, "ownerId");
     const id = randomUUID();
     const now = new Date().toISOString();
-    this.db
-      .prepare(
-        `INSERT INTO rev4_conversations(id, owner_id, title, created_at, updated_at, deleted_at)
+    await this.db.run(
+      `INSERT INTO rev4_conversations(id, owner_id, title, created_at, updated_at, deleted_at)
          VALUES (?, ?, '', ?, ?, NULL)`,
-      )
-      .run(id, ownerId, now, now);
+      [id, ownerId, now, now],
+    );
     return { id, title: "", createdAt: now, updatedAt: now };
   }
 
-  listConversations(ownerId: string): ConversationSummary[] {
-    const rows = this.db
-      .prepare(
-        `SELECT id, title, created_at, updated_at FROM rev4_conversations
+  async listConversations(ownerId: string): Promise<ConversationSummary[]> {
+    const rows = (await this.db.all(
+      `SELECT id, title, created_at, updated_at FROM rev4_conversations
          WHERE owner_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC, id LIMIT 100`,
-      )
-      .all(ownerId) as Array<{
+      [ownerId],
+    )) as Array<{
       id: string;
       title: string;
       created_at: string;
@@ -127,146 +132,139 @@ export class Rev4ConversationRepository {
     }));
   }
 
-  beginDeleteConversation(ownerId: string, conversationId: string): string[] {
+  async beginDeleteConversation(
+    ownerId: string,
+    conversationId: string,
+  ): Promise<string[]> {
     this.assertUuid(ownerId, "ownerId");
     this.assertUuid(conversationId, "conversationId");
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const conversation = this.db
-        .prepare(
-          `SELECT id, deleted_at FROM rev4_conversations
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const conversation = (await this.db.get(
+        `SELECT id, deleted_at FROM rev4_conversations
            WHERE id = ? AND owner_id = ?`,
-        )
-        .get(conversationId, ownerId) as
-        { id: string; deleted_at: string | null } | undefined;
+        [conversationId, ownerId],
+      )) as { id: string; deleted_at: string | null } | undefined;
       if (!conversation) throw new NotFoundException("Conversation not found.");
 
       const now = new Date().toISOString();
-      this.db
-        .prepare(
-          `UPDATE rev4_conversations SET deleted_at = COALESCE(deleted_at, ?), updated_at = ?
+      await this.db.run(
+        `UPDATE rev4_conversations SET deleted_at = COALESCE(deleted_at, ?), updated_at = ?
            WHERE id = ? AND owner_id = ?`,
-        )
-        .run(now, now, conversationId, ownerId);
-      const activeRuns = this.db
-        .prepare(
-          `SELECT id, epoch, state FROM rev4_runs
+        [now, now, conversationId, ownerId],
+      );
+      const activeRuns = (await this.db.all(
+        `SELECT id, epoch, state FROM rev4_runs
            WHERE conversation_id = ? AND owner_id = ?
              AND state IN ('accepted', 'running')`,
-        )
-        .all(conversationId, ownerId) as Array<{
+        [conversationId, ownerId],
+      )) as Array<{
         id: string;
         epoch: number;
         state: Rev4RunRecord["state"];
       }>;
       for (const run of activeRuns) {
-        const events = this.db
-          .prepare(
-            "SELECT seq, event_json FROM rev4_run_events WHERE run_id = ? ORDER BY seq",
-          )
-          .all(run.id) as Array<{ seq: number; event_json: string }>;
+        const events = (await this.db.all(
+          "SELECT seq, event_json FROM rev4_run_events WHERE run_id = ? ORDER BY seq",
+          [run.id],
+        )) as Array<{ seq: number; event_json: string }>;
         const hasAccepted = events.some((row) => {
           const event = JSON.parse(row.event_json) as Rev4CoreEvent;
           return event.type === "run.state" && event.data.state === "accepted";
         });
         let seq = (events.at(-1)?.seq ?? 0) + 1;
         if (!hasAccepted) {
-          this.insertRunStateEvent(run.id, run.epoch, seq, "accepted", now);
+          await this.insertRunStateEvent(
+            run.id,
+            run.epoch,
+            seq,
+            "accepted",
+            now,
+          );
           seq += 1;
         }
-        this.insertRunStateEvent(run.id, run.epoch, seq, "cancelled", now);
-        this.db
-          .prepare(
-            `UPDATE rev4_runs SET state = 'cancelled', updated_at = ?, terminal_at = ?
+        await this.insertRunStateEvent(
+          run.id,
+          run.epoch,
+          seq,
+          "cancelled",
+          now,
+        );
+        await this.db.run(
+          `UPDATE rev4_runs SET state = 'cancelled', updated_at = ?, terminal_at = ?
              WHERE id = ? AND owner_id = ? AND state IN ('accepted', 'running')`,
-          )
-          .run(now, now, run.id, ownerId);
+          [now, now, run.id, ownerId],
+        );
       }
-      this.db.exec("COMMIT;");
       return activeRuns.map((run) => run.id);
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original transaction error.
-      }
-      throw error;
-    }
+    });
   }
 
-  purgeDeletedConversation(ownerId: string, conversationId: string): number {
+  async purgeDeletedConversation(
+    ownerId: string,
+    conversationId: string,
+  ): Promise<number> {
     this.assertUuid(ownerId, "ownerId");
     this.assertUuid(conversationId, "conversationId");
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const conversation = this.db
-        .prepare(
-          `SELECT id, deleted_at FROM rev4_conversations
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const conversation = (await this.db.get(
+        `SELECT id, deleted_at FROM rev4_conversations
            WHERE id = ? AND owner_id = ?`,
-        )
-        .get(conversationId, ownerId) as
-        { id: string; deleted_at: string | null } | undefined;
+        [conversationId, ownerId],
+      )) as { id: string; deleted_at: string | null } | undefined;
       if (!conversation) throw new NotFoundException("Conversation not found.");
       if (!conversation.deleted_at) {
         throw new ConflictException("Conversation deletion was not started.");
       }
-      const active = this.db
-        .prepare(
-          `SELECT id FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?
+      const active = await this.db.get(
+        `SELECT id FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?
            AND state IN ('accepted', 'running') LIMIT 1`,
-        )
-        .get(conversationId, ownerId);
+        [conversationId, ownerId],
+      );
       if (active) {
         throw new ConflictException("Conversation still has an active run.");
       }
 
       const deletedMemories =
-        this.memories?.deleteBySourceConversationInTransaction(
+        (await this.memories?.deleteBySourceConversationInTransaction(
           ownerId,
           conversationId,
-        ) ?? 0;
-      this.db
-        .prepare(
-          `DELETE FROM rev4_tool_receipts
+        )) ?? 0;
+      await this.db.run(
+        `DELETE FROM rev4_tool_receipts
            WHERE run_id IN (
-             SELECT id FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?
+             SELECT id::text FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?
            )`,
-        )
-        .run(conversationId, ownerId);
-      this.db
-        .prepare(
-          "DELETE FROM rev4_messages WHERE conversation_id = ? AND owner_id = ?",
-        )
-        .run(conversationId, ownerId);
-      this.db
-        .prepare(
-          "DELETE FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?",
-        )
-        .run(conversationId, ownerId);
-      this.db
-        .prepare("DELETE FROM rev4_conversations WHERE id = ? AND owner_id = ?")
-        .run(conversationId, ownerId);
-      this.db.exec("COMMIT;");
+        [conversationId, ownerId],
+      );
+      await this.db.run(
+        "DELETE FROM rev4_messages WHERE conversation_id = ? AND owner_id = ?",
+        [conversationId, ownerId],
+      );
+      await this.db.run(
+        "DELETE FROM rev4_runs WHERE conversation_id = ? AND owner_id = ?",
+        [conversationId, ownerId],
+      );
+      await this.db.run(
+        "DELETE FROM rev4_conversations WHERE id = ? AND owner_id = ?",
+        [conversationId, ownerId],
+      );
       return deletedMemories;
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original transaction error.
-      }
-      throw error;
-    }
+    });
   }
 
-  listMessages(ownerId: string, conversationId: string): ConversationMessage[] {
-    this.assertConversationOwner(ownerId, conversationId);
-    const rows = this.db
-      .prepare(
-        `SELECT id, conversation_id, run_id, role, content, created_at
+  async listMessages(
+    ownerId: string,
+    conversationId: string,
+  ): Promise<ConversationMessage[]> {
+    await this.assertConversationOwner(ownerId, conversationId);
+    const rows = (await this.db.all(
+      `SELECT id, conversation_id, run_id, role, content, created_at
          FROM rev4_messages WHERE owner_id = ? AND conversation_id = ?
          ORDER BY created_at, id LIMIT 200`,
-      )
-      .all(ownerId, conversationId) as Array<{
+      [ownerId, conversationId],
+    )) as Array<{
       id: string;
       conversation_id: string;
       run_id: string;
@@ -284,66 +282,59 @@ export class Rev4ConversationRepository {
     }));
   }
 
-  getCompletedAssistantMessage(
+  async getCompletedAssistantMessage(
     ownerId: string,
     conversationId: string,
     messageId: string,
-  ): Pick<ConversationMessage, "id" | "content"> {
-    this.assertConversationOwner(ownerId, conversationId);
-    const row = this.db
-      .prepare(
-        `SELECT m.id, m.content
+  ): Promise<Pick<ConversationMessage, "id" | "content">> {
+    await this.assertConversationOwner(ownerId, conversationId);
+    const row = (await this.db.get(
+      `SELECT m.id, m.content
          FROM rev4_messages m
          JOIN rev4_runs r ON r.id = m.run_id AND r.owner_id = m.owner_id
          JOIN rev4_conversations c ON c.id = m.conversation_id AND c.owner_id = m.owner_id
          WHERE m.id = ? AND m.owner_id = ? AND m.conversation_id = ?
            AND m.role = 'assistant' AND r.state = 'completed' AND c.deleted_at IS NULL
          LIMIT 1`,
-      )
-      .get(messageId, ownerId, conversationId) as
-      { id: string; content: string } | undefined;
+      [messageId, ownerId, conversationId],
+    )) as { id: string; content: string } | undefined;
     if (!row)
       throw new NotFoundException("Completed assistant message not found.");
     return row;
   }
 
-  createRun(input: RunStartInput): RunStartResult {
+  async createRun(input: RunStartInput): Promise<RunStartResult> {
     this.assertUuid(input.ownerId, "ownerId");
     this.assertUuid(input.deviceId, "deviceId");
     this.assertUuid(input.conversationId, "conversationId");
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const conversation = this.db
-        .prepare(
-          `SELECT id FROM rev4_conversations
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const conversation = await this.db.get(
+        `SELECT id FROM rev4_conversations
            WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
-        )
-        .get(input.conversationId, input.ownerId);
+        [input.conversationId, input.ownerId],
+      );
       if (!conversation) throw new NotFoundException("Conversation not found.");
 
-      const existing = this.db
-        .prepare(
-          `SELECT * FROM rev4_runs
+      const existing = (await this.db.get(
+        `SELECT * FROM rev4_runs
            WHERE owner_id = ? AND conversation_id = ? AND idempotency_key = ?`,
-        )
-        .get(input.ownerId, input.conversationId, input.idempotencyKey) as
-        RawRun | undefined;
+        [input.ownerId, input.conversationId, input.idempotencyKey],
+      )) as RawRun | undefined;
       if (existing) {
         if (existing.input_hash !== input.inputHash) {
           throw new ConflictException(
             "Idempotency key was already used with different input.",
           );
         }
-        this.db.exec("COMMIT;");
         return { run: this.mapRun(existing), created: false };
       }
 
-      const active = this.db
-        .prepare(
-          `SELECT id FROM rev4_runs WHERE owner_id = ? AND conversation_id = ?
+      const active = await this.db.get(
+        `SELECT id FROM rev4_runs WHERE owner_id = ? AND conversation_id = ?
            AND state IN ('accepted', 'running') LIMIT 1`,
-        )
-        .get(input.ownerId, input.conversationId);
+        [input.ownerId, input.conversationId],
+      );
       if (active) {
         throw new ConflictException(
           "This conversation already has an active run.",
@@ -355,15 +346,13 @@ export class Rev4ConversationRepository {
       const requestId = randomUUID();
       const messageId = randomUUID();
       const deadlineAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-      this.db
-        .prepare(
-          `INSERT INTO rev4_runs
+      await this.db.run(
+        `INSERT INTO rev4_runs
             (id, request_id, conversation_id, owner_id, device_id, user_message_id,
              idempotency_key, input_hash, state, epoch, deadline_at, error_code,
              created_at, updated_at, terminal_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'accepted', 1, ?, NULL, ?, ?, NULL)`,
-        )
-        .run(
+        [
           runId,
           requestId,
           input.conversationId,
@@ -375,70 +364,61 @@ export class Rev4ConversationRepository {
           deadlineAt,
           now,
           now,
-        );
-      this.db
-        .prepare(
-          `INSERT INTO rev4_messages
+        ],
+      );
+      await this.db.run(
+        `INSERT INTO rev4_messages
             (id, conversation_id, owner_id, run_id, role, content, created_at)
            VALUES (?, ?, ?, ?, 'user', ?, ?)`,
-        )
-        .run(
+        [
           messageId,
           input.conversationId,
           input.ownerId,
           runId,
           input.text,
           now,
-        );
-      this.db
-        .prepare(
-          `UPDATE rev4_conversations SET updated_at = ?,
+        ],
+      );
+      await this.db.run(
+        `UPDATE rev4_conversations SET updated_at = ?,
              title = CASE WHEN title = '' THEN ? ELSE title END
            WHERE id = ? AND owner_id = ?`,
-        )
-        .run(
+        [
           now,
           input.text.trim().slice(0, 80),
           input.conversationId,
           input.ownerId,
-        );
-      const raw = this.db
-        .prepare("SELECT * FROM rev4_runs WHERE id = ?")
-        .get(runId) as unknown as RawRun;
-      this.db.exec("COMMIT;");
+        ],
+      );
+      const raw = (await this.db.get("SELECT * FROM rev4_runs WHERE id = ?", [
+        runId,
+      ])) as unknown as RawRun;
       return { run: this.mapRun(raw), created: true };
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original error.
-      }
-      throw error;
-    }
+    });
   }
 
-  getRun(ownerId: string, runId: string): Rev4RunRecord {
-    const row = this.db
-      .prepare("SELECT * FROM rev4_runs WHERE id = ? AND owner_id = ?")
-      .get(runId, ownerId) as RawRun | undefined;
+  async getRun(ownerId: string, runId: string): Promise<Rev4RunRecord> {
+    const row = (await this.db.get(
+      "SELECT * FROM rev4_runs WHERE id = ? AND owner_id = ?",
+      [runId, ownerId],
+    )) as RawRun | undefined;
     if (!row) throw new NotFoundException("Run not found.");
     return this.mapRun(row);
   }
 
-  listEvents(
+  async listEvents(
     ownerId: string,
     runId: string,
     afterSequence: number,
-  ): Array<{ sequence: number; event: Rev4CoreEvent }> {
-    this.getRun(ownerId, runId);
-    const rows = this.db
-      .prepare(
-        `SELECT e.seq, e.event_json, e.created_at FROM rev4_run_events e
+  ): Promise<Array<{ sequence: number; event: Rev4CoreEvent }>> {
+    await this.getRun(ownerId, runId);
+    const rows = (await this.db.all(
+      `SELECT e.seq, e.event_json, e.created_at FROM rev4_run_events e
          JOIN rev4_runs r ON r.id = e.run_id
          WHERE e.run_id = ? AND r.owner_id = ? AND e.seq > ?
          ORDER BY e.seq LIMIT 512`,
-      )
-      .all(runId, ownerId, afterSequence) as Array<{
+      [runId, ownerId, afterSequence],
+    )) as Array<{
       seq: number;
       event_json: string;
       created_at: string;
@@ -456,65 +436,54 @@ export class Rev4ConversationRepository {
   }
 
   /** Purges aged artifacts from terminal runs without deleting conversation content. */
-  purgeExpiredRunArtifacts(referenceNow = new Date()): {
+  async purgeExpiredRunArtifacts(referenceNow = new Date()): Promise<{
     runEvents: number;
     toolReceipts: number;
-  } {
+  }> {
     if (!Number.isFinite(referenceNow.getTime())) {
       throw new Error("Invalid retention reference time.");
     }
     const cutoff = new Date(
       referenceNow.getTime() - RUN_ARTIFACT_RETENTION_MS,
     ).toISOString();
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const runEvents = this.db
-        .prepare(
-          `DELETE FROM rev4_run_events
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const runEvents = await this.db.run(
+        `DELETE FROM rev4_run_events
            WHERE created_at <= ? AND run_id IN (
              SELECT id FROM rev4_runs
              WHERE state IN ('completed', 'failed', 'cancelled')
            )`,
-        )
-        .run(cutoff).changes;
-      const toolReceipts = this.db
-        .prepare(
-          `DELETE FROM rev4_tool_receipts
+        [cutoff],
+      );
+      const toolReceipts = await this.db.run(
+        `DELETE FROM rev4_tool_receipts
            WHERE created_at <= ? AND (
              run_id IS NULL OR
-             NOT EXISTS (SELECT 1 FROM rev4_runs r WHERE r.id = run_id) OR
+             NOT EXISTS (SELECT 1 FROM rev4_runs r WHERE r.id::text = run_id) OR
              run_id IN (
-               SELECT id FROM rev4_runs
+               SELECT id::text FROM rev4_runs
                WHERE state IN ('completed', 'failed', 'cancelled')
              )
            )`,
-        )
-        .run(cutoff).changes;
-      this.db.exec("COMMIT;");
+        [cutoff],
+      );
       return { runEvents, toolReceipts };
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original retention error.
-      }
-      throw error;
-    }
+    });
   }
 
-  history(
+  async history(
     ownerId: string,
     conversationId: string,
     currentMessageId: string,
-  ): Array<{ id: string; role: "user" | "assistant"; text: string }> {
-    this.assertConversationOwner(ownerId, conversationId);
-    const rows = this.db
-      .prepare(
-        `SELECT id, role, content FROM rev4_messages
+  ): Promise<Array<{ id: string; role: "user" | "assistant"; text: string }>> {
+    await this.assertConversationOwner(ownerId, conversationId);
+    const rows = (await this.db.all(
+      `SELECT id, role, content FROM rev4_messages
          WHERE owner_id = ? AND conversation_id = ? AND id <> ?
          ORDER BY created_at DESC, id DESC LIMIT 20`,
-      )
-      .all(ownerId, conversationId, currentMessageId) as Array<{
+      [ownerId, conversationId, currentMessageId],
+    )) as Array<{
       id: string;
       role: "user" | "assistant";
       content: string;
@@ -526,7 +495,7 @@ export class Rev4ConversationRepository {
     }));
   }
 
-  appendEvent(runId: string, value: unknown): boolean {
+  async appendEvent(runId: string, value: unknown): Promise<boolean> {
     const hasExplicitTimestamp =
       value !== null &&
       typeof value === "object" &&
@@ -535,13 +504,12 @@ export class Rev4ConversationRepository {
     if (event.runId !== runId) throw new Error("Event run ID does not match.");
     const eventJson = JSON.stringify(event);
     const eventBytes = Buffer.byteLength(eventJson, "utf8");
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const run = this.db
-        .prepare(
-          "SELECT state, conversation_id, owner_id FROM rev4_runs WHERE id = ?",
-        )
-        .get(runId) as
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const run = (await this.db.get(
+        "SELECT state, conversation_id, owner_id FROM rev4_runs WHERE id = ?",
+        [runId],
+      )) as
         | {
             state: Rev4RunRecord["state"];
             conversation_id: string;
@@ -550,14 +518,12 @@ export class Rev4ConversationRepository {
         | undefined;
       if (!run) throw new NotFoundException("Run not found.");
       if (["completed", "failed", "cancelled"].includes(run.state)) {
-        this.db.exec("COMMIT;");
         return false;
       }
-      const existing = this.db
-        .prepare(
-          "SELECT event_json FROM rev4_run_events WHERE run_id = ? AND seq = ?",
-        )
-        .get(runId, event.seq) as { event_json: string } | undefined;
+      const existing = (await this.db.get(
+        "SELECT event_json FROM rev4_run_events WHERE run_id = ? AND seq = ?",
+        [runId, event.seq],
+      )) as { event_json: string } | undefined;
       if (existing) {
         if (!hasExplicitTimestamp) {
           const existingEvent = JSON.parse(existing.event_json) as {
@@ -572,40 +538,37 @@ export class Rev4ConversationRepository {
             "Run event sequence was reused with different data.",
           );
         }
-        this.db.exec("COMMIT;");
         return false;
       }
 
-      const total = this.db
-        .prepare(
-          "SELECT COALESCE(SUM(event_bytes), 0) AS size FROM rev4_run_events WHERE run_id = ?",
-        )
-        .get(runId) as { size: number };
+      const total = (await this.db.get(
+        "SELECT COALESCE(SUM(event_bytes), 0) AS size FROM rev4_run_events WHERE run_id = ?",
+        [runId],
+      )) as { size: number };
       if (total.size + eventBytes > MAX_RUN_EVENT_BYTES) {
         throw new Error("Run event journal exceeded its 2 MiB limit.");
       }
-      this.db
-        .prepare(
-          `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+      await this.db.run(
+        `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
            VALUES (?, ?, ?, ?, ?)`,
-        )
-        .run(runId, event.seq, eventJson, eventBytes, event.timestamp);
+        [runId, event.seq, eventJson, eventBytes, event.timestamp],
+      );
 
       if (event.type === "text.final") {
-        this.db
-          .prepare(
-            `INSERT OR IGNORE INTO rev4_messages
+        await this.db.run(
+          `INSERT INTO rev4_messages
               (id, conversation_id, owner_id, run_id, role, content, created_at)
-             VALUES (?, ?, ?, ?, 'assistant', ?, ?)`,
-          )
-          .run(
+             VALUES (?, ?, ?, ?, 'assistant', ?, ?)
+             ON CONFLICT DO NOTHING`,
+          [
             randomUUID(),
             run.conversation_id,
             run.owner_id,
             runId,
             event.data.text,
             event.timestamp,
-          );
+          ],
+        );
       }
 
       let nextState = run.state;
@@ -619,39 +582,30 @@ export class Rev4ConversationRepository {
       } else if (event.type === "run.error") {
         errorCode = event.data.code;
       }
-      this.db
-        .prepare(
-          `UPDATE rev4_runs SET state = ?, updated_at = ?, terminal_at = COALESCE(?, terminal_at),
+      await this.db.run(
+        `UPDATE rev4_runs SET state = ?, updated_at = ?, terminal_at = COALESCE(?, terminal_at),
              error_code = COALESCE(?, error_code)
            WHERE id = ?`,
-        )
-        .run(nextState, event.timestamp, terminalAt, errorCode, runId);
+        [nextState, event.timestamp, terminalAt, errorCode, runId],
+      );
       if (event.type === "text.final" || event.type === "run.state") {
-        this.db
-          .prepare("UPDATE rev4_conversations SET updated_at = ? WHERE id = ?")
-          .run(event.timestamp, run.conversation_id);
+        await this.db.run(
+          "UPDATE rev4_conversations SET updated_at = ? WHERE id = ?",
+          [event.timestamp, run.conversation_id],
+        );
       }
-      this.db.exec("COMMIT;");
       return true;
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original transaction error.
-      }
-      throw error;
-    }
+    });
   }
 
-  failRun(runId: string, code = "MODEL_UNAVAILABLE"): void {
+  async failRun(runId: string, code = "MODEL_UNAVAILABLE"): Promise<void> {
     const safeCode = code;
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const run = this.db
-        .prepare(
-          "SELECT state, epoch, user_message_id FROM rev4_runs WHERE id = ?",
-        )
-        .get(runId) as
+    return this.db.transaction(async () => {
+      await this.lockWrites();
+      const run = (await this.db.get(
+        "SELECT state, epoch, user_message_id FROM rev4_runs WHERE id = ?",
+        [runId],
+      )) as
         | {
             state: Rev4RunRecord["state"];
             epoch: number;
@@ -659,15 +613,13 @@ export class Rev4ConversationRepository {
           }
         | undefined;
       if (!run || ["completed", "failed", "cancelled"].includes(run.state)) {
-        this.db.exec("COMMIT;");
         return;
       }
 
-      const stored = this.db
-        .prepare(
-          "SELECT seq, event_json FROM rev4_run_events WHERE run_id = ? ORDER BY seq",
-        )
-        .all(runId) as Array<{ seq: number; event_json: string }>;
+      const stored = (await this.db.all(
+        "SELECT seq, event_json FROM rev4_run_events WHERE run_id = ? ORDER BY seq",
+        [runId],
+      )) as Array<{ seq: number; event_json: string }>;
       let sequence = stored.length ? stored[stored.length - 1].seq + 1 : 1;
       const events = stored.map(
         (row) => JSON.parse(row.event_json) as Rev4CoreEvent,
@@ -685,19 +637,18 @@ export class Rev4ConversationRepository {
       );
       const existingError = events.find((event) => event.type === "run.error");
       const terminalAt = new Date().toISOString();
-      const add = (event: unknown): void => {
+      const add = async (event: unknown): Promise<void> => {
         const parsed = Rev4CoreEventSchema.parse(event);
         const json = JSON.stringify(parsed);
-        this.db
-          .prepare(
-            `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+        await this.db.run(
+          `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
              VALUES (?, ?, ?, ?, ?)`,
-          )
-          .run(runId, parsed.seq, json, Buffer.byteLength(json), terminalAt);
+          [runId, parsed.seq, json, Buffer.byteLength(json), terminalAt],
+        );
         sequence += 1;
       };
       if (!hasAccepted) {
-        add({
+        await add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: run.epoch,
@@ -708,7 +659,7 @@ export class Rev4ConversationRepository {
         });
       }
       if (!hasRunning) {
-        add({
+        await add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: run.epoch,
@@ -720,7 +671,7 @@ export class Rev4ConversationRepository {
       }
       if (hasFinal || hasResponseCompleted) {
         if (!hasResponseCompleted) {
-          add({
+          await add({
             contractVersion: "r4-ipc/0.2",
             runId,
             epoch: run.epoch,
@@ -730,7 +681,7 @@ export class Rev4ConversationRepository {
             data: { messageId: run.user_message_id },
           });
         }
-        add({
+        await add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: run.epoch,
@@ -739,15 +690,14 @@ export class Rev4ConversationRepository {
           type: "run.state",
           data: { state: "completed" },
         });
-        this.db
-          .prepare(
-            `UPDATE rev4_runs SET state = 'completed', error_code = NULL, updated_at = ?, terminal_at = ?
+        await this.db.run(
+          `UPDATE rev4_runs SET state = 'completed', error_code = NULL, updated_at = ?, terminal_at = ?
              WHERE id = ? AND state IN ('accepted', 'running')`,
-          )
-          .run(terminalAt, terminalAt, runId);
+          [terminalAt, terminalAt, runId],
+        );
       } else {
         if (!existingError) {
-          add({
+          await add({
             contractVersion: "r4-ipc/0.2",
             runId,
             epoch: run.epoch,
@@ -757,7 +707,7 @@ export class Rev4ConversationRepository {
             data: { code: safeCode, retryable: false },
           });
         }
-        add({
+        await add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: run.epoch,
@@ -770,77 +720,70 @@ export class Rev4ConversationRepository {
           existingError?.type === "run.error"
             ? existingError.data.code
             : safeCode;
-        this.db
-          .prepare(
-            `UPDATE rev4_runs SET state = 'failed', error_code = ?, updated_at = ?, terminal_at = ?
+        await this.db.run(
+          `UPDATE rev4_runs SET state = 'failed', error_code = ?, updated_at = ?, terminal_at = ?
              WHERE id = ? AND state IN ('accepted', 'running')`,
-          )
-          .run(storedErrorCode, terminalAt, terminalAt, runId);
+          [storedErrorCode, terminalAt, terminalAt, runId],
+        );
       }
-      this.db.exec("COMMIT;");
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original transaction error.
-      }
-      throw error;
-    }
+    });
   }
 
   /** Fails or completes runs left active when the single local API process stopped. */
-  recoverInterruptedRuns(): { failed: number; completed: number } {
-    const activeRuns = this.db
-      .prepare(
-        `SELECT id FROM rev4_runs WHERE state IN ('accepted', 'running') ORDER BY created_at`,
-      )
-      .all() as Array<{ id: string }>;
+  async recoverInterruptedRuns(): Promise<{
+    failed: number;
+    completed: number;
+  }> {
+    const activeRuns = (await this.db.all(
+      `SELECT id FROM rev4_runs WHERE state IN ('accepted', 'running') ORDER BY created_at`,
+      [],
+    )) as Array<{ id: string }>;
     let failed = 0;
     let completed = 0;
     for (const run of activeRuns) {
-      this.failRun(run.id, "RUN_INTERRUPTED");
-      const current = this.db
-        .prepare("SELECT state FROM rev4_runs WHERE id = ?")
-        .get(run.id) as { state: Rev4RunRecord["state"] } | undefined;
+      await this.failRun(run.id, "RUN_INTERRUPTED");
+      const current = (await this.db.get(
+        "SELECT state FROM rev4_runs WHERE id = ?",
+        [run.id],
+      )) as { state: Rev4RunRecord["state"] } | undefined;
       if (current?.state === "failed") failed += 1;
       if (current?.state === "completed") completed += 1;
     }
     return { failed, completed };
   }
 
-  cancelRun(ownerId: string, runId: string): boolean {
-    const current = this.getRun(ownerId, runId);
+  async cancelRun(ownerId: string, runId: string): Promise<boolean> {
+    const current = await this.getRun(ownerId, runId);
     if (["completed", "failed", "cancelled"].includes(current.state))
       return false;
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
+    return this.db.transaction(async () => {
+      await this.lockWrites();
       const terminalAt = new Date().toISOString();
-      const max = this.db
-        .prepare(
-          "SELECT COALESCE(MAX(seq), 0) AS seq FROM rev4_run_events WHERE run_id = ?",
-        )
-        .get(runId) as { seq: number };
-      const events = this.db
-        .prepare("SELECT event_json FROM rev4_run_events WHERE run_id = ?")
-        .all(runId) as Array<{ event_json: string }>;
+      const max = (await this.db.get(
+        "SELECT COALESCE(MAX(seq), 0) AS seq FROM rev4_run_events WHERE run_id = ?",
+        [runId],
+      )) as { seq: number };
+      const events = (await this.db.all(
+        "SELECT event_json FROM rev4_run_events WHERE run_id = ?",
+        [runId],
+      )) as Array<{ event_json: string }>;
       const hasAccepted = events.some((row) => {
         const event = JSON.parse(row.event_json) as Rev4CoreEvent;
         return event.type === "run.state" && event.data.state === "accepted";
       });
       let sequence = max.seq + 1;
-      const add = (event: unknown): void => {
+      const add = async (event: unknown): Promise<void> => {
         const parsed = Rev4CoreEventSchema.parse(event);
         const json = JSON.stringify(parsed);
-        this.db
-          .prepare(
-            `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+        await this.db.run(
+          `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
              VALUES (?, ?, ?, ?, ?)`,
-          )
-          .run(runId, parsed.seq, json, Buffer.byteLength(json), terminalAt);
+          [runId, parsed.seq, json, Buffer.byteLength(json), terminalAt],
+        );
         sequence += 1;
       };
       if (!hasAccepted) {
-        add({
+        await add({
           contractVersion: "r4-ipc/0.2",
           runId,
           epoch: current.epoch,
@@ -850,7 +793,7 @@ export class Rev4ConversationRepository {
           data: { state: "accepted" },
         });
       }
-      add({
+      await add({
         contractVersion: "r4-ipc/0.2",
         runId,
         epoch: current.epoch,
@@ -859,44 +802,34 @@ export class Rev4ConversationRepository {
         type: "run.state",
         data: { state: "cancelled" },
       });
-      const updated = this.db
-        .prepare(
-          `UPDATE rev4_runs SET state = 'cancelled', updated_at = ?, terminal_at = ?
+      const updated = await this.db.run(
+        `UPDATE rev4_runs SET state = 'cancelled', updated_at = ?, terminal_at = ?
            WHERE id = ? AND owner_id = ? AND state IN ('accepted', 'running')`,
-        )
-        .run(terminalAt, terminalAt, runId, ownerId);
-      this.db.exec("COMMIT;");
-      return updated.changes === 1;
-    } catch (error) {
-      try {
-        this.db.exec("ROLLBACK;");
-      } catch {
-        // Preserve the original transaction error.
-      }
-      throw error;
-    }
+        [terminalAt, terminalAt, runId, ownerId],
+      );
+      return updated === 1;
+    });
   }
 
-  private assertConversationOwner(
+  private async assertConversationOwner(
     ownerId: string,
     conversationId: string,
-  ): void {
-    const row = this.db
-      .prepare(
-        `SELECT id FROM rev4_conversations
+  ): Promise<void> {
+    const row = await this.db.get(
+      `SELECT id FROM rev4_conversations
          WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
-      )
-      .get(conversationId, ownerId);
+      [conversationId, ownerId],
+    );
     if (!row) throw new NotFoundException("Conversation not found.");
   }
 
-  private insertRunStateEvent(
+  private async insertRunStateEvent(
     runId: string,
     epoch: number,
     seq: number,
     state: "accepted" | "cancelled",
     createdAt: string,
-  ): void {
+  ): Promise<void> {
     const event = Rev4CoreEventSchema.parse({
       contractVersion: "r4-ipc/0.2",
       runId,
@@ -907,12 +840,11 @@ export class Rev4ConversationRepository {
       data: { state },
     });
     const eventJson = JSON.stringify(event);
-    this.db
-      .prepare(
-        `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
+    await this.db.run(
+      `INSERT INTO rev4_run_events(run_id, seq, event_json, event_bytes, created_at)
          VALUES (?, ?, ?, ?, ?)`,
-      )
-      .run(runId, seq, eventJson, Buffer.byteLength(eventJson), createdAt);
+      [runId, seq, eventJson, Buffer.byteLength(eventJson), createdAt],
+    );
   }
 
   private assertUuid(value: string, field: string): void {

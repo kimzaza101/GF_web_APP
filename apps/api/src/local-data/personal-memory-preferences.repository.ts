@@ -62,12 +62,7 @@ export class PersonalMemoryPreferencesRepository {
            search_enabled = excluded.search_enabled,
            automatic_capture_enabled = excluded.automatic_capture_enabled,
            updated_at = excluded.updated_at`,
-      [
-        ownerId,
-        searchEnabled,
-        automaticCaptureEnabled,
-        updatedAt,
-      ],
+      [ownerId, searchEnabled, automaticCaptureEnabled, updatedAt],
     );
     return await this.get(ownerId);
   }

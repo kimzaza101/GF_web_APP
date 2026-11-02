@@ -180,7 +180,7 @@ export class AudioController {
     }
     const principal = request.rev4Principal;
     if (!principal) throw new BadRequestException("Session is missing.");
-    const message = this.conversations.getCompletedAssistantMessage(
+    const message = await this.conversations.getCompletedAssistantMessage(
       principal.ownerId,
       conversationId,
       messageId,

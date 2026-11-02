@@ -24,25 +24,14 @@ export class Rev4RetentionService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
-    try {
-      this.runCleanup();
-    } catch {
-      // The failure is logged by runCleanup; retry on the next interval.
-    }
+    // Failures are logged by the cleanup methods; retry on the next interval.
+    void this.runCleanup().catch(() => undefined);
     this.timer = setInterval(() => {
-      try {
-        this.runCleanup();
-      } catch {
-        // The failure is logged by runCleanup; retry on the next interval.
-      }
+      void this.runCleanup().catch(() => undefined);
     }, CLEANUP_INTERVAL_MS);
     this.timer.unref();
     this.fileUploadTimer = setInterval(() => {
-      try {
-        this.runFileUploadCleanup();
-      } catch {
-        // The failure is logged by runFileUploadCleanup; retry next interval.
-      }
+      void this.runFileUploadCleanup().catch(() => undefined);
     }, FILE_UPLOAD_CLEANUP_INTERVAL_MS);
     this.fileUploadTimer.unref();
   }
@@ -52,9 +41,11 @@ export class Rev4RetentionService implements OnModuleInit, OnModuleDestroy {
     if (this.fileUploadTimer) clearInterval(this.fileUploadTimer);
   }
 
-  private runFileUploadCleanup(referenceNow = new Date()): number {
+  private async runFileUploadCleanup(
+    referenceNow = new Date(),
+  ): Promise<number> {
     try {
-      const removed = this.files.purgeExpiredUploads(referenceNow);
+      const removed = await this.files.purgeExpiredUploads(referenceNow);
       if (removed > 0) {
         this.logger.log(
           `Retention cleanup removed ${removed} expired file upload sessions.`,
@@ -68,18 +59,20 @@ export class Rev4RetentionService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  runCleanup(referenceNow = new Date()): {
-    memory: ReturnType<PersonalMemoryRepository["enforceRetentionPolicy"]>;
-    runArtifacts: ReturnType<
-      Rev4ConversationRepository["purgeExpiredRunArtifacts"]
+  async runCleanup(referenceNow = new Date()): Promise<{
+    memory: Awaited<
+      ReturnType<PersonalMemoryRepository["enforceRetentionPolicy"]>
+    >;
+    runArtifacts: Awaited<
+      ReturnType<Rev4ConversationRepository["purgeExpiredRunArtifacts"]>
     >;
     fileUploads: number;
-  } {
+  }> {
     try {
-      const memory = this.memories.enforceRetentionPolicy(referenceNow);
+      const memory = await this.memories.enforceRetentionPolicy(referenceNow);
       const runArtifacts =
-        this.conversations.purgeExpiredRunArtifacts(referenceNow);
-      const fileUploads = this.runFileUploadCleanup(referenceNow);
+        await this.conversations.purgeExpiredRunArtifacts(referenceNow);
+      const fileUploads = await this.runFileUploadCleanup(referenceNow);
       const removed =
         memory.purgedProjectFacts +
         runArtifacts.runEvents +

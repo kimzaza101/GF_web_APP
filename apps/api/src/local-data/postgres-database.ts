@@ -10,7 +10,7 @@ pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 pg.types.setTypeParser(pg.types.builtins.INT8, (value) => Number(value));
 
 export type SqlRow = Record<string, unknown>;
-export type SqlParameter = string | number | boolean | null | Buffer;
+export type SqlParameter = string | number | boolean | null | Buffer | string[];
 
 /** Rewrites `?` placeholders to `$1..$n`, leaving quoted text untouched. */
 export function toPgPlaceholders(sql: string): string {

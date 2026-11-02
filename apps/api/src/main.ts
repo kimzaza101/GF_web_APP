@@ -66,7 +66,7 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.listen(port, host);
-  app.get(Rev4ConversationService).recoverInterruptedRuns();
+  await app.get(Rev4ConversationService).recoverInterruptedRuns();
 }
 
 void bootstrap();

@@ -31,59 +31,60 @@ export class LocalDocumentIndexer {
     ownerId: string,
     fileId: string,
   ): Promise<LocalFile | null> {
-    const item = this.files.getContent(ownerId, fileId);
+    const item = await this.files.getContent(ownerId, fileId);
     if (!item) return null;
 
-    this.files.setIndexStatus(ownerId, fileId, "pending");
+    await this.files.setIndexStatus(ownerId, fileId, "pending");
     try {
       const extension = extensionOf(item.file_name);
       if (extension === ".pdf") {
         const text = await extractPdfText(item.content);
-        return this.saveText(ownerId, fileId, text);
+        return await this.saveText(ownerId, fileId, text);
       }
       if (!SUPPORTED_TEXT_EXTENSIONS.has(extension)) {
-        return this.setStatus(ownerId, fileId, "unsupported_type");
+        return await this.setStatus(ownerId, fileId, "unsupported_type");
       }
       let text: string;
       try {
         text = new TextDecoder("utf-8", { fatal: true }).decode(item.content);
       } catch {
-        return this.setStatus(ownerId, fileId, "invalid_text");
+        return await this.setStatus(ownerId, fileId, "invalid_text");
       }
-      return this.saveText(ownerId, fileId, text);
+      return await this.saveText(ownerId, fileId, text);
     } catch (error) {
       if (error instanceof DocumentIndexError) {
-        return this.setStatus(ownerId, fileId, error.indexStatus);
+        return await this.setStatus(ownerId, fileId, error.indexStatus);
       }
-      return this.setStatus(ownerId, fileId, "failed");
+      return await this.setStatus(ownerId, fileId, "failed");
     }
   }
 
-  private saveText(
+  private async saveText(
     ownerId: string,
     fileId: string,
     source: string,
-  ): LocalFile | null {
+  ): Promise<LocalFile | null> {
     const text = normalizeText(source);
     const characters = Array.from(text);
-    if (!characters.length) return this.setStatus(ownerId, fileId, "empty");
+    if (!characters.length)
+      return await this.setStatus(ownerId, fileId, "empty");
     if (characters.length > MAX_DOCUMENT_CHARS) {
-      return this.setStatus(ownerId, fileId, "too_large");
+      return await this.setStatus(ownerId, fileId, "too_large");
     }
     const chunks = splitDocumentIntoChunks(characters);
-    if (!this.files.replaceDocumentChunks(ownerId, fileId, chunks)) {
-      return this.files.get(ownerId, fileId);
+    if (!(await this.files.replaceDocumentChunks(ownerId, fileId, chunks))) {
+      return await this.files.get(ownerId, fileId);
     }
-    return this.files.get(ownerId, fileId);
+    return await this.files.get(ownerId, fileId);
   }
 
-  private setStatus(
+  private async setStatus(
     ownerId: string,
     fileId: string,
     status: LocalFile["index_status"],
-  ): LocalFile | null {
-    this.files.setIndexStatus(ownerId, fileId, status);
-    return this.files.get(ownerId, fileId);
+  ): Promise<LocalFile | null> {
+    await this.files.setIndexStatus(ownerId, fileId, status);
+    return await this.files.get(ownerId, fileId);
   }
 }
 

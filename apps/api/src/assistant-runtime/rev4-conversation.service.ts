@@ -18,8 +18,11 @@ export class Rev4ConversationService {
     private readonly coreRuns: Rev4RunsService,
   ) {}
 
-  recoverInterruptedRuns(): { failed: number; completed: number } {
-    const recovered = this.repository.recoverInterruptedRuns();
+  async recoverInterruptedRuns(): Promise<{
+    failed: number;
+    completed: number;
+  }> {
+    const recovered = await this.repository.recoverInterruptedRuns();
     if (recovered.failed + recovered.completed > 0) {
       this.logger.warn(
         `Startup recovery terminalized ${recovered.failed} interrupted runs and completed ${recovered.completed} runs with saved final text.`,
@@ -28,16 +31,16 @@ export class Rev4ConversationService {
     return recovered;
   }
 
-  createConversation(ownerId: string) {
-    return this.repository.createConversation(ownerId);
+  async createConversation(ownerId: string) {
+    return await this.repository.createConversation(ownerId);
   }
 
-  listConversations(ownerId: string) {
-    return this.repository.listConversations(ownerId);
+  async listConversations(ownerId: string) {
+    return await this.repository.listConversations(ownerId);
   }
 
   async deleteConversation(ownerId: string, conversationId: string) {
-    const activeRunIds = this.repository.beginDeleteConversation(
+    const activeRunIds = await this.repository.beginDeleteConversation(
       ownerId,
       conversationId,
     );
@@ -48,30 +51,30 @@ export class Rev4ConversationService {
         // The System-side terminal state is authoritative even if Core is offline.
       }
     }
-    const deletedMemories = this.repository.purgeDeletedConversation(
+    const deletedMemories = await this.repository.purgeDeletedConversation(
       ownerId,
       conversationId,
     );
     return { success: true as const, id: conversationId, deletedMemories };
   }
 
-  listMessages(ownerId: string, conversationId: string) {
-    return this.repository.listMessages(ownerId, conversationId);
+  async listMessages(ownerId: string, conversationId: string) {
+    return await this.repository.listMessages(ownerId, conversationId);
   }
 
-  getCompletedAssistantMessage(
+  async getCompletedAssistantMessage(
     ownerId: string,
     conversationId: string,
     messageId: string,
   ) {
-    return this.repository.getCompletedAssistantMessage(
+    return await this.repository.getCompletedAssistantMessage(
       ownerId,
       conversationId,
       messageId,
     );
   }
 
-  submitMessage(
+  async submitMessage(
     principal: RunPrincipal,
     conversationId: string,
     idempotencyKey: string,
@@ -91,7 +94,7 @@ export class Rev4ConversationService {
     const inputHash = createHash("sha256")
       .update(JSON.stringify({ conversationId, text, enableAudio }), "utf8")
       .digest("hex");
-    const result = this.repository.createRun({
+    const result = await this.repository.createRun({
       ownerId: principal.ownerId,
       deviceId: principal.deviceId,
       conversationId,
@@ -117,19 +120,19 @@ export class Rev4ConversationService {
     };
   }
 
-  getRun(ownerId: string, runId: string) {
-    return this.repository.getRun(ownerId, runId);
+  async getRun(ownerId: string, runId: string) {
+    return await this.repository.getRun(ownerId, runId);
   }
 
-  listEvents(ownerId: string, runId: string, afterSequence: number) {
-    return this.repository.listEvents(ownerId, runId, afterSequence);
+  async listEvents(ownerId: string, runId: string, afterSequence: number) {
+    return await this.repository.listEvents(ownerId, runId, afterSequence);
   }
 
   async cancelRun(
     ownerId: string,
     runId: string,
   ): Promise<{ cancelled: boolean }> {
-    const cancelled = this.repository.cancelRun(ownerId, runId);
+    const cancelled = await this.repository.cancelRun(ownerId, runId);
     if (cancelled) await this.coreRuns.cancelRun(runId);
     return { cancelled };
   }
@@ -138,7 +141,7 @@ export class Rev4ConversationService {
     const activeRuns = this.coreRuns.getActiveRunsForSession(sessionId);
     let cancelled = 0;
     for (const run of activeRuns) {
-      if (this.repository.cancelRun(run.ownerId, run.runId)) {
+      if (await this.repository.cancelRun(run.ownerId, run.runId)) {
         cancelled += 1;
         await this.coreRuns.cancelRun(run.runId);
       }
@@ -147,19 +150,22 @@ export class Rev4ConversationService {
   }
 
   private async executeRun(
-    run: ReturnType<Rev4ConversationRepository["getRun"]>,
+    run: Awaited<ReturnType<Rev4ConversationRepository["getRun"]>>,
     text: string,
     enableAudio: boolean,
     sessionId: string,
   ): Promise<void> {
     try {
-      if (this.repository.getRun(run.ownerId, run.id).state !== "accepted")
+      if (
+        (await this.repository.getRun(run.ownerId, run.id)).state !== "accepted"
+      )
         return;
-      const history = this.repository.history(
+      const history = await this.repository.history(
         run.ownerId,
         run.conversationId,
         run.userMessageId,
       );
+      let appended = Promise.resolve();
       await this.coreRuns.executeRun(
         {
           conversationId: run.conversationId,
@@ -169,7 +175,10 @@ export class Rev4ConversationService {
         run.ownerId,
         run.deviceId,
         (event) => {
-          this.repository.appendEvent(run.id, event);
+          // Keep appends in emit order; a failure surfaces once the run ends.
+          appended = appended.then(async () => {
+            await this.repository.appendEvent(run.id, event);
+          });
         },
         undefined,
         {
@@ -180,10 +189,11 @@ export class Rev4ConversationService {
           sessionId,
         },
       );
+      await appended;
     } catch {
       // Runtime errors are stored as bounded status/event data; request content and
       // provider errors are deliberately not written to logs or receipts.
-      this.repository.failRun(run.id);
+      await this.repository.failRun(run.id);
     }
   }
 }
