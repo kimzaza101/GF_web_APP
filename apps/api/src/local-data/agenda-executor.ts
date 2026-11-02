@@ -33,12 +33,12 @@ export class AgendaExecutor {
     private readonly eventsRepo: EventsRepository = new EventsRepository(),
   ) {}
 
-  public executeTodayAgenda(params: {
+  public async executeTodayAgenda(params: {
     userId?: string;
     ownerId?: string;
     referenceNow: string; // RFC3339 UTC
     timezone: string; // IANA
-  }): AgendaTodayResult {
+  }): Promise<AgendaTodayResult> {
     const userId = params.ownerId || params.userId || "";
     const referenceNow = params.referenceNow;
     const timezone = params.timezone;
@@ -63,7 +63,11 @@ export class AgendaExecutor {
     ).toISOString();
 
     // 2. Fetch active tasks (todo, doing)
-    const rawTasks = this.tasksRepo.getTodayTasks(userId, localDateStr, 101);
+    const rawTasks = await this.tasksRepo.getTodayTasks(
+      userId,
+      localDateStr,
+      101,
+    );
     const activeTasks = rawTasks.filter(
       (t) => t.status === "todo" || t.status === "doing",
     );
@@ -78,7 +82,7 @@ export class AgendaExecutor {
     }));
 
     // 3. Fetch overlapping events
-    const rawEvents = this.eventsRepo.getTodayEvents(
+    const rawEvents = await this.eventsRepo.getTodayEvents(
       userId,
       startWindow,
       endWindow,

@@ -1,71 +1,73 @@
 import crypto from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { type Event } from "@secretary/contracts";
-import { LocalDatabase } from "./database.js";
+import { PostgresDatabase } from "./postgres-database.js";
 import {
   readNumber,
   readOptionalString,
   readRequiredString,
-  type SqliteParameter,
+  type SqlParameter,
   type SqliteRow,
 } from "./sqlite-mapping.js";
 
 @Injectable()
 export class EventsRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db = PostgresDatabase.getInstance();
 
-  public list(userId: string, startRange: string, endRange: string): Event[] {
+  public async list(
+    userId: string,
+    startRange: string,
+    endRange: string,
+  ): Promise<Event[]> {
     const sql = `
       SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
       FROM events
       WHERE user_id = ? AND start_at < ? AND (end_at IS NULL OR end_at > ?)
       ORDER BY start_at ASC, id ASC
     `;
-    const rows = this.db.prepare(sql).all(userId, endRange, startRange);
+    const rows = await this.db.all(sql, [userId, endRange, startRange]);
     return rows.map((r) => this.mapRow(r));
   }
 
-  public listPage(
+  public async listPage(
     userId: string,
     startRange: string,
     endRange: string,
     limit: number,
     cursor?: { start_at: string; id: string },
-  ): Event[] {
+  ): Promise<Event[]> {
     const conditions = [
       "user_id = ?",
       "start_at < ?",
       "(end_at IS NULL OR end_at > ?)",
     ];
-    const params: SqliteParameter[] = [userId, endRange, startRange];
+    const params: SqlParameter[] = [userId, endRange, startRange];
     if (cursor) {
       conditions.push("(start_at > ? OR (start_at = ? AND id > ?))");
       params.push(cursor.start_at, cursor.start_at, cursor.id);
     }
     params.push(limit);
 
-    const rows = this.db
-      .prepare(
-        `SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
+    const rows = await this.db.all(
+      `SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
          FROM events
          WHERE ${conditions.join(" AND ")}
          ORDER BY start_at ASC, id ASC
          LIMIT ?`,
-      )
-      .all(...params);
+      params,
+    );
     return rows.map((row) => this.mapRow(row));
   }
 
-  public getById(userId: string, id: string): Event | null {
-    const row = this.db
-      .prepare(
-        "SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at FROM events WHERE id = ? AND user_id = ?",
-      )
-      .get(id, userId);
+  public async getById(userId: string, id: string): Promise<Event | null> {
+    const row = await this.db.get(
+      "SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at FROM events WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
     return row ? this.mapRow(row) : null;
   }
 
-  public create(
+  public async create(
     userId: string,
     data: {
       title: string;
@@ -74,33 +76,34 @@ export class EventsRepository {
       end_at: string | null;
       location?: string | null;
     },
-  ): Event {
+  ): Promise<Event> {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     const version = 1;
 
-    const stmt = this.db.prepare(`
+    await this.db.run(
+      `
       INSERT INTO events (id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      id,
-      userId,
-      data.title,
-      data.description ?? null,
-      data.start_at,
-      data.end_at,
-      data.location || null,
-      version,
-      now,
-      now,
+    `,
+      [
+        id,
+        userId,
+        data.title,
+        data.description ?? null,
+        data.start_at,
+        data.end_at,
+        data.location || null,
+        version,
+        now,
+        now,
+      ],
     );
 
-    return this.getById(userId, id)!;
+    return (await this.getById(userId, id))!;
   }
 
-  public patch(
+  public async patch(
     userId: string,
     id: string,
     patch: {
@@ -111,8 +114,8 @@ export class EventsRepository {
       location?: string | null;
     },
     expectedVersion?: number,
-  ): Event | null {
-    const existing = this.getById(userId, id);
+  ): Promise<Event | null> {
+    const existing = await this.getById(userId, id);
     if (!existing) return null;
 
     if (expectedVersion !== undefined && existing.version !== expectedVersion) {
@@ -127,7 +130,7 @@ export class EventsRepository {
 
     const updates: string[] = ["version = version + 1", "updated_at = ?"];
     const now = new Date().toISOString();
-    const params: SqliteParameter[] = [now];
+    const params: SqlParameter[] = [now];
 
     if (patch.title !== undefined) {
       updates.push("title = ?");
@@ -161,27 +164,28 @@ export class EventsRepository {
       WHERE id = ? AND user_id = ? ${expectedVersion !== undefined ? "AND version = ?" : ""}
     `;
 
-    const info = this.db.prepare(sql).run(...params);
-    if (info.changes === 0) {
+    const info = await this.db.run(sql, params);
+    if (info === 0) {
       throw new Error("VERSION_CONFLICT");
     }
 
-    return this.getById(userId, id);
+    return await this.getById(userId, id);
   }
 
-  public delete(userId: string, id: string): boolean {
-    const info = this.db
-      .prepare("DELETE FROM events WHERE id = ? AND user_id = ?")
-      .run(id, userId);
-    return info.changes > 0;
+  public async delete(userId: string, id: string): Promise<boolean> {
+    const info = await this.db.run(
+      "DELETE FROM events WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
+    return info > 0;
   }
 
-  public getTodayEvents(
+  public async getTodayEvents(
     userId: string,
     startOfDayUtc: string,
     endOfDayUtc: string,
     limit: number = 100,
-  ): Event[] {
+  ): Promise<Event[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 101) {
       throw new Error("INVALID_LIMIT");
     }
@@ -192,9 +196,12 @@ export class EventsRepository {
       ORDER BY start_at ASC
       LIMIT ?
     `;
-    const rows = this.db
-      .prepare(sql)
-      .all(userId, endOfDayUtc, startOfDayUtc, limit);
+    const rows = await this.db.all(sql, [
+      userId,
+      endOfDayUtc,
+      startOfDayUtc,
+      limit,
+    ]);
     return rows.map((r) => this.mapRow(r));
   }
 

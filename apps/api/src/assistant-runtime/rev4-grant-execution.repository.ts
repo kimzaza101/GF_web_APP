@@ -1,5 +1,5 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { LocalDatabase } from "../local-data/database.js";
+import { Injectable, Optional } from "@nestjs/common";
+import { PostgresDatabase } from "../local-data/postgres-database.js";
 import {
   readRequiredString,
   type SqliteRow,
@@ -78,27 +78,29 @@ function readBudgetedSteps(serialized: string): StoredBudgetedStep[] | null {
   }
 }
 
-function persistBudgetedSteps(
-  db: LocalDatabase["db"],
+async function persistBudgetedSteps(
+  db: PostgresDatabase,
   args: { jti: string; runId: string; grantHash: string },
   entries: StoredBudgetedStep[],
   rowExists: boolean,
-): void {
+): Promise<void> {
   const receiptJson = JSON.stringify({ version: 3, entries });
   if (rowExists) {
-    db.prepare(
+    await db.run(
       "UPDATE rev4_tool_receipts SET receipt_json = ? WHERE jti = ? AND request_hash = ?",
-    ).run(receiptJson, args.jti, args.grantHash);
+      [receiptJson, args.jti, args.grantHash],
+    );
   } else {
-    db.prepare(
+    await db.run(
       `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
        VALUES (?, ?, ?, ?, ?)`,
-    ).run(
-      args.jti,
-      args.runId,
-      args.grantHash,
-      receiptJson,
-      new Date().toISOString(),
+      [
+        args.jti,
+        args.runId,
+        args.grantHash,
+        receiptJson,
+        new Date().toISOString(),
+      ],
     );
   }
 }
@@ -109,7 +111,7 @@ function wait(milliseconds: number): Promise<void> {
 
 @Injectable()
 export class Rev4GrantExecutionRepository {
-  private readonly db: LocalDatabase["db"];
+  private readonly db: PostgresDatabase;
   private readonly asyncSteps = new Map<
     string,
     {
@@ -121,23 +123,25 @@ export class Rev4GrantExecutionRepository {
     }
   >();
 
-  constructor(
-    @Inject(LocalDatabase)
-    localDatabase: LocalDatabase = LocalDatabase.getInstance(),
-  ) {
-    this.db = localDatabase.db;
+  constructor(@Optional() database?: PostgresDatabase) {
+    this.db = database ?? PostgresDatabase.getInstance();
   }
 
-  executeBudgetedStep<T>(options: {
+  // Serializes all ledger work for one grant, as SQLite's BEGIN IMMEDIATE did.
+  private async lockGrant(jti: string): Promise<void> {
+    await this.db.run("SELECT pg_advisory_xact_lock(hashtext(?))", [jti]);
+  }
+
+  async executeBudgetedStep<T>(options: {
     jti: string;
     runId: string;
     grantHash: string;
     stepId: string;
     requestHash: string;
     toolBudget: number;
-    execute: () => T;
+    execute: () => T | Promise<T>;
     parseReceipt: (receipt: unknown) => T;
-  }): Rev4GrantExecutionResult<T> | Rev4GrantExecutionRefusal | null {
+  }): Promise<Rev4GrantExecutionResult<T> | Rev4GrantExecutionRefusal | null> {
     if (
       !Number.isSafeInteger(options.toolBudget) ||
       options.toolBudget < 1 ||
@@ -146,25 +150,22 @@ export class Rev4GrantExecutionRepository {
       return null;
     }
 
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const row = this.db
-        .prepare(
-          "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
-        )
-        .get(options.jti) as SqliteRow | undefined;
+    return this.db.transaction(async () => {
+      await this.lockGrant(options.jti);
+      const row = (await this.db.get(
+        "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
+        [options.jti],
+      )) as SqliteRow | undefined;
       let entries: StoredBudgetedStep[] = [];
 
       if (row) {
         if (readRequiredString(row, "request_hash") !== options.grantHash) {
-          this.db.exec("COMMIT;");
           return { rejected: "grant_mismatch" };
         }
         const parsedEntries = readBudgetedSteps(
           readRequiredString(row, "receipt_json"),
         );
         if (!parsedEntries) {
-          this.db.exec("COMMIT;");
           return { rejected: "grant_mismatch" };
         }
         entries = parsedEntries;
@@ -173,38 +174,30 @@ export class Rev4GrantExecutionRepository {
         );
         if (previous) {
           if (previous.requestHash !== options.requestHash) {
-            this.db.exec("COMMIT;");
             return { rejected: "grant_mismatch" };
           }
           if (previous.status === "pending") {
-            this.db.exec("COMMIT;");
             return { rejected: "in_progress" };
           }
           const receipt = options.parseReceipt(previous.receipt);
-          this.db.exec("COMMIT;");
           return { receipt, replayed: true };
         }
       }
 
       if (entries.length >= options.toolBudget) {
-        this.db.exec("COMMIT;");
         return { rejected: "budget_exceeded" };
       }
 
-      const receipt = options.parseReceipt(options.execute());
+      const receipt = options.parseReceipt(await options.execute());
       entries.push({
         stepId: options.stepId,
         requestHash: options.requestHash,
         status: "complete",
         receipt,
       });
-      persistBudgetedSteps(this.db, options, entries, Boolean(row));
-      this.db.exec("COMMIT;");
+      await persistBudgetedSteps(this.db, options, entries, Boolean(row));
       return { receipt, replayed: false };
-    } catch (error) {
-      this.db.exec("ROLLBACK;");
-      throw error;
-    }
+    });
   }
 
   async executeBudgetedStepAsync<T>(options: {
@@ -269,7 +262,7 @@ export class Rev4GrantExecutionRepository {
       return null;
     }
 
-    const reservation = this.reserveAsyncStep(options);
+    const reservation = await this.reserveAsyncStep(options);
     if (reservation && "receipt" in reservation) {
       return {
         receipt: options.parseReceipt(reservation.receipt),
@@ -282,7 +275,7 @@ export class Rev4GrantExecutionRepository {
         Date.now() + Math.max(0, options.waitTimeoutMs ?? 16_000);
       while (Date.now() < deadline) {
         await wait(25);
-        const state = this.readAsyncStep(options);
+        const state = await this.readAsyncStep(options);
         if (!state) return null;
         if ("receipt" in state) {
           return {
@@ -304,42 +297,37 @@ export class Rev4GrantExecutionRepository {
     } catch (error) {
       receipt = options.parseReceipt(options.onError(error));
     }
-    if (!this.completeAsyncStep(options, receipt)) {
+    if (!(await this.completeAsyncStep(options, receipt))) {
       return { rejected: "grant_mismatch" };
     }
     return { receipt, replayed: false };
   }
 
-  private reserveAsyncStep(options: {
+  private async reserveAsyncStep(options: {
     jti: string;
     runId: string;
     grantHash: string;
     stepId: string;
     requestHash: string;
     toolBudget: number;
-  }):
-    | { claimed: true }
-    | { receipt: unknown }
-    | Rev4GrantExecutionRefusal
-    | null {
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const row = this.db
-        .prepare(
-          "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
-        )
-        .get(options.jti) as SqliteRow | undefined;
+  }): Promise<
+    { claimed: true } | { receipt: unknown } | Rev4GrantExecutionRefusal | null
+  > {
+    return this.db.transaction(async () => {
+      await this.lockGrant(options.jti);
+      const row = (await this.db.get(
+        "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
+        [options.jti],
+      )) as SqliteRow | undefined;
       let entries: StoredBudgetedStep[] = [];
       if (row) {
         if (readRequiredString(row, "request_hash") !== options.grantHash) {
-          this.db.exec("COMMIT;");
           return { rejected: "grant_mismatch" };
         }
         const parsed = readBudgetedSteps(
           readRequiredString(row, "receipt_json"),
         );
         if (!parsed) {
-          this.db.exec("COMMIT;");
           return { rejected: "grant_mismatch" };
         }
         entries = parsed;
@@ -348,17 +336,14 @@ export class Rev4GrantExecutionRepository {
         );
         if (previous) {
           if (previous.requestHash !== options.requestHash) {
-            this.db.exec("COMMIT;");
             return { rejected: "grant_mismatch" };
           }
-          this.db.exec("COMMIT;");
           return previous.status === "complete"
             ? { receipt: previous.receipt }
             : { rejected: "in_progress" };
         }
       }
       if (entries.length >= options.toolBudget) {
-        this.db.exec("COMMIT;");
         return { rejected: "budget_exceeded" };
       }
       entries.push({
@@ -367,26 +352,21 @@ export class Rev4GrantExecutionRepository {
         status: "pending",
         claimedAt: new Date().toISOString(),
       });
-      persistBudgetedSteps(this.db, options, entries, Boolean(row));
-      this.db.exec("COMMIT;");
+      await persistBudgetedSteps(this.db, options, entries, Boolean(row));
       return { claimed: true };
-    } catch (error) {
-      this.db.exec("ROLLBACK;");
-      throw error;
-    }
+    });
   }
 
-  private readAsyncStep(options: {
+  private async readAsyncStep(options: {
     jti: string;
     grantHash: string;
     stepId: string;
     requestHash: string;
-  }): { receipt: unknown } | Rev4GrantExecutionRefusal | null {
-    const row = this.db
-      .prepare(
-        "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
-      )
-      .get(options.jti) as SqliteRow | undefined;
+  }): Promise<{ receipt: unknown } | Rev4GrantExecutionRefusal | null> {
+    const row = (await this.db.get(
+      "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
+      [options.jti],
+    )) as SqliteRow | undefined;
     if (!row) return null;
     if (readRequiredString(row, "request_hash") !== options.grantHash) {
       return { rejected: "grant_mismatch" };
@@ -402,7 +382,7 @@ export class Rev4GrantExecutionRepository {
       : { rejected: "in_progress" };
   }
 
-  private completeAsyncStep<T>(
+  private async completeAsyncStep<T>(
     options: {
       jti: string;
       grantHash: string;
@@ -410,19 +390,17 @@ export class Rev4GrantExecutionRepository {
       requestHash: string;
     },
     receipt: T,
-  ): boolean {
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const row = this.db
-        .prepare(
-          "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
-        )
-        .get(options.jti) as SqliteRow | undefined;
+  ): Promise<boolean> {
+    return this.db.transaction(async () => {
+      await this.lockGrant(options.jti);
+      const row = (await this.db.get(
+        "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
+        [options.jti],
+      )) as SqliteRow | undefined;
       if (
         !row ||
         readRequiredString(row, "request_hash") !== options.grantHash
       ) {
-        this.db.exec("COMMIT;");
         return false;
       }
       const entries = readBudgetedSteps(
@@ -436,7 +414,6 @@ export class Rev4GrantExecutionRepository {
         entries[index].requestHash !== options.requestHash ||
         entries[index].status !== "pending"
       ) {
-        this.db.exec("COMMIT;");
         return false;
       }
       entries[index] = {
@@ -445,60 +422,53 @@ export class Rev4GrantExecutionRepository {
         status: "complete",
         receipt,
       };
-      persistBudgetedSteps(this.db, { ...options, runId: "" }, entries, true);
-      this.db.exec("COMMIT;");
+      await persistBudgetedSteps(
+        this.db,
+        { ...options, runId: "" },
+        entries,
+        true,
+      );
       return true;
-    } catch (error) {
-      this.db.exec("ROLLBACK;");
-      throw error;
-    }
+    });
   }
 
-  executeOnce<T>(options: {
+  async executeOnce<T>(options: {
     jti: string;
     runId?: string;
     requestHash: string;
-    execute: () => T;
+    execute: () => T | Promise<T>;
     parseReceipt: (receipt: unknown) => T;
-  }): Rev4GrantExecutionResult<T> | null {
-    this.db.exec("BEGIN IMMEDIATE;");
-    try {
-      const row = this.db
-        .prepare(
-          "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
-        )
-        .get(options.jti) as SqliteRow | undefined;
+  }): Promise<Rev4GrantExecutionResult<T> | null> {
+    return this.db.transaction(async () => {
+      await this.lockGrant(options.jti);
+      const row = (await this.db.get(
+        "SELECT request_hash, receipt_json FROM rev4_tool_receipts WHERE jti = ?",
+        [options.jti],
+      )) as SqliteRow | undefined;
       if (row) {
         const sameRequest =
           readRequiredString(row, "request_hash") === options.requestHash;
         if (!sameRequest) {
-          this.db.exec("COMMIT;");
           return null;
         }
         const serialized = readRequiredString(row, "receipt_json");
         const receipt = options.parseReceipt(JSON.parse(serialized) as unknown);
-        this.db.exec("COMMIT;");
         return { receipt, replayed: true };
       }
 
-      const receipt = options.parseReceipt(options.execute());
-      this.db
-        .prepare(
-          `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
+      const receipt = options.parseReceipt(await options.execute());
+      await this.db.run(
+        `INSERT INTO rev4_tool_receipts (jti, run_id, request_hash, receipt_json, created_at)
            VALUES (?, ?, ?, ?, ?)`,
-        )
-        .run(
+        [
           options.jti,
           options.runId ?? null,
           options.requestHash,
           JSON.stringify(receipt),
           new Date().toISOString(),
-        );
-      this.db.exec("COMMIT;");
+        ],
+      );
       return { receipt, replayed: false };
-    } catch (error) {
-      this.db.exec("ROLLBACK;");
-      throw error;
-    }
+    });
   }
 }

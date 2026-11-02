@@ -185,11 +185,12 @@ export class Rev4RunsService {
     const epoch = 1;
     const now = new Date();
     const deadline = deriveRunGrantExpiry(now);
-    const profile = this.profilesRepository?.get(ownerId);
+    const profile = await this.profilesRepository?.get(ownerId);
     const timezone = profile?.timezone || "Asia/Bangkok";
     const locale = profile?.locale || "th-TH";
     assertValidTimeSettings(timezone, locale);
-    const memoryPreferences = this.memoryPreferencesRepository?.get(ownerId);
+    const memoryPreferences =
+      await this.memoryPreferencesRepository?.get(ownerId);
     const memoryFeatureAvailable =
       process.env["LOCAL_MEMORY_ENABLED"] === "true" &&
       process.env["LOCAL_VECTOR_MEMORY_ENABLED"] === "true" &&

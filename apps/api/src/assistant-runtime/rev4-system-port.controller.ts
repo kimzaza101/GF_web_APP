@@ -559,7 +559,7 @@ export class Rev4SystemPortController {
         ]),
       )
       .digest("hex");
-    const result = this.grantExecutionRepository.executeBudgetedStep({
+    const result = await this.grantExecutionRepository.executeBudgetedStep({
       jti: grant.jti,
       runId: grant.runId,
       grantHash: hashGrant(grant),
@@ -653,8 +653,8 @@ export class Rev4SystemPortController {
       !configuredModelKey ||
       configuredModelKey !== parsed.data.embeddingModelKey ||
       !this.personalMemoryRepository ||
-      this.memoryPreferences?.get(grant.ownerId).automatic_capture_enabled !==
-        true
+      (await this.memoryPreferences?.get(grant.ownerId))
+        ?.automatic_capture_enabled !== true
     ) {
       throw new ServiceUnavailableException({
         code: "MEMORY_UNAVAILABLE",
@@ -673,7 +673,7 @@ export class Rev4SystemPortController {
         ]),
       )
       .digest("hex");
-    const result = this.grantExecutionRepository.executeBudgetedStep({
+    const result = await this.grantExecutionRepository.executeBudgetedStep({
       jti: grant.jti,
       runId: grant.runId,
       grantHash: hashGrant(grant),
@@ -748,7 +748,8 @@ export class Rev4SystemPortController {
       process.env["LOCAL_MEMORY_ENABLED"] !== "true" ||
       process.env["LOCAL_VECTOR_MEMORY_ENABLED"] !== "true" ||
       !this.personalMemoryRepository ||
-      this.memoryPreferences?.get(grant.ownerId).search_enabled !== true
+      (await this.memoryPreferences?.get(grant.ownerId))?.search_enabled !==
+        true
     ) {
       throw new ServiceUnavailableException({
         code: "MEMORY_UNAVAILABLE",
@@ -766,7 +767,7 @@ export class Rev4SystemPortController {
         ]),
       )
       .digest("hex");
-    const response = this.grantExecutionRepository.executeBudgetedStep({
+    const response = await this.grantExecutionRepository.executeBudgetedStep({
       jti: grant.jti,
       runId: grant.runId,
       grantHash: hashGrant(grant),
@@ -859,7 +860,7 @@ export class Rev4SystemPortController {
         ]),
       )
       .digest("hex");
-    const response = this.grantExecutionRepository.executeBudgetedStep({
+    const response = await this.grantExecutionRepository.executeBudgetedStep({
       jti: grant.jti,
       runId: grant.runId,
       grantHash: hashGrant(grant),
@@ -956,7 +957,8 @@ export class Rev4SystemPortController {
     }
 
     const timezone =
-      this.profilesRepository.get(grant.ownerId)?.timezone || "Asia/Bangkok";
+      (await this.profilesRepository.get(grant.ownerId))?.timezone ||
+      "Asia/Bangkok";
     const requestHash = createHash("sha256")
       .update(
         JSON.stringify([
@@ -1009,7 +1011,7 @@ export class Rev4SystemPortController {
       ({ executorKey }) => executorKey === proposal.executorKey,
     );
     if (connectorTool) {
-      return this.executeReadOnlyConnector({
+      return await this.executeReadOnlyConnector({
         proposal,
         grant,
         connectorTool,
@@ -1023,15 +1025,15 @@ export class Rev4SystemPortController {
     }
     const agendaExecutorKey = proposal.executorKey;
     const execution =
-      this.grantExecutionRepository.executeBudgetedStep<Rev4ToolReceipt>({
+      await this.grantExecutionRepository.executeBudgetedStep<Rev4ToolReceipt>({
         jti: grant.jti,
         runId: grant.runId,
         grantHash,
         stepId: proposal.stepId,
         requestHash,
         toolBudget: grant.toolBudget,
-        execute: () => {
-          const agendaResult = this.agendaExecutor.executeTodayAgenda({
+        execute: async () => {
+          const agendaResult = await this.agendaExecutor.executeTodayAgenda({
             ownerId: grant.ownerId,
             referenceNow: grant.issuedAt,
             timezone,

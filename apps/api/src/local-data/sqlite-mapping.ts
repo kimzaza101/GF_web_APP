@@ -44,3 +44,4 @@ export function readEnum<T extends string>(
   }
   return value as T;
 }
+export type { SqlParameter } from "./postgres-database.js";

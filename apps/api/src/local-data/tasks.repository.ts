@@ -1,21 +1,20 @@
 import crypto from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { type Task } from "@secretary/contracts";
-import { LocalDatabase } from "./database.js";
+import { PostgresDatabase, type SqlParameter } from "./postgres-database.js";
 import {
   readEnum,
   readNumber,
   readOptionalString,
   readRequiredString,
-  type SqliteParameter,
   type SqliteRow,
 } from "./sqlite-mapping.js";
 
 @Injectable()
 export class TasksRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db = PostgresDatabase.getInstance();
 
-  public list(
+  public async list(
     userId: string,
     options: {
       status?: "todo" | "doing" | "done";
@@ -23,10 +22,10 @@ export class TasksRepository {
       limit?: number;
       cursor?: { created_at: string; id: string };
     } = {},
-  ): Task[] {
+  ): Promise<Task[]> {
     const limit = options.limit || 50;
     const conditions: string[] = ["user_id = ?"];
-    const params: SqliteParameter[] = [userId];
+    const params: SqlParameter[] = [userId];
 
     if (options.status) {
       conditions.push("status = ?");
@@ -54,36 +53,34 @@ export class TasksRepository {
     `;
     params.push(limit);
 
-    const rows = this.db.prepare(sql).all(...params);
+    const rows = await this.db.all(sql, params);
     return rows.map((r) => this.mapRow(r));
   }
 
-  public getById(userId: string, id: string): Task | null {
-    const row = this.db
-      .prepare(
-        "SELECT id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, created_at, updated_at FROM tasks WHERE id = ? AND user_id = ?",
-      )
-      .get(id, userId);
+  public async getById(userId: string, id: string): Promise<Task | null> {
+    const row = await this.db.get(
+      "SELECT id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, created_at, updated_at FROM tasks WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
     return row ? this.mapRow(row) : null;
   }
 
-  public findByIdempotency(
+  public async findByIdempotency(
     userId: string,
     key: string,
     hash: string,
-  ): { task: Task | null; conflict: boolean } {
-    const row = this.db
-      .prepare(
-        "SELECT id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, idempotency_hash, created_at, updated_at FROM tasks WHERE user_id = ? AND idempotency_key = ?",
-      )
-      .get(userId, key);
+  ): Promise<{ task: Task | null; conflict: boolean }> {
+    const row = await this.db.get(
+      "SELECT id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, idempotency_hash, created_at, updated_at FROM tasks WHERE user_id = ? AND idempotency_key = ?",
+      [userId, key],
+    );
 
     if (!row) return { task: null, conflict: false };
     if (row.idempotency_hash !== hash) return { task: null, conflict: true };
     return { task: this.mapRow(row), conflict: false };
   }
 
-  public create(
+  public async create(
     userId: string,
     data: {
       title: string;
@@ -95,7 +92,7 @@ export class TasksRepository {
       idempotencyHash?: string;
     },
     idempotency?: { key: string; hash: string },
-  ): Task {
+  ): Promise<Task> {
     const key = idempotency?.key || data.idempotencyKey;
     const hash =
       idempotency?.hash ||
@@ -103,7 +100,7 @@ export class TasksRepository {
       (key ? "default_hash" : undefined);
 
     if (key && hash) {
-      const existing = this.findByIdempotency(userId, key, hash);
+      const existing = await this.findByIdempotency(userId, key, hash);
       if (existing.conflict) {
         throw new Error("IDEMPOTENCY_CONFLICT");
       }
@@ -118,31 +115,32 @@ export class TasksRepository {
     const status = "todo";
     const version = 1;
 
-    const stmt = this.db.prepare(`
+    await this.db.run(
+      `
       INSERT INTO tasks (id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, idempotency_key, idempotency_hash, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      id,
-      userId,
-      data.title,
-      data.description || null,
-      status,
-      priority,
-      data.due_date || null,
-      data.due_at || null,
-      version,
-      key || null,
-      hash || null,
-      now,
-      now,
+    `,
+      [
+        id,
+        userId,
+        data.title,
+        data.description || null,
+        status,
+        priority,
+        data.due_date || null,
+        data.due_at || null,
+        version,
+        key || null,
+        hash || null,
+        now,
+        now,
+      ],
     );
 
-    return this.getById(userId, id)!;
+    return (await this.getById(userId, id))!;
   }
 
-  public patch(
+  public async patch(
     userId: string,
     id: string,
     patch: {
@@ -154,8 +152,8 @@ export class TasksRepository {
       due_at?: string | null;
     },
     expectedVersion?: number,
-  ): Task | null {
-    const existing = this.getById(userId, id);
+  ): Promise<Task | null> {
+    const existing = await this.getById(userId, id);
     if (!existing) return null;
 
     if (expectedVersion !== undefined && existing.version !== expectedVersion) {
@@ -164,7 +162,7 @@ export class TasksRepository {
 
     const updates: string[] = ["version = version + 1", "updated_at = ?"];
     const now = new Date().toISOString();
-    const params: SqliteParameter[] = [now];
+    const params: SqlParameter[] = [now];
 
     if (patch.title !== undefined) {
       updates.push("title = ?");
@@ -208,26 +206,27 @@ export class TasksRepository {
       WHERE id = ? AND user_id = ? ${expectedVersion !== undefined ? "AND version = ?" : ""}
     `;
 
-    const info = this.db.prepare(sql).run(...params);
-    if (info.changes === 0) {
+    const changes = await this.db.run(sql, params);
+    if (changes === 0) {
       throw new Error("VERSION_CONFLICT");
     }
 
     return this.getById(userId, id);
   }
 
-  public delete(userId: string, id: string): boolean {
-    const info = this.db
-      .prepare("DELETE FROM tasks WHERE id = ? AND user_id = ?")
-      .run(id, userId);
-    return info.changes > 0;
+  public async delete(userId: string, id: string): Promise<boolean> {
+    const changes = await this.db.run(
+      "DELETE FROM tasks WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
+    return changes > 0;
   }
 
-  public getTodayTasks(
+  public async getTodayTasks(
     userId: string,
     todayDateStr: string,
     limit: number = 100,
-  ): Task[] {
+  ): Promise<Task[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 101) {
       throw new Error("INVALID_LIMIT");
     }
@@ -235,20 +234,16 @@ export class TasksRepository {
       SELECT id, user_id, title, description, status, priority, due_date, due_at, completed_at, version, created_at, updated_at
       FROM tasks
       WHERE user_id = ? AND status IN ('todo', 'doing')
-        AND (due_date = ? OR substr(due_at, 1, 10) = ? OR due_date < ? OR substr(due_at, 1, 10) < ?)
+        AND (due_date <= ?::date OR (due_at AT TIME ZONE 'UTC')::date <= ?::date)
       ORDER BY priority DESC, created_at ASC
       LIMIT ?
     `;
-    const rows = this.db
-      .prepare(sql)
-      .all(
-        userId,
-        todayDateStr,
-        todayDateStr,
-        todayDateStr,
-        todayDateStr,
-        limit,
-      );
+    const rows = await this.db.all(sql, [
+      userId,
+      todayDateStr,
+      todayDateStr,
+      limit,
+    ]);
     return rows.map((r) => this.mapRow(r));
   }
 

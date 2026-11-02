@@ -1,28 +1,27 @@
 import { Injectable } from "@nestjs/common";
 import { type Profile } from "@secretary/contracts";
-import { LocalDatabase } from "./database.js";
+import { PostgresDatabase } from "./postgres-database.js";
 import { assertValidTimeSettings } from "./time-settings.js";
 import {
   readOptionalString,
   readRequiredString,
-  type SqliteParameter,
+  type SqlParameter,
   type SqliteRow,
 } from "./sqlite-mapping.js";
 
 @Injectable()
 export class ProfilesRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db = PostgresDatabase.getInstance();
 
-  public get(userId: string): Profile | null {
-    const row = this.db
-      .prepare(
-        "SELECT id, display_name, avatar_url, timezone, locale, created_at, updated_at FROM profiles WHERE id = ?",
-      )
-      .get(userId);
+  public async get(userId: string): Promise<Profile | null> {
+    const row = await this.db.get(
+      "SELECT id, display_name, avatar_url, timezone, locale, created_at, updated_at FROM profiles WHERE id = ?",
+      [userId],
+    );
     return row ? this.mapRow(row) : null;
   }
 
-  public upsert(
+  public async upsert(
     userId: string,
     data: {
       display_name?: string | null;
@@ -30,38 +29,39 @@ export class ProfilesRepository {
       timezone?: string;
       locale?: string;
     },
-  ): Profile {
-    const existing = this.get(userId);
+  ): Promise<Profile> {
+    const existing = await this.get(userId);
     const now = new Date().toISOString();
 
     if (existing) {
-      this.patch(userId, data);
-      return this.get(userId)!;
+      await this.patch(userId, data);
+      return (await this.get(userId))!;
     }
 
     const timezone = data.timezone || "Asia/Bangkok";
     const locale = data.locale || "th-TH";
     assertValidTimeSettings(timezone, locale);
 
-    const stmt = this.db.prepare(`
+    await this.db.run(
+      `
       INSERT INTO profiles (id, display_name, avatar_url, timezone, locale, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      userId,
-      data.display_name ?? null,
-      data.avatar_url ?? null,
-      timezone,
-      locale,
-      now,
-      now,
+    `,
+      [
+        userId,
+        data.display_name ?? null,
+        data.avatar_url ?? null,
+        timezone,
+        locale,
+        now,
+        now,
+      ],
     );
 
-    return this.get(userId)!;
+    return (await this.get(userId))!;
   }
 
-  public patch(
+  public async patch(
     userId: string,
     patch: {
       display_name?: string | null;
@@ -69,8 +69,8 @@ export class ProfilesRepository {
       timezone?: string;
       locale?: string;
     },
-  ): Profile | null {
-    const existing = this.get(userId);
+  ): Promise<Profile | null> {
+    const existing = await this.get(userId);
     if (!existing) return null;
     assertValidTimeSettings(
       patch.timezone ?? existing.timezone,
@@ -79,7 +79,7 @@ export class ProfilesRepository {
 
     const updates: string[] = ["updated_at = ?"];
     const now = new Date().toISOString();
-    const params: SqliteParameter[] = [now];
+    const params: SqlParameter[] = [now];
 
     if (patch.display_name !== undefined) {
       updates.push("display_name = ?");
@@ -106,8 +106,8 @@ export class ProfilesRepository {
       WHERE id = ?
     `;
 
-    this.db.prepare(sql).run(...params);
-    return this.get(userId);
+    await this.db.run(sql, params);
+    return await this.get(userId);
   }
 
   private mapRow(r: SqliteRow): Profile {

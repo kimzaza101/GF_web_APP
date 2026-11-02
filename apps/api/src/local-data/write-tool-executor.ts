@@ -85,11 +85,11 @@ export class WriteToolExecutor {
     private readonly notesRepo: NotesRepository,
   ) {}
 
-  public execute(
+  public async execute(
     ownerId: string,
     toolName: string,
     rawArgs: Record<string, unknown>,
-  ): WriteToolResult {
+  ): Promise<WriteToolResult> {
     const args = readRecord(rawArgs, toolName);
     switch (toolName) {
       case "tasks.create":
@@ -115,7 +115,7 @@ export class WriteToolExecutor {
           throw new Error(`Invalid arguments for ${toolName}.`);
         }
         const parsed = parseToolArgs(TaskCreateSchema, taskInput, toolName);
-        const task = this.tasksRepo.create(
+        const task = await this.tasksRepo.create(
           ownerId,
           parsed,
           typeof idempotencyKey === "string"
@@ -150,7 +150,7 @@ export class WriteToolExecutor {
           },
           toolName,
         );
-        const task = this.tasksRepo.patch(
+        const task = await this.tasksRepo.patch(
           ownerId,
           id,
           { status: patch.status },
@@ -183,7 +183,7 @@ export class WriteToolExecutor {
           { ...patchInput, expected_version: expectedVersion },
           toolName,
         );
-        const task = this.tasksRepo.patch(
+        const task = await this.tasksRepo.patch(
           ownerId,
           id,
           {
@@ -207,7 +207,7 @@ export class WriteToolExecutor {
       case "events.create":
       case "create_event": {
         const event = parseToolArgs(EventCreateSchema, args, toolName);
-        const created = this.eventsRepo.create(ownerId, {
+        const created = await this.eventsRepo.create(ownerId, {
           title: event.title,
           description: event.description,
           start_at: event.start_at,
@@ -241,7 +241,7 @@ export class WriteToolExecutor {
           { ...patchInput, expected_version: expectedVersion },
           toolName,
         );
-        const event = this.eventsRepo.patch(
+        const event = await this.eventsRepo.patch(
           ownerId,
           id,
           {
@@ -264,7 +264,7 @@ export class WriteToolExecutor {
       case "notes.create":
       case "create_note": {
         const noteInput = parseToolArgs(NoteCreateSchema, args, toolName);
-        const note = this.notesRepo.create(ownerId, noteInput);
+        const note = await this.notesRepo.create(ownerId, noteInput);
         return {
           tool: "notes.create",
           action: "created",
@@ -288,7 +288,7 @@ export class WriteToolExecutor {
           { ...patchInput, expected_version: expectedVersion },
           toolName,
         );
-        const note = this.notesRepo.patch(
+        const note = await this.notesRepo.patch(
           ownerId,
           id,
           { title: patch.title, content: patch.content },

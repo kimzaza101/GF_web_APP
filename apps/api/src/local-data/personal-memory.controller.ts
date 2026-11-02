@@ -45,15 +45,15 @@ export class PersonalMemoryController {
   ) {}
 
   @Get("preferences")
-  getPreferences(@Req() request: LocalAuthenticatedRequest) {
+  async getPreferences(@Req() request: LocalAuthenticatedRequest) {
     this.assertPaired(request);
     return PersonalMemoryPreferencesSchema.parse(
-      this.preferences.get(this.ownerId(request)),
+      await this.preferences.get(this.ownerId(request)),
     );
   }
 
   @Patch("preferences")
-  updatePreferences(
+  async updatePreferences(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
   ) {
@@ -64,7 +64,7 @@ export class PersonalMemoryController {
     }
     try {
       return PersonalMemoryPreferencesSchema.parse(
-        this.preferences.update(this.ownerId(request), parsed.data),
+        await this.preferences.update(this.ownerId(request), parsed.data),
       );
     } catch (error) {
       if (

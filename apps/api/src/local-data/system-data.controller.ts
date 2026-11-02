@@ -64,27 +64,32 @@ export class SystemDataController {
   ) {}
 
   @Get("profile")
-  getProfile(@Req() request: LocalAuthenticatedRequest): Profile {
-    const profile = this.profiles.get(this.ownerId(request));
+  async getProfile(
+    @Req() request: LocalAuthenticatedRequest,
+  ): Promise<Profile> {
+    const profile = await this.profiles.get(this.ownerId(request));
     if (!profile) throw new NotFoundException("Profile was not found.");
     return this.parseProfile(profile);
   }
 
   @Patch("profile")
-  patchProfile(
+  async patchProfile(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
-  ): Profile {
+  ): Promise<Profile> {
     const patch = ProfilePatchSchema.safeParse(body);
     if (!patch.success) {
       throw new BadRequestException("Invalid profile update.");
     }
-    const profile = this.profiles.upsert(this.ownerId(request), patch.data);
+    const profile = await this.profiles.upsert(
+      this.ownerId(request),
+      patch.data,
+    );
     return this.parseProfile(profile);
   }
 
   @Get("tasks")
-  listTasks(
+  async listTasks(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
@@ -98,7 +103,7 @@ export class SystemDataController {
     const cursor = parsed.data.cursor
       ? this.decodeCursor(parsed.data.cursor, "created_at")
       : undefined;
-    const rows = this.tasks.list(this.ownerId(request), {
+    const rows = await this.tasks.list(this.ownerId(request), {
       status: parsed.data.status,
       priority: parsed.data.priority,
       limit: parsed.data.limit + 1,
@@ -120,10 +125,10 @@ export class SystemDataController {
   }
 
   @Post("tasks")
-  createTask(
+  async createTask(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
-  ): Task {
+  ): Promise<Task> {
     const parsed = TaskCreateSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -142,7 +147,7 @@ export class SystemDataController {
     const hash = key ? this.taskPayloadHash(payload) : undefined;
 
     if (key && hash) {
-      const existing = this.tasks.findByIdempotency(ownerId, key, hash);
+      const existing = await this.tasks.findByIdempotency(ownerId, key, hash);
       if (existing.conflict) {
         throw new ConflictException(
           "Idempotency key was used for another task.",
@@ -153,7 +158,7 @@ export class SystemDataController {
 
     try {
       return this.parseTask(
-        this.tasks.create(
+        await this.tasks.create(
           ownerId,
           payload,
           key && hash ? { key, hash } : undefined,
@@ -170,22 +175,22 @@ export class SystemDataController {
   }
 
   @Get("tasks/:id")
-  getTask(
+  async getTask(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): Task {
+  ): Promise<Task> {
     this.validateId(id, "Task");
-    const task = this.tasks.getById(this.ownerId(request), id);
+    const task = await this.tasks.getById(this.ownerId(request), id);
     if (!task) throw new NotFoundException("Task was not found.");
     return this.parseTask(task);
   }
 
   @Patch("tasks/:id")
-  patchTask(
+  async patchTask(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
-  ): Task {
+  ): Promise<Task> {
     this.validateId(id, "Task");
     const parsed = TaskPatchSchema.safeParse(body);
     if (!parsed.success || parsed.data.expected_version === undefined) {
@@ -194,7 +199,7 @@ export class SystemDataController {
       );
     }
     const ownerId = this.ownerId(request);
-    const existing = this.tasks.getById(ownerId, id);
+    const existing = await this.tasks.getById(ownerId, id);
     if (!existing) throw new NotFoundException("Task was not found.");
     const dueDate =
       parsed.data.due_date === undefined
@@ -216,7 +221,7 @@ export class SystemDataController {
           : changes.due_at,
     };
     try {
-      const task = this.tasks.patch(ownerId, id, patch, expectedVersion);
+      const task = await this.tasks.patch(ownerId, id, patch, expectedVersion);
       if (!task) throw new NotFoundException("Task was not found.");
       return this.parseTask(task);
     } catch (error) {
@@ -229,19 +234,19 @@ export class SystemDataController {
   }
 
   @Delete("tasks/:id")
-  deleteTask(
+  async deleteTask(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): { success: true; id: string } {
+  ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Task");
-    if (!this.tasks.delete(this.ownerId(request), id)) {
+    if (!(await this.tasks.delete(this.ownerId(request), id))) {
       throw new NotFoundException("Task was not found.");
     }
     return { success: true, id };
   }
 
   @Get("events")
-  listEvents(
+  async listEvents(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
@@ -255,7 +260,7 @@ export class SystemDataController {
     const cursor = parsed.data.cursor
       ? this.decodeCursor(parsed.data.cursor, "start_at")
       : undefined;
-    const rows = this.events.listPage(
+    const rows = await this.events.listPage(
       this.ownerId(request),
       new Date(parsed.data.start_at).toISOString(),
       new Date(parsed.data.end_at).toISOString(),
@@ -276,10 +281,10 @@ export class SystemDataController {
   }
 
   @Post("events")
-  createEvent(
+  async createEvent(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
-  ): Event {
+  ): Promise<Event> {
     const parsed = EventCreateSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -287,7 +292,7 @@ export class SystemDataController {
         details: parsed.error.format(),
       });
     }
-    const event = this.events.create(this.ownerId(request), {
+    const event = await this.events.create(this.ownerId(request), {
       ...parsed.data,
       start_at: new Date(parsed.data.start_at).toISOString(),
       end_at: parsed.data.end_at
@@ -298,22 +303,22 @@ export class SystemDataController {
   }
 
   @Get("events/:id")
-  getEvent(
+  async getEvent(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): Event {
+  ): Promise<Event> {
     this.validateId(id, "Event");
-    const event = this.events.getById(this.ownerId(request), id);
+    const event = await this.events.getById(this.ownerId(request), id);
     if (!event) throw new NotFoundException("Event was not found.");
     return this.parseEvent(event);
   }
 
   @Patch("events/:id")
-  patchEvent(
+  async patchEvent(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
-  ): Event {
+  ): Promise<Event> {
     this.validateId(id, "Event");
     const parsed = EventPatchSchema.safeParse(body);
     if (!parsed.success || parsed.data.expected_version === undefined) {
@@ -333,7 +338,7 @@ export class SystemDataController {
           : changes.end_at,
     };
     try {
-      const event = this.events.patch(
+      const event = await this.events.patch(
         this.ownerId(request),
         id,
         patch,
@@ -356,19 +361,19 @@ export class SystemDataController {
   }
 
   @Delete("events/:id")
-  deleteEvent(
+  async deleteEvent(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): { success: true; id: string } {
+  ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Event");
-    if (!this.events.delete(this.ownerId(request), id)) {
+    if (!(await this.events.delete(this.ownerId(request), id))) {
       throw new NotFoundException("Event was not found.");
     }
     return { success: true, id };
   }
 
   @Get("notes")
-  listNotes(
+  async listNotes(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
@@ -382,7 +387,7 @@ export class SystemDataController {
     const cursor = parsed.data.cursor
       ? this.decodeCursor(parsed.data.cursor, "updated_at")
       : undefined;
-    const rows = this.notes.searchPage(
+    const rows = await this.notes.searchPage(
       this.ownerId(request),
       parsed.data.query ?? "",
       parsed.data.limit + 1,
@@ -402,10 +407,10 @@ export class SystemDataController {
   }
 
   @Post("notes")
-  createNote(
+  async createNote(
     @Req() request: LocalAuthenticatedRequest,
     @Body() body: unknown,
-  ): Note {
+  ): Promise<Note> {
     const parsed = NoteCreateSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -414,27 +419,27 @@ export class SystemDataController {
       });
     }
     return this.parseNote(
-      this.notes.create(this.ownerId(request), parsed.data),
+      await this.notes.create(this.ownerId(request), parsed.data),
     );
   }
 
   @Get("notes/:id")
-  getNote(
+  async getNote(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): Note {
+  ): Promise<Note> {
     this.validateId(id, "Note");
-    const note = this.notes.getById(this.ownerId(request), id);
+    const note = await this.notes.getById(this.ownerId(request), id);
     if (!note) throw new NotFoundException("Note was not found.");
     return this.parseNote(note);
   }
 
   @Patch("notes/:id")
-  patchNote(
+  async patchNote(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
     @Body() body: unknown,
-  ): Note {
+  ): Promise<Note> {
     this.validateId(id, "Note");
     const parsed = NotePatchSchema.safeParse(body);
     if (!parsed.success || parsed.data.expected_version === undefined) {
@@ -444,7 +449,7 @@ export class SystemDataController {
     }
     const { expected_version: expectedVersion, ...changes } = parsed.data;
     try {
-      const note = this.notes.patch(
+      const note = await this.notes.patch(
         this.ownerId(request),
         id,
         changes,
@@ -462,12 +467,12 @@ export class SystemDataController {
   }
 
   @Delete("notes/:id")
-  deleteNote(
+  async deleteNote(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
-  ): { success: true; id: string } {
+  ): Promise<{ success: true; id: string }> {
     this.validateId(id, "Note");
-    if (!this.notes.delete(this.ownerId(request), id)) {
+    if (!(await this.notes.delete(this.ownerId(request), id))) {
       throw new NotFoundException("Note was not found.");
     }
     return { success: true, id };

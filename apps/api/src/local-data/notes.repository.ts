@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { type Note } from "@secretary/contracts";
-import { LocalDatabase } from "./database.js";
+import { PostgresDatabase } from "./postgres-database.js";
 import {
   readNumber,
   readOptionalString,
   readRequiredString,
-  type SqliteParameter,
+  type SqlParameter,
   type SqliteRow,
 } from "./sqlite-mapping.js";
 
 @Injectable()
 export class NotesRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db = PostgresDatabase.getInstance();
 
-  public list(userId: string, limit: number = 50): Note[] {
+  public async list(userId: string, limit: number = 50): Promise<Note[]> {
     const sql = `
       SELECT id, user_id, title, content, version, created_at, updated_at
       FROM notes
@@ -22,41 +22,41 @@ export class NotesRepository {
       ORDER BY created_at DESC, id DESC
       LIMIT ?
     `;
-    const rows = this.db.prepare(sql).all(userId, limit);
+    const rows = await this.db.all(sql, [userId, limit]);
     return rows.map((r) => this.mapRow(r));
   }
 
-  public getById(userId: string, id: string): Note | null {
-    const row = this.db
-      .prepare(
-        "SELECT id, user_id, title, content, version, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?",
-      )
-      .get(id, userId);
+  public async getById(userId: string, id: string): Promise<Note | null> {
+    const row = await this.db.get(
+      "SELECT id, user_id, title, content, version, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
     return row ? this.mapRow(row) : null;
   }
 
-  public create(
+  public async create(
     userId: string,
     data: {
       title?: string | null;
       content: string;
     },
-  ): Note {
+  ): Promise<Note> {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     const version = 1;
 
-    const stmt = this.db.prepare(`
+    await this.db.run(
+      `
       INSERT INTO notes (id, user_id, title, content, version, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
+    `,
+      [id, userId, data.title || null, data.content, version, now, now],
+    );
 
-    stmt.run(id, userId, data.title || null, data.content, version, now, now);
-
-    return this.getById(userId, id)!;
+    return (await this.getById(userId, id))!;
   }
 
-  public patch(
+  public async patch(
     userId: string,
     id: string,
     patch: {
@@ -64,8 +64,8 @@ export class NotesRepository {
       content?: string;
     },
     expectedVersion?: number,
-  ): Note | null {
-    const existing = this.getById(userId, id);
+  ): Promise<Note | null> {
+    const existing = await this.getById(userId, id);
     if (!existing) return null;
 
     if (expectedVersion !== undefined && existing.version !== expectedVersion) {
@@ -74,7 +74,7 @@ export class NotesRepository {
 
     const updates: string[] = ["version = version + 1", "updated_at = ?"];
     const now = new Date().toISOString();
-    const params: SqliteParameter[] = [now];
+    const params: SqlParameter[] = [now];
 
     if (patch.title !== undefined) {
       updates.push("title = ?");
@@ -96,90 +96,57 @@ export class NotesRepository {
       WHERE id = ? AND user_id = ? ${expectedVersion !== undefined ? "AND version = ?" : ""}
     `;
 
-    const info = this.db.prepare(sql).run(...params);
-    if (info.changes === 0) {
+    const info = await this.db.run(sql, params);
+    if (info === 0) {
       throw new Error("VERSION_CONFLICT");
     }
 
-    return this.getById(userId, id);
+    return await this.getById(userId, id);
   }
 
-  public delete(userId: string, id: string): boolean {
-    const info = this.db
-      .prepare("DELETE FROM notes WHERE id = ? AND user_id = ?")
-      .run(id, userId);
-    return info.changes > 0;
+  public async delete(userId: string, id: string): Promise<boolean> {
+    const info = await this.db.run(
+      "DELETE FROM notes WHERE id = ? AND user_id = ?",
+      [id, userId],
+    );
+    return info > 0;
   }
 
-  public search(userId: string, query: string, limit: number = 20): Note[] {
-    if (Array.from(query).length >= 3) {
-      const phrase = `"${query.replaceAll('"', '""')}"`;
-      const rows = this.db
-        .prepare(
-          `SELECT n.id, n.user_id, n.title, n.content, n.version, n.created_at, n.updated_at
-           FROM notes_fts
-           JOIN notes n ON n.id = notes_fts.id
-           WHERE notes_fts MATCH ? AND n.user_id = ?
-           ORDER BY n.updated_at DESC, n.id DESC
-           LIMIT ?`,
-        )
-        .all(phrase, userId, limit);
-      return rows.map((row) => this.mapRow(row));
-    }
-
-    const sql = `
-      SELECT id, user_id, title, content, version, created_at, updated_at
-      FROM notes
-      WHERE user_id = ? AND (title LIKE ? OR content LIKE ?)
-      ORDER BY updated_at DESC, id DESC
-      LIMIT ?
-    `;
-    const pattern = `%${query}%`;
-    const rows = this.db.prepare(sql).all(userId, pattern, pattern, limit);
-    return rows.map((r) => this.mapRow(r));
+  public async search(
+    userId: string,
+    query: string,
+    limit: number = 20,
+  ): Promise<Note[]> {
+    return this.searchPage(userId, query, limit);
   }
 
-  public searchPage(
+  public async searchPage(
     userId: string,
     query: string,
     limit: number,
     cursor?: { updated_at: string; id: string },
-  ): Note[] {
-    const hasFtsQuery = Array.from(query).length >= 3;
-    const conditions = [hasFtsQuery ? "n.user_id = ?" : "user_id = ?"];
-    const params: SqliteParameter[] = [userId];
-    let from = "notes";
-    let matchClause = "";
-
-    if (hasFtsQuery) {
-      from = "notes_fts JOIN notes n ON n.id = notes_fts.id";
-      conditions.push("notes_fts MATCH ?");
-      params.push(`"${query.replaceAll('"', '""')}"`);
-      matchClause = "n.";
-    } else {
-      const pattern = `%${query}%`;
-      conditions.push("(title LIKE ? OR content LIKE ?)");
-      params.push(pattern, pattern);
-    }
-
+  ): Promise<Note[]> {
+    // Case-insensitive substring match; pg_trgm indexes replace the FTS5 table.
+    const pattern = `%${query.replace(/[\\%_]/gu, (char) => `\\${char}`)}%`;
+    const conditions = [
+      "user_id = ?",
+      "(title ILIKE ? ESCAPE '\\' OR content ILIKE ? ESCAPE '\\')",
+    ];
+    const params: SqlParameter[] = [userId, pattern, pattern];
     if (cursor) {
-      conditions.push(
-        `(${matchClause}updated_at < ? OR (${matchClause}updated_at = ? AND ${matchClause}id < ?))`,
-      );
+      conditions.push("(updated_at < ? OR (updated_at = ? AND id < ?))");
       params.push(cursor.updated_at, cursor.updated_at, cursor.id);
     }
     params.push(limit);
 
-    const rows = this.db
-      .prepare(
-        `SELECT ${matchClause}id, ${matchClause}user_id, ${matchClause}title, ${matchClause}content,
-                ${matchClause}version, ${matchClause}created_at, ${matchClause}updated_at
-         FROM ${from}
+    const rows = await this.db.all(
+      `SELECT id, user_id, title, content, version, created_at, updated_at
+         FROM notes
          WHERE ${conditions.join(" AND ")}
-         ORDER BY ${matchClause}updated_at DESC, ${matchClause}id DESC
+         ORDER BY updated_at DESC, id DESC
          LIMIT ?`,
-      )
-      .all(...params);
+      params,
+    );
     return rows.map((row) => this.mapRow(row));
   }
 

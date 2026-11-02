@@ -37,7 +37,7 @@ export class RemindersController {
   ) {}
 
   @Get()
-  list(
+  async list(
     @Req() request: LocalAuthenticatedRequest,
     @Query() query: Record<string, string | undefined>,
   ) {
@@ -49,19 +49,25 @@ export class RemindersController {
       });
     }
     return this.parseList(
-      this.reminders.list(this.ownerId(request), parsed.data.status),
+      await this.reminders.list(this.ownerId(request), parsed.data.status),
     );
   }
 
   @Get("due")
-  listDue(@Req() request: LocalAuthenticatedRequest) {
+  async listDue(@Req() request: LocalAuthenticatedRequest) {
     return this.parseList(
-      this.reminders.listDue(this.ownerId(request), new Date().toISOString()),
+      await this.reminders.listDue(
+        this.ownerId(request),
+        new Date().toISOString(),
+      ),
     );
   }
 
   @Post()
-  create(@Req() request: LocalAuthenticatedRequest, @Body() body: unknown) {
+  async create(
+    @Req() request: LocalAuthenticatedRequest,
+    @Body() body: unknown,
+  ) {
     const parsed = ReminderCreateSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -71,8 +77,8 @@ export class RemindersController {
     }
 
     const ownerId = this.ownerId(request);
-    this.assertTargetIsOwned(ownerId, parsed.data);
-    const reminder = this.reminders.create(ownerId, {
+    await this.assertTargetIsOwned(ownerId, parsed.data);
+    const reminder = await this.reminders.create(ownerId, {
       ...parsed.data,
       // SQLite's ordered text comparison is chronological only for one format.
       remind_at: new Date(parsed.data.remind_at).toISOString(),
@@ -81,20 +87,23 @@ export class RemindersController {
   }
 
   @Get(":id")
-  getById(@Req() request: LocalAuthenticatedRequest, @Param("id") id: string) {
+  async getById(
+    @Req() request: LocalAuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
     this.validateId(id);
-    const reminder = this.reminders.getById(this.ownerId(request), id);
+    const reminder = await this.reminders.getById(this.ownerId(request), id);
     if (!reminder) throw new NotFoundException("Reminder was not found.");
     return this.parseReminder(reminder);
   }
 
   @Post(":id/fired")
-  markFired(
+  async markFired(
     @Req() request: LocalAuthenticatedRequest,
     @Param("id") id: string,
   ) {
     this.validateId(id);
-    const reminder = this.reminders.markFired(this.ownerId(request), id);
+    const reminder = await this.reminders.markFired(this.ownerId(request), id);
     if (!reminder) throw new NotFoundException("Reminder was not found.");
     if (reminder.status === "cancelled") {
       throw new ConflictException("A cancelled reminder cannot be fired.");
@@ -103,9 +112,12 @@ export class RemindersController {
   }
 
   @Post(":id/cancel")
-  cancel(@Req() request: LocalAuthenticatedRequest, @Param("id") id: string) {
+  async cancel(
+    @Req() request: LocalAuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
     this.validateId(id);
-    const reminder = this.reminders.cancel(this.ownerId(request), id);
+    const reminder = await this.reminders.cancel(this.ownerId(request), id);
     if (!reminder) throw new NotFoundException("Reminder was not found.");
     return this.parseReminder(reminder);
   }
@@ -126,17 +138,17 @@ export class RemindersController {
     }
   }
 
-  private assertTargetIsOwned(
+  private async assertTargetIsOwned(
     ownerId: string,
     input: { target_type?: "task" | "event" | "note"; target_id?: string },
-  ): void {
+  ): Promise<void> {
     if (!input.target_type || !input.target_id) return;
     const targetExists =
       input.target_type === "task"
-        ? this.tasks.getById(ownerId, input.target_id)
+        ? await this.tasks.getById(ownerId, input.target_id)
         : input.target_type === "event"
-          ? this.events.getById(ownerId, input.target_id)
-          : this.notes.getById(ownerId, input.target_id);
+          ? await this.events.getById(ownerId, input.target_id)
+          : await this.notes.getById(ownerId, input.target_id);
     if (!targetExists)
       throw new NotFoundException("Reminder target was not found.");
   }
