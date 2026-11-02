@@ -21,6 +21,7 @@ export function loadConfig(env = process.env) {
   const aiApiBaseUrl = remoteAi ? env.AI_API_BASE_URL?.trim() || "" : "";
   const aiApiKey = remoteAi ? env.AI_API_KEY?.trim() || "" : "";
   const aiReasoningEffort = env.AI_REASONING_EFFORT?.trim() || "";
+  const aiDisableThinking = env.AI_DISABLE_THINKING?.trim() === "true";
   if (remoteAi) {
     if (!aiApiBaseUrl || !aiApiKey) {
       throw new Error(
@@ -216,6 +217,7 @@ export function loadConfig(env = process.env) {
     aiApiBaseUrl,
     aiApiKey,
     aiReasoningEffort,
+    aiDisableThinking,
     defaultModel,
     personaModel,
     routerModel,

@@ -101,6 +101,7 @@ export function createGatewayApp(config, dependencies = {}) {
           apiBaseUrl: config.aiApiBaseUrl,
           apiKey: config.aiApiKey,
           reasoningEffort: config.aiReasoningEffort,
+          disableThinking: config.aiDisableThinking,
         })
       : null) ||
     new LiveModelProvider({

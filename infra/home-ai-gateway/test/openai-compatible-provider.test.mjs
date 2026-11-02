@@ -90,6 +90,20 @@ test("request translation maps Ollama options to OpenAI fields", () => {
   });
 });
 
+test("disableThinking turns off chat-template reasoning only for think:false", () => {
+  const request = (think) =>
+    toOpenAIChatBody({ model: "m", messages: [], think }, "", true);
+  assert.deepEqual(request(false).chat_template_kwargs, {
+    enable_thinking: false,
+  });
+  assert.equal(request(undefined).chat_template_kwargs, undefined);
+  assert.equal(
+    toOpenAIChatBody({ model: "m", messages: [], think: false })
+      .chat_template_kwargs,
+    undefined,
+  );
+});
+
 test("intent routing uses the hosted endpoint with bearer auth", async () => {
   await withFetch(
     () => json({ choices: [{ message: { content: '{"intent":"TOOL"}' } }] }),

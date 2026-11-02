@@ -18,7 +18,11 @@ import {
 
 const CLASSIFICATION_EMBEDDING_DIMENSIONS = 768;
 
-export function toOpenAIChatBody(body, reasoningEffort = "") {
+export function toOpenAIChatBody(
+  body,
+  reasoningEffort = "",
+  disableThinking = false,
+) {
   const request = {
     model: body.model,
     messages: (body.messages || []).map((message) => ({
@@ -44,6 +48,10 @@ export function toOpenAIChatBody(body, reasoningEffort = "") {
     };
   }
   if (reasoningEffort) request.reasoning_effort = reasoningEffort;
+  // vLLM-style hosts (e.g. Workers AI Gemma/GLM) otherwise spend max_tokens on hidden reasoning.
+  if (disableThinking && body.think === false) {
+    request.chat_template_kwargs = { enable_thinking: false };
+  }
   return request;
 }
 
@@ -131,6 +139,7 @@ export class OpenAICompatibleModelProvider extends LiveModelProvider {
     this.apiBaseUrl = config.apiBaseUrl.replace(/\/+$/u, "");
     this.apiKey = config.apiKey;
     this.reasoningEffort = config.reasoningEffort || "";
+    this.disableThinking = config.disableThinking === true;
     // Remote calls do not use local RAM/VRAM, so the Ollama guard never applies.
     this.modelResourceGuard = null;
   }
@@ -150,7 +159,7 @@ export class OpenAICompatibleModelProvider extends LiveModelProvider {
   async fetchChat(body, signal) {
     const response = await this.apiFetch(
       "/chat/completions",
-      toOpenAIChatBody(body, this.reasoningEffort),
+      toOpenAIChatBody(body, this.reasoningEffort, this.disableThinking),
       signal,
     );
     // Non-OK responses keep their status so callers map them to MODEL_UNAVAILABLE.
