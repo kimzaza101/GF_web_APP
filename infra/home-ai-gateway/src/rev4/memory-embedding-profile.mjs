@@ -7,7 +7,9 @@ export const LEGACY_MEMORY_EMBEDDING_PROFILE_VERSION = "eg-ollama-rqd-v1-d768";
 // Hosted OpenAI-compatible embeddings have no Ollama digest; the model name
 // plus this profile pins vectors so they are never mixed across models.
 export const REMOTE_MEMORY_EMBEDDING_PROFILE_VERSION = "oai-compat-v1-d768";
-const REMOTE_EMBEDDING_MODEL_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/iu;
+// Allows provider paths such as Workers AI "@cf/google/embeddinggemma-300m".
+const REMOTE_EMBEDDING_MODEL_PATTERN =
+  /^@?[a-z0-9][a-z0-9._:-]*(?:\/[a-z0-9][a-z0-9._:-]*)*$/iu;
 
 export function memoryEmbeddingDimensionsForModelKey(modelKey) {
   if (typeof modelKey !== "string") return null;
@@ -24,6 +26,7 @@ export function memoryEmbeddingDimensionsForModelKey(modelKey) {
 export function buildRemoteMemoryEmbeddingModelKey(modelName) {
   if (
     typeof modelName !== "string" ||
+    modelName.length > 96 ||
     !REMOTE_EMBEDDING_MODEL_PATTERN.test(modelName)
   ) {
     throw new TypeError("A plain hosted embedding model name is required.");

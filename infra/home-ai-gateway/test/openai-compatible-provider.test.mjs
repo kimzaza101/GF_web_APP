@@ -286,3 +286,22 @@ test("factory selects the hosted provider without a resource guard", () => {
   assert.equal(modelProvider.modelResourceGuard, null);
   assert.equal(modelProvider.apiBaseUrl, BASE);
 });
+
+test("remote memory key accepts Workers AI model paths and keeps the 768D profile", async () => {
+  const {
+    buildRemoteMemoryEmbeddingModelKey,
+    memoryEmbeddingDimensionsForModelKey,
+  } = await import("../src/rev4/memory-embedding-profile.mjs");
+  const key = buildRemoteMemoryEmbeddingModelKey(
+    "@cf/google/embeddinggemma-300m",
+  );
+  assert.equal(key, "@cf/google/embeddinggemma-300m/oai-compat-v1-d768");
+  assert.equal(memoryEmbeddingDimensionsForModelKey(key), 768);
+  assert.equal(
+    buildRemoteMemoryEmbeddingModelKey("text-embedding-004"),
+    "text-embedding-004/oai-compat-v1-d768",
+  );
+  for (const bad of ["", "@", "a//b", "a/", "/a", "a b", "x".repeat(97)]) {
+    assert.throws(() => buildRemoteMemoryEmbeddingModelKey(bad), TypeError);
+  }
+});
