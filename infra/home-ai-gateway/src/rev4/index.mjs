@@ -23,6 +23,7 @@ export * from "./document-retriever.mjs";
 export * from "./memory-embedding-profile.mjs";
 export * from "./core-runner.mjs";
 export * from "./live-model-provider.mjs";
+export * from "./openai-compatible-model-provider.mjs";
 export * from "./runtime-resource-guard.mjs";
 export * from "./http-system-port.mjs";
 export * from "./live-speech-provider.mjs";

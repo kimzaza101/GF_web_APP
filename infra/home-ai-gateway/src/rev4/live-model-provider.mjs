@@ -126,6 +126,17 @@ export class LiveModelProvider extends ModelProvider {
     yield* this.modelResourceGuard.stream({ model, role, signal, operation });
   }
 
+  // Transport hook: subclasses may serve this Ollama /api/chat request shape
+  // from another backend so prompts and response validation stay shared.
+  fetchChat(body, signal) {
+    return fetch(`${this.ollama.baseUrl}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  }
+
   streamPersona(messages, options = {}) {
     return this.streamText({ messages, ...options });
   }
@@ -144,7 +155,6 @@ export class LiveModelProvider extends ModelProvider {
       throw new ValidationError("RUN_CANCELLED", "Intent routing cancelled.");
     }
 
-    const url = `${this.ollama.baseUrl}/api/chat`;
     const body = {
       model: this.routerModel,
       messages: [
@@ -163,12 +173,7 @@ export class LiveModelProvider extends ModelProvider {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
+      response = await this.fetchChat(body, signal);
     } catch (error) {
       if (error?.name === "AbortError" || signal?.aborted) {
         throw new ValidationError("RUN_CANCELLED", "Intent routing aborted.");
@@ -233,7 +238,6 @@ export class LiveModelProvider extends ModelProvider {
       content: m.text || m.content || "",
     }));
 
-    const url = `${this.ollama.baseUrl}/api/chat`;
     const body = {
       model: this.personaModel,
       messages: formattedMessages,
@@ -250,12 +254,7 @@ export class LiveModelProvider extends ModelProvider {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
+      response = await this.fetchChat(body, signal);
     } catch (err) {
       if (err.name === "AbortError" || signal?.aborted) {
         throw new ValidationError("RUN_CANCELLED", "Model inference aborted.");
@@ -383,7 +382,6 @@ export class LiveModelProvider extends ModelProvider {
       },
     }));
 
-    const url = `${this.ollama.baseUrl}/api/chat`;
     const body = {
       model: this.plannerModel,
       messages: [
@@ -405,12 +403,7 @@ export class LiveModelProvider extends ModelProvider {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
+      response = await this.fetchChat(body, signal);
     } catch (err) {
       if (err.name === "AbortError" || signal?.aborted) {
         throw new ValidationError("RUN_CANCELLED", "Planning aborted.");
@@ -492,7 +485,6 @@ export class LiveModelProvider extends ModelProvider {
         parameters: definition.argumentsSchema,
       },
     }));
-    const url = `${this.ollama.baseUrl}/api/chat`;
     const messages = replan
       ? [
           {
@@ -526,12 +518,7 @@ export class LiveModelProvider extends ModelProvider {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
+      response = await this.fetchChat(body, signal);
     } catch (err) {
       if (err.name === "AbortError" || signal?.aborted) {
         throw new ValidationError("RUN_CANCELLED", "Deep planning aborted.");
@@ -594,7 +581,6 @@ export class LiveModelProvider extends ModelProvider {
       );
     }
 
-    const url = `${this.ollama.baseUrl}/api/chat`;
     const body = {
       model: this.plannerModel,
       messages: [
@@ -619,12 +605,7 @@ export class LiveModelProvider extends ModelProvider {
 
     let response;
     try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
+      response = await this.fetchChat(body, signal);
     } catch (err) {
       if (err.name === "AbortError" || signal?.aborted) {
         throw new ValidationError(

@@ -18,6 +18,7 @@ import {
   DocumentRetriever,
   LiveModelProvider,
   LiveSpeechProvider,
+  OpenAICompatibleModelProvider,
   HttpSystemPort,
 } from "./rev4/index.mjs";
 import { structuredReadReply } from "./rev4/structured-read-reply.mjs";
@@ -30,6 +31,7 @@ import {
 import {
   buildLegacyMemoryEmbeddingModelKey,
   buildMemoryEmbeddingModelKey,
+  buildRemoteMemoryEmbeddingModelKey,
   memoryEmbeddingDimensionsForModelKey,
 } from "./rev4/memory-embedding-profile.mjs";
 
@@ -49,16 +51,20 @@ export function createGatewayApp(config, dependencies = {}) {
     );
     let supportedProfile = false;
     try {
-      supportedProfile = [
-        buildMemoryEmbeddingModelKey(
-          config.embeddingModel,
-          config.embeddingModelDigest,
-        ),
-        buildLegacyMemoryEmbeddingModelKey(
-          config.embeddingModel,
-          config.embeddingModelDigest,
-        ),
-      ].includes(config.memoryEmbeddingModelKey);
+      supportedProfile =
+        config.aiProvider === "openai_compat"
+          ? config.memoryEmbeddingModelKey ===
+            buildRemoteMemoryEmbeddingModelKey(config.embeddingModel)
+          : [
+              buildMemoryEmbeddingModelKey(
+                config.embeddingModel,
+                config.embeddingModelDigest,
+              ),
+              buildLegacyMemoryEmbeddingModelKey(
+                config.embeddingModel,
+                config.embeddingModelDigest,
+              ),
+            ].includes(config.memoryEmbeddingModelKey);
     } catch {
       // The factory rejects incomplete direct config below.
     }
@@ -83,6 +89,20 @@ export function createGatewayApp(config, dependencies = {}) {
 
   const modelProvider =
     dependencies.modelProvider ||
+    (config.aiProvider === "openai_compat"
+      ? new OpenAICompatibleModelProvider({
+          personaModel: config.personaModel,
+          routerModel: config.routerModel,
+          plannerModel: config.plannerModel,
+          deepModel: config.deepModel,
+          embeddingModel: config.embeddingModel,
+          memoryEmbeddingModelKey: config.memoryEmbeddingModelKey,
+          numPredict: config.numPredict,
+          apiBaseUrl: config.aiApiBaseUrl,
+          apiKey: config.aiApiKey,
+          reasoningEffort: config.aiReasoningEffort,
+        })
+      : null) ||
     new LiveModelProvider({
       ollamaBaseUrl: config.ollamaBaseUrl,
       personaModel: config.personaModel,
@@ -1233,5 +1253,12 @@ export function createGatewayApp(config, dependencies = {}) {
     }
   });
 
-  return { server, config, ollama, embeddingClient, plannerEngine };
+  return {
+    server,
+    config,
+    ollama,
+    embeddingClient,
+    plannerEngine,
+    modelProvider,
+  };
 }

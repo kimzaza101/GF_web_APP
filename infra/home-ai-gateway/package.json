@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node --test test/deep-planner.test.mjs test/document-retriever.test.mjs test/gateway-resource-guard.test.mjs test/gateway-unit.test.mjs test/models-layer.test.mjs test/pipeline-unit.test.mjs test/planner-profile.test.mjs test/rev4-affect-context.test.mjs test/rev4-gateway.test.mjs test/runtime-factory.test.mjs test/runtime-resource-guard.test.mjs test/vector-memory-retriever.test.mjs",
+    "test": "node --test test/openai-compatible-provider.test.mjs test/deep-planner.test.mjs test/document-retriever.test.mjs test/gateway-resource-guard.test.mjs test/gateway-unit.test.mjs test/models-layer.test.mjs test/pipeline-unit.test.mjs test/planner-profile.test.mjs test/rev4-affect-context.test.mjs test/rev4-gateway.test.mjs test/runtime-factory.test.mjs test/runtime-resource-guard.test.mjs test/vector-memory-retriever.test.mjs",
     "test:live": "node --test test/gateway-live.test.mjs"
   }
 }

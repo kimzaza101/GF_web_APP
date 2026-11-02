@@ -1,6 +1,7 @@
 import {
   buildMemoryEmbeddingModelKey,
   buildLegacyMemoryEmbeddingModelKey,
+  buildRemoteMemoryEmbeddingModelKey,
   normalizeOllamaDigest,
 } from "./rev4/memory-embedding-profile.mjs";
 
@@ -12,12 +13,49 @@ export function loadConfig(env = process.env) {
   const systemServiceToken =
     env.SYSTEM_INTERNAL_TOKEN || env.SYSTEM_SERVICE_TOKEN || "";
   const ollamaBaseUrl = env.OLLAMA_BASE_URL || "http://127.0.0.1:11434";
-  const defaultModel =
-    env.OLLAMA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
-  const personaModel =
-    env.OLLAMA_PERSONA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
-  const routerModel = env.OLLAMA_ROUTER_MODEL || "qwen3:1.7b";
-  const plannerModel = env.OLLAMA_PLANNER_MODEL || "qwen3.5:4b";
+  const aiProvider = (env.AI_PROVIDER || "ollama").trim().toLowerCase();
+  if (!["ollama", "openai_compat"].includes(aiProvider)) {
+    throw new Error("AI_PROVIDER must be ollama or openai_compat.");
+  }
+  const remoteAi = aiProvider === "openai_compat";
+  const aiApiBaseUrl = remoteAi ? env.AI_API_BASE_URL?.trim() || "" : "";
+  const aiApiKey = remoteAi ? env.AI_API_KEY?.trim() || "" : "";
+  const aiReasoningEffort = env.AI_REASONING_EFFORT?.trim() || "";
+  if (remoteAi) {
+    if (!aiApiBaseUrl || !aiApiKey) {
+      throw new Error(
+        "AI_PROVIDER=openai_compat requires AI_API_BASE_URL and AI_API_KEY.",
+      );
+    }
+    const apiUrl = new URL(aiApiBaseUrl);
+    if (apiUrl.protocol !== "https:" || apiUrl.username || apiUrl.password) {
+      throw new Error(
+        "AI_API_BASE_URL must be an https URL without credentials.",
+      );
+    }
+    for (const name of [
+      "AI_PERSONA_MODEL",
+      "AI_ROUTER_MODEL",
+      "AI_PLANNER_MODEL",
+    ]) {
+      if (!env[name]?.trim()) {
+        throw new Error(`AI_PROVIDER=openai_compat requires ${name}.`);
+      }
+    }
+  }
+  const remoteModel = (name) => env[name]?.trim();
+  const defaultModel = remoteAi
+    ? remoteModel("AI_PERSONA_MODEL")
+    : env.OLLAMA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
+  const personaModel = remoteAi
+    ? remoteModel("AI_PERSONA_MODEL")
+    : env.OLLAMA_PERSONA_MODEL || "scb10x/llama3.1-typhoon2-8b-instruct";
+  const routerModel = remoteAi
+    ? remoteModel("AI_ROUTER_MODEL")
+    : env.OLLAMA_ROUTER_MODEL || "qwen3:1.7b";
+  const plannerModel = remoteAi
+    ? remoteModel("AI_PLANNER_MODEL")
+    : env.OLLAMA_PLANNER_MODEL || "qwen3.5:4b";
   // Leave placement to Ollama by default so compatible GPU backends are used.
   // Set OLLAMA_NUM_GPU=0 only when CPU-only inference is intentional.
   const numGpu =
@@ -40,8 +78,12 @@ export function loadConfig(env = process.env) {
     10,
   );
 
-  const deepModel = env.OLLAMA_DEEP_MODEL || "qwen3.5:9b";
-  const embeddingModel = env.EMBEDDING_MODEL || "embeddinggemma:latest";
+  const deepModel = remoteAi
+    ? remoteModel("AI_DEEP_MODEL") || plannerModel
+    : env.OLLAMA_DEEP_MODEL || "qwen3.5:9b";
+  const embeddingModel = remoteAi
+    ? remoteModel("AI_EMBEDDING_MODEL") || ""
+    : env.EMBEDDING_MODEL || "embeddinggemma:latest";
   const embeddingModelDigest = normalizeOllamaDigest(
     env.EMBEDDING_MODEL_DIGEST?.trim(),
   );
@@ -67,7 +109,28 @@ export function loadConfig(env = process.env) {
       "LOCAL_AUDIO_ENABLED requires LOCAL_TTS_AUTH_TOKEN in the Gateway environment.",
     );
   }
-  if (vectorMemoryEnabled) {
+  if (vectorMemoryEnabled && remoteAi) {
+    if (
+      !Number.isFinite(memoryMinSimilarity) ||
+      memoryMinSimilarity < -1 ||
+      memoryMinSimilarity > 1
+    ) {
+      throw new Error(
+        "AI_VECTOR_MEMORY_ENABLED requires calibrated AI_MEMORY_MIN_SIMILARITY between -1 and 1.",
+      );
+    }
+    let expectedRemoteKey = "";
+    try {
+      expectedRemoteKey = buildRemoteMemoryEmbeddingModelKey(embeddingModel);
+    } catch {
+      // Reported below.
+    }
+    if (!expectedRemoteKey || memoryEmbeddingModelKey !== expectedRemoteKey) {
+      throw new Error(
+        "AI_MEMORY_EMBEDDING_MODEL_KEY must equal <AI_EMBEDDING_MODEL>/oai-compat-v1-d768.",
+      );
+    }
+  } else if (vectorMemoryEnabled) {
     let expectedMemoryEmbeddingModelKey = "";
     if (embeddingModelDigest) {
       expectedMemoryEmbeddingModelKey = buildMemoryEmbeddingModelKey(
@@ -149,6 +212,10 @@ export function loadConfig(env = process.env) {
     systemBaseUrl,
     systemServiceToken,
     ollamaBaseUrl,
+    aiProvider,
+    aiApiBaseUrl,
+    aiApiKey,
+    aiReasoningEffort,
     defaultModel,
     personaModel,
     routerModel,

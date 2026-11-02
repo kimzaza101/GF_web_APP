@@ -4,6 +4,10 @@ export const MEMORY_EMBEDDING_DIMENSIONS = 512;
 const MODEL_DIGEST_PATTERN = /^[a-f0-9]{64}$/iu;
 const EMBEDDINGGEMMA_MODEL_PATTERN = /^embeddinggemma(?:-2)?(?::[^\s]+)?$/iu;
 export const LEGACY_MEMORY_EMBEDDING_PROFILE_VERSION = "eg-ollama-rqd-v1-d768";
+// Hosted OpenAI-compatible embeddings have no Ollama digest; the model name
+// plus this profile pins vectors so they are never mixed across models.
+export const REMOTE_MEMORY_EMBEDDING_PROFILE_VERSION = "oai-compat-v1-d768";
+const REMOTE_EMBEDDING_MODEL_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/iu;
 
 export function memoryEmbeddingDimensionsForModelKey(modelKey) {
   if (typeof modelKey !== "string") return null;
@@ -11,7 +15,20 @@ export function memoryEmbeddingDimensionsForModelKey(modelKey) {
   if (modelKey.endsWith(`/${LEGACY_MEMORY_EMBEDDING_PROFILE_VERSION}`)) {
     return 768;
   }
+  if (modelKey.endsWith(`/${REMOTE_MEMORY_EMBEDDING_PROFILE_VERSION}`)) {
+    return 768;
+  }
   return null;
+}
+
+export function buildRemoteMemoryEmbeddingModelKey(modelName) {
+  if (
+    typeof modelName !== "string" ||
+    !REMOTE_EMBEDDING_MODEL_PATTERN.test(modelName)
+  ) {
+    throw new TypeError("A plain hosted embedding model name is required.");
+  }
+  return `${modelName}/${REMOTE_MEMORY_EMBEDDING_PROFILE_VERSION}`;
 }
 
 export function normalizeEmbeddingVector(vector) {

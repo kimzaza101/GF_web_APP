@@ -47,6 +47,7 @@ const MAX_SEARCH_RESULTS = 100;
 const MEMORY_EMBEDDING_PROFILE_DIMENSIONS: Record<string, number> = {
   "eg-ollama-rqd-v1-d768": 768,
   "eg-ollama-rqd-v2-d512": 512,
+  "oai-compat-v1-d768": 768,
 };
 const PROJECT_MEMORY_RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
 
