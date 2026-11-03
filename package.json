@@ -15,6 +15,9 @@
     "packages/behavior-planner"
   ],
   "scripts": {
+    "test:backup": "node --test infra/backup/tests/unit.test.mjs",
+    "test:backup:integration": "node infra/backup/tests/local-integration.mjs",
+    "test:backup:lint": "actionlint .github/workflows/maintenance.yml .github/workflows/backup.yml && shellcheck --external-sources infra/backup/*.sh infra/backup/tests/*.sh",
     "build:contracts": "npm run build --workspace @secretary/contracts",
     "build:behavior": "npm run build --workspace @secretary/behavior-planner",
     "build:client": "npm run build --workspace @secretary/client",

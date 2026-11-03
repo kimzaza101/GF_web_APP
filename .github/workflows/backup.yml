@@ -1,0 +1,44 @@
+name: Nightly encrypted backup
+
+on:
+  schedule:
+    - cron: "45 20 * * *" # 03:45 Asia/Bangkok, next calendar day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aria-cloud-data-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install PostgreSQL 17 and backup/lint tools
+        run: sudo --preserve-env=GITHUB_PATH bash infra/backup/install-tools.sh
+      - name: Check workflows, shell scripts and backup guards
+        run: |
+          actionlint .github/workflows/maintenance.yml .github/workflows/backup.yml
+          shellcheck --external-sources infra/backup/*.sh infra/backup/tests/*.sh
+          npm run test:backup
+      - name: Dump, incrementally back up Storage, encrypt and verify Drive upload
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+          BACKUP_INDEX_KEY: ${{ secrets.BACKUP_INDEX_KEY }}
+          RCLONE_CONFIG_CONTENT: ${{ secrets.RCLONE_CONFIG }}
+          RCLONE_REMOTE: "drive:"
+          BACKUP_ROOT: aria-backups-v2
+          BACKUP_STATE_DIR: ${{ runner.temp }}/aria-backup
+        run: bash infra/backup/backup.sh
