@@ -197,11 +197,13 @@ export function tableCounts(env, snapshot) {
   );
 }
 export function indexKey(value) {
-  if (!/^[a-fA-F0-9]{64}$/u.test(value || ""))
+  // Pasted secrets often carry a trailing newline (clip.exe, editors).
+  const hex = (value || "").trim();
+  if (!/^[a-fA-F0-9]{64}$/u.test(hex))
     throw new Error(
       "BACKUP_INDEX_KEY must be 32 random bytes encoded as 64 hex characters.",
     );
-  return Buffer.from(value, "hex");
+  return Buffer.from(hex, "hex");
 }
 export function encryptIndex(doc, value) {
   const iv = randomBytes(12);
