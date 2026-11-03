@@ -40,6 +40,9 @@ import type { Emotion } from "./character-controller.contract";
     `
       :host {
         display: block;
+        /* Fill the parent even in grids with justify-items: start; the
+           absolutely positioned canvas gives the host no intrinsic width. */
+        width: 100%;
       }
       .character-stage {
         position: relative;
