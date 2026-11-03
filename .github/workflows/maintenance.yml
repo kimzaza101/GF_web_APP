@@ -1,0 +1,30 @@
+name: Daily System maintenance
+
+on:
+  schedule:
+    - cron: "15 20 * * *" # 03:15 Asia/Bangkok, next calendar day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aria-cloud-data-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - name: Wake API and run authenticated maintenance
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: node infra/backup/maintenance.mjs
