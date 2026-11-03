@@ -20,8 +20,9 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "${scratch:?}"' EXIT
 version=1.7.12
 base="https://github.com/rhysd/actionlint/releases/download/v$version"
-curl --fail --silent --show-error "$base/actionlint_${version}_linux_amd64.tar.gz" --output "$scratch/actionlint.tar.gz"
-curl --fail --silent --show-error "$base/actionlint_${version}_checksums.txt" --output "$scratch/checksums.txt"
+# Release assets redirect to a CDN; without --location curl saves an empty body.
+curl --fail --silent --show-error --location "$base/actionlint_${version}_linux_amd64.tar.gz" --output "$scratch/actionlint.tar.gz"
+curl --fail --silent --show-error --location "$base/actionlint_${version}_checksums.txt" --output "$scratch/checksums.txt"
 expected=$(awk "/ actionlint_${version}_linux_amd64.tar.gz\$/ {print \$1}" "$scratch/checksums.txt")
 [[ $expected =~ ^[a-f0-9]{64}$ ]]
 printf '%s  %s\n' "$expected" "$scratch/actionlint.tar.gz" | sha256sum --check --status
