@@ -82,26 +82,27 @@ Git, logs, or Client config.
 | `MAINTENANCE_TOKEN`                                               | Independent random token, at least 32 UTF-8 bytes; authorizes scheduled cleanup.                                                                                          |
 | `LOCAL_DOCUMENT_PDFTOTEXT_PATH`                                   | Image default `/usr/bin/pdftotext`.                                                                                                                                       |
 
-| Shared / Gateway setting                                  | Value and purpose                                                                                                           |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `AI_GATEWAY_TOKEN`, `GATEWAY_TOKEN`                       | Set to the **same** random token of at least 32 bytes. API sends it; Gateway verifies it. Launcher rejects a mismatch.      |
-| `SYSTEM_INTERNAL_TOKEN`                                   | Separate random token, at least 32 bytes. Both children inherit the same value; Gateway uses it for System internal routes. |
-| `AI_GATEWAY_URL`                                          | API loopback URL `http://127.0.0.1:3002`; forced by launcher.                                                               |
-| `GATEWAY_PORT`, Gateway `HOST`/`PORT`                     | Derived by launcher: `3002` / `127.0.0.1` / `3002`. Do not expose this listener.                                            |
-| `SYSTEM_BASE_URL`                                         | Derived for Gateway: `http://127.0.0.1:<API_PORT>`.                                                                         |
-| `AI_PROVIDER`                                             | `openai_compat`, the M1 remote-provider implementation.                                                                     |
-| `AI_API_BASE_URL`                                         | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1`.                                                         |
-| `AI_API_KEY`                                              | Server-only Cloudflare Workers AI API token authorized for the selected account.                                            |
-| `AI_ROUTER_MODEL`, `AI_PLANNER_MODEL`, `AI_PERSONA_MODEL` | Required model IDs supported/enabled by the account. Example file uses placeholders.                                        |
-| `AI_DEEP_MODEL`                                           | Deep-planner model ID; Gateway falls back to planner model if unset.                                                        |
-| `AI_EMBEDDING_MODEL`                                      | Embedding model ID; no vector-memory request is made while vector memory is off.                                            |
-| `AI_VECTOR_MEMORY_ENABLED`, `AI_AUTOMATIC_MEMORY_ENABLED` | Both `false` for this slice.                                                                                                |
-| `AI_CORE_CONTEXT_LIMIT`                                   | Gateway context setting, example/default `8192`.                                                                            |
-| `MAX_TOKENS`                                              | Gateway generation limit, example/default `1024`.                                                                           |
-| `MAX_CONCURRENT_REQUESTS`                                 | Gateway request concurrency, example/default `1`.                                                                           |
-| `MAX_BODY_BYTES`                                          | Gateway body limit, example/default `262144`.                                                                               |
-| `REQUEST_TIMEOUT_MS`                                      | Gateway timeout, example/default `300000`.                                                                                  |
-| `AI_REASONING_EFFORT`                                     | Optional; leave empty unless the chosen provider/model supports it.                                                         |
+| Shared / Gateway setting                                  | Value and purpose                                                                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_GATEWAY_TOKEN`, `GATEWAY_TOKEN`                       | Set to the **same** random token of at least 32 bytes. API sends it; Gateway verifies it. Launcher rejects a mismatch.              |
+| `SYSTEM_INTERNAL_TOKEN`                                   | Separate random token, at least 32 bytes. Both children inherit the same value; Gateway uses it for System internal routes.         |
+| `AI_GATEWAY_URL`                                          | API loopback URL `http://127.0.0.1:3002`; forced by launcher.                                                                       |
+| `GATEWAY_PORT`, Gateway `HOST`/`PORT`                     | Derived by launcher: `3002` / `127.0.0.1` / `3002`. Do not expose this listener.                                                    |
+| `SYSTEM_BASE_URL`                                         | Derived for Gateway: `http://127.0.0.1:<API_PORT>`.                                                                                 |
+| `AI_PROVIDER`                                             | `openai_compat`, the M1 remote-provider implementation.                                                                             |
+| `AI_API_BASE_URL`                                         | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1`.                                                                 |
+| `AI_API_KEY`                                              | Server-only Cloudflare Workers AI API token authorized for the selected account.                                                    |
+| `AI_ROUTER_MODEL`, `AI_PLANNER_MODEL`, `AI_PERSONA_MODEL` | Required model IDs supported/enabled by the account. The example file lists the Workers AI models chosen on 2026-11-03.             |
+| `AI_DEEP_MODEL`                                           | Deep-planner model ID; Gateway falls back to planner model if unset.                                                                |
+| `AI_EMBEDDING_MODEL`                                      | Embedding model ID; no vector-memory request is made while vector memory is off.                                                    |
+| `AI_VECTOR_MEMORY_ENABLED`, `AI_AUTOMATIC_MEMORY_ENABLED` | Both `false` for this slice.                                                                                                        |
+| `AI_CORE_CONTEXT_LIMIT`                                   | Gateway context setting, example/default `8192`.                                                                                    |
+| `MAX_TOKENS`                                              | Gateway generation limit, example/default `1024`.                                                                                   |
+| `MAX_CONCURRENT_REQUESTS`                                 | Gateway request concurrency, example/default `1`.                                                                                   |
+| `MAX_BODY_BYTES`                                          | Gateway body limit, example/default `262144`.                                                                                       |
+| `REQUEST_TIMEOUT_MS`                                      | Gateway timeout, example/default `300000`.                                                                                          |
+| `AI_REASONING_EFFORT`                                     | Optional; leave empty unless the chosen provider/model supports it.                                                                 |
+| `AI_DISABLE_THINKING`                                     | `true` for the Workers AI Gemma 4 / GLM 4.7 models; sends `chat_template_kwargs.enable_thinking=false` when no reasoning is wanted. |
 
 The Workers AI base URL is the prefix for its OpenAI-compatible chat and
 embedding endpoints: [Cloudflare compatibility documentation](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/).
