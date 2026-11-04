@@ -254,7 +254,16 @@ END $$;\n${fs.readFileSync(data, "utf8")}\nCOMMIT;\n`;
         throw new Error("Restored Storage object hash mismatch.");
     }
     const actualCounts = tableCounts(targetEnv);
-    if (JSON.stringify(actualCounts) !== JSON.stringify(expectedCounts))
+    // A newer local Supabase image may add tables the source lacks; they must
+    // stay empty. Every snapshot table must match exactly.
+    if (
+      Object.entries(expectedCounts).some(
+        ([table, count]) => actualCounts[table] !== count,
+      ) ||
+      Object.entries(actualCounts).some(
+        ([table, count]) => !(table in expectedCounts) && count !== 0,
+      )
+    )
       throw new Error("Restored table counts differ from the backup snapshot.");
     const result = {
       restored_tables: Object.keys(actualCounts).length,
