@@ -4,12 +4,12 @@ Date: 2026-11-02. Branch: `claude/adoring-jang-b0fd9c`, based on `migration/clou
 
 ## Verdict
 
-**Ship on desktop only, behind the capability gate. Use NFE 16. Phone stays text-only until it is measured.**
+**Ship on desktop only, behind the capability gate. Use NFE 16. On the phone F5 works but is too slow for chat (27–58 s per short sentence), so the phone stays on text or system TTS for now.**
 
 - F5-TTS-THAI v1 + Vocos run end to end in Chromium over WebGPU. Output matches the Python pipeline: the tokens are identical and the waveform tracks the ORT-CPU fixture (correlation 0.93). The audio level and spectrum match the PyTorch reference.
 - On the RTX 5060 Ti in foreground Chrome 156, NFE 16 gives RTF ≈ 1.5 (5.7 s for 3.8 s of audio). NFE 32 gives RTF ≈ 3.7 (13.8 s). That fits "show text first, audio later". The old CUDA service took about 2 s per call (per the `f5_service.py` docstring).
 - The cost is a 743 MB model download per device and about 1.45 GB of browser memory, plus 9–48 s to create the session on cold load.
-- The phone `DNP_NX9` was **not run**: `adb devices` listed nothing. The ORT-CPU path took 1163 s for 3.7 s of audio, so a WASM fallback is not viable. A phone without WebGPU + shader-f16 must stay text-only.
+- The phone `DNP_NX9` (Snapdragon 8 Gen 3, Adreno 750, 11 GB) ran it in Chrome 156 over WebGPU on 2026-11-04. A 3.8 s sentence took about 58 s at NFE 16 (RTF ≈ 15.5) and about 27 s at NFE 7 (RTF ≈ 7). The ORT-CPU path took 1163 s for 3.7 s of audio, so a WASM fallback is not viable. A device without WebGPU + shader-f16 must stay text-only.
 
 ## 1. What the Python service runs
 
@@ -92,7 +92,24 @@ Vocos takes 26–35 ms per chunk, so the cost is almost entirely the 22-layer Di
 
 Parity in the browser vs the ORT-CPU fixture, with the same noise and duration: tokens identical, waveform correlation 0.934, max |diff| 0.45. Those numbers fit fp16 drift accumulating over 32 Euler steps; they do not indicate a logic error. The fixture WAV and the torch WAV have matching RMS (0.097 vs 0.103), peak (0.77 vs 0.76) and band energies. **No human has listened to any output yet**, including NFE 16 against NFE 32. Listening is the next check.
 
-Phone `DNP_NX9`: **not run**. `E:\AndroidSDK\platform-tools\adb.exe devices` returned an empty list.
+### Phone `DNP_NX9` (measured 2026-11-04)
+
+Android 16, Snapdragon 8 Gen 3 (`pineapple`, Adreno 750), 11 GB RAM, Chrome 156.0.8078.73. The harness was reached over `adb reverse tcp:8787 tcp:8787`, so the page counts as a localhost secure context. The adapter reported `qualcomm adreno-7xx` with shader-f16.
+
+| NFE | Synthesis (s) per run | RTF |
+| --- | --- | --- |
+| 16 (EPSS) | 59.2, 58.4 | ~15.5 |
+| 7 (EPSS) | 27.1, 26.3 | ~7.0 |
+
+| Load / memory | Value |
+| --- | --- |
+| Download over adb | 26.0 s for 743 MB |
+| Session create | 14.1–16.2 s |
+| `measureUserAgentSpecificMemory` | 1,448 MB after load, flat across runs |
+
+The thermal status was 2 (moderate) after the runs, so long sessions may get slower.
+
+The Capacitor WebView (156.0.8078.47) was **not** measured, because the installed APK is a release build and cannot be inspected. Chrome on the same device is the proxy. The WebView needs its own WebGPU check before anyone relies on it.
 
 ## 5. What worked and what failed
 
@@ -110,7 +127,7 @@ Failed or limited:
 3. The 743 MB download must be cached (Cache Storage/OPFS) before production use.
 4. The hidden or background tab is throttled, so timings from it are pessimistic.
 
-Not tried yet, in rough order of expected gain:
+Not tried yet, in rough order of expected gain. The first item matters most for the phone:
 - Shorten the reference clip. It is 688 of 1043 frames, and attention is quadratic, so a ~3 s ref could roughly halve the time.
 - Keep `cond`/`text` on the GPU across steps with `Tensor.fromGpuBuffer`.
 - Use int8/q4 weight-only quantization to shrink the download.
