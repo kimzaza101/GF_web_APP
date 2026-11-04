@@ -1,6 +1,7 @@
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
+import { Capacitor } from "@capacitor/core";
 import { Router } from "@angular/router";
 import {
   IonButton,
@@ -15,10 +16,13 @@ import {
   IonLabel,
   IonNote,
   IonTitle,
+  IonToggle,
   IonToolbar,
 } from "@ionic/angular";
 import type { Profile } from "@secretary/contracts";
 
+import { AudioQueueService } from "../audio/audio-queue.service";
+import { DeviceSpeechService } from "../audio/device-speech.service";
 import { AuthService } from "../core/auth.service";
 import { ProfileApiService } from "../core/profile-api.service";
 import { ReminderApiService } from "../core/reminder-api.service";
@@ -47,6 +51,7 @@ import {
     IonLabel,
     IonNote,
     IonTitle,
+    IonToggle,
     IonToolbar,
   ],
   template: `
@@ -198,6 +203,49 @@ import {
             }
           </ion-card-content>
         </ion-card>
+        <ion-card>
+          <ion-card-header
+            ><ion-card-title>เสียงพูดบนเครื่อง</ion-card-title></ion-card-header
+          >
+          <ion-card-content>
+            <p class="auth-help">
+              ให้เครื่องนี้อ่านคำตอบของเลขาออกเสียงเอง
+              ไม่ส่งข้อความไปสร้างเสียงที่เซิร์ฟเวอร์ ตั้งค่าเฉพาะอุปกรณ์นี้
+            </p>
+            @if (deviceSpeech.supported) {
+              <ion-item>
+                <ion-toggle
+                  [checked]="deviceSpeech.enabled()"
+                  (ionChange)="setDeviceSpeech($event.detail.checked)"
+                  >อ่านคำตอบออกเสียง</ion-toggle
+                >
+              </ion-item>
+              @if (deviceSpeech.enabled()) {
+                @if (thaiVoice() === false) {
+                  <ion-note color="warning" class="auth-message" role="status">
+                    ไม่พบเสียงภาษาไทยในเครื่องนี้ เสียงอาจอ่านไม่ถูกต้อง
+                  </ion-note>
+                  @if (isNative) {
+                    <ion-button
+                      expand="block"
+                      fill="outline"
+                      (click)="installVoice()"
+                    >
+                      ติดตั้งเสียงภาษาไทย
+                    </ion-button>
+                  }
+                }
+                <ion-button expand="block" fill="outline" (click)="testVoice()">
+                  ทดสอบเสียง
+                </ion-button>
+              }
+            } @else {
+              <ion-note color="medium" class="auth-message">
+                เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง
+              </ion-note>
+            }
+          </ion-card-content>
+        </ion-card>
         <ion-button expand="block" fill="outline" routerLink="/debug/live2d">
           ทดสอบโมเดล Live2D
         </ion-button>
@@ -218,6 +266,10 @@ export class ProfileSettingsPageComponent {
   readonly runtime = inject(RUNTIME_CONFIG);
   private readonly profiles = inject(ProfileApiService);
   readonly reminderApi = inject(ReminderApiService);
+  readonly deviceSpeech = inject(DeviceSpeechService);
+  private readonly audioQueue = inject(AudioQueueService);
+  readonly isNative = Capacitor.isNativePlatform();
+  readonly thaiVoice = signal<boolean | null>(null);
   private readonly router = inject(Router);
   readonly busy = signal(false);
   readonly error = signal("");
@@ -235,6 +287,30 @@ export class ProfileSettingsPageComponent {
   constructor() {
     void this.load();
     void this.loadReminders();
+    if (this.deviceSpeech.enabled()) void this.checkThaiVoice();
+  }
+
+  setDeviceSpeech(enabled: boolean): void {
+    if (!enabled) this.audioQueue.interrupt();
+    this.deviceSpeech.setEnabled(enabled);
+    if (enabled) void this.checkThaiVoice();
+  }
+
+  testVoice(): void {
+    this.audioQueue.interrupt();
+    this.audioQueue.enqueue({
+      id: `device_test_${Date.now()}`,
+      url: "",
+      deviceText: "สวัสดีครับ นี่คือเสียงพูดจากเครื่องของคุณ",
+    });
+  }
+
+  async installVoice(): Promise<void> {
+    await this.deviceSpeech.openVoiceInstall().catch(() => undefined);
+  }
+
+  private async checkThaiVoice(): Promise<void> {
+    this.thaiVoice.set(await this.deviceSpeech.hasThaiVoice());
   }
 
   async createReminder(): Promise<void> {

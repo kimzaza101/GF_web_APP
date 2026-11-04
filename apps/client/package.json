@@ -23,6 +23,7 @@
     "@angular/router": "22.2.1",
     "@angular/service-worker": "22.2.1",
     "@aparajita/capacitor-secure-storage": "8.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.5.2",
     "@capacitor/local-notifications": "8.3.1",

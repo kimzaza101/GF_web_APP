@@ -9,6 +9,7 @@ import {
   calculateByteRms,
   computeNextMouthOpen,
 } from "./lip-sync-math";
+import { syntheticSpeechLevel } from "./device-speech.mjs";
 
 @Injectable({ providedIn: "root" })
 export class LipSyncService implements OnDestroy {
@@ -26,6 +27,8 @@ export class LipSyncService implements OnDestroy {
   private deadZone = DEFAULT_LIP_SYNC_DEAD_ZONE;
   private sensitivity = DEFAULT_LIP_SYNC_SENSITIVITY;
   private isActive = false;
+  /** Set while on-device TTS speaks: no audio buffer, so animate the mouth. */
+  private syntheticStartedAt: number | null = null;
 
   private frameListeners: Array<(frame: LipSyncFrame) => void> = [];
 
@@ -92,10 +95,20 @@ export class LipSyncService implements OnDestroy {
   }
 
   /**
+   * Drive the mouth without audio data, for engines such as speechSynthesis
+   * that expose only start/end events.
+   */
+  startSynthetic(): void {
+    this.syntheticStartedAt = performance.now();
+    this.start();
+  }
+
+  /**
    * Stop driving lip sync and immediately reset mouth to 0.
    */
   stop(): void {
     this.isActive = false;
+    this.syntheticStartedAt = null;
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
@@ -150,7 +163,11 @@ export class LipSyncService implements OnDestroy {
     if (!this.isActive) return;
 
     let rawRms = 0;
-    if (this.analyser && this.timeDataBuffer) {
+    if (this.syntheticStartedAt !== null) {
+      rawRms = syntheticSpeechLevel(
+        performance.now() - this.syntheticStartedAt,
+      );
+    } else if (this.analyser && this.timeDataBuffer) {
       this.analyser.getByteTimeDomainData(this.timeDataBuffer);
       rawRms = calculateByteRms(this.timeDataBuffer);
     }

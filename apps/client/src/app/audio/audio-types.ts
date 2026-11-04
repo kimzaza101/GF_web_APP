@@ -5,7 +5,10 @@
 
 export interface AudioQueueItem {
   id: string;
+  /** Audio file URL; empty for on-device speech items. */
   url: string;
+  /** When set, speak this text with on-device TTS instead of playing `url`. */
+  deviceText?: string;
   text?: string;
   emotion?: string;
   motion?: string;
