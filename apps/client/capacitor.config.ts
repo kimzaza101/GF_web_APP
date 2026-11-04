@@ -8,11 +8,16 @@ const config: CapacitorConfig = {
   // secure-storage responses must never be written to Android logcat.
   loggingBehavior: "none",
   plugins: {
+    // The UI is always light (pearl white): keep status/gesture bar icons
+    // dark even when the phone is in dark mode.
+    SystemBars: {
+      style: "LIGHT",
+    },
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: "#f4f5f8",
+      backgroundColor: "#faf4f5",
       showSpinner: true,
-      spinnerColor: "#0054e9",
+      spinnerColor: "#b5263a",
     },
   },
 };
