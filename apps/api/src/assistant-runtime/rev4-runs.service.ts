@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   REV4_READONLY_CONNECTOR_TOOLS,
   type Rev4RunGrant,
+  extractExplicitMemoryRequest,
 } from "@secretary/contracts";
 import { ProfilesRepository } from "../local-data/profiles.repository.js";
 import { PersonalMemoryPreferencesRepository } from "../local-data/personal-memory-preferences.repository.js";
@@ -35,8 +36,6 @@ export interface Rev4RunRuntimeOverrides {
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MEMORY_STAGE_INTENT =
-  /^\s*(?:ช่วย\s*)?(?:จำว่า|จำไว้ว่า|อย่าลืมว่า|remember(?:\s+that)?|please\s+remember(?:\s+that)?)\s*.+/iu;
 const DOCUMENT_QUERY_INTENT =
   /(?:\b(?:file|files|document|documents|pdf|attachment)\b|ไฟล์|เอกสาร)/iu;
 const CONNECTOR_LOOKUP_INTENT =
@@ -197,9 +196,8 @@ export class Rev4RunsService {
       Boolean(process.env["LOCAL_MEMORY_EMBEDDING_MODEL_KEY"]?.trim());
     const memorySearchEnabled =
       memoryFeatureAvailable && memoryPreferences?.search_enabled === true;
-    const explicitMemoryStageIntent = MEMORY_STAGE_INTENT.test(
-      payload.input.text,
-    );
+    const explicitMemoryStageIntent =
+      extractExplicitMemoryRequest(payload.input.text) !== null;
     const memoryStageEnabled =
       memoryFeatureAvailable && explicitMemoryStageIntent;
     const memoryAutoStoreEnabled =
@@ -370,6 +368,7 @@ export class Rev4RunsService {
       grant.toolBudget,
       {
         memoryAutoStoreAllowed: memoryAutoStoreEnabled,
+        memorySaveAllowed: memoryStageEnabled,
         audioPublishAllowed: audioPublishEnabled,
         expectedMessageId: messageId,
       },

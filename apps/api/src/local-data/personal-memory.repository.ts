@@ -94,6 +94,7 @@ export class PersonalMemoryRepository {
   public async createCandidate(
     ownerId: string,
     input: PersonalMemoryCandidateCreate,
+    status: "pending" | "active" = "pending",
   ): Promise<PersonalMemory> {
     return runImmediateTransaction(this.db, async () => {
       const now = new Date().toISOString();
@@ -122,7 +123,7 @@ export class PersonalMemoryRepository {
              source_conversation_id, source_message_id, source_run_id,
              source_created_at, created_at, updated_at, valid_from,
              valid_until, expires_at, supersedes_id, version)
-           VALUES (?, ?, ?, ?, ?, ?, 'pending', 1.0, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 1)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1.0, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 1)`,
         [
           id,
           id,
@@ -130,6 +131,7 @@ export class PersonalMemoryRepository {
           input.kind,
           input.key ?? null,
           input.value,
+          status,
           input.source_conversation_id ?? null,
           input.source_message_id ?? null,
           input.source_run_id ?? null,

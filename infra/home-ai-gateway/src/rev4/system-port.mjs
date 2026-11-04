@@ -203,7 +203,7 @@ export class FakeSystemPort extends SystemPort {
     return {
       candidateId: crypto.randomUUID(),
       receiptId: crypto.randomUUID(),
-      status: "pending",
+      status: "active",
     };
   }
 

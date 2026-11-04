@@ -293,7 +293,8 @@ export const Rev4MemoryStageReceiptSchema = z
   .object({
     candidateId: Uuid,
     receiptId: Uuid,
-    status: z.literal("pending"),
+    // Explicit "remember" requests are saved active (D18 lifted for memory).
+    status: z.literal("active"),
   })
   .strict();
 

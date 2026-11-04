@@ -5,7 +5,9 @@
 
 import crypto from "node:crypto";
 import {
+  containsSensitiveMemoryData,
   extractAutomaticMemoryCandidate,
+  extractExplicitMemoryRequest,
   validateAutomaticMemoryCandidate,
 } from "@secretary/contracts";
 import { ValidationError } from "./contracts.mjs";
@@ -13,9 +15,6 @@ import {
   MEMORY_EMBEDDING_DIMENSIONS,
   memoryEmbeddingDimensionsForModelKey,
 } from "./memory-embedding-profile.mjs";
-
-const REMEMBER_INTENT =
-  /^\s*(?:ช่วย\s*)?(?:จำว่า|จำไว้ว่า|อย่าลืมว่า|remember(?:\s+that)?|please\s+remember(?:\s+that)?)\s*(.+)$/iu;
 
 export class MemoryExtractor {
   constructor(systemPort, modelProvider, options = {}) {
@@ -36,8 +35,7 @@ export class MemoryExtractor {
     ) {
       return null;
     }
-    const match = REMEMBER_INTENT.exec(coreInput.input.text);
-    const value = match?.[1]?.trim();
+    const value = extractExplicitMemoryRequest(coreInput.input.text);
     if (!value) return null;
 
     return {
@@ -119,7 +117,14 @@ export class MemoryExtractor {
     return candidate;
   }
 
+  /** Saves an explicit request as active Memory; resolves to the receipt. */
   async stageCandidate({ candidate, grant, signal = null }) {
+    if (containsSensitiveMemoryData(candidate.value)) {
+      throw new ValidationError(
+        "MEMORY_SENSITIVE",
+        "Sensitive data is never saved to Memory.",
+      );
+    }
     if (!this.embeddingModelKey) {
       throw new ValidationError(
         "MEMORY_UNAVAILABLE",

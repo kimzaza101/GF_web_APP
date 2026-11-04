@@ -29,6 +29,7 @@ import { CharacterStageComponent } from "../character/character-stage.component"
 import type { Emotion } from "../character/character-controller.contract";
 import { AudioQueueService } from "../audio/audio-queue.service";
 import { speechChunks } from "../audio/device-speech.mjs";
+import { memoryNoteFor } from "./memory-note.mjs";
 import { DeviceSpeechService } from "../audio/device-speech.service";
 import { classifyChatInterruptCommand } from "../core/chat-interrupt.mjs";
 import type { SynthesizedMessageAudioItem } from "../core/chat-api.service";
@@ -43,6 +44,8 @@ interface DisplayMessage {
   text: string;
   createdAt?: string;
   isStreaming?: boolean;
+  /** System line from the Memory write receipt, never from model text. */
+  memoryNote?: { ok: boolean; text: string };
 }
 
 @Component({
@@ -222,6 +225,15 @@ interface DisplayMessage {
                     </div>
                     <div class="bubble-text">{{ msg.text }}</div>
 
+                    @if (msg.memoryNote; as note) {
+                      <div
+                        class="memory-note"
+                        [class.memory-note-failed]="!note.ok"
+                        role="status"
+                      >
+                        {{ note.text }}
+                      </div>
+                    }
                     @if (msg.isStreaming) {
                       <div class="typing-indicator">
                         <span class="dot"></span>
@@ -385,6 +397,23 @@ interface DisplayMessage {
       .chat-control-notice {
         display: block;
         padding: 4px 16px;
+      }
+      .memory-note {
+        margin-top: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        width: fit-content;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        font-size: 0.82rem;
+        color: var(--aria-ink, #1f1b23);
+        background: var(--aria-blush, #f9e8ee);
+        border: 1px solid var(--aria-line, #ecdce2);
+      }
+      .memory-note-failed {
+        color: var(--aria-primary, #b5263a);
+        background: var(--aria-surface, #fffcfb);
+        border-color: var(--aria-primary, #b5263a);
       }
       .speech-controls {
         display: flex;
@@ -606,6 +635,12 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   readonly conversations = signal<ConversationItem[]>([]);
   readonly activeConversation = signal<ConversationItem | null>(null);
   readonly messages = signal<DisplayMessage[]>([]);
+  // shortcut: chips last for this page session only; persist them server-side
+  // if they must survive an app restart.
+  private readonly memoryNotes = new Map<
+    string,
+    NonNullable<DisplayMessage["memoryNote"]>
+  >();
   readonly error = signal<string | null>(null);
   readonly controlNotice = signal<string | null>(null);
   readonly activeRunId = signal<string | null>(null);
@@ -742,12 +777,20 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   async loadMessages(conversationId: string): Promise<void> {
     try {
       const rawMessages = await this.chatApi.listMessages(conversationId);
-      const displayMsgs: DisplayMessage[] = rawMessages.map((m) => ({
-        id: m.id,
-        role: m.role,
-        text: m.content,
-        createdAt: m.createdAt,
-      }));
+      const displayMsgs: DisplayMessage[] = rawMessages.map((m, index) => {
+        const previous = rawMessages[index - 1];
+        const memoryNote =
+          m.role === "assistant" && previous?.role === "user"
+            ? this.memoryNotes.get(previous.id)
+            : undefined;
+        return {
+          id: m.id,
+          role: m.role,
+          text: m.content,
+          createdAt: m.createdAt,
+          ...(memoryNote ? { memoryNote } : {}),
+        };
+      });
       this.messages.set(displayMsgs);
       this.error.set(null);
       this.scrollToBottom();
@@ -920,6 +963,20 @@ export class ChatPageComponent implements OnInit, OnDestroy {
             assistantMessageId,
             event.data,
           );
+        } else if (event.type === "memory.candidate") {
+          const memoryNote = memoryNoteFor(event.data);
+          if (memoryNote) {
+            // Keyed by the server user-message id so the line survives the
+            // history reload that follows each run.
+            for (const id of event.data.sourceMessageIds) {
+              this.memoryNotes.set(id, memoryNote);
+            }
+            this.messages.update((list) =>
+              list.map((m) =>
+                m.id === assistantMessageId ? { ...m, memoryNote } : m,
+              ),
+            );
+          }
         } else if (event.type === "run.error") {
           runFailed = true;
           this.error.set(`ประมวลผลไม่สำเร็จ (${event.data.code})`);

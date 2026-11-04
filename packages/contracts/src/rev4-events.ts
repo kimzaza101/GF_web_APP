@@ -93,7 +93,8 @@ const MemoryCandidate = z
     sourceMessageIds: z.array(Uuid).min(1).max(20),
     validFrom: UtcTimestamp,
     validUntil: UtcTimestamp.optional(),
-    action: z.enum(["stored", "updated", "ignored"]),
+    // "failed" = an explicit save request whose write did not happen.
+    action: z.enum(["stored", "updated", "ignored", "failed"]),
     reason: z.enum([
       "accepted",
       "low_confidence",
@@ -104,8 +105,11 @@ const MemoryCandidate = z
       "temporal_conflict",
       "limit_reached",
       "disabled",
+      "unavailable",
     ]),
     memoryId: Uuid.nullable(),
+    // The stored text, echoed from the System write receipt for the chat chip.
+    value: z.string().min(1).max(2048).optional(),
   })
   .strict()
   .refine(

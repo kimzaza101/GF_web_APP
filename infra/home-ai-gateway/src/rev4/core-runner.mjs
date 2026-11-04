@@ -29,7 +29,10 @@ import {
   isCapabilityOverview,
 } from "./capability-overview.mjs";
 import { PersonaEngine } from "./persona-engine.mjs";
-import { sanitizeUnsupportedAppManagementOffer } from "./response-policy.mjs";
+import {
+  createMemoryClaimGuard,
+  sanitizeUnsupportedAppManagementOffer,
+} from "./response-policy.mjs";
 import { BehaviorAdapter } from "./behavior-adapter.mjs";
 import { SpeechOrchestrator } from "./speech-orchestrator.mjs";
 import { FakeSystemPort } from "./system-port.mjs";
@@ -572,6 +575,44 @@ export class CoreRunner {
         }
       }
 
+      // 6.6 Explicit "remember this" requests are written BEFORE the reply is
+      // generated, so the persona prompt, the claim guard and the client chip
+      // all follow the real System write result (D18 lifted for memory only).
+      let memorySave = null;
+      if (
+        this.memoryExtractor &&
+        grant.tools?.includes("memory.stage") &&
+        grant.serviceScopes?.includes("memory.stage")
+      ) {
+        stage = "memory.save";
+        const candidate = this.memoryExtractor.extractCandidate({
+          coreInput,
+          grant,
+        });
+        if (candidate) {
+          memorySave = { status: "failed", value: candidate.value, candidate };
+          try {
+            const receipt = await this.memoryExtractor.stageCandidate({
+              candidate,
+              grant,
+              signal,
+            });
+            if (
+              receipt?.status === "active" &&
+              typeof receipt?.candidateId === "string" &&
+              typeof receipt?.receiptId === "string"
+            ) {
+              memorySave = { ...memorySave, status: "saved", receipt };
+            }
+          } catch (error) {
+            if (error?.code === "RUN_CANCELLED" || signal?.aborted) throw error;
+            if (error?.code === "MEMORY_SENSITIVE") {
+              memorySave = { ...memorySave, reason: "sensitive_data" };
+            }
+          }
+        }
+      }
+
       stage = "documents.retrieve";
       let retrievedDocuments = [];
       let documentSearchFailed = false;
@@ -598,6 +639,7 @@ export class CoreRunner {
         documents: retrievedDocuments,
         documentSearchEnabled: Boolean(documentSearchAuthorized),
         documentSearchWasRun: documentSearchRequested,
+        memorySave,
         affectSignal,
       });
       const { messages } = composedContext;
@@ -653,6 +695,9 @@ export class CoreRunner {
         }
       };
 
+      const memoryClaimGuard = createMemoryClaimGuard(
+        memorySave?.status === "saved",
+      );
       const receiptSummary = structuredReadReply({
         routed,
         receipts: toolReceipts,
@@ -682,7 +727,8 @@ export class CoreRunner {
           userMessage: coreInput.input.text,
           signal,
           onSentence: handleSentence,
-          sanitizeSentence: sanitizeUnsupportedAppManagementOffer,
+          sanitizeSentence: (sentence) =>
+            memoryClaimGuard(sanitizeUnsupportedAppManagementOffer(sentence)),
         })) {
           emit("text.delta", { text: token });
         }
@@ -720,41 +766,23 @@ export class CoreRunner {
       emit("text.final", { text: fullText });
       emit("response.completed", { messageId: coreInput.messageId });
 
-      // Memory extraction begins only after the response has been completed.
-      // The extractor is deterministic and evidence-bound; System owns policy
-      // validation and the final STORE / UPDATE / IGNORE decision.
-      if (
-        this.memoryExtractor &&
-        grant.tools?.includes("memory.stage") &&
-        grant.serviceScopes?.includes("memory.stage")
-      ) {
-        stage = "memory.stage_candidate";
-        try {
-          const candidate = this.memoryExtractor.extractCandidate({
-            coreInput,
-            grant,
-          });
-          if (candidate && !signal?.aborted) {
-            const receipt = await this.memoryExtractor.stageCandidate({
-              candidate,
-              grant,
-              signal,
-            });
-            if (
-              receipt?.status !== "pending" ||
-              typeof receipt?.candidateId !== "string" ||
-              typeof receipt?.receiptId !== "string"
-            ) {
-              throw new ValidationError(
-                "CONTRACT_MISMATCH",
-                "System returned an invalid staged Memory receipt.",
-              );
-            }
-          }
-        } catch {
-          // Manual Memory requests remain pending-only and best-effort after
-          // response.completed; staging cannot rewrite a completed response.
-        }
+      // The chat chip is rendered from this System write result, never from
+      // model text.
+      if (memorySave && !signal?.aborted) {
+        emit("memory.candidate", {
+          candidateId:
+            memorySave.receipt?.receiptId ?? memorySave.candidate.source_run_id,
+          kind: memorySave.candidate.kind,
+          sourceMessageIds: [coreInput.messageId],
+          validFrom: memorySave.candidate.valid_from,
+          action: memorySave.status === "saved" ? "stored" : "failed",
+          reason:
+            memorySave.status === "saved"
+              ? "accepted"
+              : (memorySave.reason ?? "unavailable"),
+          memoryId: memorySave.receipt?.candidateId ?? null,
+          value: memorySave.value,
+        });
       }
 
       if (
@@ -796,6 +824,7 @@ export class CoreRunner {
               action: decision.action,
               reason: decision.reason,
               memoryId: decision.memoryId ?? null,
+              value: candidate.value,
             });
           }
         } catch {

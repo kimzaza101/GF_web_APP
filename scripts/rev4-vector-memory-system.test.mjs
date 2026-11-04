@@ -16,7 +16,7 @@ const { signRev4RunGrant } =
   await import("../apps/api/dist/assistant-runtime/rev4-grant-signature.js");
 
 test(
-  "Rev4 vector Memory stages pending candidates and enforces signed budget and owner scope",
+  "Rev4 vector Memory saves explicit requests active and enforces signed budget and owner scope",
   { skip: pgSkip },
   async () => {
     const names = [
@@ -149,27 +149,33 @@ test(
       const staged = await controller.stageMemory(stageRequest);
       const replayedStage = await controller.stageMemory(stageRequest);
       assert.deepEqual(replayedStage, staged);
-      const pending = await memories.get(ownerId, staged.candidateId);
-      assert.equal(pending?.status, "pending");
-      assert.equal(pending?.source_created_at, stageRun.createdAt);
-      assert.equal(
-        (
-          await memories.searchVector({
-            ownerId,
-            embeddingModelKey: LEGACY_EMBEDDING_MODEL_KEY,
-            queryVector: embedding,
-            referenceNow: new Date().toISOString(),
-            limit: 5,
-          })
-        ).length,
-        0,
-        "pending facts must not enter vector retrieval",
+      // Explicit chat requests are saved active (D18 lifted for owner Memory).
+      assert.equal(staged.status, "active");
+      const saved = await memories.get(ownerId, staged.candidateId);
+      assert.equal(saved?.status, "active");
+      assert.equal(saved?.source_created_at, stageRun.createdAt);
+      assert.equal((await memories.listPending(ownerId)).length, 0);
+
+      const sensitiveStageRun = await createRun();
+      await assert.rejects(
+        () =>
+          controller.stageMemory({
+            ...stageRequest,
+            stepId: crypto.randomUUID(),
+            candidate: {
+              ...stageRequest.candidate,
+              value: "รหัสผ่านอีเมลคือ hunter2",
+              source_conversation_id: sensitiveStageRun.conversationId,
+              source_message_id: sensitiveStageRun.userMessageId,
+              source_run_id: sensitiveStageRun.id,
+              valid_from: sensitiveStageRun.createdAt,
+            },
+            grant: makeGrant(sensitiveStageRun, "memory.stage"),
+          }),
+        (error) => error.getResponse?.().code === "MEMORY_SENSITIVE",
+        "the System refuses to save sensitive data even with a valid grant",
       );
 
-      await memories.review(ownerId, staged.candidateId, {
-        action: "approve",
-        expected_version: 1,
-      });
       const searchRun = await createRun();
       const searchGrant = makeGrant(searchRun, "memory.search");
       const searchRequest = {
@@ -332,7 +338,7 @@ test(
         candidate: {
           ...profileCandidate,
           kind: "preference",
-          key: "preference.like",
+          key: "preference:ชาเขียว",
           value: "ผมชอบชาเขียว",
           evidence: paraphraseText,
           source_conversation_id: paraphraseRun.conversationId,
@@ -396,10 +402,11 @@ test(
       assert.equal(duplicate.memoryId, stored.memoryId);
 
       await new Promise((resolve) => setTimeout(resolve, 10));
-      const updateRun = await createRun(ownerId, deviceId, "ผมชอบชาเขียว");
+      // Same thing, opposite preference: replaces the earlier fact.
+      const updateRun = await createRun(ownerId, deviceId, "ผมไม่ชอบกาแฟดำ");
       const updateGrant = makeGrant(updateRun, "memory.auto-store");
       const updateCandidate = extractAutomaticMemoryCandidate({
-        text: "ผมชอบชาเขียว",
+        text: "ผมไม่ชอบกาแฟดำ",
         conversationId: updateRun.conversationId,
         messageId: updateRun.userMessageId,
         runId: updateRun.id,

@@ -706,28 +706,28 @@ test(
         "ช่วยจำว่า ผมชอบกาแฟดำ",
         "p08-memory-stage-e2e",
       );
-      const pending = await memories.listPending(ownerId);
-      assert.equal(pending.length, 1);
-      assert.equal(pending[0].value, "ผมชอบกาแฟดำ");
-      assert.equal(
-        stagedTurn.events.some((event) => event.type === "memory.candidate"),
-        false,
-        "manual pending staging must not use the automatic policy-result event",
+      // Explicit requests are saved active before the reply (D18 lifted for
+      // owner Memory) and reported to the chat from the System receipt.
+      assert.equal((await memories.listPending(ownerId)).length, 0);
+      const savedEvent = stagedTurn.events.find(
+        (event) => event.type === "memory.candidate",
       );
-      const pendingEmbedding = await db.get(
+      assert.ok(savedEvent, "the chat chip needs the System save receipt");
+      assert.equal(savedEvent.data.action, "stored");
+      assert.equal(savedEvent.data.value, "ผมชอบกาแฟดำ");
+      const saved = await memories.get(ownerId, savedEvent.data.memoryId);
+      assert.equal(saved?.status, "active");
+      assert.equal(saved?.value, "ผมชอบกาแฟดำ");
+      assert.equal(saved?.source_run_id, stagedTurn.run.runId);
+      const savedEmbedding = await db.get(
         "SELECT embedding_model_key, dimensions FROM memory_embeddings WHERE item_id = ?",
-        [pending[0].id],
+        [saved.id],
       );
-      assert.deepEqual(pendingEmbedding, {
+      assert.deepEqual(savedEmbedding, {
         embedding_model_key: embeddingModelKey,
         dimensions: 768,
       });
 
-      const approved = await memories.review(ownerId, pending[0].id, {
-        action: "approve",
-        expected_version: pending[0].version,
-      });
-      assert.equal(approved.action, "approved");
       const retrievalTurn = await submitAndWaitForRun(
         "ช่วยทวนความชอบของฉัน",
         "p08-memory-retrieval-e2e",
@@ -793,7 +793,7 @@ test(
 
       await new Promise((resolve) => setTimeout(resolve, 2));
       const automaticUpdateTurn = await submitAndWaitForRun(
-        "ผมชอบชามะลิ",
+        "ผมไม่ชอบชาเขียว",
         "p08-memory-auto-update-e2e",
       );
       const automaticUpdateEvent = automaticUpdateTurn.events.find(
@@ -808,7 +808,7 @@ test(
       );
       assert.ok(updatedMemory);
       assert.equal(updatedMemory.status, "active");
-      assert.equal(updatedMemory.value, "ผมชอบชามะลิ");
+      assert.equal(updatedMemory.value, "ผมไม่ชอบชาเขียว");
       assert.equal(updatedMemory.supersedes_id, autoStoredMemory.id);
       assert.equal(updatedMemory.source_run_id, automaticUpdateTurn.run.runId);
       assert.equal(
@@ -816,13 +816,13 @@ test(
         "superseded",
       );
       const currentPreference = (await memories.listActive(ownerId)).filter(
-        (item) => item.key === "preference.like",
+        (item) => item.key === "preference:ชาเขียว",
       );
       assert.equal(currentPreference.length, 1);
       assert.equal(currentPreference[0].id, updatedMemory.id);
 
       const duplicateTurn = await submitAndWaitForRun(
-        "ผมชอบชามะลิ",
+        "ผมไม่ชอบชาเขียว",
         "p08-memory-auto-duplicate-e2e",
       );
       const duplicateDecision = duplicateTurn.events.find(
@@ -846,7 +846,7 @@ test(
       assert.equal(sensitiveDecision.data.memoryId, null);
       assert.equal(
         (await memories.listActive(ownerId)).filter(
-          (item) => item.key === "preference.like",
+          (item) => item.key === "preference:ชาเขียว",
         ).length,
         1,
       );

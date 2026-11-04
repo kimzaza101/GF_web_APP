@@ -342,7 +342,7 @@ test("R4-IPC automatic Memory schema agrees for supported kinds and quote bounds
   const candidates = [
     {
       kind: "preference",
-      key: "preference.like",
+      key: "preference:กาแฟดำ",
       value: "ผมชอบกาแฟดำ",
       evidence: "ผมชอบกาแฟดำ",
       confidence: 0.99,

@@ -831,7 +831,7 @@ test("CoreRunner rejects a Memory candidate supported only by assistant output",
   );
 });
 
-test("CoreRunner stages an explicit remember request after response.completed", async () => {
+function explicitMemoryRun({ text, reply, onStageMemory }) {
   const fixture = JSON.parse(
     fs.readFileSync(
       path.join(
@@ -843,7 +843,7 @@ test("CoreRunner stages an explicit remember request after response.completed", 
   );
   const coreInput = {
     ...fixture.coreInput,
-    input: { text: "ช่วยจำว่า ฉันชอบกาแฟดำ", source: "text" },
+    input: { text, source: "text" },
   };
   const grant = {
     ...fixture.grant,
@@ -852,23 +852,19 @@ test("CoreRunner stages an explicit remember request after response.completed", 
     toolBudget: 1,
   };
   const eventTypes = [];
-  const systemPort = new FakeSystemPort({
-    onStageMemory: async (request, receivedGrant) => {
-      assert.ok(eventTypes.includes("response.completed"));
-      assert.equal(request.candidate.value, "ฉันชอบกาแฟดำ");
-      assert.equal(request.embedding.length, 512);
-      assert.equal(receivedGrant, grant);
-      return {
-        candidateId: "10000000-0000-4000-8000-000000000020",
-        receiptId: "10000000-0000-4000-8000-000000000021",
-        status: "pending",
-      };
-    },
-  });
+  const prompts = [];
+  const systemPort = new FakeSystemPort({ onStageMemory });
   const modelProvider = new FakeModelProvider({
-    responseText: "รับทราบค่ะ",
+    defaultResponse: reply,
     dimensions: 512,
   });
+  const streamText = modelProvider.streamText.bind(modelProvider);
+  modelProvider.streamText = (options) => {
+    prompts.push(
+      options.messages.map((message) => message.text ?? "").join("\n"),
+    );
+    return streamText(options);
+  };
   const runner = new CoreRunner({
     systemPort,
     modelProvider,
@@ -877,18 +873,113 @@ test("CoreRunner stages an explicit remember request after response.completed", 
       embeddingModelKey: "embedding-model-v1",
     }),
   });
+  return {
+    grant,
+    systemPort,
+    eventTypes,
+    prompts,
+    run: () =>
+      runner.run(coreInput, grant, {
+        onEvent: (event) => eventTypes.push(event.type),
+      }),
+  };
+}
 
-  const result = await runner.run(coreInput, grant, {
-    onEvent: (event) => eventTypes.push(event.type),
+test("CoreRunner saves an explicit remember request before the reply and reports the System receipt", async () => {
+  const harness = explicitMemoryRun({
+    text: "ช่วยจำไว้หน่อยนะ ฉันชอบกาแฟดำไม่ใส่น้ำตาล",
+    reply: "รับทราบค่ะ ฉันจำไว้แล้วว่าคุณชอบกาแฟดำ",
+    onStageMemory: async (request, receivedGrant) => {
+      assert.equal(harness.eventTypes.includes("text.delta"), false);
+      assert.equal(request.candidate.value, "ฉันชอบกาแฟดำไม่ใส่น้ำตาล");
+      assert.equal(request.embedding.length, 512);
+      assert.equal(receivedGrant, harness.grant);
+      return {
+        candidateId: "10000000-0000-4000-8000-000000000020",
+        receiptId: "10000000-0000-4000-8000-000000000021",
+        status: "active",
+      };
+    },
   });
+
+  const result = await harness.run();
   assert.equal(result.state, "completed");
-  assert.equal(systemPort.stagedMemoryCount, 1);
-  assert.equal(systemPort.autoStoredMemoryCount, 0);
+  assert.equal(harness.systemPort.stagedMemoryCount, 1);
+  assert.equal(harness.systemPort.autoStoredMemoryCount, 0);
+  assert.match(harness.prompts[0], /\[Memory save receipt\]: saved/u);
+  const memoryEvent = result.events.find(
+    (event) => event.type === "memory.candidate",
+  );
+  assert.deepEqual(
+    {
+      action: memoryEvent.data.action,
+      memoryId: memoryEvent.data.memoryId,
+      value: memoryEvent.data.value,
+    },
+    {
+      action: "stored",
+      memoryId: "10000000-0000-4000-8000-000000000020",
+      value: "ฉันชอบกาแฟดำไม่ใส่น้ำตาล",
+    },
+  );
+  assert.ok(
+    harness.eventTypes.indexOf("response.completed") <
+      harness.eventTypes.indexOf("memory.candidate"),
+  );
+  // A confirmed write may be acknowledged by the persona.
+  assert.match(result.fullText, /จำไว้แล้ว/u);
+});
+
+test("CoreRunner never lets the persona claim a failed Memory save", async () => {
+  const harness = explicitMemoryRun({
+    text: "จำไว้ว่า ฉันชอบผัดไท",
+    reply: "รับทราบค่ะ ฉันจำไว้แล้วว่าคุณชอบผัดไท",
+    onStageMemory: async () => {
+      throw new Error("System down");
+    },
+  });
+
+  const result = await harness.run();
+  assert.equal(result.state, "completed");
+  assert.match(harness.prompts[0], /\[Memory save receipt\]: failed/u);
+  assert.doesNotMatch(result.fullText, /จำไว้แล้ว/u);
+  const memoryEvent = result.events.find(
+    (event) => event.type === "memory.candidate",
+  );
+  assert.equal(memoryEvent.data.action, "failed");
+  assert.equal(memoryEvent.data.memoryId, null);
+});
+
+test("CoreRunner does not save or claim Memory without a signed save grant", async () => {
+  const harness = explicitMemoryRun({
+    text: "ฉันชอบกินผัดไท",
+    reply: "รับทราบค่ะ จดจำไว้แล้วว่าคุณชอบทานผัดไทนะคะ",
+  });
+  harness.grant.tools = [];
+  harness.grant.serviceScopes = [];
+
+  const result = await harness.run();
+  assert.equal(result.state, "completed");
+  assert.equal(harness.systemPort.stagedMemoryCount, 0);
+  assert.doesNotMatch(result.fullText, /จดจำไว้แล้ว/u);
   assert.equal(
     result.events.some((event) => event.type === "memory.candidate"),
     false,
-    "pending candidates use the staging receipt and must not masquerade as automatic policy results",
   );
+});
+
+test("MemoryExtractor refuses to save sensitive data", async () => {
+  const harness = explicitMemoryRun({
+    text: "จำไว้ว่า รหัสผ่านอีเมลคือ hunter2",
+    reply: "รับทราบค่ะ",
+  });
+  const result = await harness.run();
+  assert.equal(harness.systemPort.stagedMemoryCount, 0);
+  const refused = result.events.find(
+    (event) => event.type === "memory.candidate",
+  ).data;
+  assert.equal(refused.action, "failed");
+  assert.equal(refused.reason, "sensitive_data");
 });
 
 test("cosine similarity handles orthogonal and empty vectors", () => {

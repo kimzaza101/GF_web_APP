@@ -2,6 +2,50 @@ import type { PersonalMemoryAutoCandidate } from "./personal-memory.js";
 
 const MAX_AUTO_MEMORY_CHARS = 200;
 const AUTO_CONFIDENCE = 0.99;
+const MAX_PREFERENCE_KEY_OBJECT_CHARS = 100;
+
+// "จำไว้ว่า X", "ช่วยจำไว้หน่อยนะ X", "อย่าลืมว่า X", "remember that X".
+// The prefix must end at ว่า, whitespace or punctuation so questions such as
+// "จำได้ไหมว่า…" never count as a save request.
+const EXPLICIT_MEMORY_REQUEST =
+  /^\s*(?:(?:ช่วย|กรุณา)\s*)?(?:(?:จด)?จำ(?:\s*ไว้)?(?:\s*(?:ให้\s*)?(?:หน่อย|ด้วย))?|อย่าลืม|บันทึก(?:ความจำ|\s*ไว้)(?:\s*(?:ให้\s*)?(?:หน่อย|ด้วย))?)(?:\s*(?:นะ|น้า|นะคะ|นะครับ|ครับ|ค่ะ|คะ|จ้า))?(?:\s*ว่า\s*|[\s,:：]+)(.+)$|^\s*(?:please\s+)?remember(?:\s+that)?[\s,:]+(.+)$/isu;
+
+const QUESTION_MARKER =
+  /(?:[?？]|ไหม|มั้ย|หรือเปล่า|หรือไม่|หรือยัง|อะไร|ไหน|ยังไง|อย่างไร|เมื่อไ|ใคร|กี่)/u;
+
+/**
+ * The text to remember when the user explicitly asks the assistant to
+ * remember something, or null. Shared by the System (grant issuance) and the
+ * Gateway (write) so both sides agree on what counts as a request.
+ */
+export function extractExplicitMemoryRequest(text: string): string | null {
+  if (typeof text !== "string" || text.length > 8192) return null;
+  const match = EXPLICIT_MEMORY_REQUEST.exec(text);
+  const value = (match?.[1] ?? match?.[2])?.trim();
+  return value ? value.slice(0, 2048) : null;
+}
+
+/** True for a question ("ฉันชอบอะไรบ้าง"), which is never a durable fact. */
+export function isMemoryQuestion(text: string): boolean {
+  return QUESTION_MARKER.test(text);
+}
+
+/**
+ * One key per liked/disliked thing, so "ฉันชอบผัดไท" no longer supersedes
+ * "ฉันชอบกาแฟ" and "ฉันไม่ชอบผัดไท" supersedes "ฉันชอบผัดไท".
+ */
+export function preferenceMemoryKey(evidence: string): string | null {
+  const normalized = normalizeMemoryEvidence(evidence);
+  const object =
+    /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:ไม่ชอบ|ชอบ|โปรดปราน)\s*(.+)$/u.exec(
+      normalized,
+    )?.[1] ??
+    /^i\s+(?:dislike|don't\s+like|do\s+not\s+like|like|love|prefer)\s+(.+)$/u.exec(
+      normalized,
+    )?.[1];
+  const trimmed = object?.trim().slice(0, MAX_PREFERENCE_KEY_OBJECT_CHARS);
+  return trimmed ? `preference:${trimmed}` : null;
+}
 
 /** Deterministic fast path for explicit preference statements. */
 export function extractAutomaticMemoryCandidate(options: {
@@ -14,34 +58,24 @@ export function extractAutomaticMemoryCandidate(options: {
   const source = options.text.trim();
   if (!source || source.length > 8192) return null;
 
+  if (isMemoryQuestion(source)) return null;
+
   const patterns = [
-    {
-      key: "preference.like",
-      pattern:
-        /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:ชอบ|โปรดปราน)\s*[^.!?。！？\n]{1,160}/iu,
-    },
-    {
-      key: "preference.dislike",
-      pattern: /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*ไม่ชอบ\s*[^.!?。！？\n]{1,160}/iu,
-    },
-    {
-      key: "preference.like",
-      pattern: /^I\s+(?:like|love|prefer)\s+[^.!?\n]{1,160}/iu,
-    },
-    {
-      key: "preference.dislike",
-      pattern:
-        /^I\s+(?:dislike|don't\s+like|do\s+not\s+like)\s+[^.!?\n]{1,160}/iu,
-    },
+    /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:ชอบ|โปรดปราน)\s*[^.!?。！？\n]{1,160}/iu,
+    /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*ไม่ชอบ\s*[^.!?。！？\n]{1,160}/iu,
+    /^I\s+(?:like|love|prefer)\s+[^.!?\n]{1,160}/iu,
+    /^I\s+(?:dislike|don't\s+like|do\s+not\s+like)\s+[^.!?\n]{1,160}/iu,
   ];
 
-  for (const entry of patterns) {
-    const match = entry.pattern.exec(source);
+  for (const pattern of patterns) {
+    const match = pattern.exec(source);
     const evidence = match?.[0]?.trim();
     if (!evidence || evidence.length > MAX_AUTO_MEMORY_CHARS) continue;
+    const key = preferenceMemoryKey(evidence);
+    if (!key) continue;
     return {
       kind: "preference",
-      key: entry.key,
+      key,
       value: evidence,
       evidence,
       confidence: AUTO_CONFIDENCE,
@@ -89,10 +123,14 @@ export function validateAutomaticMemoryCandidate(
     return "unsupported_evidence";
   }
 
+  if (isMemoryQuestion(candidate.evidence) || isMemoryQuestion(sourceText)) {
+    return "unsupported_evidence";
+  }
+
   if (candidate.kind === "preference") {
-    return ["preference.like", "preference.dislike"].includes(
-      candidate.key ?? "",
-    ) && isSupportedPreferenceEvidence(candidate.key ?? "", evidence)
+    return candidate.key !== null &&
+      candidate.key === preferenceMemoryKey(candidate.evidence) &&
+      isSupportedPreferenceEvidence(evidence)
       ? "accepted"
       : "unsupported_evidence";
   }
@@ -125,19 +163,14 @@ export function containsSensitiveMemoryData(value: string): boolean {
   );
 }
 
-function isSupportedPreferenceEvidence(
-  key: string,
-  normalized: string,
-): boolean {
-  if (key === "preference.like") {
-    return (
-      /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:ชอบ|โปรดปราน)\s*\S/u.test(normalized) ||
-      /^i\s+(?:like|love|prefer)\s+\S/u.test(normalized)
-    );
-  }
+function isSupportedPreferenceEvidence(normalized: string): boolean {
   return (
-    /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*ไม่ชอบ\s*\S/u.test(normalized) ||
-    /^i\s+(?:dislike|don't\s+like|do\s+not\s+like)\s+\S/u.test(normalized)
+    /^(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:ไม่ชอบ|ชอบ|โปรดปราน)\s*\S/u.test(
+      normalized,
+    ) ||
+    /^i\s+(?:like|love|prefer|dislike|don't\s+like|do\s+not\s+like)\s+\S/u.test(
+      normalized,
+    )
   );
 }
 

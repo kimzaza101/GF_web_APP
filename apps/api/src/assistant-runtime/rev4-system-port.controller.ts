@@ -35,6 +35,7 @@ import {
   type Rev4TasksTodayData,
   type Rev4RunGrant,
   type Rev4ToolReceipt,
+  containsSensitiveMemoryData,
 } from "@secretary/contracts";
 import type { AgendaTodayResult } from "../local-data/agenda-executor.js";
 import { AgendaExecutor } from "../local-data/agenda-executor.js";
@@ -539,6 +540,12 @@ export class Rev4SystemPortController {
         "The run grant does not authorize Memory staging.",
       );
     }
+    if (containsSensitiveMemoryData(candidate.value)) {
+      throw new BadRequestException({
+        code: "MEMORY_SENSITIVE",
+        message: "Sensitive data is never saved to Memory.",
+      });
+    }
     await this.assertActiveRunSession(grant);
     const configuredModelKey = process.env["LOCAL_MEMORY_EMBEDDING_MODEL_KEY"];
     if (
@@ -573,9 +580,12 @@ export class Rev4SystemPortController {
       requestHash,
       toolBudget: grant.toolBudget,
       execute: async () => {
+        // Explicit chat "remember" requests are saved active (D18 lifted for
+        // owner Memory only); the owner can edit/delete on the Memory page.
         const item = await this.personalMemoryRepository!.createCandidate(
           grant.ownerId,
           candidate,
+          "active",
         );
         if (
           !(await this.personalMemoryRepository!.storeEmbedding(
@@ -590,7 +600,7 @@ export class Rev4SystemPortController {
         return {
           candidateId: item.id,
           receiptId: randomUUID(),
-          status: "pending" as const,
+          status: "active" as const,
         };
       },
       parseReceipt: (receipt) => Rev4MemoryStageReceiptSchema.parse(receipt),

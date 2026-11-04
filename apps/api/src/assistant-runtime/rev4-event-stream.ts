@@ -29,6 +29,7 @@ export class Rev4EventStreamValidator {
     private readonly maxToolProposals = 1,
     private readonly options: {
       memoryAutoStoreAllowed?: boolean;
+      memorySaveAllowed?: boolean;
       audioPublishAllowed?: boolean;
       expectedMessageId?: string;
     } = {},
@@ -130,7 +131,7 @@ export class Rev4EventStreamValidator {
         (!this.hasResponseCompleted && event.type === "response.completed") ||
         (this.hasResponseCompleted &&
           event.type === "memory.candidate" &&
-          this.options.memoryAutoStoreAllowed === true &&
+          this.memoryResultAllowed() &&
           this.memoryCandidateCount === 0) ||
         (this.hasResponseCompleted &&
           event.type === "run.state" &&
@@ -145,7 +146,7 @@ export class Rev4EventStreamValidator {
     if (event.type === "memory.candidate") {
       if (
         !this.hasResponseCompleted ||
-        this.options.memoryAutoStoreAllowed !== true ||
+        !this.memoryResultAllowed() ||
         this.memoryCandidateCount !== 0
       ) {
         throw new Rev4EventStreamError(
@@ -206,6 +207,13 @@ export class Rev4EventStreamValidator {
 
     this.nextSequence += 1;
     return event;
+  }
+
+  private memoryResultAllowed(): boolean {
+    return (
+      this.options.memoryAutoStoreAllowed === true ||
+      this.options.memorySaveAllowed === true
+    );
   }
 
   assertComplete(): void {

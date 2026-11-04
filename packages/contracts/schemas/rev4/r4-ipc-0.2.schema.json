@@ -1402,7 +1402,7 @@
           "$ref": "#/$defs/UtcTimestamp"
         },
         "action": {
-          "enum": ["stored", "updated", "ignored"]
+          "enum": ["stored", "updated", "ignored", "failed"]
         },
         "reason": {
           "enum": [
@@ -1414,7 +1414,8 @@
             "pending_conflict",
             "temporal_conflict",
             "limit_reached",
-            "disabled"
+            "disabled",
+            "unavailable"
           ]
         },
         "memoryId": {
@@ -1426,6 +1427,11 @@
               "type": "null"
             }
           ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
         }
       },
       "required": [
@@ -2532,7 +2538,7 @@
         "grant"
       ],
       "additionalProperties": false,
-      "$comment": "Requires a signed memory.stage capability granted only for an explicit remember request. System validates source ownership, stores the candidate as pending and the vector in encrypted local SQLite; user review is required before activation."
+      "$comment": "Requires a signed memory.stage capability granted only for an explicit remember request. System validates source ownership, stores the explicitly requested memory as active with its vector (D18 lifted for owner memory saves only); the user can edit or delete it on the Personal Memory page."
     },
     "StageMemoryReceipt": {
       "type": "object",
@@ -2544,7 +2550,7 @@
           "$ref": "#/$defs/Id"
         },
         "status": {
-          "const": "pending"
+          "const": "active"
         }
       },
       "required": ["candidateId", "receiptId", "status"],

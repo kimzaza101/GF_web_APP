@@ -104,7 +104,7 @@ test("automatic Memory policy accepts supported preferences and owned projects o
       {
         ...identity,
         kind: "preference",
-        key: "preference.like",
+        key: "preference:กาแฟดำ",
         value: preferenceText,
         evidence: preferenceText,
       },
@@ -162,7 +162,7 @@ test("automatic Memory policy accepts supported preferences and owned projects o
       {
         ...identity,
         kind: "preference",
-        key: "preference.like",
+        key: "preference:วิศวกร",
         value: "ผมเป็นวิศวกร",
         evidence: profileText,
       },
