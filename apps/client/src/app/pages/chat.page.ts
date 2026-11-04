@@ -28,6 +28,8 @@ import { BehaviorPlannerService } from "../character/behavior/behavior-planner.s
 import { CharacterStageComponent } from "../character/character-stage.component";
 import type { Emotion } from "../character/character-controller.contract";
 import { AudioQueueService } from "../audio/audio-queue.service";
+import { speechChunks } from "../audio/device-speech.mjs";
+import { DeviceSpeechService } from "../audio/device-speech.service";
 import { classifyChatInterruptCommand } from "../core/chat-interrupt.mjs";
 import type { SynthesizedMessageAudioItem } from "../core/chat-api.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
@@ -104,6 +106,11 @@ interface DisplayMessage {
       @if (error()) {
         <ion-note color="danger" class="chat-error" role="alert">
           {{ error() }}
+        </ion-note>
+      }
+      @if (audioQueue.deviceSpeechError()) {
+        <ion-note color="warning" class="chat-control-notice" role="status">
+          {{ audioQueue.deviceSpeechError() }}
         </ion-note>
       }
       @if (controlNotice()) {
@@ -214,6 +221,21 @@ interface DisplayMessage {
                             }}
                           </ion-button>
                         }
+                      </div>
+                    } @else if (
+                      deviceSpeech.enabled() &&
+                      msg.role === "assistant" &&
+                      !msg.isStreaming &&
+                      msg.text
+                    ) {
+                      <div class="speech-controls">
+                        <ion-button
+                          size="small"
+                          fill="outline"
+                          (click)="speakOnDevice(msg.text)"
+                        >
+                          เล่นเสียง
+                        </ion-button>
                       </div>
                     }
                   </div>
@@ -482,6 +504,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   private readonly behavior = inject(BehaviorPlannerService);
   private readonly runtimeConfig = inject(RUNTIME_CONFIG);
   readonly audioQueue = inject(AudioQueueService);
+  readonly deviceSpeech = inject(DeviceSpeechService);
 
   readonly loading = signal(false);
   readonly isStreaming = signal(false);
@@ -758,6 +781,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
 
   private listenRunEvents(runId: string, assistantMessageId: string): void {
     const runConversationId = this.activeConversation()?.id;
+    let runFailed = false;
     this.stopStream = this.chatApi.streamEvents(
       runId,
       (event: StreamEvent) => {
@@ -793,12 +817,23 @@ export class ChatPageComponent implements OnInit, OnDestroy {
             event.data,
           );
         } else if (event.type === "run.error") {
+          runFailed = true;
           this.error.set(`ประมวลผลไม่สำเร็จ (${event.data.code})`);
         }
       },
       async () => {
         await this.streamedAudioChains.get(runId);
+        // Speak on device only when the server sent no audio for this run.
+        const speakText =
+          !runFailed &&
+          !this.destroyed &&
+          !this.mutedStreamAudioRuns.has(runId) &&
+          !this.streamedAudioChunkIds.get(runId)?.size &&
+          this.activeConversation()?.id === runConversationId
+            ? this.messages().find((m) => m.id === assistantMessageId)?.text
+            : undefined;
         this.cleanupStreamAudioRun(runId);
+        if (speakText) this.speakOnDevice(speakText);
         this.isStreaming.set(false);
         this.activeRunId.set(null);
         this.messages.update((list) =>
@@ -947,6 +982,22 @@ export class ChatPageComponent implements OnInit, OnDestroy {
         durationMs: item.durationMs,
       });
     }
+  }
+
+  /** Read a reply aloud with on-device TTS when the user turned it on. */
+  speakOnDevice(text: string): void {
+    if (!this.deviceSpeech.enabled() || !this.deviceSpeech.supported) return;
+    const chunks = speechChunks(text);
+    if (chunks.length === 0) return;
+    this.audioQueue.interrupt();
+    const batch = crypto.randomUUID();
+    chunks.forEach((chunk, index) => {
+      this.audioQueue.enqueue({
+        id: `device_${batch}_${index}`,
+        url: "",
+        deviceText: chunk,
+      });
+    });
   }
 
   pauseSpeech(): void {
