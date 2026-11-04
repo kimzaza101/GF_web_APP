@@ -15,11 +15,15 @@ import type { Note } from "@secretary/contracts";
 import { NoteApiService } from "../core/note-api.service";
 import { ProfileApiService } from "../core/profile-api.service";
 import { formatInstant } from "../calendar/calendar-time.js";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { EditorSheetComponent } from "../ui/editor-sheet.component";
 
 @Component({
   selector: "app-notes-page",
   standalone: true,
   imports: [
+    SparksIconComponent,
+    EditorSheetComponent,
     FormsModule,
     IonButton,
     IonContent,
@@ -45,7 +49,7 @@ import { formatInstant } from "../calendar/calendar-time.js";
             <p class="intro">ค้นหาด้วยคำหรือวลีภาษาไทยได้จากชื่อและเนื้อหา</p>
           </div>
           <ion-button class="new-note" (click)="openCreateForm()"
-            >เขียนบันทึก</ion-button
+            ><app-sparks-icon name="actions/add" />เขียนบันทึก</ion-button
           >
         </section>
 
@@ -64,7 +68,7 @@ import { formatInstant } from "../calendar/calendar-time.js";
               type="submit"
               fill="outline"
               [disabled]="notesApi.loading()"
-              >ค้นหา</ion-button
+              ><app-sparks-icon name="actions/search" />ค้นหา</ion-button
             >
             @if (query.trim()) {
               <button
@@ -82,6 +86,9 @@ import { formatInstant } from "../calendar/calendar-time.js";
           <p class="error-message" role="alert">
             {{ errorMessage() ?? notesApi.error() }}
           </p>
+          <ion-button fill="clear" (click)="searchNotes()"
+            ><app-sparks-icon name="system/reconnect" />ลองอีกครั้ง</ion-button
+          >
         }
 
         @if (notesApi.loading() && notes().length === 0) {
@@ -89,9 +96,15 @@ import { formatInstant } from "../calendar/calendar-time.js";
             <ion-spinner name="crescent" />
             <p>กำลังเปิดบันทึก</p>
           </div>
-        } @else if (notes().length === 0) {
+        } @else if (!notesApi.error() && notes().length === 0) {
           <section class="empty-state">
-            <span class="empty-mark" aria-hidden="true">✳</span>
+            <img
+              class="status-art"
+              src="assets/ui/illustrations/memo.jpg"
+              alt=""
+              width="100"
+              height="86"
+            />
             <h2>
               {{
                 query.trim() ? "ไม่พบบันทึกที่ตรงกัน" : "เริ่มบันทึกเรื่องแรก"
@@ -127,14 +140,14 @@ import { formatInstant } from "../calendar/calendar-time.js";
                       type="button"
                       (click)="startEdit(note)"
                     >
-                      แก้ไข
+                      <app-sparks-icon name="actions/edit" />แก้ไข
                     </button>
                     <button
                       class="text-action delete-action"
                       type="button"
                       (click)="deleteNote(note)"
                     >
-                      ลบ
+                      <app-sparks-icon name="actions/delete" />ลบ
                     </button>
                   </div>
                 </header>
@@ -155,7 +168,12 @@ import { formatInstant } from "../calendar/calendar-time.js";
           }
         }
 
-        @if (showForm()) {
+        <app-editor-sheet
+          [open]="showForm()"
+          [busy]="notesApi.loading()"
+          label="เพิ่มหรือแก้ไขบันทึก"
+          (closed)="cancelForm()"
+        >
           <section class="note-form-card" aria-labelledby="note-form-title">
             <div class="form-heading">
               <div>
@@ -172,7 +190,7 @@ import { formatInstant } from "../calendar/calendar-time.js";
                 aria-label="ปิดแบบฟอร์ม"
                 (click)="cancelForm()"
               >
-                ×
+                <app-sparks-icon name="actions/close" />
               </button>
             </div>
             <form (ngSubmit)="saveNote()">
@@ -219,7 +237,7 @@ import { formatInstant } from "../calendar/calendar-time.js";
               </div>
             </form>
           </section>
-        }
+        </app-editor-sheet>
       </main>
     </ion-content>
   `,
@@ -495,8 +513,14 @@ export class NotesPageComponent implements OnInit {
   query = "";
   formTitle = "";
   formContent = "";
+  private entered = false;
+  ionViewWillEnter(): void {
+    if (this.entered) void this.searchNotes();
+    this.entered = true;
+  }
 
   async ngOnInit(): Promise<void> {
+    const notes = this.notesApi.loadNotes().catch(() => undefined);
     try {
       const profile = await this.profileApi.load();
       this.timeZone.set(profile.timezone);
@@ -504,7 +528,7 @@ export class NotesPageComponent implements OnInit {
       // Keep the default timezone for the date label if profile data is unavailable.
     }
     try {
-      await this.notesApi.loadNotes();
+      await notes;
     } catch {
       // The API service exposes the error to the page.
     }

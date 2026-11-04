@@ -13,7 +13,6 @@ import {
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
-  IonCheckbox,
   IonContent,
   IonHeader,
   IonInput,
@@ -32,11 +31,19 @@ import {
 import type { Task, TaskPriority, TaskStatus } from "@secretary/contracts";
 
 import { TaskApiService } from "../core/task-api.service";
+import { ProfileApiService } from "../core/profile-api.service";
+import { getDateKeyAt } from "../calendar/calendar-time";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { EditorSheetComponent } from "../ui/editor-sheet.component";
+import { SparksIllustrationComponent } from "../ui/sparks-illustration.component";
 
 @Component({
   selector: "app-tasks-page",
   standalone: true,
   imports: [
+    SparksIllustrationComponent,
+    SparksIconComponent,
+    EditorSheetComponent,
     FormsModule,
     IonBadge,
     IonButton,
@@ -44,7 +51,6 @@ import { TaskApiService } from "../core/task-api.service";
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
-    IonCheckbox,
     IonContent,
     IonHeader,
     IonInput,
@@ -90,16 +96,60 @@ import { TaskApiService } from "../core/task-api.service";
       <div class="tasks-container">
         <!-- Action bar -->
         <div class="action-bar">
-          <ion-button
-            expand="block"
-            (click)="showCreateForm.set(!showCreateForm())"
-          >
-            {{ showCreateForm() ? "✕ ปิดแบบฟอร์ม" : "+ เพิ่มงานใหม่" }}
+          <h1 class="mobile-page-title">งานของฉัน</h1>
+          <ion-button expand="block" (click)="openCreateForm()">
+            <app-sparks-icon name="actions/add" /> เพิ่มงานใหม่
           </ion-button>
         </div>
+        <label class="task-search"
+          ><app-sparks-icon name="actions/search" /><input
+            type="search"
+            aria-label="ค้นหางาน"
+            placeholder="ค้นหางานของคุณ"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+        /></label>
+        <div class="task-filters" aria-label="กรองงาน">
+          @for (filter of filters; track filter.key) {
+            <button
+              type="button"
+              [class.selected]="selectedStatus() === filter.key"
+              [attr.aria-pressed]="selectedStatus() === filter.key"
+              (click)="selectedStatus.set(filter.key)"
+            >
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+        <div class="task-progress">
+          <span
+            >ทำแล้ว {{ doneCount() }} จาก {{ tasks().length }} งาน{{
+              taskApi.nextCursor() ? " (รายการที่โหลด)" : ""
+            }}</span
+          ><progress
+            [value]="doneCount()"
+            [max]="tasks().length || 1"
+            aria-label="ความคืบหน้างาน"
+          ></progress>
+        </div>
+        @if (taskApi.error() || errorMessage()) {
+          <div class="error-retry" role="alert">
+            <p>{{ errorMessage() || taskApi.error() }}</p>
+            <ion-button fill="clear" (click)="reload()"
+              ><app-sparks-icon
+                name="system/reconnect"
+              />ลองอีกครั้ง</ion-button
+            >
+          </div>
+        }
 
         <!-- Create / Edit Form -->
-        @if (showCreateForm() || editingTaskId()) {
+        <app-editor-sheet
+          [open]="showCreateForm() || !!editingTaskId()"
+          [busy]="taskApi.loading()"
+          label="เพิ่มหรือแก้ไขงาน"
+          (closed)="cancelForm()"
+        >
           <ion-card class="task-form-card">
             <ion-card-header>
               <ion-card-title>
@@ -203,20 +253,33 @@ import { TaskApiService } from "../core/task-api.service";
               </form>
             </ion-card-content>
           </ion-card>
-        }
+        </app-editor-sheet>
 
         <!-- Loading spinner -->
         @if (taskApi.loading() && tasks().length === 0) {
           <div class="spinner-center">
+            <app-sparks-illustration name="sync" [size]="96" />
             <ion-spinner name="crescent" />
             <p>กำลังโหลดรายการงาน...</p>
           </div>
         }
 
         <!-- Empty state -->
-        @if (!taskApi.loading() && filteredTasks().length === 0) {
+        @if (
+          !taskApi.loading() && !taskApi.error() && filteredTasks().length === 0
+        ) {
           <div class="empty-state">
-            <p class="empty-icon">📝</p>
+            <img
+              class="status-art"
+              [src]="
+                selectedStatus() === 'done'
+                  ? 'assets/ui/illustrations/complete.jpg'
+                  : 'assets/ui/illustrations/memo.jpg'
+              "
+              alt=""
+              width="100"
+              height="86"
+            />
             <h3>ไม่มีงานในหมวดหมู่นี้</h3>
             <p>คุณสามารถกดปุ่ม "+ เพิ่มงานใหม่" เพื่อสร้างงาน</p>
           </div>
@@ -233,10 +296,27 @@ import { TaskApiService } from "../core/task-api.service";
                 <ion-card-content>
                   <div class="task-header-row">
                     <div class="checkbox-title">
-                      <ion-checkbox
-                        [checked]="task.status === 'done'"
-                        (ionChange)="toggleTaskComplete(task)"
-                      />
+                      <button
+                        class="task-check"
+                        type="button"
+                        role="checkbox"
+                        [attr.aria-checked]="task.status === 'done'"
+                        [attr.aria-label]="
+                          (task.status === 'done'
+                            ? 'ทำเครื่องหมายว่ายังไม่เสร็จ: '
+                            : 'ทำเครื่องหมายว่าเสร็จ: ') + task.title
+                        "
+                        [disabled]="changingTaskId() !== null"
+                        (click)="toggleTaskComplete(task)"
+                      >
+                        <app-sparks-icon
+                          [name]="
+                            task.status === 'done'
+                              ? 'actions/check'
+                              : 'navigation/tasks-inactive'
+                          "
+                        />
+                      </button>
                       <span
                         class="task-title"
                         [class.completed]="task.status === 'done'"
@@ -263,12 +343,16 @@ import { TaskApiService } from "../core/task-api.service";
                     <div class="due-info">
                       @if (task.due_date) {
                         <span class="due-tag"
-                          >📅 กำหนดส่ง: {{ task.due_date }}</span
+                          ><app-sparks-icon
+                            name="navigation/calendar-inactive"
+                          />
+                          กำหนดส่ง: {{ task.due_date }}</span
                         >
                       }
                       @if (task.due_at) {
                         <span class="due-tag"
-                          >⏰ กำหนดส่ง: {{ formatDateTime(task.due_at) }}</span
+                          ><app-sparks-icon name="calendar-tasks/clock" />
+                          กำหนดส่ง: {{ formatDateTime(task.due_at) }}</span
                         >
                       }
                     </div>
@@ -280,7 +364,7 @@ import { TaskApiService } from "../core/task-api.service";
                         color="primary"
                         (click)="startEdit(task)"
                       >
-                        แก้ไข
+                        <app-sparks-icon name="actions/edit" />แก้ไข
                       </ion-button>
                       <ion-button
                         fill="clear"
@@ -288,7 +372,7 @@ import { TaskApiService } from "../core/task-api.service";
                         color="danger"
                         (click)="deleteTask(task.id)"
                       >
-                        ลบ
+                        <app-sparks-icon name="actions/delete" />ลบ
                       </ion-button>
                     </div>
                   </div>
@@ -312,6 +396,45 @@ import { TaskApiService } from "../core/task-api.service";
     </ion-content>
   `,
   styles: `
+    .mobile-page-title {
+      display: none;
+    }
+    .task-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .task-search input {
+      min-height: 44px;
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+    }
+    .task-filters {
+      display: none;
+    }
+    .task-progress {
+      display: none;
+    }
+    .task-check {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .status-art {
+      object-fit: contain;
+    }
+    @media (max-width: 1023px) {
+      .mobile-page-title {
+        display: block;
+      }
+    }
     .tasks-container {
       max-width: 720px;
       margin: 0 auto;
@@ -415,6 +538,20 @@ import { TaskApiService } from "../core/task-api.service";
 })
 export class TasksPageComponent implements OnInit {
   readonly taskApi = inject(TaskApiService);
+  private readonly profileApi = inject(ProfileApiService);
+  readonly search = signal("");
+  readonly changingTaskId = signal<string | null>(null);
+  readonly doneCount = computed(
+    () => this.tasks().filter((t) => t.status === "done").length,
+  );
+  readonly filters = [
+    { key: "all", label: "ทั้งหมด" },
+    { key: "today", label: "วันนี้" },
+    { key: "todo", label: "ยังไม่เสร็จ" },
+    { key: "doing", label: "กำลังทำ" },
+    { key: "done", label: "เสร็จแล้ว" },
+  ];
+  readonly todayKey = signal(getDateKeyAt(new Date(), "Asia/Bangkok"));
 
   readonly tasks = this.taskApi.tasks;
   readonly selectedStatus = signal<string>("all");
@@ -432,11 +569,37 @@ export class TasksPageComponent implements OnInit {
   readonly filteredTasks = computed(() => {
     const list = this.tasks();
     const filter = this.selectedStatus();
-    if (filter === "all") return list;
-    return list.filter((t) => t.status === filter);
+    const zone = this.profileApi.profile()?.timezone || "Asia/Bangkok";
+    const query = this.search().trim().toLocaleLowerCase("th-TH");
+    return list.filter(
+      (t) =>
+        (filter === "all" ||
+          (filter === "today"
+            ? t.due_date === this.todayKey() ||
+              (t.due_at &&
+                getDateKeyAt(new Date(t.due_at), zone) === this.todayKey())
+            : t.status === filter)) &&
+        (!query ||
+          `${t.title} ${t.description || ""}`
+            .toLocaleLowerCase("th-TH")
+            .includes(query)),
+    );
   });
 
   async ngOnInit(): Promise<void> {
+    const tasks = this.reload();
+    await this.profileApi.load().catch(() => undefined);
+    this.todayKey.set(
+      getDateKeyAt(
+        new Date(),
+        this.profileApi.profile()?.timezone || "Asia/Bangkok",
+      ),
+    );
+    await tasks;
+  }
+
+  async reload(): Promise<void> {
+    this.errorMessage.set(null);
     try {
       await this.taskApi.loadTasks();
     } catch {
@@ -450,6 +613,9 @@ export class TasksPageComponent implements OnInit {
   }
 
   async toggleTaskComplete(task: Task): Promise<void> {
+    if (this.changingTaskId()) return;
+    this.changingTaskId.set(task.id);
+    this.errorMessage.set(null);
     try {
       if (task.status === "done") {
         await this.taskApi.reopenTask(task.id);
@@ -460,7 +626,14 @@ export class TasksPageComponent implements OnInit {
       this.errorMessage.set(
         err instanceof Error ? err.message : "เปลี่ยนสถานะงานไม่สำเร็จ",
       );
+    } finally {
+      this.changingTaskId.set(null);
     }
+  }
+
+  openCreateForm(): void {
+    this.cancelForm();
+    this.showCreateForm.set(true);
   }
 
   startEdit(task: Task): void {

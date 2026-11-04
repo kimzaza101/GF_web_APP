@@ -33,6 +33,9 @@ import { DeviceSpeechService } from "../audio/device-speech.service";
 import { classifyChatInterruptCommand } from "../core/chat-interrupt.mjs";
 import type { SynthesizedMessageAudioItem } from "../core/chat-api.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { SparksIllustrationComponent } from "../ui/sparks-illustration.component";
+import { MobileViewportService } from "../ui/mobile-viewport.service";
 
 interface DisplayMessage {
   id: string;
@@ -46,6 +49,8 @@ interface DisplayMessage {
   selector: "app-chat-page",
   standalone: true,
   imports: [
+    SparksIllustrationComponent,
+    SparksIconComponent,
     FormsModule,
     IonButton,
     IonContent,
@@ -60,8 +65,8 @@ interface DisplayMessage {
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>แชตกับเลขา AI</ion-title>
+      <ion-toolbar>
+        <ion-title>คุยกับ Sparks</ion-title>
         @if (conversations().length > 0) {
           <ion-select
             slot="end"
@@ -81,44 +86,54 @@ interface DisplayMessage {
         <ion-button
           slot="end"
           fill="clear"
-          color="light"
+          color="primary"
+          aria-label="สนทนาใหม่"
           (click)="startNewConversation()"
           [disabled]="loading() || isStreaming()"
         >
-          + สนทนาใหม่
+          <app-sparks-icon name="chat/new-chat" /><span
+            class="chat-action-label"
+            >สนทนาใหม่</span
+          >
         </ion-button>
         @if (activeConversation()) {
           <ion-button
             slot="end"
             fill="clear"
-            color="light"
+            color="primary"
             aria-label="ลบบทสนทนาและความจำที่มาจากบทสนทนานี้"
             (click)="deleteActiveConversation()"
             [disabled]="loading() || isStreaming()"
           >
-            ลบบทสนทนา
+            <app-sparks-icon name="actions/delete" /><span
+              class="chat-action-label"
+              >ลบบทสนทนา</span
+            >
           </ion-button>
         }
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="chat-content">
-      @if (error()) {
-        <ion-note color="danger" class="chat-error" role="alert">
-          {{ error() }}
-        </ion-note>
-      }
-      @if (audioQueue.deviceSpeechError()) {
-        <ion-note color="warning" class="chat-control-notice" role="status">
-          {{ audioQueue.deviceSpeechError() }}
-        </ion-note>
-      }
-      @if (controlNotice()) {
-        <ion-note color="medium" class="chat-control-notice" role="status">
-          {{ controlNotice() }}
-        </ion-note>
-      }
+    <ion-content class="chat-content" [scrollY]="false">
       <div class="chat-layout">
+        <div class="chat-notices">
+          @if (error()) {
+            <ion-note color="danger" class="chat-error" role="alert">
+              <app-sparks-illustration name="error" [size]="64" />
+              <span>{{ error() }}</span>
+            </ion-note>
+          }
+          @if (audioQueue.deviceSpeechError()) {
+            <ion-note color="warning" class="chat-control-notice" role="status">
+              {{ audioQueue.deviceSpeechError() }}
+            </ion-note>
+          }
+          @if (controlNotice()) {
+            <ion-note color="medium" class="chat-control-notice" role="status">
+              {{ controlNotice() }}
+            </ion-note>
+          }
+        </div>
         <div class="character-control">
           <ion-button
             size="small"
@@ -126,6 +141,13 @@ interface DisplayMessage {
             [attr.aria-expanded]="characterVisible()"
             (click)="toggleCharacter()"
           >
+            <app-sparks-icon
+              [name]="
+                characterVisible()
+                  ? 'media/character-hide'
+                  : 'media/character-show'
+              "
+            />
             {{ characterVisible() ? "ซ่อนตัวละคร" : "แสดงตัวละคร Live2D" }}
           </ion-button>
           @if (characterVisible()) {
@@ -137,16 +159,30 @@ interface DisplayMessage {
         </div>
 
         <!-- Message Feed -->
-        <div class="messages-container" #scrollContainer>
+        <div
+          class="messages-container"
+          #scrollContainer
+          role="log"
+          aria-label="ข้อความสนทนา"
+          aria-live="off"
+          tabindex="0"
+        >
           @if (loading() && messages().length === 0) {
             <div class="center-loading">
+              <img
+                class="status-art"
+                src="assets/ui/illustrations/thinking.jpg"
+                alt=""
+                width="100"
+                height="86"
+              />
               <ion-spinner name="crescent"></ion-spinner>
               <p>กำลังโหลดบทสนทนา...</p>
             </div>
           } @else if (messages().length === 0) {
             <div class="empty-state">
-              <div class="greeting-icon">💬</div>
-              <h2>ยินดีต้อนรับครับ</h2>
+              <app-sparks-illustration name="new-message" [size]="100" />
+              <h2>คุยกับ Sparks ได้เลย</h2>
               <p>ถามคำถามหรือมอบหมายงานให้เลขาได้เลย เช่น:</p>
               <div class="suggestions">
                 <button
@@ -182,7 +218,7 @@ interface DisplayMessage {
                     [class.assistant-bubble]="msg.role === 'assistant'"
                   >
                     <div class="role-badge">
-                      {{ msg.role === "user" ? "คุณ" : "เลขา AI" }}
+                      {{ msg.role === "user" ? "คุณ" : "Sparks" }}
                     </div>
                     <div class="bubble-text">{{ msg.text }}</div>
 
@@ -234,7 +270,7 @@ interface DisplayMessage {
                           fill="outline"
                           (click)="speakOnDevice(msg.text)"
                         >
-                          เล่นเสียง
+                          <app-sparks-icon name="media/speech-play" />เล่นเสียง
                         </ion-button>
                       </div>
                     }
@@ -247,67 +283,80 @@ interface DisplayMessage {
 
         <!-- Input Bar -->
         <div class="input-bar">
-          <input
-            type="text"
+          <textarea
+            rows="1"
             class="chat-input"
+            aria-label="ข้อความถึง Sparks"
             [(ngModel)]="inputText"
             (keydown.enter)="onEnter($event)"
-            placeholder="พิมพ์ข้อความที่ต้องการคุย... (ระหว่างตอบพิมพ์ ‘หยุด’ หรือ ‘ปิดเสียง’ ได้)"
+            aria-describedby="chat-input-hint"
+            placeholder="พิมพ์คุยกับ Sparks…"
             [disabled]="cancelling()"
-          />
-          <ion-button
-            class="send-button"
-            color="primary"
-            (click)="handleSend()"
-            [disabled]="!canSubmitChatInput()"
+          ></textarea>
+          <small id="chat-input-hint" class="composer-hint"
+            >ระหว่างตอบพิมพ์ ‘หยุด’ หรือ ‘ปิดเสียง’ ได้</small
           >
-            {{ isStreaming() ? "ควบคุม" : "ส่ง" }}
-          </ion-button>
-          @if (isStreaming()) {
+          <div
+            class="composer-actions"
+            role="group"
+            aria-label="ควบคุมข้อความและเสียง"
+          >
             <ion-button
               class="send-button"
-              color="danger"
-              fill="outline"
-              (click)="cancelCurrentRun()"
-              [disabled]="cancelling() || !activeRunId()"
+              color="primary"
+              (click)="handleSend()"
+              [disabled]="!canSubmitChatInput()"
             >
-              {{ cancelling() ? "กำลังหยุด…" : "หยุด" }}
+              <app-sparks-icon name="chat/send" />
+              {{ isStreaming() ? "ควบคุม" : "ส่ง" }}
             </ion-button>
-          }
-          @if (
-            audioQueue.state() === "playing" ||
-            audioQueue.state() === "buffering"
-          ) {
-            <ion-button
-              class="send-button"
-              fill="outline"
-              (click)="pauseSpeech()"
-            >
-              พักเสียง
-            </ion-button>
-            <ion-button
-              class="send-button"
-              fill="outline"
-              (click)="stopSpeech()"
-            >
-              หยุดเสียง
-            </ion-button>
-          } @else if (audioQueue.state() === "paused") {
-            <ion-button
-              class="send-button"
-              fill="outline"
-              (click)="resumeSpeech()"
-            >
-              เล่นต่อ
-            </ion-button>
-            <ion-button
-              class="send-button"
-              fill="outline"
-              (click)="stopSpeech()"
-            >
-              หยุดเสียง
-            </ion-button>
-          }
+            @if (isStreaming()) {
+              <ion-button
+                class="send-button"
+                color="danger"
+                fill="outline"
+                (click)="cancelCurrentRun()"
+                [disabled]="cancelling() || !activeRunId()"
+              >
+                <app-sparks-icon name="chat/stop-response" />
+                {{ cancelling() ? "กำลังหยุด…" : "หยุด" }}
+              </ion-button>
+            }
+            @if (
+              audioQueue.state() === "playing" ||
+              audioQueue.state() === "buffering"
+            ) {
+              <ion-button
+                class="send-button"
+                fill="outline"
+                (click)="pauseSpeech()"
+              >
+                พักเสียง
+              </ion-button>
+              <ion-button
+                class="send-button"
+                fill="outline"
+                (click)="stopSpeech()"
+              >
+                หยุดเสียง
+              </ion-button>
+            } @else if (audioQueue.state() === "paused") {
+              <ion-button
+                class="send-button"
+                fill="outline"
+                (click)="resumeSpeech()"
+              >
+                เล่นต่อ
+              </ion-button>
+              <ion-button
+                class="send-button"
+                fill="outline"
+                (click)="stopSpeech()"
+              >
+                หยุดเสียง
+              </ion-button>
+            }
+          </div>
         </div>
       </div>
     </ion-content>
@@ -315,29 +364,46 @@ interface DisplayMessage {
   styles: [
     `
       .chat-content {
-        --background: #f8fafc;
-      }
-      .speech-controls {
-        display: flex;
-        gap: 8px;
-        margin-top: 8px;
-      }
-      .chat-error {
-        display: block;
-        padding: 8px 16px;
-      }
-      .chat-control-notice {
-        display: block;
-        padding: 4px 16px;
+        --background: var(--aria-bg, #faf4f5);
       }
       .chat-layout {
         display: flex;
         flex-direction: column;
         height: 100%;
+        min-height: 0;
         max-width: 800px;
         margin: 0 auto;
       }
+      .chat-notices {
+        flex: 0 0 auto;
+        max-height: 25%;
+        overflow-y: auto;
+      }
+      .chat-error {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        line-height: 1.6;
+      }
+      .chat-control-notice {
+        display: block;
+        padding: 4px 16px;
+      }
+      .speech-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .speech-controls app-sparks-icon,
+      .character-control app-sparks-icon {
+        width: 18px;
+        height: 18px;
+        margin-inline-end: 6px;
+      }
       .character-control {
+        flex-shrink: 0;
         display: grid;
         justify-items: start;
         gap: 4px;
@@ -345,25 +411,33 @@ interface DisplayMessage {
       }
       .messages-container {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
         padding: 16px;
+      }
+      .messages-container:focus-visible {
+        outline: 2px solid var(--aria-primary, #b5263a);
+        outline-offset: -2px;
+      }
+      .status-art {
+        object-fit: contain;
       }
       .center-loading {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 8px;
         height: 100%;
-        color: #64748b;
+        color: var(--aria-muted, #75616c);
       }
       .empty-state {
         text-align: center;
-        padding: 48px 16px;
-        color: #475569;
+        padding: 32px 16px;
+        color: var(--aria-muted, #75616c);
       }
-      .greeting-icon {
-        font-size: 48px;
-        margin-bottom: 12px;
+      .empty-state h2 {
+        color: var(--aria-ink, #1f1b23);
       }
       .suggestions {
         display: flex;
@@ -373,17 +447,18 @@ interface DisplayMessage {
         margin-top: 16px;
       }
       .suggestion-chip {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 20px;
+        min-height: 44px;
+        background: var(--aria-surface, #fffcfb);
+        border: 1px solid var(--aria-line, #ecdce2);
+        border-radius: 22px;
         padding: 8px 16px;
+        font: inherit;
         font-size: 14px;
-        color: #1e293b;
+        color: var(--aria-ink, #1f1b23);
         cursor: pointer;
-        transition: all 0.2s;
       }
       .suggestion-chip:hover {
-        background: #e2e8f0;
+        background: var(--aria-blush, #f9e8ee);
       }
       .message-feed {
         display: flex;
@@ -401,46 +476,46 @@ interface DisplayMessage {
         max-width: 85%;
         padding: 12px 16px;
         border-radius: 16px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        overflow-wrap: anywhere;
       }
       .user-bubble {
-        background: #2563eb;
+        background: var(--aria-primary, #b5263a);
         color: #ffffff;
-        border-bottom-right-radius: 4px;
+        border-bottom-right-radius: 5px;
       }
       .assistant-bubble {
-        background: #ffffff;
-        color: #1e293b;
-        border-bottom-left-radius: 4px;
-        border: 1px solid #e2e8f0;
+        background: var(--aria-surface, #fffcfb);
+        color: var(--aria-ink, #1f1b23);
+        border-bottom-left-radius: 5px;
+        border: 1px solid var(--aria-line, #ecdce2);
       }
       .role-badge {
         font-size: 11px;
         font-weight: 600;
         margin-bottom: 4px;
-        opacity: 0.8;
+        opacity: 0.85;
       }
       .bubble-text {
         font-size: 15px;
-        line-height: 1.5;
+        line-height: 1.7;
         white-space: pre-wrap;
       }
       .agenda-card {
         margin-top: 8px;
         padding: 10px;
-        background: #f1f5f9;
-        border-radius: 8px;
-        border-left: 4px solid #2563eb;
+        background: var(--aria-bg, #faf4f5);
+        border-radius: 10px;
+        border-left: 4px solid var(--aria-primary, #b5263a);
       }
       .agenda-header {
         font-weight: 600;
         font-size: 13px;
-        color: #1e293b;
+        color: var(--aria-ink, #1f1b23);
         margin-bottom: 6px;
       }
       .agenda-section {
         font-size: 13px;
-        color: #334155;
+        color: var(--aria-muted, #75616c);
         margin-top: 4px;
       }
       .agenda-section ul {
@@ -455,7 +530,7 @@ interface DisplayMessage {
       .typing-indicator .dot {
         width: 6px;
         height: 6px;
-        background: #94a3b8;
+        background: var(--aria-eye-pink, #d98ca7);
         border-radius: 50%;
         animation: blink 1.2s infinite ease-in-out;
       }
@@ -476,25 +551,48 @@ interface DisplayMessage {
         }
       }
       .input-bar {
+        flex-shrink: 0;
         display: flex;
         gap: 8px;
         padding: 12px;
-        background: #ffffff;
-        border-top: 1px solid #e2e8f0;
+        background: var(--aria-surface, #fffcfb);
+        border-top: 1px solid var(--aria-line, #ecdce2);
       }
       .chat-input {
         flex: 1;
-        border: 1px solid #cbd5e1;
-        border-radius: 20px;
-        padding: 8px 16px;
-        font-size: 15px;
+        min-width: 0;
+        resize: vertical;
+        min-height: 44px;
+        max-height: 120px;
+        border: 1px solid var(--aria-line, #ecdce2);
+        border-radius: 14px;
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.5;
         outline: none;
       }
       .chat-input:focus {
-        border-color: #2563eb;
+        border-color: var(--aria-primary, #b5263a);
       }
       .send-button {
-        --border-radius: 20px;
+        --border-radius: 13px;
+      }
+      .send-button app-sparks-icon {
+        width: 20px;
+        height: 20px;
+        margin-inline-end: 6px;
+      }
+      .composer-hint {
+        color: var(--aria-muted, #75616c);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .composer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
       }
     `,
   ],
@@ -505,6 +603,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   private readonly runtimeConfig = inject(RUNTIME_CONFIG);
   readonly audioQueue = inject(AudioQueueService);
   readonly deviceSpeech = inject(DeviceSpeechService);
+  private readonly viewport = inject(MobileViewportService);
 
   readonly loading = signal(false);
   readonly isStreaming = signal(false);
@@ -670,6 +769,15 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   }
 
   onEnter(event: Event): void {
+    const key = event as KeyboardEvent;
+    // Phones insert a newline; Shift+Enter and IME composition never send.
+    if (
+      this.viewport.mobile() ||
+      key.shiftKey ||
+      key.isComposing ||
+      key.keyCode === 229
+    )
+      return;
     event.preventDefault();
     this.handleSend();
   }

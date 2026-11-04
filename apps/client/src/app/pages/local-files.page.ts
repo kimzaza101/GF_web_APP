@@ -8,8 +8,6 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
-  IonItem,
-  IonLabel,
   IonNote,
   IonTitle,
   IonToolbar,
@@ -17,11 +15,13 @@ import {
 import type { LocalFile } from "@secretary/contracts";
 import { LocalFileApiService } from "../core/local-file-api.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
 
 @Component({
   selector: "app-local-files-page",
   standalone: true,
   imports: [
+    SparksIconComponent,
     DatePipe,
     IonButton,
     IonCard,
@@ -30,18 +30,17 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
     IonCardTitle,
     IonContent,
     IonHeader,
-    IonItem,
-    IonLabel,
     IonNote,
     IonTitle,
     IonToolbar,
   ],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>ไฟล์ในเครื่อง</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>ไฟล์ของฉัน</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <main class="files-page">
+        <h1 class="page-heading">ไฟล์ของฉัน</h1>
         @if (!enabled) {
           <ion-card>
             <ion-card-header>
@@ -69,8 +68,14 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                 เมื่อเปิดใช้ Document RAG ระบบจะแบ่งเนื้อหาเป็นส่วนเพื่อค้นเฉพาะ
                 ตอนถามเรื่องไฟล์ และแนบชื่อไฟล์กับเลขส่วนเป็นแหล่งอ้างอิง
               </p>
+              <label class="file-picker-label" for="file-picker"
+                ><app-sparks-icon
+                  name="memory/upload"
+                />เลือกไฟล์เพื่ออัปโหลด</label
+              >
               <input
                 #filePicker
+                id="file-picker"
                 type="file"
                 [disabled]="busy()"
                 (change)="upload($event)"
@@ -86,44 +91,73 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
               >
             </ion-card-header>
             <ion-card-content>
-              @for (file of files.files(); track file.id) {
-                <ion-item lines="full">
-                  <ion-label>
-                    <h2>{{ file.file_name }}</h2>
-                    <p>
-                      {{ formatBytes(file.size_bytes) }} ·
-                      {{ file.created_at | date: "medium" }} ·
-                      {{ indexStatusLabel(file.index_status) }}
-                    </p>
-                  </ion-label>
-                  @if (documentRagEnabled && file.index_status !== "indexed") {
-                    <ion-button
-                      slot="end"
-                      fill="outline"
-                      [disabled]="busy()"
-                      (click)="index(file)"
-                      >จัดทำดัชนี</ion-button
+              <!-- Actions sit below the name so long names keep the full row width on phones. -->
+              <ul class="file-list">
+                @for (file of files.files(); track file.id) {
+                  <li class="file-row">
+                    <div class="file-copy">
+                      <app-sparks-icon name="memory/file-preview" />
+                      <div>
+                        <h2 class="file-name">{{ file.file_name }}</h2>
+                        <p class="file-meta">
+                          {{ formatBytes(file.size_bytes) }} ·
+                          {{ file.created_at | date: "medium" }} ·
+                          {{ indexStatusLabel(file.index_status) }}
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      class="file-actions"
+                      role="group"
+                      [attr.aria-label]="'การทำงานกับไฟล์ ' + file.file_name"
                     >
+                      @if (
+                        documentRagEnabled && file.index_status !== "indexed"
+                      ) {
+                        <ion-button
+                          size="small"
+                          fill="outline"
+                          [disabled]="busy()"
+                          (click)="index(file)"
+                          ><app-sparks-icon
+                            name="ai/executing"
+                          />จัดทำดัชนี</ion-button
+                        >
+                      }
+                      <ion-button
+                        size="small"
+                        fill="outline"
+                        [disabled]="busy()"
+                        (click)="download(file)"
+                        ><app-sparks-icon
+                          name="memory/download"
+                        />ดาวน์โหลด</ion-button
+                      >
+                      <ion-button
+                        size="small"
+                        color="danger"
+                        fill="clear"
+                        [disabled]="busy()"
+                        (click)="remove(file)"
+                        ><app-sparks-icon name="actions/delete" />ลบ</ion-button
+                      >
+                    </div>
+                  </li>
+                } @empty {
+                  @if (!files.error()) {
+                    <li class="file-empty">
+                      <img
+                        class="status-art"
+                        src="assets/ui/illustrations/memo.jpg"
+                        alt=""
+                        width="100"
+                        height="86"
+                      />
+                      <p>ยังไม่มีไฟล์</p>
+                    </li>
                   }
-                  <ion-button
-                    slot="end"
-                    fill="outline"
-                    [disabled]="busy()"
-                    (click)="download(file)"
-                    >ดาวน์โหลด</ion-button
-                  >
-                  <ion-button
-                    slot="end"
-                    color="danger"
-                    fill="clear"
-                    [disabled]="busy()"
-                    (click)="remove(file)"
-                    >ลบ</ion-button
-                  >
-                </ion-item>
-              } @empty {
-                <p>ยังไม่มีไฟล์</p>
-              }
+                }
+              </ul>
             </ion-card-content>
           </ion-card>
         }
@@ -140,8 +174,76 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
         margin: 0 auto;
         padding: 12px;
       }
-      ion-item h2 {
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .file-row {
+        display: grid;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--aria-line, #ecdce2);
+      }
+      .file-row:last-child {
+        border-bottom: 0;
+      }
+      .file-copy {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+      }
+      .file-copy > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .file-name {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.5;
         overflow-wrap: anywhere;
+      }
+      .file-meta {
+        margin: 2px 0 0;
+        color: var(--aria-muted, #75616c);
+        font-size: 13px;
+      }
+      .file-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-inline-start: 34px;
+      }
+      .file-actions ion-button {
+        margin: 0;
+      }
+      .file-actions app-sparks-icon {
+        width: 18px;
+        height: 18px;
+        margin-inline-end: 6px;
+      }
+      .file-empty {
+        text-align: center;
+      }
+      .file-picker-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0 6px;
+        font-weight: 600;
+      }
+      @media (min-width: 1024px) {
+        /* Wide screens have room to keep actions beside the name. */
+        .file-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+        }
+        .file-actions {
+          padding-inline-start: 0;
+          justify-content: flex-end;
+        }
       }
     `,
   ],

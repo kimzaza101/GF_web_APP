@@ -60,6 +60,7 @@ import {
     </ion-header>
     <ion-content>
       <main class="settings-page">
+        <h1 class="page-heading">ตั้งค่า</h1>
         <ion-card>
           <ion-card-header
             ><ion-card-title>โปรไฟล์</ion-card-title></ion-card-header

@@ -7,10 +7,12 @@
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+@import "./aria-mobile.css";
+@import "./aria-desktop.css";
 
 :root {
-  color-scheme: light dark;
-  font-family: Inter, "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: light;
+  font-family: "Noto Sans Thai", system-ui, sans-serif;
 }
 
 body {
@@ -89,4 +91,10 @@ ion-router-outlet:empty {
 .auth-callback {
   justify-items: center;
   gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    color-scheme: light;
+  }
 }

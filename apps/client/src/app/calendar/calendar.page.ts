@@ -20,6 +20,9 @@ import type { Event } from "@secretary/contracts";
 
 import { EventApiService } from "../core/event-api.service";
 import { ProfileApiService } from "../core/profile-api.service";
+import { ActivatedRoute } from "@angular/router";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { EditorSheetComponent } from "../ui/editor-sheet.component";
 import {
   buildCalendarGrid,
   formatDateKey,
@@ -37,6 +40,8 @@ import {
   selector: "app-calendar-page",
   standalone: true,
   imports: [
+    SparksIconComponent,
+    EditorSheetComponent,
     FormsModule,
     IonButton,
     IonContent,
@@ -62,7 +67,7 @@ import {
             <p class="intro">มองเดือนนี้ แล้วเลือกวันเพื่อดูแผนในแต่ละวัน</p>
           </div>
           <ion-button class="new-event" (click)="openCreateForm()">
-            เพิ่มนัดหมาย
+            <app-sparks-icon name="actions/add" />เพิ่มนัดหมาย
           </ion-button>
         </section>
 
@@ -77,8 +82,8 @@ import {
                 fill="clear"
                 aria-label="เดือนก่อนหน้า"
                 (click)="changeMonth(-1)"
-                >‹</ion-button
-              >
+                ><app-sparks-icon name="actions/back"
+              /></ion-button>
               <ion-button fill="outline" (click)="goToToday()"
                 >วันนี้</ion-button
               >
@@ -86,8 +91,8 @@ import {
                 fill="clear"
                 aria-label="เดือนถัดไป"
                 (click)="changeMonth(1)"
-                >›</ion-button
-              >
+                ><app-sparks-icon name="actions/chevron-right"
+              /></ion-button>
             </div>
           </div>
 
@@ -144,9 +149,24 @@ import {
                 <div class="agenda-state">
                   <ion-spinner name="crescent" /><span>กำลังโหลดนัดหมาย</span>
                 </div>
+              } @else if (eventApi.error() && events().length === 0) {
+                <div class="error-retry">
+                  <p>โหลดนัดหมายไม่สำเร็จ</p>
+                  <ion-button fill="clear" (click)="loadMonth()"
+                    ><app-sparks-icon
+                      name="system/reconnect"
+                    />ลองอีกครั้ง</ion-button
+                  >
+                </div>
               } @else if (selectedEvents().length === 0) {
                 <div class="empty-agenda">
-                  <span class="empty-glyph" aria-hidden="true">○</span>
+                  <img
+                    class="status-art"
+                    src="assets/ui/illustrations/calendar.jpg"
+                    alt=""
+                    width="100"
+                    height="86"
+                  />
                   <p>วันนี้ยังไม่มีนัดหมาย</p>
                   <button
                     class="text-action"
@@ -184,14 +204,14 @@ import {
                             type="button"
                             (click)="startEdit(event)"
                           >
-                            แก้ไข
+                            <app-sparks-icon name="actions/edit" />แก้ไข
                           </button>
                           <button
                             class="text-action danger-action"
                             type="button"
                             (click)="deleteEvent(event)"
                           >
-                            ลบ
+                            <app-sparks-icon name="actions/delete" />ลบ
                           </button>
                         </div>
                       </div>
@@ -219,7 +239,12 @@ import {
           </p>
         }
 
-        @if (showForm()) {
+        <app-editor-sheet
+          [open]="showForm()"
+          [busy]="eventApi.loading()"
+          label="เพิ่มหรือแก้ไขนัดหมาย"
+          (closed)="cancelForm()"
+        >
           <section class="event-form-shell" aria-labelledby="event-form-title">
             <div class="form-heading">
               <div>
@@ -236,7 +261,7 @@ import {
                 aria-label="ปิดแบบฟอร์ม"
                 (click)="cancelForm()"
               >
-                ×
+                <app-sparks-icon name="actions/close" />
               </button>
             </div>
             <form (ngSubmit)="saveEvent()">
@@ -313,7 +338,7 @@ import {
               </div>
             </form>
           </section>
-        }
+        </app-editor-sheet>
       </main>
     </ion-content>
   `,
@@ -707,6 +732,7 @@ import {
 export class CalendarPageComponent implements OnInit {
   readonly eventApi = inject(EventApiService);
   private readonly profileApi = inject(ProfileApiService);
+  private readonly route = inject(ActivatedRoute);
   readonly events = this.eventApi.events;
   readonly timeZone = signal("Asia/Bangkok");
   readonly month = signal<CalendarMonth>(
@@ -759,7 +785,31 @@ export class CalendarPageComponent implements OnInit {
     } catch {
       // The workspace default keeps the calendar usable while profile data reloads.
     }
+    this.applyRequestedDay();
     await this.loadMonth();
+  }
+
+  private entered = false;
+  ionViewWillEnter(): void {
+    // Home's week strip links here with ?day=YYYY-MM-DD.
+    if (this.entered && this.applyRequestedDay()) void this.loadMonth();
+    this.entered = true;
+  }
+
+  private applyRequestedDay(): boolean {
+    const day = this.route.snapshot.queryParamMap.get("day");
+    if (
+      !day ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+      !Number.isFinite(Date.parse(`${day}T12:00:00Z`)) ||
+      new Date(`${day}T12:00:00Z`).toISOString().slice(0, 10) !== day ||
+      this.selectedDay() === day
+    )
+      return false;
+    this.selectedDay.set(day);
+    const [year, month] = day.split("-").map(Number);
+    this.month.set({ year, month });
+    return true;
   }
 
   async loadMonth(): Promise<void> {
