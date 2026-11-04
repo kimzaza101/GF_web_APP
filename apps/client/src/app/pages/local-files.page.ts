@@ -68,19 +68,21 @@ import { SparksIconComponent } from "../ui/sparks-icon.component";
                 เมื่อเปิดใช้ Document RAG ระบบจะแบ่งเนื้อหาเป็นส่วนเพื่อค้นเฉพาะ
                 ตอนถามเรื่องไฟล์ และแนบชื่อไฟล์กับเลขส่วนเป็นแหล่งอ้างอิง
               </p>
-              <label class="file-picker-label" for="file-picker"
-                ><app-sparks-icon
-                  name="memory/upload"
-                />เลือกไฟล์เพื่ออัปโหลด</label
-              >
-              <input
-                #filePicker
-                id="file-picker"
-                type="file"
-                [disabled]="busy()"
-                (change)="upload($event)"
-                aria-label="เลือกไฟล์เพื่อจัดเก็บ"
-              />
+              <label class="file-picker" [class.is-busy]="busy()">
+                <app-sparks-icon name="memory/upload" />
+                <span>{{
+                  busy() ? "กำลังทำงาน…" : "เลือกไฟล์เพื่ออัปโหลด"
+                }}</span>
+                <input
+                  #filePicker
+                  class="file-input"
+                  type="file"
+                  [disabled]="busy()"
+                  (change)="upload($event)"
+                  aria-label="เลือกไฟล์เพื่อจัดเก็บ"
+                />
+              </label>
+              <p class="file-limit">สูงสุด 4 MiB ต่อไฟล์</p>
             </ion-card-content>
           </ion-card>
 
@@ -227,12 +229,47 @@ import { SparksIconComponent } from "../ui/sparks-icon.component";
       .file-empty {
         text-align: center;
       }
-      .file-picker-label {
-        display: flex;
+      .file-picker {
+        position: relative;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin: 12px 0 6px;
-        font-weight: 600;
+        min-height: 46px;
+        margin-top: 8px;
+        padding: 10px 16px;
+        border: 1px solid var(--aria-primary, #b5263a);
+        border-radius: 13px;
+        background: var(--aria-surface, #fffcfb);
+        color: var(--aria-primary, #b5263a);
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 160ms ease-out;
+      }
+      .file-picker:hover {
+        background: var(--aria-blush, #f9e8ee);
+      }
+      .file-picker:focus-within {
+        outline: 2px solid var(--aria-primary, #b5263a);
+        outline-offset: 3px;
+      }
+      .file-picker.is-busy {
+        cursor: progress;
+        border-color: #e6d3da;
+        color: #7a5f6b;
+      }
+      /* The native control stays focusable and clickable but invisible. */
+      .file-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: inherit;
+      }
+      .file-limit {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--aria-muted, #75616c);
       }
       @media (min-width: 1024px) {
         /* Wide screens have room to keep actions beside the name. */

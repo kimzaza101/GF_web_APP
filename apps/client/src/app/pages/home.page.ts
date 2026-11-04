@@ -152,18 +152,23 @@ import { SparksIconComponent } from "../ui/sparks-icon.component";
                     class="home-task-copy"
                     ><strong>{{ task.title }}</strong
                     ><small>{{
-                      task.due_date ||
+                      (task.due_date && formatDueDate(task.due_date)) ||
                         (task.due_at
                           ? formatEventTime(task.due_at)
                           : "ไม่ระบุกำหนดส่ง")
                     }}</small></span
-                  ><span class="home-priority">{{
-                    task.priority === "high"
-                      ? "สำคัญมาก"
-                      : task.priority === "medium"
-                        ? "ปานกลาง"
-                        : "ทั่วไป"
-                  }}</span></a
+                  ><span
+                    class="home-priority"
+                    [class.medium]="task.priority === 'medium'"
+                    [class.low]="task.priority === 'low'"
+                    >{{
+                      task.priority === "high"
+                        ? "สำคัญมาก"
+                        : task.priority === "medium"
+                          ? "ปานกลาง"
+                          : "ทั่วไป"
+                    }}</span
+                  ></a
                 >
               } @empty {
                 <p class="home-intro">
@@ -505,6 +510,18 @@ export class HomePageComponent implements OnInit {
   ionViewWillEnter(): void {
     if (this.entered) void this.refresh();
     this.entered = true;
+  }
+
+  formatDueDate(dateKey: string): string {
+    if (dateKey === this.todayKey()) return "กำหนดวันนี้";
+    const date = new Date(`${dateKey}T12:00:00Z`);
+    if (!Number.isFinite(date.getTime())) return dateKey;
+    return `กำหนด ${new Intl.DateTimeFormat("th-TH", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(date)}`;
   }
 
   async ngOnInit(): Promise<void> {

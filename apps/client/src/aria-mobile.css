@@ -23,6 +23,27 @@
 .mobile-settings-heading {
   display: none;
 }
+/* Disabled primary actions stay legible instead of Ionic's 50% fade. */
+ion-button.button-disabled {
+  opacity: 1;
+}
+ion-button.button-solid.button-disabled {
+  --background: #eedfe4;
+  --color: #7a5f6b;
+  --box-shadow: none;
+}
+ion-button:is(.button-outline, .button-clear).button-disabled {
+  --color: #9a8290;
+  --border-color: #e6d3da;
+}
+:is(ion-input, ion-textarea, ion-select) {
+  --placeholder-color: #7f6974;
+  --placeholder-opacity: 1;
+}
+::placeholder {
+  color: #7f6974;
+  opacity: 1;
+}
 ion-modal.aria-editor-sheet {
   --height: 88%;
   --border-radius: 26px 26px 0 0;
@@ -184,6 +205,10 @@ ion-modal.aria-editor-sheet ion-item {
   .aria-shell .ion-page :is(h1, h2, h3) {
     font-family: var(--ion-font-family);
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .aria-shell .ion-page p {
+    text-wrap: pretty;
   }
   .aria-shell .ion-page h1 {
     font-size: 25px;
@@ -244,9 +269,32 @@ ion-modal.aria-editor-sheet ion-item {
     flex: 0 0 auto;
   }
   .aria-shell .ion-page :is(.calendar-heading, .notes-heading) {
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     margin: 0 0 16px;
+  }
+  /* Title and action share the first row; the intro takes the full width below. */
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) > div {
+    display: contents;
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) .intro {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) > ion-button {
+    grid-column: 2;
+    grid-row: 1;
   }
   .aria-shell .ion-page .intro {
     color: var(--aria-muted);
@@ -270,6 +318,8 @@ ion-modal.aria-editor-sheet ion-item {
     height: 86px;
     display: block;
     object-fit: contain;
+    /* The artwork ships on white; multiply lets it sit on any pearl surface. */
+    mix-blend-mode: multiply;
     margin: 8px auto;
   }
   /* Shared Home content; the desktop stylesheet arranges the same sections. */
@@ -304,12 +354,12 @@ ion-modal.aria-editor-sheet ion-item {
     font-size: 22px;
     line-height: 1.45;
     margin: 0 0 6px;
-    max-width: 72%;
+    max-width: 84%;
   }
   .aria-shell .ion-page .home-hero p {
     color: #ffe8ef;
     font-size: 13px;
-    max-width: 70%;
+    max-width: 80%;
     line-height: 1.7;
     margin: 0;
   }
@@ -414,7 +464,16 @@ ion-modal.aria-editor-sheet ion-item {
     color: #a62136;
     border-radius: 8px;
     padding: 5px 7px;
-    background: var(--aria-blush);
+    background: #fbe3e8;
+    white-space: nowrap;
+  }
+  .aria-shell .ion-page .home-priority.medium {
+    background: #f8efe0;
+    color: #7d5a2b;
+  }
+  .aria-shell .ion-page .home-priority.low {
+    background: #e3f5f2;
+    color: #3d7568;
   }
   .aria-shell .ion-page .home-week {
     display: grid;
@@ -456,48 +515,6 @@ ion-modal.aria-editor-sheet ion-item {
   .aria-shell .ion-page .action-bar h1 {
     margin: 0;
   }
-  .aria-shell .ion-page .task-card {
-    border: 1px solid var(--aria-line);
-    margin: 8px 0;
-  }
-  .aria-shell .ion-page .task-card ion-card-content {
-    padding: 12px;
-  }
-  .aria-shell .ion-page .task-title {
-    font-size: 14px;
-    overflow-wrap: anywhere;
-  }
-  .aria-shell .ion-page .checkbox-title {
-    min-width: 0;
-    gap: 8px;
-  }
-  .aria-shell .ion-page .task-header-row {
-    align-items: start;
-  }
-  .aria-shell .ion-page .badges {
-    flex-wrap: wrap;
-    justify-content: end;
-    max-width: 90px;
-  }
-  .aria-shell .ion-page .task-footer {
-    gap: 4px;
-    flex-wrap: wrap;
-    border-color: var(--aria-line);
-  }
-  .aria-shell .ion-page .task-desc {
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--aria-muted);
-  }
-  .aria-shell .ion-page .due-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .aria-shell .ion-page .due-tag app-sparks-icon {
-    width: 16px;
-    height: 16px;
-  }
   .aria-shell .ion-page .task-search {
     display: flex;
     align-items: center;
@@ -517,9 +534,14 @@ ion-modal.aria-editor-sheet ion-item {
   }
   .aria-shell .ion-page .task-filters {
     display: flex;
-    flex-wrap: wrap;
     gap: 6px;
-    padding: 14px 0;
+    margin: 0 -4px;
+    padding: 14px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .aria-shell .ion-page .task-filters::-webkit-scrollbar {
+    display: none;
   }
   .aria-shell .ion-page .task-filters button {
     min-height: 44px;
@@ -530,6 +552,13 @@ ion-modal.aria-editor-sheet ion-item {
     background: white;
     font: inherit;
     font-size: 13px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .aria-shell .ion-page .task-filters button:hover:not(.selected) {
+    border-color: #e2c6d0;
+    background: var(--aria-blush);
   }
   .aria-shell .ion-page .task-filters button.selected {
     background: var(--aria-primary);
@@ -547,12 +576,23 @@ ion-modal.aria-editor-sheet ion-item {
   .aria-shell .ion-page .task-progress progress {
     width: 100%;
     height: 6px;
+    border: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    appearance: none;
+    background: #f0e0e4;
     accent-color: var(--aria-primary);
   }
-  .aria-shell .ion-page ion-checkbox {
-    min-width: 44px;
-    min-height: 44px;
-    --size: 23px;
+  .aria-shell .ion-page .task-progress progress::-webkit-progress-bar {
+    background: #f0e0e4;
+  }
+  .aria-shell .ion-page .task-progress progress::-webkit-progress-value {
+    background: var(--aria-primary);
+    border-radius: 6px;
+  }
+  .aria-shell .ion-page .task-progress progress::-moz-progress-bar {
+    background: var(--aria-primary);
+    border-radius: 6px;
   }
   /* Calendar and agenda */
   .aria-shell .ion-page .calendar-layout {
@@ -712,6 +752,12 @@ ion-modal.aria-editor-sheet ion-item {
     text-transform: none;
     letter-spacing: 0;
   }
+  @media (max-width: 400px) {
+    /* Keeps two-word Thai titles on one line beside their action at 360 px. */
+    .aria-shell .ion-page h1 {
+      font-size: 22px;
+    }
+  }
   /* Chat: stage, independently scrolling transcript, fixed-size composer. */
   .aria-shell app-chat-page.ion-page > ion-header {
     display: block;
@@ -807,19 +853,19 @@ ion-modal.aria-editor-sheet ion-item {
   .aria-shell app-chat-page.ion-page .input-bar {
     flex: 0 0 auto;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
     padding: 9px 12px;
-    gap: 6px;
+    gap: 6px 8px;
     background: var(--aria-surface);
     border-color: var(--aria-line);
   }
   .aria-shell app-chat-page.ion-page .chat-input {
     resize: none;
-    height: 48px;
-    max-height: 104px;
-    min-height: 44px;
-    padding: 11px 12px;
+    height: 46px;
+    max-height: 120px;
+    min-height: 46px;
+    padding: 10px 12px;
     border-color: var(--aria-line);
     border-radius: 14px;
     font: inherit;
@@ -827,19 +873,55 @@ ion-modal.aria-editor-sheet ion-item {
     line-height: 1.5;
     background: white;
     color: var(--aria-ink);
+    box-sizing: border-box;
+    field-sizing: content;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .aria-shell app-chat-page.ion-page .chat-input:focus {
+    border-color: var(--aria-primary);
+    box-shadow: 0 0 0 3px #b5263a1f;
   }
   .aria-shell app-chat-page.ion-page .send-button {
     margin: 0;
-    min-height: 44px;
+    min-height: 46px;
     --border-radius: 13px;
-    --padding-start: 10px;
-    --padding-end: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
   }
   .aria-shell app-chat-page.ion-page .composer-actions {
     display: flex;
-    justify-content: flex-end;
+    gap: 6px;
+  }
+  .aria-shell app-chat-page.ion-page :is(.composer-hint, .speech-bar) {
+    grid-column: 1 / -1;
+  }
+  .aria-shell app-chat-page.ion-page .speech-bar {
+    display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  .aria-shell app-chat-page.ion-page .speech-bar ion-button {
+    margin: 0;
+  }
+  @media (max-width: 1023px) {
+    /* Icon-only composer buttons on phones; the aria-label names the action. */
+    .aria-shell app-chat-page.ion-page .composer-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .aria-shell app-chat-page.ion-page .icon-send {
+      width: 46px;
+      --padding-start: 0;
+      --padding-end: 0;
+    }
+    .aria-shell app-chat-page.ion-page .icon-send app-sparks-icon {
+      margin: 0;
+    }
   }
   .aria-shell app-chat-page.ion-page .run-cancel-button-idle {
     display: none;

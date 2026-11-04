@@ -27,7 +27,7 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
         <h1>พื้นที่ของคุณ</h1>
         <p class="intro">รวมทุกอย่างที่สำคัญไว้ตรงนี้</p>
         <a class="account-strip" routerLink="/settings">
-          <span class="menu-icon"><app-sparks-icon name="system/lock" /></span>
+          <span class="menu-icon"><app-sparks-icon name="system/user" /></span>
           <span
             ><strong>{{
               profiles.profile()?.display_name || "My Personal Secretary"

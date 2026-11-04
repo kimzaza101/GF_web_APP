@@ -63,10 +63,14 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
         <button
           type="button"
           class="icon-button"
-          aria-label="รายการแจ้งเตือน"
+          [attr.aria-label]="
+            reminders.due().length
+              ? 'รายการแจ้งเตือน ' + reminders.due().length + ' รายการถึงเวลา'
+              : 'รายการแจ้งเตือน'
+          "
           (click)="notificationsOpen.set(true)"
         >
-          <app-sparks-icon name="calendar-tasks/clock" />
+          <app-sparks-icon name="system/bell" />
           @if (reminders.due().length) {
             <i></i>
           }
@@ -75,7 +79,7 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
           routerLink="/settings"
           class="icon-button"
           aria-label="บัญชีและการตั้งค่า"
-          ><app-sparks-icon name="system/lock"
+          ><app-sparks-icon name="system/user"
         /></a>
       </div>
     </header>

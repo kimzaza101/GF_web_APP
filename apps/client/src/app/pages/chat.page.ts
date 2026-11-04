@@ -115,7 +115,7 @@ interface DisplayMessage {
     </ion-header>
 
     <ion-content class="chat-content" [scrollY]="false">
-      <div class="chat-layout">
+      <div class="chat-layout" [class.text-only]="!characterVisible()">
         <div class="chat-notices">
           @if (error()) {
             <ion-note color="danger" class="chat-error" role="alert">
@@ -289,74 +289,70 @@ interface DisplayMessage {
             aria-label="ข้อความถึง Sparks"
             [(ngModel)]="inputText"
             (keydown.enter)="onEnter($event)"
-            aria-describedby="chat-input-hint"
+            [attr.aria-describedby]="isStreaming() ? 'chat-input-hint' : null"
             placeholder="พิมพ์คุยกับ Sparks…"
             [disabled]="cancelling()"
           ></textarea>
-          <small id="chat-input-hint" class="composer-hint"
-            >ระหว่างตอบพิมพ์ ‘หยุด’ หรือ ‘ปิดเสียง’ ได้</small
-          >
-          <div
-            class="composer-actions"
-            role="group"
-            aria-label="ควบคุมข้อความและเสียง"
-          >
-            <ion-button
-              class="send-button"
-              color="primary"
-              (click)="handleSend()"
-              [disabled]="!canSubmitChatInput()"
-            >
-              <app-sparks-icon name="chat/send" />
-              {{ isStreaming() ? "ควบคุม" : "ส่ง" }}
-            </ion-button>
+          <div class="composer-actions" role="group" aria-label="ควบคุมข้อความ">
             @if (isStreaming()) {
               <ion-button
-                class="send-button"
+                class="send-button icon-send"
                 color="danger"
                 fill="outline"
+                [attr.aria-label]="cancelling() ? 'กำลังหยุด' : 'หยุดการตอบ'"
                 (click)="cancelCurrentRun()"
                 [disabled]="cancelling() || !activeRunId()"
               >
-                <app-sparks-icon name="chat/stop-response" />
-                {{ cancelling() ? "กำลังหยุด…" : "หยุด" }}
+                <app-sparks-icon name="chat/stop-response" /><span
+                  class="composer-label"
+                  >{{ cancelling() ? "กำลังหยุด…" : "หยุด" }}</span
+                >
               </ion-button>
             }
-            @if (
-              audioQueue.state() === "playing" ||
-              audioQueue.state() === "buffering"
-            ) {
-              <ion-button
-                class="send-button"
-                fill="outline"
-                (click)="pauseSpeech()"
+            <ion-button
+              class="send-button icon-send"
+              color="primary"
+              [attr.aria-label]="
+                isStreaming() ? 'ส่งคำสั่งควบคุม' : 'ส่งข้อความ'
+              "
+              (click)="handleSend()"
+              [disabled]="!canSubmitChatInput()"
+            >
+              <app-sparks-icon name="chat/send" /><span
+                class="composer-label"
+                >{{ isStreaming() ? "ควบคุม" : "ส่ง" }}</span
               >
-                พักเสียง
-              </ion-button>
-              <ion-button
-                class="send-button"
-                fill="outline"
-                (click)="stopSpeech()"
-              >
-                หยุดเสียง
-              </ion-button>
-            } @else if (audioQueue.state() === "paused") {
-              <ion-button
-                class="send-button"
-                fill="outline"
-                (click)="resumeSpeech()"
-              >
-                เล่นต่อ
-              </ion-button>
-              <ion-button
-                class="send-button"
-                fill="outline"
-                (click)="stopSpeech()"
-              >
-                หยุดเสียง
-              </ion-button>
-            }
+            </ion-button>
           </div>
+          @if (isStreaming()) {
+            <small id="chat-input-hint" class="composer-hint"
+              >ระหว่างตอบพิมพ์ ‘หยุด’ หรือ ‘ปิดเสียง’ แล้วกดส่งได้</small
+            >
+          }
+          @if (
+            audioQueue.state() === "playing" ||
+            audioQueue.state() === "buffering" ||
+            audioQueue.state() === "paused"
+          ) {
+            <div class="speech-bar" role="group" aria-label="ควบคุมเสียง">
+              @if (audioQueue.state() === "paused") {
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  (click)="resumeSpeech()"
+                >
+                  <app-sparks-icon name="media/speech-play" />เล่นต่อ
+                </ion-button>
+              } @else {
+                <ion-button size="small" fill="outline" (click)="pauseSpeech()">
+                  <app-sparks-icon name="media/speech-pause" />พักเสียง
+                </ion-button>
+              }
+              <ion-button size="small" fill="clear" (click)="stopSpeech()">
+                <app-sparks-icon name="media/mute-audio" />หยุดเสียง
+              </ion-button>
+            </div>
+          }
         </div>
       </div>
     </ion-content>
@@ -503,9 +499,9 @@ interface DisplayMessage {
       .agenda-card {
         margin-top: 8px;
         padding: 10px;
-        background: var(--aria-bg, #faf4f5);
-        border-radius: 10px;
-        border-left: 4px solid var(--aria-primary, #b5263a);
+        background: #fffbfc;
+        border: 1px solid #e7c8d3;
+        border-radius: 14px;
       }
       .agenda-header {
         font-weight: 600;

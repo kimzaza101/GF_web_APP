@@ -7,7 +7,6 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
-  IonBadge,
   IonButton,
   IonCard,
   IonCardContent,
@@ -18,7 +17,6 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-  IonList,
   IonSegment,
   IonSegmentButton,
   IonSelect,
@@ -28,7 +26,7 @@ import {
   IonTitle,
   IonToolbar,
 } from "@ionic/angular";
-import type { Task, TaskPriority, TaskStatus } from "@secretary/contracts";
+import type { Task, TaskPriority } from "@secretary/contracts";
 
 import { TaskApiService } from "../core/task-api.service";
 import { ProfileApiService } from "../core/profile-api.service";
@@ -45,7 +43,6 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
     SparksIconComponent,
     EditorSheetComponent,
     FormsModule,
-    IonBadge,
     IonButton,
     IonCard,
     IonCardContent,
@@ -56,7 +53,6 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
     IonInput,
     IonItem,
     IonLabel,
-    IonList,
     IonSegment,
     IonSegmentButton,
     IonSelect,
@@ -287,99 +283,85 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
 
         <!-- Task List -->
         @if (filteredTasks().length > 0) {
-          <ion-list class="task-list">
+          <ul class="task-list" aria-label="รายการงาน">
             @for (task of filteredTasks(); track task.id) {
-              <ion-card
-                class="task-card"
-                [class.done-card]="task.status === 'done'"
-              >
-                <ion-card-content>
-                  <div class="task-header-row">
-                    <div class="checkbox-title">
-                      <button
-                        class="task-check"
-                        type="button"
-                        role="checkbox"
-                        [attr.aria-checked]="task.status === 'done'"
-                        [attr.aria-label]="
-                          (task.status === 'done'
-                            ? 'ทำเครื่องหมายว่ายังไม่เสร็จ: '
-                            : 'ทำเครื่องหมายว่าเสร็จ: ') + task.title
-                        "
-                        [disabled]="changingTaskId() !== null"
-                        (click)="toggleTaskComplete(task)"
-                      >
-                        <app-sparks-icon
-                          [name]="
-                            task.status === 'done'
-                              ? 'actions/check'
-                              : 'navigation/tasks-inactive'
-                          "
-                        />
-                      </button>
-                      <span
-                        class="task-title"
-                        [class.completed]="task.status === 'done'"
-                      >
-                        {{ task.title }}
-                      </span>
-                    </div>
-
-                    <div class="badges">
-                      <ion-badge [color]="getPriorityColor(task.priority)">
-                        {{ getPriorityLabel(task.priority) }}
-                      </ion-badge>
-                      <ion-badge [color]="getStatusColor(task.status)">
-                        {{ getStatusLabel(task.status) }}
-                      </ion-badge>
-                    </div>
-                  </div>
-
+              <li class="task-row" [class.done-row]="task.status === 'done'">
+                <button
+                  class="task-check"
+                  type="button"
+                  role="checkbox"
+                  [class.checked]="task.status === 'done'"
+                  [attr.aria-checked]="task.status === 'done'"
+                  [attr.aria-label]="
+                    (task.status === 'done'
+                      ? 'ทำเครื่องหมายว่ายังไม่เสร็จ: '
+                      : 'ทำเครื่องหมายว่าเสร็จ: ') + task.title
+                  "
+                  [disabled]="changingTaskId() !== null"
+                  (click)="toggleTaskComplete(task)"
+                >
+                  <span class="check-box" aria-hidden="true">
+                    @if (changingTaskId() === task.id) {
+                      <ion-spinner name="crescent" />
+                    } @else if (task.status === "done") {
+                      <svg viewBox="0 0 24 24">
+                        <path d="M5 12.5 10 17 19 7.5" />
+                      </svg>
+                    }
+                  </span>
+                </button>
+                <div class="task-body">
+                  <h3 class="task-title">{{ task.title }}</h3>
                   @if (task.description) {
                     <p class="task-desc">{{ task.description }}</p>
                   }
-
-                  <div class="task-footer">
-                    <div class="due-info">
-                      @if (task.due_date) {
-                        <span class="due-tag"
-                          ><app-sparks-icon
-                            name="navigation/calendar-inactive"
-                          />
-                          กำหนดส่ง: {{ task.due_date }}</span
-                        >
-                      }
-                      @if (task.due_at) {
-                        <span class="due-tag"
-                          ><app-sparks-icon name="calendar-tasks/clock" />
-                          กำหนดส่ง: {{ formatDateTime(task.due_at) }}</span
-                        >
-                      }
-                    </div>
-
-                    <div class="item-actions">
-                      <ion-button
-                        fill="clear"
-                        size="small"
-                        color="primary"
-                        (click)="startEdit(task)"
+                  <div class="task-meta">
+                    <span
+                      [class]="'pill pill-' + getPriorityTone(task.priority)"
+                      ><app-sparks-icon
+                        name="calendar-tasks/priority-flag"
+                      />ความสำคัญ{{ getPriorityLabel(task.priority) }}</span
+                    >
+                    @if (task.status === "doing") {
+                      <span class="pill pill-lavender">กำลังทำ</span>
+                    }
+                    @if (task.due_date) {
+                      <span class="due-tag"
+                        ><app-sparks-icon
+                          name="navigation/calendar-inactive"
+                        />{{ formatDueDate(task.due_date) }}</span
                       >
-                        <app-sparks-icon name="actions/edit" />แก้ไข
-                      </ion-button>
-                      <ion-button
-                        fill="clear"
-                        size="small"
-                        color="danger"
-                        (click)="deleteTask(task.id)"
+                    }
+                    @if (task.due_at) {
+                      <span class="due-tag"
+                        ><app-sparks-icon name="calendar-tasks/clock" />{{
+                          formatDateTime(task.due_at)
+                        }}</span
                       >
-                        <app-sparks-icon name="actions/delete" />ลบ
-                      </ion-button>
-                    </div>
+                    }
                   </div>
-                </ion-card-content>
-              </ion-card>
+                </div>
+                <div class="task-row-actions">
+                  <button
+                    type="button"
+                    class="row-icon-button"
+                    [attr.aria-label]="'แก้ไขงาน: ' + task.title"
+                    (click)="startEdit(task)"
+                  >
+                    <app-sparks-icon name="actions/edit" />
+                  </button>
+                  <button
+                    type="button"
+                    class="row-icon-button danger"
+                    [attr.aria-label]="'ลบงาน: ' + task.title"
+                    (click)="deleteTask(task.id)"
+                  >
+                    <app-sparks-icon name="actions/delete" />
+                  </button>
+                </div>
+              </li>
             }
-          </ion-list>
+          </ul>
         }
 
         @if (taskApi.nextCursor()) {
@@ -399,6 +381,13 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
     .mobile-page-title {
       display: none;
     }
+    .tasks-container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .action-bar {
+      margin-bottom: 1rem;
+    }
     .task-search {
       display: flex;
       align-items: center;
@@ -411,128 +400,223 @@ import { SparksIllustrationComponent } from "../ui/sparks-illustration.component
       min-width: 0;
       padding: 8px;
     }
+    .task-search input:focus {
+      outline: none;
+    }
+    .task-search:focus-within {
+      border-color: var(--aria-primary, #b5263a);
+      box-shadow: 0 0 0 3px #b5263a1f;
+    }
     .task-filters {
       display: none;
     }
     .task-progress {
       display: none;
     }
-    .task-check {
-      display: grid;
-      place-items: center;
-      min-width: 44px;
-      min-height: 44px;
-      border: 0;
-      background: transparent;
-      padding: 10px;
-      cursor: pointer;
-    }
     .status-art {
       object-fit: contain;
     }
-    @media (max-width: 1023px) {
-      .mobile-page-title {
-        display: block;
-      }
-    }
-    .tasks-container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .action-bar {
-      margin-bottom: 1rem;
-    }
     .task-form-card {
       margin-bottom: 1.5rem;
-      border: 1px solid var(--ion-color-light-shade);
+      border: 1px solid var(--aria-line, #ecdce2);
     }
     .form-actions {
       display: flex;
       gap: 0.5rem;
       margin-top: 1rem;
     }
-    .spinner-center {
+    .spinner-center,
+    .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 3rem 1rem;
-      color: var(--ion-color-medium);
-    }
-    .empty-state {
       text-align: center;
-      padding: 3rem 1rem;
-      color: var(--ion-color-medium);
+      padding: 2.5rem 1rem;
+      color: var(--aria-muted, #75616c);
     }
-    .empty-icon {
-      font-size: 3rem;
-      margin: 0 0 0.5rem;
+    .empty-state h3 {
+      margin: 8px 0 4px;
+      color: var(--aria-ink, #1f1b23);
+      font-size: 16px;
+    }
+    .empty-state p {
+      margin: 0;
+      font-size: 13px;
     }
     .task-list {
-      background: transparent;
+      list-style: none;
+      margin: 0;
       padding: 0;
+      display: grid;
+      gap: 8px;
     }
-    .task-card {
-      margin: 0.5rem 0;
-      transition: opacity 0.2s;
-    }
-    .done-card {
-      opacity: 0.75;
-    }
-    .task-header-row {
+    .task-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 6px 4px 8px 2px;
+      border: 1px solid var(--aria-line, #ecdce2);
+      border-radius: 16px;
+      background: #fff;
+      transition: border-color 160ms ease-out;
     }
-    .checkbox-title {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
+    .task-row:hover {
+      border-color: #e2c6d0;
+    }
+    .task-check {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .task-check:disabled {
+      cursor: progress;
+    }
+    .check-box {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #dfc2c9;
+      border-radius: 8px;
+      background: #fff;
+      transition:
+        background 160ms ease-out,
+        border-color 160ms ease-out;
+    }
+    .task-check:hover .check-box {
+      border-color: var(--aria-primary, #b5263a);
+    }
+    .task-check.checked .check-box {
+      background: var(--aria-primary, #b5263a);
+      border-color: var(--aria-primary, #b5263a);
+    }
+    .check-box svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .check-box ion-spinner {
+      width: 16px;
+      height: 16px;
+      color: var(--aria-primary, #b5263a);
+    }
+    .task-body {
       flex: 1;
+      min-width: 0;
+      padding-top: 10px;
     }
     .task-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--ion-color-dark);
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--aria-ink, #1f1b23);
+      overflow-wrap: anywhere;
     }
-    .task-title.completed {
+    .done-row .task-title {
       text-decoration: line-through;
-      color: var(--ion-color-medium);
-    }
-    .badges {
-      display: flex;
-      gap: 0.25rem;
+      text-decoration-color: #c9a9b4;
+      color: var(--aria-muted, #75616c);
     }
     .task-desc {
-      margin: 0.5rem 0 0.5rem 2.25rem;
-      font-size: 0.9rem;
-      color: var(--ion-color-step-600);
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--aria-muted, #75616c);
       white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .task-footer {
+    .task-meta {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      margin-top: 0.5rem;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--ion-color-light);
+      gap: 6px 10px;
+      margin-top: 8px;
     }
-    .due-info {
-      font-size: 0.8rem;
-      color: var(--ion-color-medium);
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .pill app-sparks-icon {
+      width: 14px;
+      height: 14px;
+    }
+    .pill-red {
+      background: #fbe3e8;
+      color: #a62136;
+    }
+    .pill-gold {
+      background: #f8efe0;
+      color: #7d5a2b;
+    }
+    .pill-teal {
+      background: #e3f5f2;
+      color: #3d7568;
+    }
+    .pill-lavender {
+      background: #efecf6;
+      color: #5c5a7a;
     }
     .due-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--aria-muted, #75616c);
     }
-    .item-actions {
+    .due-tag app-sparks-icon {
+      width: 15px;
+      height: 15px;
+    }
+    .task-row-actions {
       display: flex;
-      gap: 0.25rem;
+      flex: 0 0 auto;
+    }
+    .row-icon-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .row-icon-button app-sparks-icon {
+      width: 20px;
+      height: 20px;
+    }
+    .row-icon-button:hover {
+      background: var(--aria-blush, #f9e8ee);
     }
     .error-text {
       color: var(--ion-color-danger);
       font-size: 0.85rem;
       margin-top: 0.5rem;
+    }
+    @media (max-width: 1023px) {
+      .mobile-page-title {
+        display: block;
+      }
     }
   `,
 })
@@ -547,7 +631,7 @@ export class TasksPageComponent implements OnInit {
   readonly filters = [
     { key: "all", label: "ทั้งหมด" },
     { key: "today", label: "วันนี้" },
-    { key: "todo", label: "ยังไม่เสร็จ" },
+    { key: "open", label: "ยังไม่เสร็จ" },
     { key: "doing", label: "กำลังทำ" },
     { key: "done", label: "เสร็จแล้ว" },
   ];
@@ -578,7 +662,9 @@ export class TasksPageComponent implements OnInit {
             ? t.due_date === this.todayKey() ||
               (t.due_at &&
                 getDateKeyAt(new Date(t.due_at), zone) === this.todayKey())
-            : t.status === filter)) &&
+            : filter === "open"
+              ? t.status !== "done"
+              : t.status === filter)) &&
         (!query ||
           `${t.title} ${t.description || ""}`
             .toLocaleLowerCase("th-TH")
@@ -735,14 +821,14 @@ export class TasksPageComponent implements OnInit {
     }
   }
 
-  getPriorityColor(priority: TaskPriority): string {
+  getPriorityTone(priority: TaskPriority): string {
     switch (priority) {
       case "high":
-        return "danger";
+        return "red";
       case "medium":
-        return "warning";
+        return "gold";
       case "low":
-        return "success";
+        return "teal";
     }
   }
 
@@ -757,26 +843,15 @@ export class TasksPageComponent implements OnInit {
     }
   }
 
-  getStatusColor(status: TaskStatus): string {
-    switch (status) {
-      case "done":
-        return "success";
-      case "doing":
-        return "primary";
-      case "todo":
-        return "medium";
-    }
-  }
-
-  getStatusLabel(status: TaskStatus): string {
-    switch (status) {
-      case "done":
-        return "เสร็จสิ้น";
-      case "doing":
-        return "กำลังทำ";
-      case "todo":
-        return "ต้องทำ";
-    }
+  formatDueDate(dateKey: string): string {
+    if (dateKey === this.todayKey()) return "วันนี้";
+    const date = new Date(`${dateKey}T12:00:00Z`);
+    if (!Number.isFinite(date.getTime())) return dateKey;
+    return new Intl.DateTimeFormat("th-TH", {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(date);
   }
 
   formatDateTime(iso: string): string {

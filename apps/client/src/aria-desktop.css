@@ -190,15 +190,34 @@
   .aria-shell .ion-page .home-hero h2 {
     font-size: 26px;
   }
+  /* Beside the hero the summary reads as a short ledger, not three tiles. */
   .aria-shell .ion-page .home-metrics {
     margin-top: 24px;
     align-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    padding: 6px 24px;
+  }
+  .aria-shell .ion-page .home-metrics a {
+    display: flex;
     align-items: center;
-    padding: 24px 0;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px;
+    font-size: 15px;
+    color: var(--aria-muted);
+    transition: color 160ms ease-out;
+  }
+  .aria-shell .ion-page .home-metrics a + a {
+    border-left: 0;
+    border-top: 1px solid var(--aria-line);
+  }
+  .aria-shell .ion-page .home-metrics a:hover {
+    color: var(--aria-primary);
   }
   .aria-shell .ion-page .home-metrics strong {
-    font-size: 36px;
-    margin-bottom: 12px;
+    order: 2;
+    font-size: 32px;
   }
   .aria-shell .ion-page .home-week-section {
     grid-column: 1 / -1;
@@ -245,15 +264,6 @@
   }
   .aria-shell .ion-page .mobile-page-title {
     display: block;
-  }
-  .aria-shell .ion-page .task-card ion-card-content {
-    padding: 18px 20px;
-  }
-  .aria-shell .ion-page .task-title {
-    font-size: 16px;
-  }
-  .aria-shell .ion-page .badges {
-    max-width: none;
   }
   .aria-shell .ion-page :is(.memory-page, .files-page, .settings-page) {
     width: calc(100% - 64px);
@@ -357,8 +367,26 @@
     border: 1px solid var(--aria-line);
     border-radius: 16px;
   }
-  .aria-shell app-chat-page.ion-page .chat-input:focus {
-    border-color: var(--aria-primary);
+  /* Text-only mode: one centred column, the character toggle sits above it. */
+  .aria-shell app-chat-page.ion-page .chat-layout.text-only {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    max-width: 920px;
+  }
+  .aria-shell app-chat-page.ion-page .text-only .chat-notices {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .aria-shell app-chat-page.ion-page .text-only .character-control {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .aria-shell app-chat-page.ion-page .text-only .messages-container {
+    grid-row: 3;
+  }
+  .aria-shell app-chat-page.ion-page .text-only .input-bar {
+    grid-row: 4;
   }
   .aria-shell app-chat-page.ion-page .suggestion-chip:hover {
     background: var(--aria-blush);

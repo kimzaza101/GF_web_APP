@@ -378,7 +378,7 @@ import {
       letter-spacing: -0.025em;
     }
     .calendar-heading h1 {
-      font-size: clamp(1.8rem, 5vw, 2.65rem);
+      font-size: clamp(1.375rem, 6vw, 2.65rem);
     }
     .intro {
       margin: 7px 0 0;
