@@ -6,7 +6,7 @@
   "outputDirectory": "apps/client/dist/client/browser",
   "rewrites": [
     {
-      "source": "/:path((?!api/).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
@@ -17,15 +17,6 @@
         {
           "key": "Cache-Control",
           "value": "no-store, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0"
         }
       ]
     },

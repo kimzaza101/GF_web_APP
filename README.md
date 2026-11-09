@@ -84,7 +84,7 @@ The web output is `apps/client/dist/client/browser`, matching `capacitor.config.
 
 ## Configuration examples
 
-Component environment templates are in `apps/client/.env.example`, `apps/api/.env.example`, `infra/node-red/.env.example`, and `infra/home-ai-gateway/.env.example`. They contain placeholders only. The client accepts only a publishable/legacy anon key; never put a secret or service-role key in the client `.env`. API/Node-RED/Gateway credentials stay local or server-side; the ignored `infra/node-red/.local-user/worker.env` is still unconfigured.
+Component environment templates are in `apps/client/.env.example`, `apps/api/.env.example`, and `infra/home-ai-gateway/.env.example`. They contain placeholders only. The client accepts only a publishable/legacy anon key; never put a secret or service-role key in the client `.env`. API/Gateway credentials stay local or server-side.
 
 ## Current handoff
 
