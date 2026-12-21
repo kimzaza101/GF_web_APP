@@ -1,0 +1,110 @@
+{
+  "evidenceId": "E145",
+  "capturedAtUtc": "2026-10-15T02:41:59Z",
+  "workPackages": ["W05"],
+  "operation": "root-regression-suite-current-production-and-local-runtime-recheck",
+  "priorEvidence": {
+    "e144": "docs/evidence/W05/w05-e144-first-text-source-telemetry-20261015.json",
+    "sha256": "96dacda0c1a22e4b0e71ee9f2470ae176eead4e1ed605e221c3400b56b6a138e",
+    "productionCandidate": "main-ZG2ZTT4C.js",
+    "candidateDeployed": false
+  },
+  "rootTest": {
+    "command": "npm test",
+    "exitCode": 0,
+    "root": {
+      "total": 466,
+      "passed": 466,
+      "failed": 0
+    },
+    "gateway": {
+      "total": 135,
+      "passed": 135,
+      "failed": 0
+    },
+    "worker": {
+      "total": 32,
+      "passed": 32,
+      "failed": 0
+    },
+    "combinedTotal": 633,
+    "includesFirstTextLatencyTest": true,
+    "pretestBuilds": ["contracts", "behavior-planner", "api"],
+    "log": {
+      "path": ".cache/w05-e145-root-test-20261015.log",
+      "bytes": 61553,
+      "sha256": "910ce664d3b7b6e74e69a8fe2bc80792e5313b910c81b4bc4b2e2db4b660636a"
+    },
+    "classification": "Local root regression suite and build prerequisites only; fixture tests are not live Owner/relay acceptance."
+  },
+  "publicProduction": {
+    "checkedAtUtc": "2026-10-15T02:39:28Z",
+    "alias": "https://gf-web-app-secretary.vercel.app",
+    "indexHttp": 200,
+    "mainAsset": "main-6URJLQFA.js",
+    "mainHttp": 200,
+    "mainBytes": 2001939,
+    "mainSha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c",
+    "runtimeConfigHttp": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "matchesE139Bundle": true,
+    "matchesE139Config": true,
+    "e144CandidateServed": false,
+    "rawCaptureDirectory": ".cache/w05-e145-production-recheck-20261015"
+  },
+  "localRuntime": {
+    "checkedAtUtc": "2026-10-15T02:41:04Z",
+    "systemHealthPort": 3001,
+    "systemHealthHttp": 200,
+    "systemReadyHttp": 200,
+    "gatewayPort": 3002,
+    "gatewayLiveHttp": 200,
+    "gatewayHealthHttp": 200,
+    "relayWorkerTask": "GFWebAppRelayWorker",
+    "relayWorkerState": "Running",
+    "serviceOrWorkerRestarted": false
+  },
+  "testTarget": {
+    "cuaChecked": true,
+    "visibleApps": 0,
+    "targetableOwnerSurface": false,
+    "adbCommand": "E:\\AndroidSDK\\platform-tools\\adb.exe devices -l",
+    "adbExitCode": 0,
+    "adbOutput": "List of devices attached; no device rows",
+    "attachedDeviceCount": 0,
+    "androidEmulatorProcessCount": 0,
+    "ownerMessageSent": false,
+    "pairingPerformed": false,
+    "phoneNetworkChanged": false
+  },
+  "currentTestConfiguration": {
+    "packageJsonSha256": "6dbfc45cf236643788a14fb90c5b2b3e25743d56d02c91d083a357c820174664",
+    "rootNpmTestIncludes": "scripts/first-text-latency.test.mjs"
+  },
+  "acceptanceBoundary": {
+    "classification": "LOCAL_W05_REGRESSION_PASS_AND_CURRENT_RUNTIME_SNAPSHOT",
+    "W05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "The full npm test script passes root466/466, Gateway135/135 and worker32/32 (633 total); root test execution includes the first-text helper regression.",
+      "Current public Production index, bundle and runtime config return HTTP200 and exactly match the E139/E138 bundle and E135 config.",
+      "Local System /health and /ready plus Gateway /health/live and /health return HTTP200; GFWebAppRelayWorker remains Running.",
+      "CUA has no targetable Owner app, ADB returns an empty device list with exit0, and no emulator process is present."
+    ],
+    "notVerified": [
+      "E144 first-text candidate is not deployed; no authenticated Owner relay message or real first-text latency was observed.",
+      "No outage/reload reattachment, provider-once or duplicate correlation, playback/lip-sync, or physical/signed-release acceptance.",
+      "Root fixtures do not prove live data restoration or Owner/device acceptance."
+    ]
+  },
+  "sideEffects": {
+    "sourceChanged": false,
+    "candidateDeployed": false,
+    "apiOrWorkerRestarted": false,
+    "hostedOrProductionMutation": false,
+    "ownerAuthOrChat": false,
+    "phoneNetworkChanged": false,
+    "scope": "npm test build prerequisites and fixture suite; anonymous Production GETs; loopback health/readiness GETs; CUA/ADB/task inventory."
+  }
+}

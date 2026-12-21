@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "evidence_type": "local_system_ai_core_followup",
+  "captured_at": "2026-10-13T07:16:16+07:00",
+  "scope": "local and public endpoint read-only checks; synthetic automated tests; no Owner authentication attempt",
+  "system": {
+    "services_checked_at": "2026-10-13T00:12:00.546Z",
+    "api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "audio_enabled": false,
+    "tts": "unreachable_while_audio_disabled",
+    "free_ram_gib": 8.15,
+    "free_vram_mib": 12951,
+    "shared_ollama_resident_models": 0,
+    "isolated_p08_listening_ports": []
+  },
+  "login_readiness": {
+    "production_login_http": 200,
+    "production_runtime_config_http": 200,
+    "supabase_auth_health_http": 200,
+    "supabase_host": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "signup_enabled": false,
+    "relay_enabled": true,
+    "system_data_backend": "local",
+    "emulator_id": "emulator-5554",
+    "package": "app.gfweb.secretary",
+    "installed_apk_sha256": "7960c587c4257a4793cb8ce8f23b02a798bcc07ebf7b3a9a6fc0f7e750d0d4cb",
+    "login_form_visible": true,
+    "missing_supabase_config_warning_visible": false,
+    "credentials_entered": false,
+    "auth_login_submitted": false,
+    "physical_android_visible_to_adb": false
+  },
+  "verification": {
+    "system_suite": {
+      "command": "npm run test:rev4:system",
+      "passed": 104,
+      "failed": 0
+    },
+    "resource_guard_and_p08_harness_tests": {
+      "command": "node --test infra/home-ai-gateway/test/runtime-resource-guard.test.mjs scripts/rev4-p08-live-harness.test.mjs",
+      "passed": 14,
+      "failed": 0
+    },
+    "p08_powershell_parser": "passed"
+  },
+  "latest_live_p08_attempt": {
+    "artifact": "../../P08/ai-core-live-failure-20261013T000314468Z.json",
+    "sha256_verified": true,
+    "run_id": "f0156bb0-c447-4788-9a33-0fe78cdcd055",
+    "result": "failed_before_completion",
+    "error_code": "MODEL_UNAVAILABLE",
+    "observed_resident_model": "qwen3.5:4b",
+    "diagnosis": "The artifact records a failed P08 run while the isolated Ollama server still had the Router evaluator's qwen3.5:4b loaded. Source review found that the Router evaluator runs outside the new Gateway resource guard. The isolated runner now releases only allowlisted models when it owns the Ollama listener, verifies the model inventory is empty, and rechecks resources before P08. This likely addresses the harness sequencing cause; it has not yet been verified by another full live run.",
+    "corrected_runner_preflight_ram_gib": 11,
+    "current_free_ram_gib": 8.15,
+    "live_retry_started": false
+  },
+  "data_safety": {
+    "production_deployed": false,
+    "owner_credentials_or_tokens_read": false,
+    "owner_business_data_read_or_changed": false,
+    "tests_use_synthetic_data": true
+  },
+  "remaining_acceptance": [
+    "private Owner password sign-in and authenticated device pairing remain unverified until the Owner enters credentials privately and reports the visible result",
+    "rerun corrected full P08 at or above the 11 GiB host RAM preflight",
+    "physical phone sign-in/relay acceptance",
+    "signed Android release and PWA offline reload",
+    "live app audio playback/lip-sync",
+    "Owner-reviewed Memory privacy/deletion/recovery",
+    "current-source R2 restore and independent recovery-key custody",
+    "D05/M01 production model and embedding acceptance",
+    "final C0/P08/G08-G12 acceptance"
+  ]
+}

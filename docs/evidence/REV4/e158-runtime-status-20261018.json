@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-10-18T16:09:39.5742689Z",
+  "health": [
+    {
+      "url": "http://127.0.0.1:3001/ready",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3002/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8090/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8092/health",
+      "status": 200
+    }
+  ],
+  "tasks": [
+    {
+      "TaskName": "GFWebAppLocalSystem",
+      "State": "Running"
+    },
+    {
+      "TaskName": "GFWebAppRelayWorker",
+      "State": "Running"
+    }
+  ]
+}

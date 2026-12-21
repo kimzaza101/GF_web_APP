@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_ai_core_audio_auth_readiness_recheck",
+  "checked_at": "2026-10-12T23:12:15+07:00",
+  "production": {
+    "config_status": 200,
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false,
+    "system_memory_enabled": true,
+    "system_file_storage_enabled": true,
+    "system_document_rag_enabled": true,
+    "system_audio_enabled": false
+  },
+  "auth_policy": {
+    "settings_status": 200,
+    "email_provider_enabled": true,
+    "public_signup_disabled": true
+  },
+  "local_runtime": {
+    "api_ready_http": 200,
+    "gateway_health_http": 200,
+    "gateway_status": "ok",
+    "private_overlay": "online",
+    "tts": "unreachable_audio_disabled",
+    "ollama_resident_models": 0,
+    "sqlite_storage": "ok",
+    "fresh_encrypted_backups": 7,
+    "local_data_acl_objects": 43,
+    "secrets_acl_files": 3,
+    "scheduled_tasks": {
+      "system": "Running",
+      "relay_worker": "Running",
+      "database_backup": "Ready"
+    }
+  },
+  "resources": {
+    "available_ram_bytes": 8612790272,
+    "free_vram_mib": 13328,
+    "free_disk_bytes": 10290921472,
+    "disk_floor_bytes": 5368709120,
+    "diagnostics_status": "ok"
+  },
+  "tests": {
+    "root_ci": {
+      "checked_at": "2026-10-12T22:50:20+07:00",
+      "passed": 405,
+      "failed": 0,
+      "format_lint_typecheck_build_and_health_smoke": "pass"
+    },
+    "tts_python_suite": {
+      "passed": 50,
+      "failed": 0,
+      "warning": "one non-fatal Starlette TestClient/httpx deprecation"
+    },
+    "tts_suite_scope": "uses fake TestClient engines; does not prove user-device playback or lip-sync"
+  },
+  "ai_core": {
+    "orchestrator": "Node Gateway",
+    "source_config_context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "vector_memory_enabled": true,
+    "automatic_memory_enabled": true,
+    "embedding_profile": "embeddinggemma:latest@82f094e4c0e19bc4208c692996d4f1ec14e82a8dee579ee1d2ca1175260058e/eg-ollama-rqd-v2-d512",
+    "latest_scoped_live_p08": {
+      "router_passed": 80,
+      "router_total": 80,
+      "synthetic_memory": true,
+      "minimum_free_ram_gib": 4.81
+    },
+    "d05": "not passed",
+    "production_model_selected": false
+  },
+  "mobile": {
+    "adb_devices_visible": 0,
+    "fresh_password_login_tested": false,
+    "last_mobile_relay_check": "authenticated existing Owner session; debug APK; read-only relay path passed"
+  },
+  "open_acceptance": [
+    "physical fresh-login/pairing test",
+    "signed Android release build",
+    "D05/M01 production model and embedding qualification",
+    "production Owner-data recovery/key custody/cutover review",
+    "authenticated offline-PWA restart",
+    "live Client audio playback/interruption/lip-sync",
+    "Memory privacy/deletion/recovery acceptance",
+    "C0/P08/G08-G12 final acceptance"
+  ],
+  "note": "Email provider and signup settings match Owner-only login. No user password/session secret was read. The P08 live memory route used synthetic data and sampled below the 8 GiB resource floor during the run."
+}

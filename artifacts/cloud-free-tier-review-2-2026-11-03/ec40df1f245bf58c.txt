@@ -1,0 +1,1225 @@
+Function calling enables dynamic workflows by allowing the model to select and suggest function calls based on user input, which helps in building agentic workflows. By defining a set of functions, or tools, you provide context that lets the model recommend and fill in function arguments as needed.
+​
+How function calling works
+Function calling enables adaptive workflows that leverage real-time data and structured outputs, creating more dynamic and responsive model interactions.
+Submit a Query with tools:
+Start by submitting a user query along with available tools defined in JSON Schema. This schema specifies parameters for each function.
+The model processes and suggests
+: The model interprets the query, assesses intent, and decides if it will respond conversationally or suggest function calls. If a function is called, it fills in the arguments based on the schema.
+Receive a model response:
+You’ll get a response from the model, which may include a function call suggestion. Execute the function with the provided arguments and return the result to the model for further interaction.
+​
+Supported models
+Meta-Llama-3.3-70B-Instruct
+gpt-oss-120b
+DeepSeek-V3.1
+DeepSeek-V3.2
+MiniMax-M3
+gemma-4-31B-it
+To get better quality in tool calling requests with
+gpt-oss-120b
+, set the
+reasoning_effort
+to
+high
+.
+​
+Example usage
+The examples below describe each step of using function calling with an end-to-end example after the last step.
+​
+Step 1: Define the function schema
+Define a JSON schema for your function. You will need to specify:
+The name of the function.
+A description of what it does.
+The parameters, their data types, and descriptions.
+Example schema for getting the weather
+{
+"type"
+:
+"function"
+,
+"function"
+: {
+"name"
+:
+"get_weather"
+,
+"description"
+:
+"Gets the current weather information for a given city."
+,
+"parameters"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"city"
+: {
+"type"
+:
+"string"
+,
+"description"
+:
+"Name of the city to get weather information for."
+}
+},
+"required"
+: [
+"city"
+]
+}
+}
+}
+​
+Step 2: Configure function calling in your request
+When sending a request, include the function definition in the
+tools
+parameter and set
+tool_choice
+to the following:
+auto
+: allows the model to choose between generating a message or calling a function. This is the default tool choice when the field is not specified.
+required
+: This forces the model to generate a function call. The model will then always select one or more function(s) to call.
+none
+: prevents the model from calling any functions, forcing a text response.
+To enforce a specific function call, set
+tool_choice = {"type": "function", "function": {"name": "get_weather"}}
+. This ensures the model will only use the specified function.
+For
+gpt-oss-120b
+, when forcing a specific function call, use the Chat Completions API format:
+{"type": "function", "function": {"name": "function_name"}}
+. The OpenAI Responses API format –
+{"type": "function", "name": "function_name"}
+(no inner
+"function"
+key) – is not supported. The
+allowed_tools
+parameter is also not supported.
+The following code block shows a fake weather lookup that returns a random temperature between 20°C and 50°C. For accurate and real-time weather data, use a proper weather API.
+Python (SambaNova)
+Python (OpenAI)
+import
+sambanova
+import
+random
+import
+json
+# Initialize the client with the SambaNova base URL and API key
+client
+=
+sambanova.SambaNova(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+get_weather
+(
+city
+:
+str
+) ->
+dict
+:
+"""
+Fake weather lookup: returns a random temperature between 20°C and 50°C.
+"""
+temp
+=
+random.randint(
+20
+,
+50
+)
+return
+{
+"city"
+: city,
+"temperature_celsius"
+: temp
+}
+tools
+=
+[
+{
+"type"
+:
+"function"
+,
+"function"
+: {
+"name"
+:
+"get_weather"
+,
+"description"
+:
+"Get weather of a location, the user should supply a location first"
+,
+"parameters"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"city"
+: {
+"type"
+:
+"string"
+,
+"description"
+:
+"The city and state, e.g. San Francisco, CA"
+,
+}
+},
+"required"
+: [
+"city"
+]
+},
+}
+},
+]
+messages
+=
+[{
+"role"
+:
+"user"
+,
+"content"
+:
+"What's the weather like in Paris today?"
+}]
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+tools
+=
+tools
+)
+print
+(completion)
+import
+openai
+import
+random
+import
+json
+# Initialize the client with the SambaNova base URL and API key
+client
+=
+openai.OpenAI(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+get_weather
+(
+city
+:
+str
+) ->
+dict
+:
+"""
+Fake weather lookup: returns a random temperature between 20°C and 50°C.
+"""
+temp
+=
+random.randint(
+20
+,
+50
+)
+return
+{
+"city"
+: city,
+"temperature_celsius"
+: temp
+}
+tools
+=
+[
+{
+"type"
+:
+"function"
+,
+"function"
+: {
+"name"
+:
+"get_weather"
+,
+"description"
+:
+"Get weather of a location, the user should supply a location first"
+,
+"parameters"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"city"
+: {
+"type"
+:
+"string"
+,
+"description"
+:
+"The city and state, e.g. San Francisco, CA"
+,
+}
+},
+"required"
+: [
+"city"
+]
+},
+}
+},
+]
+messages
+=
+[{
+"role"
+:
+"user"
+,
+"content"
+:
+"What's the weather like in Paris today?"
+}]
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+tools
+=
+tools
+)
+print
+(completion)
+​
+Step 3: Handle tool calls
+If the model chooses to call a function, you will find
+tool_calls
+in the response. Extract the function call details and execute the corresponding function with the provided parameters.
+Example code
+tool_call
+=
+completion.choices[
+0
+].message.tool_calls[
+0
+]
+args
+=
+json.loads(tool_call.function.arguments)
+result
+=
+get_weather(args[
+"city"
+])
+​
+Step 4: Provide function results back to the model
+Once you have computed the result, pass it back to the model to continue the conversation or confirm the output.
+Example code
+messages.append(completion.choices[
+0
+].message)
+# append model's function call message
+messages.append({
+# append result message
+"role"
+:
+"tool"
+,
+"tool_call_id"
+: tool_call.id,
+"content"
+:
+str
+(result)
+})
+completion_2
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+)
+print
+(completion_2.choices[
+0
+].message.content)
+​
+Step 5: Example output
+Example output:
+The current weather in Paris is 25 degrees Celsius.
+​
+End-to-end example
+The following code block shows a fake weather lookup that returns a random temperature between 20°C and 50°C. For accurate and real-time weather data, use a proper weather API.
+Python (SambaNova)
+Python (OpenAI)
+import
+sambanova
+import
+random
+import
+json
+# Define the SambaNova client
+client
+=
+sambanova.SambaNova(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+get_weather
+(
+city
+:
+str
+) ->
+dict
+:
+"""
+Fake weather lookup: returns a random temperature between 20°C and 50°C.
+"""
+temp
+=
+random.randint(
+20
+,
+50
+)
+return
+{
+"city"
+: city,
+"temperature_celsius"
+: temp
+}
+tools
+=
+[
+{
+"type"
+:
+"function"
+,
+"function"
+: {
+"name"
+:
+"get_weather"
+,
+"description"
+:
+"Get weather of a location, the user should supply a location first"
+,
+"parameters"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"city"
+: {
+"type"
+:
+"string"
+,
+"description"
+:
+"The city and state, e.g. San Francisco, CA"
+,
+}
+},
+"required"
+: [
+"city"
+]
+},
+}
+},
+]
+messages
+=
+[{
+"role"
+:
+"user"
+,
+"content"
+:
+"What's the weather like in Paris today?"
+}]
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+tools
+=
+tools
+)
+print
+(completion)
+tool_call
+=
+completion.choices[
+0
+].message.tool_calls[
+0
+]
+args
+=
+json.loads(tool_call.function.arguments)
+result
+=
+get_weather(args[
+"city"
+])
+messages.append({
+# append model's function call message
+"role"
+:
+"assistant"
+,
+"content"
+:
+None
+,
+"tool_calls"
+: [tool_call]
+})
+messages.append({
+# append result message
+"role"
+:
+"tool"
+,
+"tool_call_id"
+: tool_call.id,
+"content"
+: json.dumps(result)
+})
+completion_2
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+)
+print
+(completion_2.choices[
+0
+].message.content)
+import
+openai
+import
+random
+import
+json
+# Define the OpenAI client
+client
+=
+openai.OpenAI(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+get_weather
+(
+city
+:
+str
+) ->
+dict
+:
+"""
+Fake weather lookup: returns a random temperature between 20°C and 50°C.
+"""
+temp
+=
+random.randint(
+20
+,
+50
+)
+return
+{
+"city"
+: city,
+"temperature_celsius"
+: temp
+}
+tools
+=
+[
+{
+"type"
+:
+"function"
+,
+"function"
+: {
+"name"
+:
+"get_weather"
+,
+"description"
+:
+"Get weather of a location, the user should supply a location first"
+,
+"parameters"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"city"
+: {
+"type"
+:
+"string"
+,
+"description"
+:
+"The city and state, e.g. San Francisco, CA"
+,
+}
+},
+"required"
+: [
+"city"
+]
+},
+}
+},
+]
+messages
+=
+[{
+"role"
+:
+"user"
+,
+"content"
+:
+"What's the weather like in Paris today?"
+}]
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+tools
+=
+tools
+)
+print
+(completion)
+tool_call
+=
+completion.choices[
+0
+].message.tool_calls[
+0
+]
+args
+=
+json.loads(tool_call.function.arguments)
+result
+=
+get_weather(args[
+"city"
+])
+messages.append({
+# append model's function call message
+"role"
+:
+"assistant"
+,
+"content"
+:
+None
+,
+"tool_calls"
+: [tool_call]
+})
+messages.append({
+# append result message
+"role"
+:
+"tool"
+,
+"tool_call_id"
+: tool_call.id,
+"content"
+: json.dumps(result)
+})
+completion_2
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+)
+print
+(completion_2.choices[
+0
+].message.content)
+​
+JSON schema
+You can set the
+response_format
+parameter to your defined schema to ensure the model produces a JSON object that matches your specified structure.
+Python (SambaNova)
+Python (OpenAI)
+import
+sambanova
+import
+json
+# Define the SambaNova client
+client
+=
+sambanova.SambaNova(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+"DeepSeek-V3.1"
+# Define the schema
+response_format
+=
+{
+"type"
+:
+"json_schema"
+,
+"json_schema"
+: {
+"name"
+:
+"data_extraction"
+,
+"schema"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"section"
+: {
+"type"
+:
+"string"
+},
+"products"
+: {
+"type"
+:
+"array"
+,
+"items"
+: {
+"type"
+:
+"string"
+}
+}
+},
+"required"
+: [
+"section"
+,
+"products"
+],
+"additionalProperties"
+:
+False
+},
+"strict"
+:
+False
+}
+}
+# Call the API
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+[
+{
+"role"
+:
+"system"
+,
+"content"
+:
+"You are an expert at structured data extraction. You will be given unstructured text and should convert it into the given structure."
+},
+{
+"role"
+:
+"user"
+,
+"content"
+:
+"the section 24 has appliances, and videogames"
+}
+],
+response_format
+=
+response_format
+)
+# Print the parsed result
+print
+(completion)
+import
+openai
+import
+json
+# Define the OpenAI client
+client
+=
+openai.OpenAI(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+"DeepSeek-V3.1"
+# Define the schema
+response_format
+=
+{
+"type"
+:
+"json_schema"
+,
+"json_schema"
+: {
+"name"
+:
+"data_extraction"
+,
+"schema"
+: {
+"type"
+:
+"object"
+,
+"properties"
+: {
+"section"
+: {
+"type"
+:
+"string"
+},
+"products"
+: {
+"type"
+:
+"array"
+,
+"items"
+: {
+"type"
+:
+"string"
+}
+}
+},
+"required"
+: [
+"section"
+,
+"products"
+],
+"additionalProperties"
+:
+False
+},
+"strict"
+:
+False
+}
+}
+# Call the API
+completion
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+[
+{
+"role"
+:
+"system"
+,
+"content"
+:
+"You are an expert at structured data extraction. You will be given unstructured text and should convert it into the given structure."
+},
+{
+"role"
+:
+"user"
+,
+"content"
+:
+"the section 24 has appliances, and videogames"
+}
+],
+response_format
+=
+response_format
+)
+# Print the parsed result
+print
+(completion)
+The
+strict
+parameter is accepted by the API for both
+true
+and
+false
+values:
+false
+is the default. It is the only value with active enforcement today; the model uses best-effort matching against your schema.
+true
+is accepted without error but has no additional behavioral impact at this time.
+When strict enforcement is available, setting
+strict: true
+will require the model to follow your schema exactly instead of making a best-effort attempt.
+​
+JSON mode
+You can set the
+response_format
+parameter to
+json_object
+in your request to ensure that the model outputs a valid JSON. In case the mode is not able to generate a valid JSON, an error will be returned.
+In case the model fails to generate a valid JSON, you will get an error message
+Model did not output valid JSON
+.
+Python (SambaNova)
+Python (OpenAI)
+import
+sambanova
+# Define the SambaNova client
+client
+=
+sambanova.SambaNova(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+run_conversation
+(
+user_prompt
+):
+# Initial conversation with user input
+messages
+=
+[
+{
+"role"
+:
+"system"
+,
+"content"
+:
+"Always provide the response in this JSON format: {
+\"
+country
+\"
+:
+\"
+name
+\"
+,
+\"
+capital
+\"
+:
+\"
+xx
+\"
+}"
+},
+{
+"role"
+:
+"user"
+,
+"content"
+: user_prompt,
+}
+]
+# First API call to get model's response
+response
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+max_tokens
+=
+500
+,
+response_format
+=
+{
+"type"
+:
+"json_object"
+},
+# stream = True
+)
+response_message
+=
+response.choices[
+0
+].message
+print
+(response_message)
+run_conversation(
+'what is the capital of Austria'
+)
+import
+openai
+# Define the OpenAI client
+client
+=
+openai.OpenAI(
+base_url
+=
+"your-sambanova-base-url"
+,
+api_key
+=
+"your-sambanova-api-key"
+)
+MODEL
+=
+'Meta-Llama-3.3-70B-Instruct'
+def
+run_conversation
+(
+user_prompt
+):
+# Initial conversation with user input
+messages
+=
+[
+{
+"role"
+:
+"system"
+,
+"content"
+:
+"Always provide the response in this JSON format: {
+\"
+country
+\"
+:
+\"
+name
+\"
+,
+\"
+capital
+\"
+:
+\"
+xx
+\"
+}"
+},
+{
+"role"
+:
+"user"
+,
+"content"
+: user_prompt,
+}
+]
+# First API call to get model's response
+response
+=
+client.chat.completions.create(
+model
+=
+MODEL
+,
+messages
+=
+messages,
+max_tokens
+=
+500
+,
+response_format
+=
+{
+"type"
+:
+"json_object"
+},
+# stream = True
+)
+response_message
+=
+response.choices[
+0
+].message
+print
+(response_message)
+run_conversation(
+'what is the capital of Austria'
+)
+Example response
+ChatCompletionMessage(content='{
+"country"
+:
+"Austria"
+,
+"capital"
+:
+"Vienna"
+}', role='assistant', function_call=None, tool_calls=None)
+​
+Other methods of structured outputs
+Beyond JSON mode, structured outputs can be generated using the Instructor library. Learn more on the
+Instructor integration
+page.
+If you want to control how tool calls are formatted and parsed rather than using the default server-side behavior, use the Completions API with client-side template rendering and output parsing. See
+Custom chat templates and output parsing
+.

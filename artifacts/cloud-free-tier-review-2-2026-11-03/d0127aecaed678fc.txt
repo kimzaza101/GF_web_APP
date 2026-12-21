@@ -1,0 +1,124 @@
+Instances
+Instances
+are the runtime units that execute your project’s code. When your application is deployed, the code is built and packaged into a container image and run as an Instance.
+Under the hood, Instances are
+microVMs
+which serve as a thin, isolated, high performance wrapper around your code. Each Instance is associated with a single Deployment of a Service and runs in one of Koyeb’s
+regions
+.
+Instance types
+The Instance
+type
+determines the resources (CPU, Memory, Disk) allocated to your application. You can select your Instance type in your Service’s Deployment configuration. You can customize the Instance type running in each region when deploying to multiple regions.
+GPU Instance types
+The
+GPU Instance types
+(available in specific regions) include:
+Instance Type | VRAM | vCPU | RAM | Price/second | Price/hour | Price/month
+gpu-nvidia-rtx-4000-sff-ada | 20 GB | 6 | 44 GB | $0.00014 | $0.5 | $375
+gpu-nvidia-l4 | 24 GB | 15 | 44 GB | $0.000194 | $0.70 | $521
+gpu-nvidia-rtx-a6000 | 48 GB | 6 | 44 GB | $0.000208 | $0.75 | $543
+gpu-nvidia-l40s | 48 GB | 30 | 92 GB | $0.000333 | $1.20 | $892.8
+gpu-nvidia-a100 | 80 GB | 15 | 180 GB | $0.000444 | $1.60 | $1190.4
+2x-gpu-nvidia-a100 | 160 GB | 30 | 360 GB | $0.000889 | $3.20 | $2380.8
+4x-gpu-nvidia-a100 | 320 GB | 60 | 720 GB | $0.001778 | $6.40 | $5952
+8x-gpu-nvidia-a100 | 640 GB | 120 | 1.44 TB | $0.003556 | $12.80 | $9523.2
+gpu-nvidia-rtx-pro-6000 | 96 GB | 15 | 220 GB | $0.000611 | $2.20 | $1650
+gpu-nvidia-h100 | 80 GB | 15 | 180 GB | $0.000694 | $2.50 | $1860
+2x-gpu-nvidia-h100 | 160 GB | 30 | 360 GB | $0.001389 | $5 | $3720
+4x-gpu-nvidia-h100 | 320 GB | 60 | 720 GB | $0.002778 | $10 | $7440
+8x-gpu-nvidia-h100 | 640 GB | 120 | 1.44 TB | $0.005556 | $20 | $14880
+gpu-nvidia-h200 | 141 GB | 15 | 240 GB | $0.000834 | $3.00 | $2232
+2x-gpu-nvidia-h200 | 282 GB | 30 | 480 GB | $0.001668 | $6.00 | $4464
+4x-gpu-nvidia-h200 | 564 GB | 60 | 960 GB | $0.003336 | $12.00 | $8928
+8x-gpu-nvidia-h200 | 1.128 TB | 120 | 1.92 TB | $0.006672 | $24.00 | $17856
+gpu-nvidia-b200 | 180 GB | 15 | 240 GB | $0.001528 | $5.50 | $4092
+Standard Instance types
+The
+Standard Instance types
+include:
+Instance type | vCPU | RAM | Disk | Price/second | Price/hour | Price/month
+nano | 0.25 | 256MB | 2.5GB SSD | $0.000001 | $0.0036 | $2.68
+micro | 0.5 | 512MB | 5GB SSD | $0.000002 | $0.0072 | $5.36
+small | 1 | 1GB | 10GB SSD | $0.000004 | $0.0144 | $10.71
+medium | 2 | 2GB | 20GB SSD | $0.000008 | $0.0288 | $21.43
+large | 4 | 4GB | 40GB SSD | $0.000016 | $0.0576 | $42.85
+xlarge | 8 | 8GB | 80GB SSD | $0.000032 | $0.1152 | $85.71
+2xlarge | 16 | 16GB | 160GB SSD | $0.000064 | $0.2304 | $172
+3xlarge | 24 | 32GB | 240GB SSD | $0.000128 | $0.4608 | $343
+4xlarge | 32 | 64GB | 320GB SSD | $0.000256 | $0.9216 | $686
+5xlarge | 40 | 128GB | 400GB SSD | $0.000512 | $1.8432 | $1371
+Eco Instance types
+The
+Eco Instance types
+(available in Washington, D.C., Frankfurt, and Singapore) include:
+Instance type | vCPU | RAM | Disk | Price/second | Price/hour | Price/month
+eco-nano | 0.1 | 256MB | 2GB SSD | $0.0000006 | $0.0022 | $1.61
+eco-micro | 0.25 | 512MB | 4GB SSD | $0.000001 | $0.0036 | $2.68
+eco-small | 0.5 | 1GB | 8GB SSD | $0.000002 | $0.0072 | $5.36
+eco-medium | 1 | 2GB | 16GB SSD | $0.000004 | $0.0144 | $10.71
+eco-large | 2 | 4GB | 20GB SSD | $0.000008 | $0.0288 | $21.43
+eco-xlarge | 4 | 8GB | 20GB SSD | $0.000016 | $0.0576 | $42.85
+eco-2xlarge | 8 | 16GB | 20GB SSD | $0.000032 | $0.1152 | $85.71
+Free Instances
+The
+Free Instance
+allows you to preview the Koyeb platform and deploy a
+Web Service
+free of charge
+.
+Each Free Instance provides 512MB of RAM, 0.1 vCPU, and 2GB of SSD. Each organization is limited to one Free Instance.
+Free Instances are perfect for testing the platform and working on hobby projects, and should not be used for production applications.
+Free Instances have important limitations you should be aware of:
+They can be deployed in only one
+region
+, either Frankfurt or Washington, D.C.
+They can’t be used as a
+Worker Services
+.
+They can’t have custom
+Scaling
+configurations.
+They can’t be used with
+Volumes
+to add persistent storage to your services.
+They scale
+down to zero
+when they don’t receive any traffic for 1 hour.
+Instance life cycle
+Each Instance’s life cycle is closely related to that of the Deployment it belongs to. Instance health statuses affect Deployment health statuses and that health status bubbles up to the Service and App levels. Likewise, changes in Service configuration affect how Instances start and stop and whether they receive traffic routed to the application.
+When deploying from a git repository, Instances will be provisioned once the build succeeded. When deploying from a container registry, Instances will be provisioned when the image is downloaded and other requirements are met.
+When an Instance responds to
+health checks
+as expected, Koyeb will mark the Instance as healthy and add it to the group of Instances that are targets for load balancing. If an Instance stops responding to health checks or fails to reach a healthy state during initial provisioning, it will be marked as unhealthy.
+If an Instance is not working correctly, a new Deployment is promoted, or the Instance’s Service is deleted, the Instance will be stopped. This will remove the Instance from the Service load balancer’s list of targets and then stop and delete the Instance.
+Instance statuses
+Instances can have several statuses during their life cycle:
+Allocating
+: A start request has been received and the Instance is about to start.
+Starting
+: The Instance is running but health checks have not yet succeed.
+Healthy
+: The Instance is running and health checks are succeeding.
+Unhealthy
+: The Instance is running but health checks are failing.
+Stopping
+: The Instance is being stopped. This happens when a Service change is requested and the Deployment that the Instance is associated with is stopping.
+Stopped
+: The Instance is stopped.
+Error
+: The Instance failed to start.
+In addition to the Instance status, messages are provided with additional information. These messages can be helpful when troubleshooting problems with a specific Instance or a Deployment.
+Check out the
+troubleshooting page
+to learn more about how to
+troubleshoot your Services, Deployments, and Instances.
+What happened when an Instance stops
+When an Instance stop is requested, Koyeb signals the container to shutdown  gracefully.
+Koyeb doesn’t directly hard-kill the container, instead the platform sends a termination signal
+SIGTERM
+and waits for a default configured grace period of 30 seconds to exit cleanly.
+If the container does not exit during this period, a forced stop is performed to terminate all remaining processes (
+SIGKILL
+).
+In rare deep sleep or unresponsive runtime cases, additional low-level cleanup can be required.

@@ -111,7 +111,7 @@
 			"Target": "Parameter",
 			"Name": "LipSync",
 			"Ids": [
-				"ParamMouthOpenY"
+				"ParamMouthOpenY2"
 			]
 		},
 		{

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-13T05:28:08+07:00",
+  "extended_at": "2026-10-13T05:31:37+07:00",
+  "emulator_probe_at": "2026-10-13T05:34:33+07:00",
+  "emulator_offline_probe_at": "2026-10-13T05:37:59+07:00",
+  "scope": "emulator_auth_and_ai_core_readiness",
+  "checks": {
+    "c0_system_suite": { "passed": 35, "failed": 0 },
+    "full_rev4_system_suite": { "passed": 104, "failed": 0, "includes_c0_suite": true },
+    "ai_core_unit_and_resource_guard_suites": { "passed": 117, "failed": 0, "live_inference": false },
+    "auth_client_session_relay_suite": { "passed": 24, "failed": 0 },
+    "previous_root_ci": { "passed": 421, "failed": 0, "same_run": false },
+    "previous_safe_tts_suite": { "passed": 41, "failed": 0, "same_run": false },
+    "system_diagnostics": {
+      "status": "ok",
+      "api": "responding",
+      "node_gateway": "responding",
+      "relay_worker_task_running": true,
+      "relay_worker_process_present": true,
+      "private_overlay": "online",
+      "tts": "unreachable_audio_disabled",
+      "sqlite": "ok",
+      "backup_count": 8,
+      "d_free_bytes": 9746419712
+    },
+    "hosted_resources": {
+      "supabase_auth_health_http": 200,
+      "vercel_login_http": 200,
+      "production_debug_config_relay_enabled": true
+    },
+    "emulator": {
+      "adb_device": "emulator-5554",
+      "screen": "login_blank",
+      "runtime_config_http": 200,
+      "runtime_config_hosted_supabase": true,
+      "runtime_config_hosted_vercel": true,
+      "runtime_config_remote_relay_enabled": true,
+      "auth_health_from_android_webview_http": 200,
+      "offline_webview_reload": {
+        "scope": "single_android_webview",
+        "network_emulation_offline": true,
+        "offline_page_ready": true,
+        "offline_login_form_available": true,
+        "service_worker_registration_count": 0,
+        "online_restored_reload_ready": true,
+        "proves_pwa_service_worker_offline": false
+      },
+      "fresh_auth_attempt": false,
+      "installed_package_update": "rejected_signature_mismatch",
+      "uninstall_or_data_clear": false
+    },
+    "android_release": {
+      "artifact_signed": false,
+      "release_signing_environment_complete": false,
+      "embedded_config_uses_loopback": true,
+      "remote_relay_enabled": false
+    },
+    "ai_core": {
+      "gateway_health": "ok",
+      "ollama_version": "0.40.1",
+      "active_inferences": 0,
+      "resident_models_after_tests": 0,
+      "max_concurrent": 1,
+      "contexts": { "standard": 8192, "router": 2048, "memory_extraction": 4096 },
+      "model_tags_present": {
+        "persona_typhoon2_8b": true,
+        "router_qwen3_1_7b": true,
+        "fast_planner_qwen3_5_4b": true,
+        "deep_planner_qwen3_5_9b": true,
+        "embeddinggemma_512d": true
+      },
+      "free_host_ram_bytes": 5728817152,
+      "free_gpu_vram_mib": 13062,
+      "new_live_inference_started": false,
+      "inference_guard_reason": "below 8 GiB D05 and 10 GiB all-components free-RAM reserves",
+      "existing_qualification": {
+        "composite_d05_scenarios": "4/4",
+        "hybrid_router_cases": "80/80",
+        "p08_live_synthetic_system_route": "passed"
+      }
+    },
+    "mutations": {
+      "source_code": false,
+      "credentials_or_tokens_read": false,
+      "business_data_changed": false,
+      "installed_app_removed": false
+    }
+  }
+}

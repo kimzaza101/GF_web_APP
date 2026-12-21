@@ -1,0 +1,58 @@
+{
+  "schema": "rev4-auth-pwa-isolation-check-1",
+  "capturedAt": "2026-10-13T07:41:00+07:00",
+  "scope": "Read-only Production Auth reachability, local System resources, and PWA test-context isolation; no credentials, user identifiers, or business data queried",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "loginHttp": 200,
+    "runtimeConfigHttp": 200,
+    "apiHost": "gf-web-app-secretary.vercel.app",
+    "supabaseHost": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "publishableKeyPresent": true,
+    "authHealthWithPublishableKeyHttp": 200,
+    "nativeAuthCorsPreflightHttp": 200,
+    "nativeAuthCorsAllowOrigin": "*",
+    "publicSignupEnabled": false,
+    "relayEnabled": true,
+    "systemDataBackend": "local"
+  },
+  "authLogAggregate": {
+    "windowStartUtc": "2026-10-12T00:28:15Z",
+    "windowEndUtc": "2026-10-13T00:28:15Z",
+    "passwordGrantHttp200Count": 24,
+    "latestPasswordGrantUtc": "2026-10-12T21:48:14Z",
+    "refreshGrantHttp200Count": 11,
+    "latestRefreshGrantUtc": "2026-10-12T20:23:56Z",
+    "noTokenRowsInUtcInterval": [
+      "2026-10-13T00:00:00Z",
+      "2026-10-13T00:28:15Z"
+    ],
+    "identityAttribution": "not queried; these aggregate rows cannot identify a person or client"
+  },
+  "localSystem": {
+    "status": "ok",
+    "checkedAtUtc": "2026-10-13T00:35:44Z",
+    "freshEncryptedBackupCount": 8,
+    "freeHostRamBytes": 8077615104,
+    "freeVramMiB": 12927,
+    "freeDiskBytes": 9641091072
+  },
+  "emulator": {
+    "adbVisibleDevices": ["emulator-5554"],
+    "physicalPhoneVisible": false
+  },
+  "pwa": {
+    "isolatedSessionVerified": false,
+    "reason": "The Codex in-app browser reused an authenticated session after /login was requested.",
+    "stoppedBeforeInteraction": true,
+    "pairingOrDataMutationPerformed": false,
+    "offlineReloadAcceptance": "open"
+  },
+  "aiCore": {
+    "modelInferenceStarted": false,
+    "freeRamGiB": 7.52,
+    "minimumRamGiBForD05OrM01": 8,
+    "freeVramMinimumMiB": 4096,
+    "reason": "Fresh RAM reading is below the approved 8 GiB start threshold."
+  }
+}

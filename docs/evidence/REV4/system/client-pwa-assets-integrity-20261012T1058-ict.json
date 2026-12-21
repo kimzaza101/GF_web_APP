@@ -1,0 +1,25 @@
+{
+  "checkedAtLocal": "2026-10-12T10:58:48+07:00",
+  "candidateBundle": {
+    "name": "main-WQGRD2FA.js",
+    "sha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9"
+  },
+  "vercelOutputDirectoryMatchesAngularBuild": true,
+  "serviceWorkerIntegrity": {
+    "hashEntries": 52,
+    "missingFiles": 0,
+    "mismatchedHashes": 0,
+    "workerPresent": true
+  },
+  "webManifest": {
+    "name": "AI Personal Secretary",
+    "startUrl": "/",
+    "scope": "/",
+    "iconCount": 8,
+    "missingIcons": 0
+  },
+  "production": {
+    "candidatePublished": false,
+    "latestLiveCheck": "system-goal-recheck-20261012T1056-ict.json"
+  }
+}

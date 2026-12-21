@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E117",
+  "workPackage": "W05",
+  "operation": "e115-prompt-hash-to-canonical-run-correlation",
+  "capturedAtUtc": "2026-10-14T08:09:48.418Z",
+  "source": {
+    "database": "local SQLCipher canonical System database",
+    "sqliteOpenedReadOnly": true,
+    "queryOnlyEnabled": true,
+    "ownerScope": "rev4_local_owner_binding singleton owner",
+    "scopeStartUtc": "2026-10-14T07:30:00.000Z",
+    "observerScript": ".cache/repo-audit-20261014/w05-e115-canonical-correlation.mjs",
+    "observerScriptSha256": "c42a2ffbb222a5f690911ada2dac81f7a96af43748aa853299a791dc9f9a4fb1"
+  },
+  "promptCorrelation": {
+    "promptSha256": "5d839ec3e44f28222b31335b61aa62d2dbd6b49b42d9cbc00afbee0ba822b3b7",
+    "userMessageCandidatesInScope": 1,
+    "matchingUserMessages": 1,
+    "matchingCanonicalRuns": 1,
+    "ownerCanonicalRunsInScope": 1,
+    "rawPromptOrIdentifiersRetained": false,
+    "messageContentRetained": false
+  },
+  "canonicalRun": {
+    "state": "completed",
+    "createdAtUtc": "2026-10-14T07:35:09.120Z",
+    "terminalAtUtc": "2026-10-14T07:35:45.153Z",
+    "errorCode": null,
+    "messageCountsByRole": {
+      "user": 1,
+      "assistant": 1
+    },
+    "eventCountsByType": {
+      "behavior.intent": 17,
+      "response.completed": 1,
+      "run.state": 3,
+      "text.delta": 633,
+      "text.final": 1
+    },
+    "eventSequence": {
+      "first": 1,
+      "last": 655,
+      "count": 655,
+      "contiguous": true
+    },
+    "duplicateRunRoleMessageGroups": 0
+  },
+  "acceptanceLimits": {
+    "emuNetworkOutageTimestampAvailable": false,
+    "whetherOutageInterruptedInference": "UNVERIFIED",
+    "activeStreamReattachmentProven": false,
+    "providerInvocationCountProven": false,
+    "relayReceiptCorrelated": false,
+    "noDuplicateRunInQueriedScope": true
+  },
+  "mutations": {
+    "databaseWrites": false,
+    "productionClientDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "hostedSettingsMutation": false,
+    "chatMessageSent": false
+  },
+  "status": {
+    "classification": "UNIQUE_COMPLETED_CANONICAL_RUN_OFFLINE_WINDOW_UNTIMED",
+    "w05": "OPEN",
+    "goal": "ACTIVE"
+  }
+}

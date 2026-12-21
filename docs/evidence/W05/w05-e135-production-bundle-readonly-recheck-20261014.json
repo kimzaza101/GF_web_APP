@@ -1,0 +1,37 @@
+{
+  "evidenceId": "E135",
+  "capturedAtUtc": "2026-10-14T12:07:16Z",
+  "workPackages": [
+    "W05"
+  ],
+  "operation": "read-only-public-production-client-linkage-recheck",
+  "origin": "https://gf-web-app-secretary.vercel.app",
+  "production": {
+    "htmlHttpStatus": 200,
+    "mainBundle": "main-W5W7KRXY.js",
+    "bundleHttpStatus": 200,
+    "bundleSha256": "cc4672ba47781f9bbfbab20d6a11e3b4e9d2858731e291035b9a0e4d8ff8ce47",
+    "runtimeConfigHttpStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+  },
+  "comparison": {
+    "matchesE114Bundle": true,
+    "matchesE114Config": true,
+    "matchesE126CandidateBundle": false,
+    "matchesE126ProductionConfig": true
+  },
+  "sideEffects": {
+    "authenticated": false,
+    "responseBodySaved": false,
+    "productionChanged": false,
+    "apiOrWorkerRestarted": false,
+    "databaseOrHostedSettingsChanged": false,
+    "chatMessageSent": false
+  },
+  "result": "Read-only public fetch confirms Production still serves E114 main-W5W7KRXY.js with its known bundle/config hashes. E126 config matches, but E126 candidate bundle is not the Production bundle.",
+  "limitations": [
+    "Public static asset linkage only; no Owner session, login, pairing, relay, Chat or physical-flow acceptance.",
+    "E126 candidate remains undeployed. No authenticated data or secret value was requested or saved."
+  ]
+}

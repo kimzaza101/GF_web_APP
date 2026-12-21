@@ -1,0 +1,101 @@
+{
+  "operation": "w08-live-f5-gateway-system-audio",
+  "createdAt": "2026-10-14T11:47:19.532Z",
+  "result": "passed",
+  "modelProvider": "FakeModelProvider; synthetic response text",
+  "ttsProvider": "LiveSpeechProvider to live loopback F5 service",
+  "ttsHealth": "ok",
+  "f5ModelRevision": "af023c707f4208e5fc1fce59c1fd1501cfc3fc22",
+  "f5ModelSha256": "304db1ac0ff1d0a92f3cc14951ee053e52e25ae13abfdb5dc339cdb9b3bebc62",
+  "systemPath": "NestJS HTTP System with isolated test database",
+  "audioChunkCount": 1,
+  "ttsRequests": [
+    {
+      "method": "POST",
+      "path": "/v1/tts",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/audio/8a960770-8861-49b2-8533-2f499634ca55.wav",
+      "status": 200,
+      "contentType": "audio/wav"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/audio/8a960770-8861-49b2-8533-2f499634ca55.wav",
+      "status": 204,
+      "contentType": null
+    }
+  ],
+  "speechFailureCode": null,
+  "systemPublishCalls": 1,
+  "systemPublishErrorCode": null,
+  "systemPublishError": null,
+  "audioBytes": 153132,
+  "audioSha256": "5d10a741b4c9f0161e11c21e3a588faed182c950e7f988b61a092534905d30a5",
+  "sampleRate": 24000,
+  "durationMs": 3189,
+  "clientFacingChunkApi": "verified through executeRelayJob; byte reconstruction and hashes match",
+  "localWorkerHpkeRoundTrip": {
+    "result": "passed",
+    "jobCount": 1,
+    "systemHttpStatuses": [200],
+    "responseCiphertextCharacters": [272815],
+    "ordinaryResponseLimit": "rejected the live audio envelope",
+    "audioResponseLimitCharacters": 1048576
+  },
+  "sourceEvidence": {
+    "integrationTest": {
+      "file": "scripts/rev4-p08-gateway-system.e2e.test.mjs",
+      "sha256": "6541b0825dc3ad115595f884a2f8c735ae3620ecf80a4b34ec954d3bb71ee9a8"
+    },
+    "liveRunner": {
+      "file": "scripts/rev4-tts-live-local-smoke.ps1",
+      "sha256": "0e07415e98e6f834aa1568309e8956e211415055379eb8270cac69fd7db434ab"
+    },
+    "workerJobExecutor": {
+      "file": "infra/home-ai-worker/src/relay-worker.mjs",
+      "sha256": "17b5e45c0b0c2c696bab8e57deec416aff15ff95040036cedd1aab14c4d23a12"
+    },
+    "workerSystemDispatch": {
+      "file": "infra/home-ai-worker/src/relay-protocol.mjs",
+      "sha256": "1b1486aa5fc056f509defd62ed665211e0c83e588573315b8e9e81b0b50beecf"
+    },
+    "clientHpkeCodec": {
+      "file": "apps/client/src/app/core/relay-crypto.mjs",
+      "sha256": "18ad480794c1f8c81e2156be9ceb6e24bd07a7eb1e8f41b14c02c956222cc768"
+    },
+    "liveSpeechProvider": {
+      "file": "infra/home-ai-gateway/src/rev4/live-speech-provider.mjs",
+      "sha256": "6fc56cfbda6ae8821961d9a001e7df3813aa8d71e4da3ded9e224b1b3fde609e"
+    },
+    "audioChunkContract": {
+      "file": "packages/contracts/src/rev4-audio.ts",
+      "sha256": "9182d61056ac7fb8f2fcb785d368f25d5de762a3f4607e93b10b9c5fbcb21696"
+    }
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "healthSmoke": "passed",
+    "tests": {
+      "root": 464,
+      "gateway": 135,
+      "worker": 32,
+      "total": 631
+    },
+    "logPath": ".cache/w08-e131-full-ci-20261014.log",
+    "logSha256": "afc75c908866981dd68401c2610851f04c597a42d553020a155e7baa389a8ceb"
+  },
+  "hostedVercelSupabaseQueue": false,
+  "clientAudioQueuePlayback": false,
+  "ownerListening": false,
+  "physicalDevice": false,
+  "signedRelease": false
+}

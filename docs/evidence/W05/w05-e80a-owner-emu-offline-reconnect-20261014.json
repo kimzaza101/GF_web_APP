@@ -1,0 +1,62 @@
+{
+  "operation": "w05-e80a-owner-emu-offline-reconnect-no-active-run",
+  "recordedAtUtc": "2026-10-14T01:27:50.2337652Z",
+  "device": {
+    "kind": "Android emulator",
+    "serial": "emulator-5554",
+    "browser": "Chrome"
+  },
+  "route": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+  "test": {
+    "startedAtUtc": "2026-10-14T01:27:46.7165736Z",
+    "baseline": {
+      "url": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+      "onLine": true,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "promptCount": 2,
+      "cancelDisabled": true,
+      "fetchStatus": 200,
+      "fetchError": null
+    },
+    "offlineObservedAtUtc": "2026-10-14T01:27:49.0608595Z",
+    "offlineSettings": {
+      "wifi": "0",
+      "mobileData": "0"
+    },
+    "offlineProbe": {
+      "url": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+      "onLine": false,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "promptCount": 2,
+      "cancelDisabled": true,
+      "fetchStatus": null,
+      "fetchError": "TypeError: Failed to fetch"
+    },
+    "restoredAtUtc": "2026-10-14T01:27:50.1115838Z",
+    "restoredProbe": {
+      "url": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+      "onLine": true,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "promptCount": 2,
+      "cancelDisabled": true,
+      "fetchStatus": 200,
+      "fetchError": null
+    },
+    "wifiRestored": "1",
+    "mobileDataRestored": "1",
+    "airplaneModeRemained": "0",
+    "newOwnerMessagesSent": 0,
+    "pageReloaded": false
+  },
+  "result": {
+    "offlineConfirmed": true,
+    "conversationUiRemainedRendered": true,
+    "noConnectionFallbackDuringIdle": true,
+    "reconnectHttp200": true,
+    "originalNetworkSettingsRestored": true,
+    "scope": "emulator client offline/reconnect observation with no active run; does not prove in-flight relay recovery, external network switch, PC offline recovery, or physical device"
+  }
+}

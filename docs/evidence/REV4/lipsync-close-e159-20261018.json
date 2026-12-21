@@ -1,0 +1,119 @@
+{
+  "evidenceId": "E159",
+  "recordedAt": "2026-10-18T16:24:48.254Z",
+  "revision": "2.58",
+  "status": "CLOSED_FOR_CURRENT_PERSONAL_USE_ROUND",
+  "ownerDirection": "เช็ดแค่นี้ จังหวะปากกับเสียง แล้วก็ปิดได้เลย เดี๋ยวเรามาคุยรายละเอียดอีกที",
+  "scope": "Only functional mouth/audio synchronization on the approved emulator, then close this round. Remaining detailed acceptance deferred by Owner, not passed.",
+  "target": "GF_Release_QA / emulator-5554 / Android15 API35 / same signed E158 APK",
+  "method": "Existing controlled E158 short Thai answer; native UI playback; before/during/end screenshots; source inspection of waveform RMS, controller delegation and render order",
+  "result": {
+    "functionalMouthAudio": "PASS_OBSERVED",
+    "duringPlayback": "Visible mouth opening/closing changes while speaking state is active",
+    "afterPlayback": "Ready state and mouth returned closed; no stuck movement observed",
+    "millisecondLatency": "NOT_MEASURED",
+    "phonemeVisemeMatching": "NOT_CLAIMED"
+  },
+  "frames": [
+    {
+      "frame": 1,
+      "at": "2026-10-18T16:22:09.301Z",
+      "path": "D:/GF_web_APP/docs/evidence/REV4/e159-lipsync-playing-1-20261018.jpg"
+    },
+    {
+      "frame": 2,
+      "at": "2026-10-18T16:22:10.032Z",
+      "path": "D:/GF_web_APP/docs/evidence/REV4/e159-lipsync-playing-2-20261018.jpg"
+    },
+    {
+      "frame": 3,
+      "at": "2026-10-18T16:22:10.742Z",
+      "path": "D:/GF_web_APP/docs/evidence/REV4/e159-lipsync-playing-3-20261018.jpg"
+    },
+    {
+      "frame": 4,
+      "at": "2026-10-18T16:22:11.503Z",
+      "path": "D:/GF_web_APP/docs/evidence/REV4/e159-lipsync-playing-4-20261018.jpg"
+    }
+  ],
+  "observationsForNextDiscussion": [
+    "Two manual synthesis attempts for the four-step answer showed relay timeout30s; shorter Thai synthesis and playback succeeded. Cause not established; no timeout fix made in this narrowed round."
+  ],
+  "deferred": [
+    "Automatic reconnect after offline reload",
+    "Active-run process restart and provider invocation correlation",
+    "Broader session/key/fault/PC-outage acceptance",
+    "Further performance and detailed mouth/phoneme timing review"
+  ],
+  "applicationSourceChanges": false,
+  "ciRerun": false,
+  "buildOrDeployment": false,
+  "priorCi": {
+    "passed": 687,
+    "logSha256": "65051779369e7673c2673c2e28bb0f743883de854f068cd1bb4f69201eaefa41"
+  },
+  "release": {
+    "production": {
+      "url": "https://gf-web-app-secretary.vercel.app",
+      "indexStatus": 200,
+      "bundleStatus": 200,
+      "bundle": "main-O7IMZPCF.js",
+      "bytes": 2016462,
+      "sha256": "fa6574fc9b05279eca4109f33b0bbd67af2f708ec25ccd0dc86b58f066fc184f",
+      "configStatus": 200,
+      "configSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+      "audioEnabled": true,
+      "relayEnabled": true
+    },
+    "apkPath": "apps/client/android/app/build/outputs/apk/release/app-release.apk",
+    "apkSha256": "c484a7ab52f4d77453c2e855c401a887a1eeea41d53304071064192b57b18e1e"
+  },
+  "sourceEvidence": [
+    {
+      "path": "apps/client/src/app/audio/lip-sync.service.ts",
+      "sha256": "0f813e6d371cacf43fbe7f121e343e0dcf7b680162d376317271617ed83e10f8"
+    },
+    {
+      "path": "apps/client/src/app/audio/lip-sync-math.ts",
+      "sha256": "cca9059f54ec37a834066ec42929cf7be7a93b738420a0642d099c0bbdbb8ec5"
+    },
+    {
+      "path": "apps/client/src/app/character/character-controller.service.ts",
+      "sha256": "f87d68af19d223a55131f9cace1013a5e9f09eaf3fff7875e5a81beb00001c95"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Samples/TypeScript/Demo/src/lappmodel.ts",
+      "sha256": "d732d893275811dfdcd9223edc1d5fa2039935eb7ecf5c6325cd75302e2c9828"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/evidence/REV4/lipsync-close-e159-20261018.md",
+      "sha256": "de1974b6c62bbc408006dea5978d5207d2c48d458ca3f8f403b5ec5be7e89c1d"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-ended-20261018.jpg",
+      "sha256": "62a0914ef0895377888f31b55507d5eec0db094fde88aa5cfe6c06f0f47edb64"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-idle-20261018.jpg",
+      "sha256": "27690b64462b1f2c0abef43dbe3c017b1cde8b1243b1ab6347c43b31397db6be"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-playing-1-20261018.jpg",
+      "sha256": "71198be9a04b37e9162e814f1b046d78d983e2558f2207e34620411740de5b55"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-playing-2-20261018.jpg",
+      "sha256": "1bb51205696db0ef35f5d7648bfcf95b4adf082d8a9d75e7df9bc06e98e8f5d1"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-playing-3-20261018.jpg",
+      "sha256": "ab2b6a5b69f283da8fbb335d69facfc92635574885e2e25fcc1cf11a1ef18871"
+    },
+    {
+      "path": "docs/evidence/REV4/e159-lipsync-playing-4-20261018.jpg",
+      "sha256": "e924b3e94c15c8fbc509fcb674ba36b418e4577053e361845d7073ee9cba1ad2"
+    }
+  ]
+}

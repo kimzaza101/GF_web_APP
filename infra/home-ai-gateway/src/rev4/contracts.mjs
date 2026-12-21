@@ -5,6 +5,7 @@ import {
   Rev4ToolProposalSchema,
   Rev4ToolReceiptSchema,
   REV4_READONLY_CONNECTOR_TOOLS,
+  REV4_WRITE_TOOLS,
 } from "@secretary/contracts";
 
 /**
@@ -41,7 +42,11 @@ export const ERROR_CODES = [
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UTC_TIMESTAMP_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+const WRITE_TOOL_KEYS = new Set(
+  REV4_WRITE_TOOLS.map(({ executorKey }) => executorKey),
+);
 const TOOL_DEFINITIONS = new Map([
+  ["get_calendar_range", "calendar.range.read"],
   ["get_today_agenda", "agenda.today.read"],
   ["get_today_tasks", "tasks.today.read"],
   ["get_today_events", "events.today.read"],
@@ -49,12 +54,18 @@ const TOOL_DEFINITIONS = new Map([
     publicName,
     executorKey,
   ]),
+  ...REV4_WRITE_TOOLS.map(({ publicName, executorKey }) => [
+    publicName,
+    executorKey,
+  ]),
 ]);
 const RUN_TOOL_KEYS = new Set([
+  "calendar.range.read",
   "agenda.today.read",
   "tasks.today.read",
   "events.today.read",
   ...REV4_READONLY_CONNECTOR_TOOLS.map(({ executorKey }) => executorKey),
+  ...WRITE_TOOL_KEYS,
   "memory.search",
   "memory.stage",
   "memory.auto-store",
@@ -223,12 +234,14 @@ export function validateCoreInput(input) {
   }
   const seenTools = new Set();
   for (const tool of input.allowedTools) {
+    const isWriteTool = WRITE_TOOL_KEYS.has(tool?.executorKey);
+    const expectedEffect = isWriteTool ? "write" : "read";
     if (
       !tool ||
       typeof tool !== "object" ||
       Array.isArray(tool) ||
       TOOL_DEFINITIONS.get(tool.publicName) !== tool.executorKey ||
-      tool.effect !== "read" ||
+      tool.effect !== expectedEffect ||
       tool.schemaVersion !== "1" ||
       !tool.argumentsSchema ||
       tool.argumentsSchema.type !== "object" ||

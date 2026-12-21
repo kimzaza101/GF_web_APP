@@ -1,0 +1,53 @@
+{
+  "evidenceId": "E23",
+  "capturedAtUtc": "2026-10-13T09:46:52Z",
+  "workPackages": ["W04", "W06"],
+  "status": "PORTABLE_SQLCIPHER_RESTORE_PRESERVES_SYNTHETIC_INDEXED_DOCUMENTS; INDEPENDENT_RECOVERY_AND_OWNER_ACCEPTANCE_OPEN",
+  "scope": {
+    "portableArchive": "An authenticated AES-256-GCM portable archive was created from an isolated SQLCipher fixture with a synthetic indexed file and FTS5 chunk, then decrypted and integrity/count checked.",
+    "restoredRetrieval": "The restored SQLCipher database successfully retrieves the synthetic document chunk through LocalFileRepository.searchDocuments, verifying local_files, local_document_chunks, and FTS5 index preservation across archive/restore.",
+    "confidentialityFixture": "The portable archive bytes do not contain the synthetic document phrase as readable plaintext."
+  },
+  "verification": {
+    "targetedCommand": "node --test scripts/rev4-portable-recovery.test.mjs",
+    "targetedResult": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "targetedLog": ".cache/repo-audit-20261013/w04-portable-indexed-restore-targeted.log",
+    "targetedLogSha256": "8a3fbefadad539cc41488410206c3472d38f0544b0c8073f72782b6afe5a04ae",
+    "fullCiCommand": "npm run ci with TEMP/TMP/APPDATA/LOCALAPPDATA/npm cache directed to D:\\GF_web_APP\\.cache",
+    "fullCiResult": {
+      "rootTests": 327,
+      "gatewayTests": 130,
+      "workerTests": 16,
+      "passed": 473,
+      "failed": 0,
+      "formatLintTypecheckBuildAndHealthSmoke": "passed"
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w04-indexed-restore-full-ci.log",
+    "fullCiLogSha256": "bc0c8930e85748b71cb973a3d4c7ac38fe80ed3c1c4c3c251e10af375b220a5a",
+    "executionBoundaries": {
+      "isolatedSqlCipherArchiveAndRestore": true,
+      "syntheticDocumentOnly": true,
+      "actualOwnerDocuments": false,
+      "externalArchiveOrGoogleDriveSync": false,
+      "differentProfileOrDeviceRestore": false,
+      "postArchiveDeletionTombstoneReplication": false,
+      "productionDeployment": false
+    }
+  },
+  "remainingGates": [
+    "A valid .gfrec archive has not been verified in the Owner-approved H:\\My Drive\\AIIIIIIIIIIII folder; read-only inspection found no .gfrec and GoogleDriveFS running does not prove sync.",
+    "No content-free post-archive tombstone replication/replay is implemented or verified; a stale archive can still predate deletion.",
+    "Different-profile/device restore, rollback, and Owner data reconciliation remain open.",
+    "The fixture does not test document expiry; it verifies only preservation and search of an indexed synthetic source after portable archive restore."
+  ],
+  "sourceSha256": {
+    "scripts/local-portable-recovery.mjs": "a9b78db1c50dd5ee8de46100268ac43a5f419dd6318d14b7a6d76ba00607dca4",
+    "scripts/rev4-portable-recovery.test.mjs": "e4923d4afc8d8a76766f87eb3a196224d68120b819454e7c71f9251e8c81cd60",
+    "apps/api/src/local-data/local-file.repository.ts": "c15a4618d1e118b3efd78b3e9796171a1266e5d542f7e47f922b5f50e04c257e",
+    "apps/api/src/local-data/database.ts": "69c12af14072ed5a6926079888b1ca7a415fa28abb40de36d33911485dd77bef"
+  }
+}

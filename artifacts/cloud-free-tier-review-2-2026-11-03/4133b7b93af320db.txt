@@ -1,0 +1,42 @@
+# SambaNova Documentation
+
+- [v2.2.6 (372 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-6.txt): Documentation for v2.2.6.
+- [v2.2.5 (357 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-5.txt): Documentation for v2.2.5.
+- [v2.2.3 (357 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-3.txt): Documentation for v2.2.3.
+- [v2.1.2 (339 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-2.txt): Documentation for v2.1.2.
+- [v2.1.1 (337 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-1.txt): Documentation for v2.1.1.
+- [v2.0.2 (313 pages)](https://docs.sambanova.ai/docs/_llms/v2-0-2.txt): Documentation for v2.0.2.
+- [v1.2.0 (311 pages)](https://docs.sambanova.ai/docs/_llms/v1-2-0.txt): Documentation for v1.2.0.
+- [v1.1.1 (301 pages)](https://docs.sambanova.ai/docs/_llms/v1-1-1.txt): Documentation for v1.1.1.
+- [v1.0.57 (297 pages)](https://docs.sambanova.ai/docs/_llms/v1-0-57.txt): Documentation for v1.0.57.
+- [v0.5.17 (293 pages)](https://docs.sambanova.ai/docs/_llms/v0-5-17.txt): Documentation for v0.5.17.
+
+## OpenAPI Specs
+
+- [openapi.documented](https://raw.githubusercontent.com/sambanova/sambanova-inference-api-spec/refs/heads/main/openapi.documented.json)
+- [chat-sambanova-agent-api-spec](https://raw.githubusercontent.com/sambanova/agents/refs/heads/main/chat-sambanova-agent-api-spec.yaml)
+
+> The links below point to documentation indexes. Follow each `/_llms/` index recursively until you reach documentation pages.
+
+## Indexes
+
+- [v2.2.6 (372 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-6.txt): Documentation for v2.2.6.
+- [v2.2.6 / Japanese (195 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-6/ja.txt): Documentation for v2.2.6 / Japanese.
+- [v2.2.5 (357 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-5.txt): Documentation for v2.2.5.
+- [v2.2.5 / Japanese (189 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-5/ja.txt): Documentation for v2.2.5 / Japanese.
+- [v2.2.3 (357 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-3.txt): Documentation for v2.2.3.
+- [v2.2.3 / Japanese (189 pages)](https://docs.sambanova.ai/docs/_llms/v2-2-3/ja.txt): Documentation for v2.2.3 / Japanese.
+- [v2.1.2 (339 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-2.txt): Documentation for v2.1.2.
+- [v2.1.2 / Japanese (180 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-2/ja.txt): Documentation for v2.1.2 / Japanese.
+- [v2.1.1 (337 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-1.txt): Documentation for v2.1.1.
+- [v2.1.1 / Japanese (179 pages)](https://docs.sambanova.ai/docs/_llms/v2-1-1/ja.txt): Documentation for v2.1.1 / Japanese.
+- [v2.0.2 (313 pages)](https://docs.sambanova.ai/docs/_llms/v2-0-2.txt): Documentation for v2.0.2.
+- [v2.0.2 / Japanese (167 pages)](https://docs.sambanova.ai/docs/_llms/v2-0-2/ja.txt): Documentation for v2.0.2 / Japanese.
+- [v1.2.0 (311 pages)](https://docs.sambanova.ai/docs/_llms/v1-2-0.txt): Documentation for v1.2.0.
+- [v1.2.0 / Japanese (166 pages)](https://docs.sambanova.ai/docs/_llms/v1-2-0/ja.txt): Documentation for v1.2.0 / Japanese.
+- [v1.1.1 (301 pages)](https://docs.sambanova.ai/docs/_llms/v1-1-1.txt): Documentation for v1.1.1.
+- [v1.1.1 / Japanese (161 pages)](https://docs.sambanova.ai/docs/_llms/v1-1-1/ja.txt): Documentation for v1.1.1 / Japanese.
+- [v1.0.57 (297 pages)](https://docs.sambanova.ai/docs/_llms/v1-0-57.txt): Documentation for v1.0.57.
+- [v1.0.57 / Japanese (159 pages)](https://docs.sambanova.ai/docs/_llms/v1-0-57/ja.txt): Documentation for v1.0.57 / Japanese.
+- [v0.5.17 (293 pages)](https://docs.sambanova.ai/docs/_llms/v0-5-17.txt): Documentation for v0.5.17.
+- [v0.5.17 / Japanese (157 pages)](https://docs.sambanova.ai/docs/_llms/v0-5-17/ja.txt): Documentation for v0.5.17 / Japanese.

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E106-PREDEPLOY",
+  "operation": "w05-readonly-production-recheck-before-e106-candidate-deployment",
+  "capturedAtUtc": "2026-10-14T05:58:58.911Z",
+  "origin": "https://gf-web-app-secretary.vercel.app/",
+  "indexStatus": 200,
+  "bundle": "main-MPOWVLPZ.js",
+  "bundleStatus": 200,
+  "bundleBytes": 1999685,
+  "bundleSha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+  "runtimeConfigStatus": 200,
+  "runtimeConfigBytes": 576,
+  "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+  "systemAudioEnabled": false,
+  "candidateBundle": "main-EWXBQBJG.js",
+  "candidateBundleSha256": "a22f4cc6526255d3ea4c31d0d188657a939ec3bf8afd9f644e8291369db76deb",
+  "candidateDeployed": false,
+  "apiOrWorkerRestarted": false,
+  "databaseOrHostedStateChanged": false,
+  "sourceEvidence": "docs/evidence/W05/w05-e106-online-reconnect-candidate-20261014.json",
+  "privacy": {
+    "credentialsIncluded": false,
+    "ownerDataIncluded": false
+  }
+}

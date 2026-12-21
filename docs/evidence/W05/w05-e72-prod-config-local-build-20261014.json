@@ -1,0 +1,43 @@
+{
+  "operation": "w05-e72-client-local-build-with-current-production-runtime-config",
+  "capturedAtUtc": "2026-10-14T00:04:45.6526574+00:00",
+  "implementation": {
+    "sourcePath": "apps/client/src/app/pages/chat.page.ts",
+    "sourceSha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+    "testPath": "scripts/chat-run-state-ui.test.mjs",
+    "testSha256": "0b029f85c340464e6bb5953949db28e7e59a3e01ddfcadf5258ba15169dc8825",
+    "basedOnE71ManifestSha256": "d0817cdab8fea1fe8ca02c12207e890e9fb8bc125c62ae4137c211ae22f2c719"
+  },
+  "productionConfig": {
+    "source": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+    "httpStatus": 200,
+    "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "noValuesOrKeysSaved": true
+  },
+  "build": {
+    "commands": [
+      "npm run build:contracts",
+      "npm run build:behavior",
+      "npm run build:client"
+    ],
+    "exitCode": 0,
+    "transcriptPath": ".cache/w05-e71-prodconfig-build-20261014.log",
+    "transcriptSha256": "839eefd486bfd61978301c457fda9e65d66294252d2ae2b8b68e70ad73c7f284"
+  },
+  "localArtifacts": {
+    "main": {
+      "path": "apps/client/dist/client/browser/main-FYKF73DL.js",
+      "bytes": 1993022,
+      "sha256": "cb4bf1e6d2c9ae8a6566c7e5846198d89a794375a4039fbdbcdd9d449a29a007"
+    },
+    "distRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "matchesCurrentProductionRuntimeConfig": true,
+    "sourceRuntimeConfigRestoredSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f"
+  },
+  "rollout": {
+    "productionDeploymentPerformed": false,
+    "exactVercelBundleReproducibility": "not verified; previous E68 Vercel bundle differs from reviewed local E64 bundle by61 bytes",
+    "ownerEmuMessageSubmitted": false,
+    "note": "E71 recovery code remains local. No second Owner EMU message was sent."
+  }
+}

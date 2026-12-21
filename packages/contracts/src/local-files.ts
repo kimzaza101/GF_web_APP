@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const LOCAL_FILE_MAX_BYTES = 4 * 1024 * 1024;
 export const LOCAL_FILE_UPLOAD_CHUNK_BYTES = 32 * 1024;
+export const LOCAL_FILE_DOWNLOAD_CHUNK_BYTES = 512 * 1024;
 
 const LocalFileNameSchema = z
   .string()
@@ -32,6 +33,42 @@ export const LocalFileSchema = z
   .strict();
 
 export const LocalFileListSchema = z.array(LocalFileSchema).max(100);
+
+export const LocalFileDownloadManifestSchema = z
+  .object({
+    version: z.literal(1),
+    file_id: z.string().uuid(),
+    file_name: LocalFileNameSchema,
+    total_bytes: z.number().int().min(0).max(LOCAL_FILE_MAX_BYTES),
+    chunk_bytes: z.literal(LOCAL_FILE_DOWNLOAD_CHUNK_BYTES),
+    chunk_count: z.number().int().min(0).max(8),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.chunk_count === Math.ceil(value.total_bytes / value.chunk_bytes),
+  );
+
+export const LocalFileDownloadChunkSchema = z
+  .object({
+    version: z.literal(1),
+    file_id: z.string().uuid(),
+    chunk_index: z.number().int().min(0).max(7),
+    offset_bytes: z
+      .number()
+      .int()
+      .min(0)
+      .max(LOCAL_FILE_MAX_BYTES - 1),
+    total_bytes: z.number().int().min(1).max(LOCAL_FILE_MAX_BYTES),
+    content_base64: z
+      .string()
+      .min(4)
+      .max(699_052)
+      .regex(/^[A-Za-z0-9+/]*={0,2}$/u),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  })
+  .strict();
 
 export const LocalFileUploadInitRequestSchema = z
   .object({

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E108-ATTEMPT",
+  "workPackage": "W05",
+  "operation": "owner-emu-reconnect-rerun-attempt-no-network-interruption",
+  "capturedAtUtc": "2026-10-14T06:12:55Z",
+  "authorization": "Owner authorized two additional Owner EMU runs for reconnect and reload; first E106-labelled prompt used once",
+  "emu": {
+    "target": "Android Emulator - Medium_Phone:5554",
+    "ownerChatVisibleBeforeSend": true,
+    "approvedPromptSentOnce": true,
+    "responseVisibleBeforeAnyNetworkToggle": true,
+    "quickSettingsObservedAfterResponse": true,
+    "wifiStateObserved": "enabled",
+    "mobileDataStateObserved": "enabled",
+    "wifiOrMobileDataChanged": false
+  },
+  "acceptance": {
+    "inferenceNetworkInterruptionTested": false,
+    "reconnectBehaviorVerified": false,
+    "canonicalRunOrMessageCountsRead": false,
+    "runAccepted": false,
+    "reason": "The response was already visible before network controls could be reached. The Android notification shade then covered Owner Chat; Computer Use could not dismiss it within the returned window bounds."
+  },
+  "nextApprovedRun": {
+    "label": "E107",
+    "promptSent": false,
+    "reloadTested": false,
+    "manualActionRequested": "Dismiss the Android notification shade so Owner Chat is visible again."
+  },
+  "scope": {
+    "productionChanged": false,
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "databaseOrHostedStateChanged": false,
+    "networkStateRestoredToObservedOriginal": true,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "privacy": {
+    "promptTextIncluded": false,
+    "ownerIdIncluded": false,
+    "deviceIdIncluded": false,
+    "tokensIncluded": false,
+    "rawEventsIncluded": false,
+    "screenshotDataIncluded": false
+  }
+}

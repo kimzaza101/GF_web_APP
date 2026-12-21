@@ -14,6 +14,7 @@ import test from "node:test";
 
 import {
   LocalSystemSupervisor,
+  stopOwnedChild,
   createSupervisorStopControlServer,
   createPersistentLifecycleLogger,
   isLoopbackPortAvailable,
@@ -30,6 +31,26 @@ const checkedAt = "2026-10-10T12:00:00.000Z";
 const packageConfiguration = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
 );
+
+test("Windows service shutdown targets the owned launcher tree before checking restart port ownership", async () => {
+  const child = new EventEmitter();
+  child.pid = 12345;
+  child.exitCode = null;
+  child.signalCode = null;
+  child.kill = () => assert.fail("must not kill only the launcher");
+  const killed = [];
+  await stopOwnedChild(child, {
+    platform: "win32",
+    graceMs: 1,
+    sleepImpl: async () => {},
+    killTreeImpl: async (pid) => {
+      killed.push(pid);
+      child.exitCode = 0;
+      child.emit("exit", 0, null);
+    },
+  });
+  assert.deepEqual(killed, [12345]);
+});
 
 test("supervisor and task installer npm entrypoints are wired to the protected runtime", () => {
   assert.equal(
@@ -114,11 +135,11 @@ function apiReady() {
   };
 }
 
-function gatewayHealth(status = "ok", ollamaOk = true) {
+function gatewayLiveness() {
   return {
-    status,
+    status: "ok",
+    service: "gateway",
     gateway: { uptime_seconds: 1 },
-    ollama: { ok: ollamaOk },
   };
 }
 
@@ -172,6 +193,65 @@ function supervisorOptions(overrides = {}) {
     ...overrides,
   };
 }
+
+test("speech dependency slowness does not restart a live owned TTS process", async (t) => {
+  const running = new Set();
+  const stop = new AbortController();
+  const timeout = setTimeout(() => stop.abort(), 1000);
+  t.after(() => clearTimeout(timeout));
+  let started = false;
+  let liveChecks = 0;
+  let dependencyChecksDuringMonitor = 0;
+  const supervisor = new LocalSystemSupervisor(
+    supervisorOptions({
+      config: resolveSupervisorConfig(
+        configEnv({ LOCAL_AUDIO_ENABLED: "true" }),
+        rootDir,
+      ),
+      audioResourceReadyImpl: async () => true,
+      healthCheckIntervalMs: 1,
+      portIsAvailableImpl: async () => true,
+      spawnImpl: (_executable, args) => {
+        running.add(
+          args[0] === "scripts/f5_service.py"
+            ? "8092"
+            : args[0] === "app.main:app"
+              ? "8090"
+              : args.includes("apps/api/dist/main.js")
+                ? "3001"
+                : "3002",
+        );
+        return fakeChild();
+      },
+      fetchImpl: async (url) => {
+        const { port, pathname } = new URL(url);
+        if (!running.has(port)) throw new Error("fixture not started");
+        if (port === "8090") {
+          if (pathname === "/health/live") {
+            if (++liveChecks === 4) stop.abort();
+            return response({ status: "ok", service: "tts" });
+          }
+          if (started) {
+            dependencyChecksDuringMonitor++;
+            throw new Error("slow dependency health");
+          }
+          return response(ttsHealth());
+        }
+        if (port === "8092") return response(f5WarmHealth());
+        if (port === "3001")
+          return response(pathname === "/health" ? apiHealth() : apiReady());
+        return response(gatewayLiveness());
+      },
+    }),
+  );
+  await supervisor.start();
+  started = true;
+  await supervisor.superviseUntilStopped(stop.signal);
+  assert.equal(liveChecks, 4);
+  assert.equal(dependencyChecksDuringMonitor, 0);
+  assert.equal(supervisor.restartCounts.size, 0);
+  await supervisor.stop();
+});
 
 test("supervisor configuration requires an explicit same-volume DB path and private token", () => {
   assert.throws(
@@ -275,7 +355,7 @@ test("Gateway config accepts a SystemPort URL and separate service token", () =>
   assert.equal(config.numCtx, 8192);
 });
 
-test("supervisor health probes contact only loopback and validate API readiness and Gateway liveness", async () => {
+test("supervisor probes Gateway liveness without coupling it to Ollama readiness", async () => {
   const requested = [];
   const status = await probeLocalSystemServices({
     fetchImpl: async (url, options) => {
@@ -287,8 +367,8 @@ test("supervisor health probes contact only loopback and validate API readiness 
       if (parsed.port === "3001" && parsed.pathname === "/ready") {
         return response(apiReady());
       }
-      if (parsed.port === "3002" && parsed.pathname === "/health") {
-        return response(gatewayHealth("degraded", false), 503);
+      if (parsed.port === "3002" && parsed.pathname === "/health/live") {
+        return response(gatewayLiveness());
       }
       throw new Error("unexpected probe");
     },
@@ -296,7 +376,7 @@ test("supervisor health probes contact only loopback and validate API readiness 
 
   assert.deepEqual(status, {
     api: { state: "ready" },
-    nodeGateway: { state: "degraded" },
+    nodeGateway: { state: "ready" },
   });
   assert.ok(requested.every(({ url }) => url.startsWith("http://127.0.0.1:")));
   assert.ok(requested.every(({ options }) => options.method === "GET"));
@@ -304,6 +384,16 @@ test("supervisor health probes contact only loopback and validate API readiness 
   assert.ok(
     requested.every(
       ({ options }) => options.headers.accept === "application/json",
+    ),
+  );
+  assert.ok(
+    requested.some(({ url }) => new URL(url).pathname === "/health/live"),
+  );
+  assert.ok(
+    requested.every(
+      ({ url }) =>
+        new URL(url).port !== "3002" ||
+        new URL(url).pathname === "/health/live",
     ),
   );
 });
@@ -414,7 +504,7 @@ test("supervisor reuses external services and leaves them untouched on stop", as
         if (parsed.port === "3001" && parsed.pathname === "/ready")
           return response(apiReady());
         if (parsed.port === "3002" && gatewayStarted)
-          return response(gatewayHealth());
+          return response(gatewayLiveness());
         if (parsed.port === "3002") throw new Error("gateway offline");
         throw new Error("unexpected probe");
       },
@@ -483,7 +573,7 @@ test("supervisor starts only absent services with allowlisted loopback environme
         ? response(apiHealth())
         : response(apiReady());
     }
-    return response(gatewayHealth());
+    return response(gatewayLiveness());
   };
   const supervisor = new LocalSystemSupervisor(
     supervisorOptions({
@@ -498,6 +588,8 @@ test("supervisor starts only absent services with allowlisted loopback environme
         REV4_GRANT_KEY_STORE_PATH:
           "D:\\GF_web_APP\\.local-data\\pc-system\\rev4-run-grant-keyring.dpapi",
         LOCAL_AUDIO_ENABLED: "false",
+        LOCAL_AI_WRITE_TOOLS_ENABLED: "true",
+        LOCAL_FILE_STORAGE_ENABLED: "true",
         LOCAL_TTS_BASE_URL: "http://127.0.0.1:8090",
         LOCAL_TTS_AUTH_TOKEN: "tts-private-test-token",
         LOCAL_MEMORY_ENABLED: "true",
@@ -569,6 +661,10 @@ test("supervisor starts only absent services with allowlisted loopback environme
   assert.equal("REV4_GRANT_PUBLIC_KEY_PEM_B64" in calls[0].options.env, false);
   assert.equal("REV4_GRANT_PUBLIC_KEYRING_JSON" in calls[0].options.env, false);
   assert.equal(calls[0].options.env.LOCAL_AUDIO_ENABLED, "false");
+  assert.equal(calls[0].options.env.LOCAL_AI_WRITE_TOOLS_ENABLED, "true");
+  assert.equal(calls[0].options.env.LOCAL_FILE_STORAGE_ENABLED, "true");
+  assert.equal("LOCAL_FILE_STORAGE_ENABLED" in calls[1].options.env, false);
+  assert.equal("LOCAL_AI_WRITE_TOOLS_ENABLED" in calls[1].options.env, false);
   assert.equal(
     calls[0].options.env.LOCAL_TTS_BASE_URL,
     "http://127.0.0.1:8090",
@@ -643,6 +739,71 @@ test("supervisor starts only absent services with allowlisted loopback environme
   );
 });
 
+test("supervisor forwards only public Supabase Auth configuration to its API child", async () => {
+  const running = new Set();
+  const calls = [];
+  const parentEnv = {
+    PATH: "D:\\tools",
+    SYSTEMROOT: "C:\\Windows",
+    SUPABASE_URL: "https://auth-fixture.supabase.co",
+    SUPABASE_PUBLISHABLE_KEY: "sb_publishable_synthetic_fixture_only",
+    SUPABASE_SECRET_KEY: "synthetic-secret-must-not-be-inherited",
+    SUPABASE_SERVICE_ROLE_KEY: "synthetic-service-role-must-not-be-inherited",
+    SUPABASE_ADMIN_KEY: "synthetic-admin-key-must-not-be-inherited",
+    SUPABASE_ACCESS_TOKEN: "synthetic-cli-token-must-not-be-inherited",
+    SUPABASE_DB_PASSWORD: "synthetic-db-password-must-not-be-inherited",
+    SUPABASE_JWT_SECRET: "synthetic-jwt-secret-must-not-be-inherited",
+    SUPABASE_ANON_KEY: "synthetic-legacy-key-must-not-be-inherited",
+  };
+  const supervisor = new LocalSystemSupervisor(
+    supervisorOptions({
+      parentEnv,
+      fetchImpl: async (url) => {
+        const parsed = new URL(url);
+        if (!running.has(parsed.port)) throw new Error("unreachable fixture");
+        if (parsed.port === "3001") {
+          return parsed.pathname === "/health"
+            ? response(apiHealth())
+            : response(apiReady());
+        }
+        return response(gatewayLiveness());
+      },
+      portIsAvailableImpl: async () => true,
+      spawnImpl: (_executable, args, options) => {
+        calls.push({ args, options });
+        running.add(args.includes("apps/api/dist/main.js") ? "3001" : "3002");
+        return fakeChild();
+      },
+    }),
+  );
+
+  await supervisor.start();
+  await supervisor.stop();
+  assert.equal(calls.length, 2);
+  const apiEnv = calls[0].options.env;
+  const gatewayEnv = calls[1].options.env;
+  assert.equal(apiEnv.SUPABASE_URL, parentEnv.SUPABASE_URL);
+  assert.equal(
+    apiEnv.SUPABASE_PUBLISHABLE_KEY,
+    parentEnv.SUPABASE_PUBLISHABLE_KEY,
+  );
+  assert.deepEqual(
+    Object.keys(apiEnv)
+      .filter((key) => key.startsWith("SUPABASE_"))
+      .sort(),
+    ["SUPABASE_PUBLISHABLE_KEY", "SUPABASE_URL"],
+  );
+  assert.deepEqual(
+    Object.keys(gatewayEnv).filter((key) => key.startsWith("SUPABASE_")),
+    [],
+  );
+  assert.ok(
+    calls.every(({ args }) =>
+      Object.values(parentEnv).every((value) => !args.includes(value)),
+    ),
+  );
+});
+
 test("supervisor starts and owns lazy F5 and TTS services only after resource preflight", async () => {
   const running = new Set();
   const calls = [];
@@ -657,6 +818,9 @@ test("supervisor starts and owns lazy F5 and TTS services only after resource pr
         SYSTEMROOT: "C:\\Windows",
         SYSTEM_SUPERVISOR_GATEWAY_TOKEN: token,
         LOCAL_AUDIO_ENABLED: "true",
+        SUPABASE_URL: "https://auth-fixture.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_synthetic_fixture_only",
+        SUPABASE_SERVICE_ROLE_KEY: "synthetic-service-role-not-for-children",
       },
       audioResourceReadyImpl: async () => true,
       fetchImpl: async (url) => {
@@ -669,7 +833,7 @@ test("supervisor starts and owns lazy F5 and TTS services only after resource pr
             ? response(apiHealth())
             : response(apiReady());
         }
-        if (parsed.port === "3002") return response(gatewayHealth());
+        if (parsed.port === "3002") return response(gatewayLiveness());
         throw new Error("unexpected probe");
       },
       portIsAvailableImpl: async () => true,
@@ -724,6 +888,25 @@ test("supervisor starts and owns lazy F5 and TTS services only after resource pr
   );
   assert.equal(calls[2].options.env.LOCAL_AUDIO_ENABLED, "true");
   assert.equal(
+    calls[2].options.env.SUPABASE_URL,
+    "https://auth-fixture.supabase.co",
+  );
+  assert.equal(
+    calls[2].options.env.SUPABASE_PUBLISHABLE_KEY,
+    "sb_publishable_synthetic_fixture_only",
+  );
+  for (const [index, call] of calls.entries()) {
+    assert.equal("SUPABASE_SERVICE_ROLE_KEY" in call.options.env, false);
+    if (index !== 2) {
+      assert.deepEqual(
+        Object.keys(call.options.env).filter((key) =>
+          key.startsWith("SUPABASE_"),
+        ),
+        [],
+      );
+    }
+  }
+  assert.equal(
     calls[2].options.env.LOCAL_TTS_AUTH_TOKEN,
     calls[1].options.env.TTS_AUTH_TOKEN,
   );
@@ -759,7 +942,7 @@ test("supervisor keeps Core running and disables Audio when resource preflight f
             ? response(apiHealth())
             : response(apiReady());
         }
-        if (parsed.port === "3002") return response(gatewayHealth());
+        if (parsed.port === "3002") return response(gatewayLiveness());
         throw new Error("Audio must not start without resource headroom");
       },
       portIsAvailableImpl: async () => true,
@@ -809,7 +992,7 @@ test("supervisor restarts an exited owned service and then stops only owned chil
       ? parsed.pathname === "/health"
         ? response(apiHealth())
         : response(apiReady())
-      : response(gatewayHealth());
+      : response(gatewayLiveness());
   };
   const supervisor = new LocalSystemSupervisor(
     supervisorOptions({
@@ -865,7 +1048,7 @@ test("supervisor restarts an owned service after repeated readiness failures", a
         ? response(apiReady())
         : response({ status: "degraded", service: "api" }, 503);
     }
-    if (parsed.port === "3002") return response(gatewayHealth());
+    if (parsed.port === "3002") return response(gatewayLiveness());
     throw new Error("unexpected probe");
   };
   const supervisor = new LocalSystemSupervisor(

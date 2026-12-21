@@ -1,0 +1,68 @@
+{
+  "evidenceId": "E152",
+  "wave": "W07",
+  "gates": [
+    "G09B",
+    "G10A"
+  ],
+  "recordedAt": "2026-10-17T23:02:23+07:00",
+  "status": "TESTED-FIXTURE",
+  "ownerPolicyApproval": {
+    "approvedAt": "2026-10-17T21:48:00+07:00",
+    "toolsEnabled": [
+      "tasks.create",
+      "tasks.update",
+      "tasks.complete",
+      "events.create",
+      "events.update",
+      "notes.create",
+      "notes.update"
+    ],
+    "confirmationMode": "single-action-per-confirmation",
+    "ttlSeconds": 300,
+    "destructiveDeleteAllowed": false,
+    "uiRefreshMode": "optimistic-entity-upsert-with-http-fallback-deduped-by-confirmationId"
+  },
+  "verifiedInvariants": {
+    "zeroPreConfirmationDbMutations": true,
+    "canonicalActionHashBinding": true,
+    "tamperedHashRejectedWith409": true,
+    "unpairedOrInvalidSessionRejectedWith401": true,
+    "mismatchedConversationRejectedWith404": true,
+    "duplicateConfirmCallbackIdempotent": true,
+    "cancelledProposalRejectedOnConfirmWith409": true,
+    "expiredProposalRejectedOnConfirmWith409": true,
+    "optimisticVersionConflictRejectedWith409": true,
+    "ambiguousRelativeDateClarificationWithoutStaging": true,
+    "deleteRequestRefusedWithoutStaging": true,
+    "businessHttpEndpointsReflectConfirmedWrites": true
+  },
+  "verificationSuite": {
+    "command": "node --test scripts/rev4-p09-tools.test.mjs scripts/rev4-p09-confirmation.test.mjs scripts/system-data-http.test.mjs scripts/tasks.test.mjs scripts/calendar-notes.test.mjs scripts/rev4-w07-write-confirmation.e2e.test.mjs",
+    "testsRun": 24,
+    "testsPassed": 24,
+    "testsFailed": 0,
+    "logFile": "docs/evidence/W07/w07-e152-write-confirmation-and-ui-refresh-20261017.log",
+    "logSha256": "836237f68de25bacaaf868ad934f304ce0ad1ffbc41896fc1269b95e57541962"
+  },
+  "gatesClosed": [],
+  "gatesStillOpen": [
+    "W07",
+    "G09B",
+    "G10A"
+  ],
+  "verificationScope": {
+    "model": "FakeModelProvider",
+    "system": "isolated NestJS HTTP and synthetic owner/database",
+    "uiRefresh": "HTTP business endpoints verified; Angular browser rendering not exercised by the historical suite",
+    "currentSource": "superseded by R01/R02/R05/R06/R07/R08 audit fixes; revalidation recorded in E157",
+    "ownerDevice": false,
+    "productionDeployment": false
+  },
+  "scopeCorrection": {
+    "correctedOn": "2026-10-18",
+    "evidence": "E157",
+    "originalSha256": "6dc57163d4a87026cc8563a3038c15b3a9e88ad24c8c4c8af86c5ee8ba9c07ab",
+    "reason": "Audit distinguished fixture implementation evidence from final Owner, hosted transport, device and notification acceptance. Historical logs, approvals and results are retained."
+  }
+}

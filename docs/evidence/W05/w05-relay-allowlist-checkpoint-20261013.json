@@ -1,0 +1,41 @@
+{
+  "evidenceId": "E30",
+  "capturedAtUtc": "2026-10-13T10:59:46Z",
+  "workPackage": "W05",
+  "status": "LOCAL_RELAY_ALLOWLIST_FIXTURE_VERIFIED_LIVE_ACCEPTANCE_OPEN",
+  "scope": "PC outbound relay path allowlist coverage for the current active-run and recovery-tombstone System routes, plus bounded cursor event batches",
+  "routeAssertions": [
+    "/conversations/{conversationId}/active-run",
+    "/conversations/recovery/tombstones",
+    "/conversations/recovery/tombstones/replay",
+    "/conversations/recovery/tombstones/{tombstoneId}/release",
+    "/runs/{runId}/events/batch?afterSequence=12"
+  ],
+  "negativeAssertions": [
+    "/internal/rev4/execute-tool",
+    "path traversal and untrusted absolute URLs remain rejected"
+  ],
+  "verification": {
+    "format": "Prettier check passed",
+    "targetedCommand": "node --test infra/home-ai-worker/test/relay-protocol.test.mjs",
+    "targetedResult": "5 passed, 0 failed",
+    "targetedLog": ".cache/repo-audit-20261013/w05-relay-allowlist-targeted.log",
+    "targetedLogSha256": "5f62f25d7b02ebcc5b84c4417b10d1dd5ffa532e65431c1369044fbd5e98d187",
+    "fullCiCommand": "npm run ci",
+    "fullCiResult": {
+      "rootTests": 342,
+      "gatewayTests": 130,
+      "workerTests": 16,
+      "total": 488,
+      "failed": 0,
+      "formatLintTypecheckProductionBuildsAndHealthSmoke": "passed"
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w05-relay-allowlist-full-ci.log",
+    "fullCiLogSha256": "a61badd8304de555bbb027f30931b80aa44aad8f90f76f8c6e47608886c090f9"
+  },
+  "sourceSha256": {
+    "infra/home-ai-worker/src/relay-protocol.mjs": "1b1486aa5fc056f509defd62ed665211e0c83e588573315b8e9e81b0b50beecf",
+    "infra/home-ai-worker/test/relay-protocol.test.mjs": "06e30dd70b9ced20d66e692eab49a44b7898ffe5b3f14204217c6c4a8f51152a"
+  },
+  "boundary": "Local test and CI evidence only. Production still serves the pre-candidate Client bundle; no deployment, hosted migration, Owner relay/session, live PC roundtrip, external archive, or recovery restore is claimed. W04 and W05 acceptance gates remain open."
+}

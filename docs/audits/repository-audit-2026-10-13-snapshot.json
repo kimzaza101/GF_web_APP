@@ -1,0 +1,340 @@
+{
+  "audit": {
+    "date": "2026-10-13",
+    "timezone": "Asia/Bangkok",
+    "capturedAt": "2026-10-13T04:58:26.406Z",
+    "scope": "working-tree source analysis, synthetic CI tests, public asset checks and read-only service metadata; no Owner-content access or model rerun"
+  },
+  "repository": {
+    "checkedAt": "2026-10-13T04:52:24.610Z",
+    "branch": "codex/rev4-ai-core",
+    "head": "1cce67b0de1af450183b9ec0fbea69512e3cfaa7",
+    "trackedFiles": 650,
+    "workingTree": {
+      "modified": 185,
+      "untracked": 849,
+      "groups": {
+        "root": {
+          "modified": 5,
+          "untracked": 2
+        },
+        "apps/api": {
+          "modified": 24,
+          "untracked": 22
+        },
+        "apps/client": {
+          "modified": 43,
+          "untracked": 44
+        },
+        "docs": {
+          "modified": 15,
+          "untracked": 2
+        },
+        "docs/evidence": {
+          "modified": 10,
+          "untracked": 658
+        },
+        "infra/home-ai-gateway": {
+          "modified": 27,
+          "untracked": 16
+        },
+        "infra/home-ai-worker": {
+          "modified": 1,
+          "untracked": 5
+        },
+        "infra/tts-service": {
+          "modified": 23,
+          "untracked": 5
+        },
+        "packages/contracts": {
+          "modified": 11,
+          "untracked": 11
+        },
+        "scripts": {
+          "modified": 26,
+          "untracked": 72
+        },
+        "api": {
+          "modified": 0,
+          "untracked": 4
+        },
+        "infra/supabase": {
+          "modified": 0,
+          "untracked": 8
+        }
+      }
+    },
+    "sourceInventory": [
+      {
+        "directory": "apps/api/src",
+        "files": 60,
+        "lines": 15723,
+        "testFiles": 0
+      },
+      {
+        "directory": "apps/client/src/app",
+        "files": 56,
+        "lines": 12619,
+        "testFiles": 0
+      },
+      {
+        "directory": "packages/contracts/src",
+        "files": 13,
+        "lines": 2370,
+        "testFiles": 0
+      },
+      {
+        "directory": "packages/behavior-planner/src",
+        "files": 13,
+        "lines": 1108,
+        "testFiles": 0
+      },
+      {
+        "directory": "infra/home-ai-gateway/src",
+        "files": 36,
+        "lines": 9185,
+        "testFiles": 0
+      },
+      {
+        "directory": "infra/home-ai-worker/src",
+        "files": 4,
+        "lines": 1272,
+        "testFiles": 0
+      },
+      {
+        "directory": "infra/tts-service/app",
+        "files": 30,
+        "lines": 3364,
+        "testFiles": 9
+      },
+      {
+        "directory": "api",
+        "files": 4,
+        "lines": 607,
+        "testFiles": 0
+      },
+      {
+        "directory": "scripts",
+        "files": 122,
+        "lines": 35789,
+        "testFiles": 53
+      }
+    ],
+    "rootTestFiles": 62,
+    "gatewayTestsOmittedFromRoot": [
+      "gateway-live.test.mjs",
+      "gateway-unit.test.mjs",
+      "models-layer.test.mjs",
+      "rev4-gateway.test.mjs"
+    ],
+    "ci": {
+      "passed": true,
+      "tests": 422
+    },
+    "additionalSafeGatewayWorkerTests": {
+      "passed": true,
+      "tests": 14
+    },
+    "safeTtsTests": {
+      "passed": true,
+      "tests": 41
+    },
+    "audioStartupReproduction": {
+      "enabled": true,
+      "errorName": "ReferenceError",
+      "errorMessage": "LiveSpeechProvider is not defined",
+      "networkCalls": false
+    }
+  },
+  "runtime": {
+    "services": {
+      "scope": "loopback_health_and_overlay_status",
+      "checkedAt": "2026-10-13T04:49:03.970Z",
+      "localServicesResponding": true,
+      "services": {
+        "api": {
+          "state": "responding"
+        },
+        "nodeGateway": {
+          "state": "responding"
+        },
+        "tts": {
+          "state": "unreachable"
+        },
+        "privateOverlay": {
+          "state": "online"
+        }
+      }
+    },
+    "system": {
+      "status": "ok",
+      "checkedAt": "2026-10-13T04:49:04.260Z",
+      "checks": {
+        "storage": "ok",
+        "backups": "fresh"
+      },
+      "resources": {
+        "cpu": {
+          "logicalProcessors": 16,
+          "utilizationPercent": 41.1
+        },
+        "memory": {
+          "totalBytes": 33980268544,
+          "availableBytes": 15032926208,
+          "processRssBytes": 50573312,
+          "processHeapUsedBytes": 5213776
+        },
+        "gpu": {
+          "status": "available",
+          "devices": [
+            {
+              "name": "NVIDIA GeForce RTX 5060 Ti",
+              "memoryTotalMiB": 16311,
+              "memoryUsedMiB": 3375,
+              "memoryFreeMiB": 12676,
+              "utilizationPercent": 1
+            }
+          ]
+        }
+      },
+      "storage": {
+        "databaseBytes": 327680,
+        "walBytes": 997072,
+        "sharedMemoryBytes": 32768,
+        "trackedBytes": 1357520,
+        "freeBytes": 9614778368,
+        "minimumFreeBytes": 5368709120
+      },
+      "backups": {
+        "status": "fresh",
+        "backupCount": 8,
+        "backupBytes": 2948746,
+        "newestAgeSeconds": 31733,
+        "maxAgeSeconds": 108000
+      }
+    }
+  },
+  "productionPublic": {
+    "checkedAt": "2026-10-13T04:51:43.292Z",
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "loginShellStatus": 200,
+    "configStatus": 200,
+    "flags": {
+      "systemDataBackend": "local",
+      "systemMemoryEnabled": true,
+      "systemFileStorageEnabled": true,
+      "systemDocumentRagEnabled": true,
+      "systemAudioEnabled": false,
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false
+    },
+    "bundle": {
+      "file": "main-O7FQKGJK.js",
+      "status": 200,
+      "bytes": 1968085,
+      "sha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a",
+      "containsChatLive2dToggle": false
+    },
+    "scope": "public assets only; no authentication or user records"
+  },
+  "verifiedHistoricalArtifacts": [
+    {
+      "path": "docs/evidence/P08/ai-core-live-memory-route-20261013T043503791Z.json",
+      "sha256": "b0d2c6a5a1284ff10fecd860a4c623930a281821596ef8f6e4db53de1cb1b518",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": "PASS"
+    },
+    {
+      "path": "docs/evidence/D05/d05-isolated-run-20261013T113537739.json",
+      "sha256": "11f2d73cae9a26cdec7fca93e8369fcb92d03c536bc0ef668c6679a1fb07574f",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": "passed"
+    },
+    {
+      "path": "docs/evidence/D05/gateway-qualification-20261013T113651951.json",
+      "sha256": "1de97d61f661c0bed506d8c83a3e273361fdaf2b2c5e1d901b8d3dced5bf43b8",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": "passed"
+    },
+    {
+      "path": "docs/evidence/D05/hybrid-intent-qualification-20261013T043719619Z.json",
+      "sha256": "ad3ed18dcc767d0a99b27902ba2f190676d28f917a222273e8082bd847b3468b",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": "PASS"
+    },
+    {
+      "path": "docs/evidence/R2/memory-m01-active-512d-th035-20261013T061350+0700.json",
+      "sha256": "911bc0c5d4bad9c09ac583b537e178ba3ed9266a593ed24cdec00a8dba15eb30",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": "measured-not-accepted"
+    },
+    {
+      "path": "docs/evidence/REV4/system/system-post-p08-cleanup-recheck-20261013T1142-ict.json",
+      "sha256": "e29f439447770a8bf14c77e3a673d7c54e5293273fc3e8a55d2e39701c29e980",
+      "sidecarPresent": true,
+      "sidecarMatches": true,
+      "status": null
+    }
+  ],
+  "logs": [
+    {
+      "path": "D:/GF_web_APP/.cache/repo-audit-20261013/ci.log",
+      "sha256": "f1a95c81ea802ab83964b0471368072c28da0cd0eafb43e3d5807b69c9602bd0"
+    },
+    {
+      "path": "D:/GF_web_APP/.cache/repo-audit-20261013/gateway-worker-extra.log",
+      "sha256": "aad41c676b0324c05560ee0a2b3a55abb7d1760f4faa1d83ca1203a7b4b13c35"
+    },
+    {
+      "path": "D:/GF_web_APP/.cache/repo-audit-20261013/tts.log",
+      "sha256": "7021ee35e3312ddb8422d7fc8942d08540c58da12eb864045fbf7bf2ecffafc4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "P2",
+      "kind": "reproduced_runtime_bug",
+      "file": "infra/home-ai-gateway/src/app.mjs",
+      "line": 94,
+      "message": "Audio-on factory throws ReferenceError: LiveSpeechProvider is not defined; no model/TTS network call occurred."
+    },
+    {
+      "id": "F02",
+      "kind": "verification_coverage",
+      "message": "Root CI omits infra Gateway source lint and separate TTS suite; 4 Gateway suites are omitted from root tests."
+    },
+    {
+      "id": "F03",
+      "kind": "documentation_drift",
+      "message": "Execution plan gate PASSED/hold/private-overlay claims conflict with current reports and source."
+    },
+    {
+      "id": "F04",
+      "kind": "transport_limit",
+      "file": "infra/home-ai-worker/src/relay-protocol.mjs",
+      "line": 244,
+      "message": "Remote relay buffers SSE body before encrypted job completion."
+    },
+    {
+      "id": "F05",
+      "kind": "integration_gap",
+      "message": "AI business WriteToolExecutor/confirmation hash primitives are not integrated into signed Chat execution."
+    },
+    {
+      "id": "F06",
+      "kind": "environment_drift",
+      "message": "Public Production bundle differs from fresh working-tree build; feature flags differ."
+    },
+    {
+      "id": "F07",
+      "kind": "acceptance_gap",
+      "message": "C0/G08-G12/R2/D05/M01, independent recovery, physical fresh login/release, authenticated offline and live audio remain incomplete."
+    }
+  ]
+}

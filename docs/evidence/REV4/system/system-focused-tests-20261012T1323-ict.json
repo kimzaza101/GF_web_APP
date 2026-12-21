@@ -1,0 +1,43 @@
+{
+  "checkedAtLocal": "2026-10-12T13:21:39+07:00",
+  "branch": "codex/rev4-ai-core",
+  "head": "1cce67b",
+  "command": "npm run test:rev4:system",
+  "result": {
+    "exitCode": 0,
+    "totalTests": 135,
+    "passed": 135,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "c0SystemSubset": {
+      "tests": 35,
+      "passed": 35
+    },
+    "systemSubsystemSuite": {
+      "tests": 100,
+      "passed": 100
+    }
+  },
+  "coverage": [
+    "R4-IPC contracts and System stream validation",
+    "P08 Gateway/System HTTP and multi-turn ownership",
+    "SQLite SQLCipher/DPAPI backup and restore rehearsal",
+    "Tasks/events/notes and local business API",
+    "device pairing/session rotation and admin",
+    "Memory/vector/document retrieval policy tests",
+    "P09 read/write/confirmation policies",
+    "P10 reminder lifecycle and HTTP",
+    "P11 WAL/integrity/resilience",
+    "P12 plugin registry and retention",
+    "ACL/secret ACL and local service diagnostics"
+  ],
+  "postRun": {
+    "apiReady": "ready",
+    "gateway": "ok",
+    "activeInferences": 0,
+    "residentOllamaModelCount": 0,
+    "ramFreeGiB": 3.52
+  },
+  "scope": "Automated local/isolated suite evidence. Does not establish external-device UI, current Production release/relay acceptance, current-source protected R2 custody, live model quality, D05 or G08."
+}

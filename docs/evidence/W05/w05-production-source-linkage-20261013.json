@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E26",
+  "capturedAtUtc": "2026-10-13T10:34:54Z",
+  "workPackages": ["W05"],
+  "status": "LIVE_CLIENT_ARTIFACT_MISMATCH; OWNER_RELAY_ACCEPTANCE_OPEN",
+  "scope": "Unauthenticated read-only production asset/runtime metadata comparison against the current local production Client candidate; no Owner session, business data, relay job, deployment, or hosted write was used.",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "indexStatus": 200,
+    "runtimeConfigStatus": 200,
+    "runtimeFlags": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "systemAudioEnabled": false
+    },
+    "mainAsset": "main-O7FQKGJK.js",
+    "mainAssetStatus": 200,
+    "mainAssetSha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a",
+    "containsRecoveryTombstoneRoute": false
+  },
+  "localCandidate": {
+    "artifact": "apps/client/dist/client/browser/main-N2BXC7D5.js",
+    "mainAssetSha256": "c230e02895973c95241d07213b2fee95fe843ae01c0e00684b0fc7285c01412e",
+    "containsRecoveryTombstoneRoute": true,
+    "matchesProductionAsset": false
+  },
+  "supabase": {
+    "projectRef": "urkhlsfhbxuwsdtshpfb",
+    "status": "ACTIVE_HEALTHY",
+    "postgresVersion": "17.11.0.003",
+    "appliedTrackedMigrations": 11,
+    "latestAppliedMigration": "20261012141831_relay_audio_chunk_response_bound",
+    "deletionTombstoneMigration": "20261013095613_assistant_conversation_deletion_tombstones",
+    "deletionTombstoneMigrationApplied": false,
+    "developmentBranches": 0
+  },
+  "sourceSha256": {
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "3965c1abde9eec0d095b05817f5bd8be999055fde14d7316bde0adcd23c61e2e",
+    "apps/client/src/app/core/chat-api.service.ts": "885f33c30083ecd48f18e895c60dc931948ed6b036f5b88a81851a224f353d06",
+    "apps/client/src/app/pages/profile-settings.page.ts": "1f54da57b1c360e0d2f34367c3c75705640a378914fd188bc975c11c49412432",
+    "packages/contracts/src/rev4-conversations.ts": "005f7d84f68d979fc97f1e596af0b012bc4c5078ae4c54222d098941038bb9c4",
+    "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+    "apps/client/dist/client/browser/main-N2BXC7D5.js": "c230e02895973c95241d07213b2fee95fe843ae01c0e00684b0fc7285c01412e"
+  },
+  "limitations": [
+    "Static runtime metadata and JavaScript asset comparison do not verify authenticated relay delivery, Owner pairing, PC worker state, first-text latency, mobile/network failure cases, or production API routes.",
+    "Production currently serves an artifact that differs from the current local candidate and lacks the tombstone route; no deployment was performed.",
+    "The tombstone SQL migration remains local-only. Supabase has no development branch, and local PostgreSQL tooling is unavailable because Docker Desktop's Linux engine pipe is missing and psql is not installed."
+  ]
+}

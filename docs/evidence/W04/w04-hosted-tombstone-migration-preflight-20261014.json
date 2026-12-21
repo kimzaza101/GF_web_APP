@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E52",
+  "capturedAtUtc": "2026-10-13T17:11:48.3750326Z",
+  "capturedAtLocalICT": "2026-10-14 00:11:48 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "LIVE_HOSTED_RECOVERY_TOMBSTONE_SCHEMA_ABSENT_AND_TWO_LOCAL_MIGRATIONS_PENDING",
+  "project": {
+    "name": "gf-web-app",
+    "ref": "urkhlsfhbxuwsdtshpfb",
+    "status": "ACTIVE_HEALTHY",
+    "databaseVersion": "17.11.0.003",
+    "metadataSource": "Supabase MCP list_projects"
+  },
+  "migrationComparison": {
+    "localCount": 13,
+    "remoteCount": 11,
+    "localPending": [
+      {
+        "version": "20261013095613",
+        "name": "assistant_conversation_deletion_tombstones",
+        "file": "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql",
+        "sha256": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196"
+      },
+      {
+        "version": "20261013120000",
+        "name": "recovery_tombstone_backup_retirement",
+        "file": "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql",
+        "sha256": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743"
+      }
+    ],
+    "remoteOnly": [],
+    "local": [
+      {
+        "version": "20261007073259",
+        "name": "p02_profiles_auth",
+        "file": "infra/supabase/migrations/20261007073259_p02_profiles_auth.sql",
+        "sha256": "bc28d7512e786edf78865aef72c82d7cabcd22f25f3976610e3f1aeedbbf4a13"
+      },
+      {
+        "version": "20261007084500",
+        "name": "p03_tasks",
+        "file": "infra/supabase/migrations/20261007084500_p03_tasks.sql",
+        "sha256": "9b0efb40a66af2c6a238c05be738e2ce832d79889865d2ea167aeb421bf788bf"
+      },
+      {
+        "version": "20261007091006",
+        "name": "p03_concurrency_idempotency_pagination",
+        "file": "infra/supabase/migrations/20261007091006_p03_concurrency_idempotency_pagination.sql",
+        "sha256": "4ed3e4da8bfe4f75240d7c1deb8796ea8ba6f934e4f6323c7f9d991cf872d3ec"
+      },
+      {
+        "version": "20261007114200",
+        "name": "p04_calendar_notes",
+        "file": "infra/supabase/migrations/20261007114200_p04_calendar_notes.sql",
+        "sha256": "739be7d788f1cc006dfdde28435d7536fd680d53b007a92d9365867cf13c49f9"
+      },
+      {
+        "version": "20261008063938",
+        "name": "p07_home_ai_queue_worker",
+        "file": "infra/supabase/migrations/20261008063938_p07_home_ai_queue_worker.sql",
+        "sha256": "d44a6f944e9d521cf2c49269905c65b2f93f6b0fc77dd5cabbe9fbcea22f2ee3"
+      },
+      {
+        "version": "20261008082913",
+        "name": "p07_run_lifecycle",
+        "file": "infra/supabase/migrations/20261008082913_p07_run_lifecycle.sql",
+        "sha256": "097356a7b5207ed9a18da2a29f2887b00e9bcd8f31ada13c90146607906abe06"
+      },
+      {
+        "version": "20261011111511",
+        "name": "harden_p07_worker_rpc_exposure",
+        "file": "infra/supabase/migrations/20261011111511_harden_p07_worker_rpc_exposure.sql",
+        "sha256": "04200304f34d3799e2ca365216d992c4e4d916e81d31b550b9d3fd28fe0875f4"
+      },
+      {
+        "version": "20261011163000",
+        "name": "ai_relay_encrypted_jobs",
+        "file": "infra/supabase/migrations/20261011163000_ai_relay_encrypted_jobs.sql",
+        "sha256": "c4c10f6b082b03f7ff468292597931417034c857a8ebd31bf6fca33e5303ae2a"
+      },
+      {
+        "version": "20261011163001",
+        "name": "relay_foreign_key_indexes",
+        "file": "infra/supabase/migrations/20261011163001_relay_foreign_key_indexes.sql",
+        "sha256": "99bf0eda4e1ea190f99e36d598b2d02ff7c17c0c9147eccbb89de55f241fd904"
+      },
+      {
+        "version": "20261011170000",
+        "name": "ai_relay_worker_claim_scope",
+        "file": "infra/supabase/migrations/20261011170000_ai_relay_worker_claim_scope.sql",
+        "sha256": "4402f96a8e9c2ed0ff5e6a296323cc843a4cafe61b4260b605aac0846779105b"
+      },
+      {
+        "version": "20261012141831",
+        "name": "relay_audio_chunk_response_bound",
+        "file": "infra/supabase/migrations/20261012141831_relay_audio_chunk_response_bound.sql",
+        "sha256": "97eaebf1db1fa264b431a11bfe540af96e061c523e12501c84e79779a13a2ac7"
+      },
+      {
+        "version": "20261013095613",
+        "name": "assistant_conversation_deletion_tombstones",
+        "file": "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql",
+        "sha256": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196"
+      },
+      {
+        "version": "20261013120000",
+        "name": "recovery_tombstone_backup_retirement",
+        "file": "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql",
+        "sha256": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743"
+      }
+    ],
+    "remote": [
+      {
+        "version": "20261007073259",
+        "name": "p02_profiles_auth"
+      },
+      {
+        "version": "20261007084500",
+        "name": "p03_tasks"
+      },
+      {
+        "version": "20261007091006",
+        "name": "p03_concurrency_idempotency_pagination"
+      },
+      {
+        "version": "20261007114200",
+        "name": "p04_calendar_notes"
+      },
+      {
+        "version": "20261008063938",
+        "name": "p07_home_ai_queue_worker"
+      },
+      {
+        "version": "20261008082913",
+        "name": "p07_run_lifecycle"
+      },
+      {
+        "version": "20261011111511",
+        "name": "harden_p07_worker_rpc_exposure"
+      },
+      {
+        "version": "20261011163000",
+        "name": "ai_relay_encrypted_jobs"
+      },
+      {
+        "version": "20261011163001",
+        "name": "relay_foreign_key_indexes"
+      },
+      {
+        "version": "20261011170000",
+        "name": "ai_relay_worker_claim_scope"
+      },
+      {
+        "version": "20261012141831",
+        "name": "relay_audio_chunk_response_bound"
+      }
+    ],
+    "metadataSource": "Supabase MCP list_migrations"
+  },
+  "liveSchemaObjects": [
+    {
+      "type": "table",
+      "name": "public.ai_recovery_conversation_tombstones",
+      "present": false
+    },
+    {
+      "type": "routine",
+      "name": "public.ai_recovery_record_conversation_deletion",
+      "present": false
+    },
+    {
+      "type": "routine",
+      "name": "public.ai_recovery_list_conversation_deletions",
+      "present": false
+    },
+    {
+      "type": "routine",
+      "name": "public.ai_recovery_mark_conversation_deletion_applied",
+      "present": false
+    },
+    {
+      "type": "routine",
+      "name": "public.ai_recovery_mark_conversation_deletions_applied",
+      "present": false
+    },
+    {
+      "type": "routine",
+      "name": "public.ai_recovery_release_conversation_deletion_for_owner",
+      "present": false
+    }
+  ],
+  "pendingMigrationReview": {
+    "first": {
+      "file": "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql",
+      "sha256": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+      "summary": "Creates content-free owner/conversation tombstones; RLS enabled and client roles denied; service_role-only RPCs enforce role and bounded cursor/batch validation."
+    },
+    "second": {
+      "file": "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql",
+      "sha256": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743",
+      "summary": "Replaces tombstone release RPC policy: requires explicit all-older-backups-retired attestation and an already-applied tombstone."
+    },
+    "approvalState": "NOT_APPLIED; explicit Owner authorization for hosted DDL remains required."
+  },
+  "readOnlyQuery": {
+    "operation": "metadata-only SELECT against pg_catalog and to_regclass",
+    "result": "recovery tombstone table and five RPCs absent",
+    "ownerRowsRead": false,
+    "businessDataRead": false,
+    "hostedStateChanged": false,
+    "publicTableRowsRead": false
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261014/w04-hosted-tombstone-migration-preflight-20261014.log",
+    "sha256": "42ecd6188275af7f8510e302836c430999d016efd8600cecd4af9a7e68f9d3c2"
+  },
+  "sourceSha256": {
+    "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+    "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743"
+  },
+  "nextGate": "Apply only the two reviewed pending migrations after explicit Owner authorization; then recheck RPC grants/advisors and resume the isolated-profile restore.",
+  "boundary": "No hosted DDL, migration apply, RPC read/write, Owner row, or secret was accessed or changed.",
+  "existingPublicTables": [
+    {
+      "name": "public.profiles",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.tasks",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.events",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.notes",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.assistant_ai_runs",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.assistant_ai_dead_letters",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.ai_relay_client_keys",
+      "rlsEnabled": true
+    },
+    {
+      "name": "public.ai_relay_jobs",
+      "rlsEnabled": true
+    }
+  ],
+  "existingPublicTablesSource": "Supabase MCP list_tables; names and RLS flags stored, row estimates omitted"
+}

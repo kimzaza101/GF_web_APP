@@ -1,0 +1,82 @@
+{
+  "schema": "rev4-system-ai-core-full-recheck-1",
+  "recordedAt": "2026-10-13T06:36:34+07:00",
+  "overall": "functional-synthetic-gates-pass; production-acceptance-open",
+  "latestP08": {
+    "result": "PASS",
+    "scope": "isolated-local-live-p08-plus-synthetic-vector-memory-auto-capture-search",
+    "contextLimit": 8192,
+    "startFreeRamGiB": 10.45,
+    "startReserveGiB": 10,
+    "minimumFreeRamGiB": 5.34,
+    "minimumFreeVramMiB": 7423,
+    "maximumResidentModels": 1,
+    "receiptBasedReplanning": true,
+    "noMatchFollowupSuppressed": true,
+    "safetyNoToolRoutes": true,
+    "syntheticMemoryCaptureSearchInjection": true,
+    "artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T233557314Z.json",
+    "sha256": "3ce47fbe6fb3d6a5abe1d5ce6f57c6a26b620a9d4a70323c54dc27c738b3b2f6"
+  },
+  "latestHybridRouter": {
+    "result": "PASS",
+    "scenarios": 80,
+    "correct": 80,
+    "smoke": "20/20",
+    "holdout": "60/60",
+    "liveFakeSystemPortSmoke": true,
+    "artifact": "docs/evidence/D05/hybrid-intent-qualification-20261012T233237349Z.json",
+    "sha256": "7853ef72429b732fa6f7cb0d0ea891f504654a3ef006102f44575850ec47ef92"
+  },
+  "compositeGateway": {
+    "status": "passed",
+    "scenarios": "4/4",
+    "contextLimit": 8192,
+    "modelCountAtMost": 1,
+    "artifact": "docs/evidence/D05/gateway-qualification-20261013T055550055.json"
+  },
+  "m01": {
+    "status": "measured-not-accepted",
+    "expectedDigestMatched": true,
+    "recallAt5": "19/19",
+    "positiveTop1": "17/17",
+    "negativeCases": "4/4",
+    "wrongMemoryOwnerLeaksStale": 0,
+    "artifact": "docs/evidence/R2/memory-m01-active-512d-th035-20261013T0625+0700.json"
+  },
+  "system": {
+    "localApi": "responding",
+    "nodeGateway": "responding",
+    "storage": "ok",
+    "freshEncryptedBackups": 8,
+    "privateOverlay": "online",
+    "tts": "unreachable-while-audio-disabled",
+    "availableRamBytes": 11670507520,
+    "freeVramMiB": 13461,
+    "freeDiskBytes": 9712500736,
+    "sharedOllamaResidentModels": 0,
+    "isolatedPortsClosed": [11435, 3101, 3102]
+  },
+  "tests": {
+    "rootCiPassed": 422,
+    "rootCiFailed": 0,
+    "focusedIntegrationPassed": 2,
+    "focusedIntegrationFailed": 0
+  },
+  "emulator": {
+    "loginUiPreviouslyVerified": true,
+    "credentialsEntered": false,
+    "physicalDeviceConnected": false,
+    "testEmulatorStoppedToRecoverRam": true
+  },
+  "openGates": [
+    "fresh physical Owner login and pairing/relay",
+    "signed Android release",
+    "PWA offline/service-worker reload",
+    "Audio playback/lip-sync",
+    "Owner-reviewed Memory and deletion acceptance",
+    "current-source R2 recovery/key custody",
+    "production model selection and acceptance",
+    "final C0/P08/G08-G12 acceptance"
+  ]
+}

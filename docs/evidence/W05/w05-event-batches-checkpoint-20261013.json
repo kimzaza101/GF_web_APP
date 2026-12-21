@@ -1,0 +1,62 @@
+{
+  "evidenceId": "E19",
+  "capturedAtUtc": "2026-10-13T09:29:28Z",
+  "workPackage": "W05",
+  "status": "IMPLEMENTATION_AND_FIXTURE_VERIFIED_REMOTE_OWNER_FLOW_OPEN",
+  "implementation": {
+    "contract": "Rev4RunEventBatchSchema validates run ID, cursor, ordering, event sequence, terminal state and at most two items",
+    "systemRoute": "Owner-scoped GET /runs/:id/events/batch?afterSequence=N under existing paired LocalSessionGuard",
+    "systemBounds": {
+      "maximumEventsPerBatch": 2,
+      "maximumSerializedBatchBytes": 73728,
+      "oversizedSingleEvent": "HTTP 413"
+    },
+    "client": "Remote relay consumes batches with bounded retries, cursor/sequence checks and cancellation; each event is delivered immediately; late responses after abort are ignored and dispatch stops within the current batch when an event handler aborts; completion requires a persisted terminal event",
+    "worker": "Only bounded JSON responses are accepted; text/event-stream is cancelled and rejected; /runs/:id/events/batch is covered by relay path allowlist fixture",
+    "localTransport": "Existing direct local SSE path remains selected when remote relay is disabled"
+  },
+  "verification": {
+    "targetedCommand": "node --test scripts/rev4-p08-http.test.mjs scripts/rev4-portable-recovery.test.mjs scripts/rev4-run-event-batches.test.mjs",
+    "targetedResult": "14 passed, 0 failed (7 recovery tests, 6 event-batch/cancellation tests, 1 paired System HTTP integration test)",
+    "targetedLog": ".cache/repo-audit-20261013/w04-w05-secret-boundary-targeted.log",
+    "targetedLogSha256": "5f0f590b113537a9b16dddb5fad141fec0b63ec6b563da6dc5e95cdf9b396e15",
+    "workerPathAllowlistTargetedResult": "5 passed, 0 failed",
+    "fullCiCommand": "npm run ci with TEMP/TMP/APPDATA/LOCALAPPDATA/npm cache directed to D:\\GF_web_APP\\.cache",
+    "fullCiResult": {
+      "rootTests": 327,
+      "gatewayTests": 127,
+      "workerTests": 16,
+      "passed": 470,
+      "failed": 0,
+      "formatLintTypecheckBuildAndHealthSmoke": "passed"
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w04-w05-secret-boundary-ci.log",
+    "fullCiLogSha256": "a9e5186a5c942b281aaae57b51e3dc1735724804c1c80d7bf5c778d8c4e0d1ac",
+    "cancellationRaceFixture": "Two fixtures confirm a response arriving after abort is dropped and an abort from onEvent stops dispatching subsequent items."
+  },
+  "liveAcceptance": {
+    "pairedSystemHttpWithIsolatedSqlCipher": true,
+    "gatewayUsed": "local fake Gateway fixture; not a live model",
+    "sourceDeployedToProduction": false,
+    "vercelSupabasePcClientOwnerFlow": false,
+    "freshOwnerLoginOrPairing": false,
+    "physicalDeviceAndExternalNetworkSwitch": false,
+    "firstTextLatencyMeasured": false,
+    "expiryRotationRevocationOfflineRestartReloadCancellation": false,
+    "state": "Source and fixtures only; keep W05 open until W04 recovery gate passes and real paired-device E2E is authorized by the plan",
+    "cancellationRaceFixtures": true
+  },
+  "sourceSha256": {
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "cf936959b016407945d6db6fb251a02033e698542501de27c021c6df31ef872c",
+    "apps/client/src/app/core/chat-api.service.ts": "efa7094f9b5e588ecce8f1d338e96f2335a8600b7f7b2583d85258f3d3296585",
+    "apps/client/src/app/core/rev4-event-batch-stream.mjs": "3efe68e1dbc3837def13f68a4f82645a7d74ab66b0e6ed2fb6c466a420b73790",
+    "apps/client/src/app/core/rev4-event-batch-stream.d.mts": "c3a68ef38a73e0f7902308ddae11dd9e7e7636ef32a82e8920a14308a0b96445",
+    "infra/home-ai-worker/src/relay-protocol.mjs": "1b1486aa5fc056f509defd62ed665211e0c83e588573315b8e9e81b0b50beecf",
+    "infra/home-ai-worker/test/relay-protocol.test.mjs": "4da17972db7873086b1bc0bf58edd12ee36465e0dbf8a369777c62f02a1d9cb5",
+    "packages/contracts/src/rev4-conversations.ts": "c536b05bf43e26b6f4474c06e65e5f0b7ee4f311fa53768817de7634a88206a2",
+    "packages/contracts/src/index.ts": "7bceee0821af3594f7c80f44f8fb006346cf2478dd2983057dfa71f6c08b870b",
+    "scripts/rev4-run-event-batches.test.mjs": "cb6b4432b3fe679257cedef026727e0fe79d16255d1afdb7a1675f934ce1505b",
+    "package.json": "e508ec221c22eb193c8d87078d559b2597c4bf36be35cc67c6cc84a63ab4353d",
+    "scripts/rev4-p08-http.test.mjs": "39f5ee7910d7d6d1b75153cae950cde57b2b5a870c9549b44a33908b808b7253"
+  }
+}

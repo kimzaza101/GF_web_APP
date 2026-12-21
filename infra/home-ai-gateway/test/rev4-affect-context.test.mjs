@@ -16,7 +16,123 @@ import {
   estimatePromptBudgetUnits,
   routeIntent,
 } from "../src/rev4/index.mjs";
-import { REV4_READONLY_CONNECTOR_TOOLS } from "@secretary/contracts";
+import {
+  REV4_READONLY_CONNECTOR_TOOLS,
+  REV4_WRITE_TOOLS,
+} from "@secretary/contracts";
+import { TextDeltaBuffer } from "../src/rev4/text-delta-buffer.mjs";
+
+test("text delivery sends first text immediately and flushes a stalled tail within 200ms", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const seen = [];
+  const buffer = new TextDeltaBuffer((text) => seen.push(text));
+  buffer.push("ส");
+  assert.deepEqual(seen, ["ส"]);
+  buffer.push("วัสดี");
+  t.mock.timers.tick(199);
+  assert.deepEqual(seen, ["ส"]);
+  t.mock.timers.tick(1);
+  assert.deepEqual(seen, ["ส", "วัสดี"]);
+  buffer.dispose();
+});
+
+test("text delivery flushes bounded data and cancels timers without late text", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const controller = new AbortController();
+  const seen = [];
+  const buffer = new TextDeltaBuffer((text) => seen.push(text), {
+    signal: controller.signal,
+    maxCharacters: 4,
+  });
+  buffer.push("first");
+  buffer.push("กข");
+  buffer.push("คง");
+  assert.deepEqual(seen, ["first", "กขคง"]);
+  buffer.push("discard");
+  buffer.push("tail");
+  buffer.push("ห");
+  const beforeAbort = [...seen];
+  controller.abort();
+  t.mock.timers.tick(1000);
+  buffer.push("late");
+  buffer.flush();
+  assert.deepEqual(seen, beforeAbort);
+});
+
+test("text timer failures reach normal run handling without uncaught callbacks", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let calls = 0;
+  const failure = new Error("closed event writer");
+  const buffer = new TextDeltaBuffer(() => {
+    if (++calls > 1) throw failure;
+  });
+  buffer.push("first");
+  buffer.push("tail");
+  assert.doesNotThrow(() => t.mock.timers.tick(200));
+  assert.throws(
+    () => buffer.push("next"),
+    (error) => error === failure,
+  );
+  buffer.dispose();
+  assert.doesNotThrow(() => buffer.flush());
+});
+
+test("text delivery does not enlarge an already maximum-sized valid delta", () => {
+  const seen = [];
+  const buffer = new TextDeltaBuffer((text) => seen.push(text));
+  buffer.push("first");
+  buffer.push("pending tail");
+  buffer.push("ข".repeat(8192));
+  assert.deepEqual(seen, ["first", "pending tail", "ข".repeat(8192)]);
+  assert.ok(seen.every((text) => text.length <= 8192));
+  buffer.dispose();
+});
+
+test("CoreRunner reduces fast token relay pages while preserving exact text and event order", async () => {
+  const fixture = createCoreInput();
+  const text = "ข้อความภาษาไทยและ🙂 ".repeat(15) + ".";
+  let firstTextSeen = false;
+  const runner = new CoreRunner({
+    systemPort: new FakeSystemPort(),
+    modelProvider: {
+      async *streamText() {
+        const tokens = [...text];
+        yield tokens[0];
+        assert.equal(
+          firstTextSeen,
+          true,
+          "first text must not wait for a batch",
+        );
+        for (const token of tokens.slice(1)) yield token;
+      },
+      planSteps: async () => [],
+    },
+    intentRouter: { route: async () => ({ intent: "conversation" }) },
+  });
+  const result = await runner.run(fixture.coreInput, fixture.grant, {
+    onEvent: (event) => {
+      if (event.type === "text.delta") firstTextSeen = true;
+    },
+  });
+  assert.equal(result.state, "completed");
+  const deltas = result.events.filter((event) => event.type === "text.delta");
+  assert.ok(
+    deltas.length <= 4,
+    `expected bounded relay events, got ${deltas.length}`,
+  );
+  assert.equal(deltas.map((event) => event.data.text).join(""), text);
+  assert.equal(result.fullText, text);
+  assert.equal(
+    result.events.find((event) => event.type === "text.final").data.text,
+    text,
+  );
+  assert.ok(result.events.every((event, index) => event.seq === index + 1));
+  const behaviorIndex = result.events.findIndex(
+    (event) => event.type === "behavior.intent",
+  );
+  assert.equal(result.events[behaviorIndex - 1].type, "text.delta");
+  assert.ok(Math.ceil(result.events.length / 8) <= 2);
+});
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -51,6 +167,223 @@ function minimalCoreInput({
     input: { text },
   };
 }
+
+function writeTool(executorKey, { resolved = true } = {}) {
+  const definition = structuredClone(
+    REV4_WRITE_TOOLS.find((tool) => tool.executorKey === executorKey),
+  );
+  if (resolved && definition.argumentsSchema.properties.id) {
+    definition.argumentsSchema.properties.id.default =
+      "00000000-0000-4000-8000-000000000001";
+    definition.argumentsSchema.properties.expected_version.default = 7;
+  }
+  return definition;
+}
+
+test("write routing keeps note title-only and content-only updates separate", () => {
+  const allowedTools = [writeTool("notes.update")];
+  const cases = [
+    ['แก้ไขโน้ต "ของเก่า" หัวข้อเป็น "หัวข้อใหม่"', { title: "หัวข้อใหม่" }],
+    ['update note "old note" title to "new title"', { title: "new title" }],
+    [
+      'แก้ไขโน้ต "ของเก่า" เนื้อหาเป็น "ข้อความใหม่"',
+      { content: "ข้อความใหม่" },
+    ],
+    ['update note "old note" to "new body"', { content: "new body" }],
+    [
+      'update note "old note" title to "John\'s new title"',
+      { title: "John's new title" },
+    ],
+    [
+      'update note "old note" title to "new title" content to "new body"',
+      { title: "new title", content: "new body" },
+    ],
+  ];
+  for (const [text, patch] of cases) {
+    const routed = routeIntent(text, { allowedTools });
+    assert.equal(routed.intent, "command", text);
+    assert.deepEqual(routed.writeArguments.patch, patch, text);
+  }
+});
+
+test("write routing preserves paired quotes and apostrophes in literal fields", () => {
+  const cases = [
+    [
+      "notes.create",
+      `create note "Don't forget the appointment"`,
+      { content: "Don't forget the appointment" },
+    ],
+    [
+      "tasks.create",
+      `create task "Review John's report"`,
+      { title: "Review John's report" },
+    ],
+    [
+      "tasks.create",
+      "create task “Review John’s report”",
+      { title: "Review John’s report" },
+    ],
+    [
+      "notes.create",
+      "create note ‘Don't delete this note’",
+      { content: "Don't delete this note" },
+    ],
+    [
+      "notes.create",
+      `create note 'John's report'`,
+      { content: "John's report" },
+    ],
+    [
+      "notes.create",
+      `create note "John's title" "Don't cancel this meeting"`,
+      { title: "John's title", content: "Don't cancel this meeting" },
+    ],
+  ];
+  for (const [executorKey, text, expected] of cases) {
+    const routed = routeIntent(text, {
+      allowedTools: [writeTool(executorKey)],
+    });
+    assert.equal(routed.intent, "command", text);
+    assert.deepEqual(routed.writeArguments, expected, text);
+  }
+});
+
+test("write routing uses the authorized timezone for local times and preserves explicit offsets", async () => {
+  const allowedTools = [writeTool("events.create")];
+  const cases = [
+    [
+      "Asia/Tokyo",
+      'สร้างนัด "ประชุม" 2026-10-18 10:00',
+      "2026-10-18T01:00:00.000Z",
+      null,
+    ],
+    [
+      "Asia/Kathmandu",
+      'สร้างนัด "ประชุม" 2026-10-18 10:00',
+      "2026-10-18T04:15:00.000Z",
+      null,
+    ],
+    [
+      "America/New_York",
+      'create event "meeting" 2026-07-18 10:00-11:00',
+      "2026-07-18T14:00:00.000Z",
+      "2026-07-18T15:00:00.000Z",
+    ],
+    [
+      "America/New_York",
+      'create event "meeting" 2026-01-18 10:00',
+      "2026-01-18T15:00:00.000Z",
+      null,
+    ],
+    [
+      "America/New_York",
+      'create event "meeting" 2026-11-01T01:30:00-04:00',
+      "2026-11-01T05:30:00.000Z",
+      null,
+    ],
+  ];
+  const router = new IntentRouter();
+  for (const [timezone, text, startAt, endAt] of cases) {
+    const routed = await router.route(text, { allowedTools, timezone });
+    assert.equal(routed.intent, "command", text);
+    assert.equal(routed.writeArguments.start_at, startAt, text);
+    assert.equal(routed.writeArguments.end_at, endAt, text);
+  }
+  const dueTask = routeIntent('create task "report" due 2026-10-18 10:00', {
+    allowedTools: [writeTool("tasks.create")],
+    timezone: "Asia/Tokyo",
+  });
+  assert.equal(dueTask.writeArguments.due_at, "2026-10-18T01:00:00.000Z");
+});
+
+test("write routing clarifies invalid dates and ambiguous or nonexistent local times", () => {
+  const cases = [
+    [
+      "events.create",
+      "America/New_York",
+      'create event "meeting" 2026-11-01 01:30',
+    ],
+    [
+      "events.create",
+      "America/New_York",
+      'create event "meeting" 2026-03-08 02:30',
+    ],
+    ["events.create", "Asia/Bangkok", 'สร้างนัด "ประชุม" 2026-02-30 10:00'],
+    [
+      "events.create",
+      "Asia/Bangkok",
+      'สร้างนัด "ประชุม" 2026-02-30T10:00:00+07:00',
+    ],
+    ["events.create", "Asia/Bangkok", 'สร้างนัด "ประชุม" 2026-10-18 25:00'],
+    [
+      "events.create",
+      "Invalid/Timezone",
+      'create event "meeting" 2026-10-18 10:00',
+    ],
+    ["tasks.create", "Asia/Bangkok", 'create task "report" due 2026-02-30'],
+    [
+      "tasks.update",
+      "America/New_York",
+      'update task "report" due 2026-11-01 01:30',
+    ],
+  ];
+  for (const [executorKey, timezone, text] of cases) {
+    const routed = routeIntent(text, {
+      allowedTools: [writeTool(executorKey)],
+      timezone,
+    });
+    assert.equal(routed.intent, "write_clarification", text);
+    assert.equal(
+      routed.clarificationReason,
+      "ambiguous_or_missing_datetime",
+      text,
+    );
+    assert.equal(routed.writeArguments, undefined, text);
+  }
+});
+
+test("write routing requires System-resolved target defaults for updates and completion", () => {
+  for (const [executorKey, text] of [
+    [
+      "tasks.complete",
+      "complete task 00000000-0000-4000-8000-000000000099 version 1",
+    ],
+    [
+      "notes.update",
+      'update note 00000000-0000-4000-8000-000000000099 version 1 to "body"',
+    ],
+  ]) {
+    const routed = routeIntent(text, {
+      allowedTools: [writeTool(executorKey, { resolved: false })],
+    });
+    assert.equal(routed.intent, "write_clarification", text);
+    assert.equal(
+      routed.clarificationReason,
+      "ambiguous_or_missing_target",
+      text,
+    );
+  }
+});
+
+test("CoreRunner passes the CoreInput timezone to intent routing", async () => {
+  const fixture = createCoreInput();
+  fixture.coreInput.timezone = "Asia/Tokyo";
+  let routedTimezone;
+  const runner = new CoreRunner({
+    intentRouter: {
+      async route(text, options) {
+        routedTimezone = options.timezone;
+        return {
+          intent: "write_clarification",
+          clarificationReason: "ambiguous_or_missing_datetime",
+        };
+      },
+    },
+  });
+  const result = await runner.run(fixture.coreInput, fixture.grant);
+  assert.equal(result.state, "completed");
+  assert.equal(routedTimezone, "Asia/Tokyo");
+});
 
 test("AffectDetector labels tired, happy, upset, and neutral independently", () => {
   const detector = new AffectDetector();

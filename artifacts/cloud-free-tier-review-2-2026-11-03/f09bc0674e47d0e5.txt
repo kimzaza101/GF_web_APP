@@ -1,0 +1,97 @@
+Docs
+Login
+Log In
+Welcome
+Fast LLM inference, OpenAI-compatible. Simple to integrate, easy to scale. Start building in minutes.
+Python
+import OpenAI from "openai";
+const client = new OpenAI({
+    apiKey: process.env.GROQ_API_KEY,
+    baseURL: "https://api.groq.com/openai/v1",
+});
+
+const response = await client.responses.create({
+    model: "openai/gpt-oss-20b",
+    input: "Explain the importance of fast language models",
+});
+console.log(response.output_text);
+from
+openai
+import
+OpenAI
+import
+os
+client
+=
+OpenAI
+(
+api_key
+=
+os
+.
+environ
+.
+get
+(
+"GROQ_API_KEY"
+)
+,
+base_url
+=
+"https://api.groq.com/openai/v1"
+,
+)
+response
+=
+client
+.
+responses
+.
+create
+(
+input
+=
+"Explain the importance of fast language models"
+,
+model
+=
+"openai/gpt-oss-20b"
+,
+)
+print
+(
+response
+.
+output_text
+)
+curl -X POST https://api.groq.com/openai/v1/responses \
+-H "Authorization: Bearer $GROQ_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "openai/gpt-oss-20b",
+    "input": "Explain the importance of fast language models"
+}'
+Google Workspace Connectors are now available on Groq
+Connect your AI agents to Gmail, Google Calendar, and Google Drive with ready-made connectors.
+Learn More
+Quick Start
+Get started with the Groq API
+Models
+See all the models Groq offers
+API Reference
+Explore all API endpoints
+Cookbooks
+See code examples and tutorials
+Rate Limits
+Reference the model rate limits
+Integrations
+Connect to external services
+External API Compatibility
+OpenAI base URL:
+https://api.groq.com/openai/v1
+Learn about
+OpenAI compatibility
+Was this page helpful?
+Yes
+No
+Suggest Edits

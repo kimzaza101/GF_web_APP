@@ -1,0 +1,15 @@
+{
+  "operation": "controlled-supervisor-restart",
+  "stopped": true,
+  "stoppedPorts": [
+    3001,
+    3002,
+    3003
+  ],
+  "restarted": true,
+  "task": "GFWebAppLocalSystem",
+  "apiState": "ready",
+  "gatewayState": "ready",
+  "systemTaskState": "Running",
+  "workerTaskState": "Running"
+}

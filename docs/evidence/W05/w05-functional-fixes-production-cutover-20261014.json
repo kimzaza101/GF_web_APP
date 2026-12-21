@@ -1,0 +1,296 @@
+{
+  "evidenceId": "E59",
+  "capturedAtUtc": "2026-10-13T19:33:06.857Z",
+  "workPackage": "W05",
+  "status": "FUNCTIONAL_FIXES_AND_PRODUCTION_LINKAGE_VERIFIED_OWNER_EMULATOR_FLOW_OPEN",
+  "ownerAuthorizations": {
+    "recoveryWaived": "E58",
+    "productionApiWorkerApproved": true,
+    "directAnswer": "อนุมัติ Production + API/worker"
+  },
+  "fixes": [
+    "Shared batch binds every nested event.runId to its outer run",
+    "Catch-up validates whole page run/sequence binding before rendering any event",
+    "Queue POST and receipt validation share cancellation cleanup",
+    "Abort after queue commit/before acknowledgement attempts DELETE for generated request ID",
+    "PC-key fetch receives AbortSignal; prequeue checks prevent submission after abort",
+    "Cancellation cleanup uses separate bounded5s signal"
+  ],
+  "tests": {
+    "affectedRunAndQueue": {
+      "passed": 22,
+      "failed": 0
+    },
+    "relayProtocolRegression": {
+      "passed": 27,
+      "failed": 0
+    },
+    "total": 49,
+    "clientTypecheckExitCode": 0,
+    "contractsBuildExitCode": 0,
+    "apiBuildExitCode": 0,
+    "candidateClientBuildExitCode": 0,
+    "sourceEslintExitCode": 0,
+    "sourcePrettierExitCode": 0,
+    "classification": "fake Angular injection/auth/fetch + real Client requestSystem implementation/HPKE; controlled SQLCipher System fixtures; no Owner data in fixtures",
+    "ordinaryCiRegistered": true,
+    "fullCiRerun": false
+  },
+  "production": {
+    "operation": "w05-production-public-linkage-verification",
+    "capturedAtUtc": "2026-10-13T19:31:07.956Z",
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "main": "main-LFT6SFT6.js",
+    "mainBytes": 1988990,
+    "mainSha256": "a6c92489b5a7232657c8c5ddad80bfb150b9bb6f5ba928eb0a19c8e999bb7679",
+    "candidateBundleByteMatch": true,
+    "candidateConfigSemanticMatch": true,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "activeRunRoutePresent": true,
+    "eventBatchRoutePresent": true,
+    "firstTextEventPresent": true,
+    "replayBindingValidationPresent": true,
+    "runtimeFlags": {
+      "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+      "backend": "local",
+      "relay": true,
+      "audio": false,
+      "signup": false
+    },
+    "authenticatedFlowVerified": false,
+    "physicalFlowVerified": false,
+    "deploymentId": "dpl_GaMgLcUkp6wuVnFHEixUzVV7oYDL",
+    "deploymentUrl": "https://gf-web-app-secretary-k7k4de274-kimmie.vercel.app",
+    "remoteStatus": "Ready",
+    "previousDeploymentId": "dpl_8LYjLgjbrdVbooHiUEpgDzRgfow3",
+    "previousDeploymentUrl": "https://gf-web-app-secretary-kalll3few-kimmie.vercel.app",
+    "previousMain": "main-O7FQKGJK.js",
+    "previousMainSha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a"
+  },
+  "deploymentInputs": {
+    "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-vercel-source-stage-20261014.json",
+    "bytes": 51927,
+    "sha256": "26bd45a6d59f4e44529bdb69ba2dcbe5c9a78e73496b2ad99b756bf825c999a7"
+  },
+  "candidate": {
+    "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-candidate-20261014.json",
+    "bytes": 18588,
+    "sha256": "a5b0aecad69ee61e12bfe3ff86ba823f802985eea76edbf8b3f5a218b4052a95"
+  },
+  "runtime": {
+    "tasks": [
+      {
+        "TaskName": "GFWebAppLocalSystem",
+        "state": "Running"
+      },
+      {
+        "TaskName": "GFWebAppRelayWorker",
+        "state": "Running"
+      }
+    ],
+    "processes": [
+      {
+        "ProcessId": 47988,
+        "ParentProcessId": 2360,
+        "CreationDate": "2026-10-13T19:28:03.287Z"
+      },
+      {
+        "ProcessId": 27364,
+        "ParentProcessId": 47988,
+        "CreationDate": "2026-10-13T19:28:05.774Z"
+      },
+      {
+        "ProcessId": 37876,
+        "ParentProcessId": 2360,
+        "CreationDate": "2026-10-13T19:29:09.25Z"
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "url": "http://127.0.0.1:3001/health",
+      "status": 200,
+      "authenticated": false
+    },
+    {
+      "url": "http://127.0.0.1:3001/ready",
+      "status": 200,
+      "authenticated": false
+    },
+    {
+      "url": "http://127.0.0.1:3002/health",
+      "status": 200,
+      "authenticated": false
+    },
+    {
+      "url": "https://gf-web-app-secretary.vercel.app/api/relay/pc-key",
+      "status": 401,
+      "authenticated": false
+    }
+  ],
+  "systemCutover": {
+    "gracefulStopConfirmed": true,
+    "supervisedRestartConfirmed": true,
+    "apiReady": true,
+    "gatewayReady": true,
+    "workerScheduledTaskRunning": true,
+    "workerConfigChanged": false,
+    "oldEmptyRecoveryDirectoryAclRestoredToCanonicalRootInheritance": true,
+    "canonicalRowsReadOrChangedByAgent": false
+  },
+  "resolvedFailures": [
+    "Nested npm build arg forwarding rejected output-path; direct workspace invocation fixed",
+    "Initial curated Vercel stage omitted @live2d-sample alias source; remote build failed without replacing Production; repaired271-file stage deployed",
+    "PowerShell7 module-import compatibility issue; used Windows PowerShell5.1 for existing supervisor helper",
+    "Retired empty W04 directory protected ACL prevented startup preflight; reset only its inheritance with icacls and verified preflight"
+  ],
+  "emulator": {
+    "available": true,
+    "serial": "emulator-5554",
+    "model": "sdk_gphone16k_x86_64",
+    "chromeInstalled": true,
+    "automaticChromeOpenRejected": true,
+    "automaticReviewReason": "blocked by policy",
+    "alternativeAction": "Owner manually open Production login in emulator Chrome",
+    "authenticatedFlowPerformed": false,
+    "pairingPerformed": false,
+    "chatLatencyMeasured": false
+  },
+  "remaining": [
+    "Fresh Owner login and paired authenticated EMU flow",
+    "Real relay events while run active, first-text latency, reload/reattach/cancel/retry behavior",
+    "External physical/network/key-loss acceptance remains distinct from EMU evidence"
+  ],
+  "scope": {
+    "noRecoveryContinued": true,
+    "noMigrationPerformed": true,
+    "noSecretsOrOwnerContentSaved": true,
+    "sttExcluded": true,
+    "audioStillDisabled": true,
+    "ttsAcceptanceBelongsW08": true
+  },
+  "sourceEvidence": [
+    {
+      "path": "D:\\GF_web_APP\\packages\\contracts\\src\\rev4-conversations.ts",
+      "bytes": 4521,
+      "sha256": "79a96b019a2f02cbf9bb52a61f0cb59276c856e54b1f76a13e7cc7b49b2b3c03"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\client\\src\\app\\core\\relay-network.service.ts",
+      "bytes": 16046,
+      "sha256": "63ec3d9ff82d386ef6a33cfe1917bcb9ae25c1a52113d9f70a6e12c7bf292f4d"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\client\\src\\app\\core\\rev4-event-batch-replay.mjs",
+      "bytes": 2156,
+      "sha256": "cc6983522ac4c0538dbc073408a77e1e70998fd843b99c98d5568d2ff933ce94"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\client\\src\\app\\core\\chat-api.service.ts",
+      "bytes": 23382,
+      "sha256": "7ae4521a47dcc7488094bcbe7ed5dee40f591b81c2ef9892833961d927237a88"
+    },
+    {
+      "path": "D:\\GF_web_APP\\scripts\\rev4-run-event-batches.test.mjs",
+      "bytes": 21809,
+      "sha256": "df7c45afdd06a87eb00f9eac35d2fe641f9a9b519fb972ebce4690d4fe636ffd"
+    },
+    {
+      "path": "D:\\GF_web_APP\\scripts\\relay-network-cancellation.test.mjs",
+      "bytes": 8087,
+      "sha256": "d1fffcb1561deb51910987dd3861bb7cefef3c3060ea11d0bc0ac5d20a7ff06b"
+    },
+    {
+      "path": "D:\\GF_web_APP\\infra\\home-ai-worker\\src\\relay-worker.mjs",
+      "bytes": 16645,
+      "sha256": "3b4c90d18a3085054312976edb8d5073d0b944463302fb229c40a0e3a022d187"
+    },
+    {
+      "path": "D:\\GF_web_APP\\infra\\home-ai-worker\\src\\relay-protocol.mjs",
+      "bytes": 9432,
+      "sha256": "1b1486aa5fc056f509defd62ed665211e0c83e588573315b8e9e81b0b50beecf"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\api\\src\\assistant-runtime\\rev4-runs.controller.ts",
+      "bytes": 4709,
+      "sha256": "e5e0580378c0514d00245be432bfe60a3f425b445c016850354db032f70eb1af"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\api\\src\\assistant-runtime\\rev4-conversation.controller.ts",
+      "bytes": 13030,
+      "sha256": "ed0fde36d4a575e7384067b23a960b6977fec830f8d829c25fff2239861b30ab"
+    },
+    {
+      "path": "D:\\GF_web_APP\\package.json",
+      "bytes": 10582,
+      "sha256": "8f7e0e08f71347f8ddd841477639eac39a08da930ad2e446dfc08060919c9178"
+    }
+  ],
+  "buildEvidence": [
+    {
+      "path": "D:\\GF_web_APP\\packages\\contracts\\dist\\rev4-conversations.js",
+      "bytes": 3994,
+      "sha256": "18deccfb1ac217109a22156f0651c60a430ac191d52d08d516022b7082504cc8"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\api\\dist\\assistant-runtime\\rev4-conversation.controller.js",
+      "bytes": 17203,
+      "sha256": "0197c8f9df9d9cba653c553c8417e34211cc9afda9da58e74f1614f3399a2022"
+    },
+    {
+      "path": "D:\\GF_web_APP\\apps\\api\\dist\\assistant-runtime\\rev4-runs.controller.js",
+      "bytes": 6310,
+      "sha256": "22194e57d3124f6981b14e506eaf7dae49eb4adccf7fff5eed8ecc3a11b077a3"
+    }
+  ],
+  "logEvidence": [
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-run-binding-queue-abort-tests-20261014.log",
+      "bytes": 1926,
+      "sha256": "7486f9d8f75fedb345a988ca8a2787578b1a567fa0fb1bb5a4b33ebdbde68dbe"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-relay-protocol-regression-20261014.log",
+      "bytes": 2405,
+      "sha256": "ddcd42e9487ffd9c381dcbd7395fc625a1bffd497d12f9bada153b74abec5656"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-candidate-build-20261014.log",
+      "bytes": 2764,
+      "sha256": "d5473a54bddbd68379881af32cbdd0e080948ddc72f8bbb5b3f8c32da9b4e592"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-candidate-build-argument-failure-20261014.log",
+      "bytes": 1501,
+      "sha256": "2bf3d93cc82f3b4af3dc4e20f776e26784b5cdfc09dda250a66d9ef5c29d069b"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-deploy-20261014.log",
+      "bytes": 5198,
+      "sha256": "562fb42a74c2a49f0fd9e32cd282167bc19e46388af340b15461265b88015030"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-deploy-repaired-20261014.log",
+      "bytes": 7220,
+      "sha256": "1aaf0a8d30ba6d18aa80724602adcb28f04f4646c64866ee160aaa57b9f18189"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-production-deploy-inspect-20261014.log",
+      "bytes": 1096,
+      "sha256": "39cd045e069aa665fdc41d9043d0b81ee2e7966ab4c29eca2d18a77ed453d4ca"
+    },
+    {
+      "path": "D:\\GF_web_APP\\docs\\evidence\\W05\\w05-system-api-cutover-20261014.log",
+      "bytes": 166,
+      "sha256": "fbf56634ce7e6ee7ff2e7ade3c3fffd0ea16bc2c95e3b3e7eb78c96d42c5df45"
+    }
+  ],
+  "goalToolObservation": {
+    "status": "blocked",
+    "observedAfterW05Cutover": true,
+    "updatedToBlockedByThisImplementation": false,
+    "completionClaimed": false,
+    "scopeAmendment": "E58",
+    "currentTask": "W05 Owner/EMU flow acceptance pending"
+  }
+}

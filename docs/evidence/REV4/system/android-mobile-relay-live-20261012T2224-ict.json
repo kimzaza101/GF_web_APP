@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_mobile_relay_live_check",
+  "checked_at": "2026-10-12T22:24:00+07:00",
+  "result": "pass_scoped_live_read_path",
+  "device": {
+    "adb_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "serial_redacted": true
+  },
+  "client": {
+    "package_id": "app.gfweb.secretary",
+    "version": "1.0",
+    "build_variant": "debug",
+    "install_result": "success",
+    "apk_path": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "apk_sha256": "3de6b89341e380ea496ccae207634676b31a1ff91cf50036f706d12e79071a52",
+    "runtime_config": {
+      "api_host": "gf-web-app-secretary.vercel.app",
+      "system_data_backend": "local",
+      "remote_relay_enabled": true,
+      "public_signup_enabled": false,
+      "audio_enabled": false
+    },
+    "capacitor_logging_behavior": "none",
+    "current_route": "/home",
+    "fresh_login_performed": false,
+    "existing_owner_session_restored": true
+  },
+  "observations": {
+    "auth_user_endpoint_status": 200,
+    "client_key_endpoint_status": 200,
+    "client_key_requests": 1,
+    "pc_key_endpoint_status": 200,
+    "pc_key_requests": 5,
+    "relay_job_enqueue_status": 202,
+    "relay_job_enqueue_responses": 5,
+    "relay_job_completion_status": 200,
+    "relay_job_completion_responses": 5,
+    "valid_device_session_error_visible": false,
+    "pairing_error_visible": false,
+    "user_initiated_business_mutations": 0
+  },
+  "log_safety": {
+    "prior_debug_bridge_payload_logging_observed": true,
+    "pre_retest_logcat_buffer_cleared": true,
+    "post_patch_access_token_markers": 0,
+    "post_patch_refresh_token_markers": 0,
+    "post_patch_private_key_markers": 0,
+    "post_patch_capacitor_plugin_log_lines": 0
+  },
+  "pc_prerequisites": {
+    "api_ready_status": 200,
+    "gateway_health_status": 200,
+    "gateway_liveness_ms": [
+      11,
+      19,
+      15
+    ],
+    "local_services_responding": true,
+    "private_overlay": "online",
+    "tts": "unreachable_audio_disabled"
+  },
+  "limitations": [
+    "This check restored an already-authenticated Owner session; it did not exercise fresh password login.",
+    "The installed APK is a debug build for physical acceptance and is not a signed release candidate.",
+    "The check confirms authenticated read-path relay traffic, not create/update/delete flows or offline continuity."
+  ]
+}

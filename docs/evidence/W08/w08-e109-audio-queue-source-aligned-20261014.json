@@ -1,0 +1,75 @@
+{
+  "evidenceId": "W08-E109",
+  "title": "Audio queue and Live2D lip-sync source-aligned regression",
+  "createdAt": "2026-10-14T13:23:28+07:00",
+  "workspace": "D:\\GF_web_APP",
+  "status": "TESTED-FIXTURE",
+  "focusedSuite": {
+    "command": "node --test scripts/audio-queue-lipsync.test.mjs",
+    "nodeVersion": "v24.18.0",
+    "passed": 12,
+    "failed": 0,
+    "log": ".cache/repo-audit-20261014/w08-source-aligned-tests/focused.log",
+    "sha256": "4f31cea36c391bf913297125c58a50047e33216dd242a99eed3696054fd6c69d"
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "passed": 622,
+    "failed": 0,
+    "root": 455,
+    "gateway": 135,
+    "worker": 32,
+    "checks": [
+      "format:check",
+      "lint",
+      "typecheck",
+      "build",
+      "root tests",
+      "Gateway tests",
+      "worker tests",
+      "health:smoke"
+    ],
+    "log": ".cache/repo-audit-20261014/w08-source-aligned-tests/ci.log",
+    "sha256": "ccf91e0640dcb15973d4b77c3f8fd9d0c1fdaee39a93eb24a8b8daa335912b38"
+  },
+  "testHarness": {
+    "sourceTest": "scripts/audio-queue-lipsync.test.mjs",
+    "sourceSha256": "a8e831b99d0feae1e569a70269b9633ae50cc2774eb02b20f4b335fa403ba308",
+    "productionTypeScriptImported": [
+      "apps/client/src/app/audio/audio-queue-core.ts",
+      "apps/client/src/app/audio/audio-queue.service.ts",
+      "apps/client/src/app/audio/lip-sync.service.ts",
+      "apps/client/src/app/audio/lip-sync-math.ts"
+    ],
+    "coverage": [
+      "FIFO chunk ordering",
+      "pause/resume lifecycle",
+      "autoplay blocked chunk retention",
+      "interrupt clears queue and returns to idle",
+      "playback error recovers",
+      "AudioQueueService retries after user gesture",
+      "lip-sync silence dead zone",
+      "speech produces mouth opening",
+      "output clamps to 0..1",
+      "smoothing formula",
+      "interrupt closes mouth and emits zero frame",
+      "Live2D manifest maps LipSync to ParamMouthOpenY"
+    ],
+    "mocks": [
+      "Angular Injectable/signal/inject dependency-injection shim",
+      "HTML audio behavior"
+    ]
+  },
+  "limits": [
+    "Fixture-level tests only; the test imports production TypeScript but mocks Angular DI and HTML audio behavior.",
+    "No browser autoplay, real AudioContext, TTS playback, Owner listening/quality, visual RMS-to-mouth check, encrypted relay, authenticated offline restart/reconnect, physical Android or signed release was exercised.",
+    "W08 remains OPEN; this evidence does not pass playback acceptance."
+  ],
+  "mutations": {
+    "productionDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "databaseOrHostedMutation": false,
+    "ownerMessage": false
+  }
+}

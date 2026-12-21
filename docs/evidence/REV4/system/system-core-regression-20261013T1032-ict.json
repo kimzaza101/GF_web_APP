@@ -1,0 +1,42 @@
+{
+  "schema": "rev4-system-core-regression-1",
+  "capturedAt": "2026-10-13T10:32:24+07:00",
+  "scope": "Local root npm test regression suite and post-test service/resource health; no production deployment, Owner sign-in, device pairing, or model inference",
+  "tests": {
+    "command": "npm test",
+    "pretestBuilds": ["contracts", "behavior-planner", "api"],
+    "total": 422,
+    "passed": 422,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 24920.8462,
+    "nonFatalWarning": "Node emitted MODULE_TYPELESS_PACKAGE_JSON for runtime-config-validation.ts; the suite passed."
+  },
+  "localSystem": {
+    "diagnosticsAt": "2026-10-13T10:32:24.881+07:00",
+    "diagnosticsStatus": "ok",
+    "storage": "ok",
+    "backups": { "status": "fresh", "count": 8 },
+    "freeHostRamBytes": 5821038592,
+    "freeVramMiB": 12931,
+    "freeDiskBytes": 9637908480,
+    "servicesAt": "2026-10-13T10:32:24.782+07:00",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable while Audio is disabled"
+  },
+  "android": { "adbDevices": ["emulator-5554"], "physicalPhoneVisible": false },
+  "aiCore": {
+    "modelInferenceStarted": false,
+    "minimumFreeRamGiB": 8,
+    "observedFreeRamGiB": 5.42,
+    "freeVramMiB": 12931,
+    "reason": "Fresh RAM is below the D05/M01 start threshold."
+  },
+  "latestRelatedEvidence": {
+    "pwaAssetIntegrity": "system-production-pwa-integrity-20261013T0837-ict.json",
+    "aclVerification": "system-acl-resource-recheck-20261013T0930-ict.json"
+  }
+}

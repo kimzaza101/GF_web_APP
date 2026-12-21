@@ -1,0 +1,112 @@
+{
+  "capturedAt": "2026-10-12T11:48:38+07:00",
+  "sourceHead": "1cce67b",
+  "workingTreeClean": false,
+  "result": "candidate-built-not-published",
+  "ci": {
+    "command": "npm run ci",
+    "result": "passed",
+    "tests": "386/386 passed",
+    "note": "Full CI passed after source changes; documentation updates and candidate builds followed."
+  },
+  "deviceSessionRegression": {
+    "command": "node --test scripts/device-session-storage.test.mjs scripts/system-connectivity.test.mjs scripts/rev4-device-session-admin.test.mjs",
+    "passed": 15,
+    "failed": 0,
+    "covers": [
+      "paired browser session survives reload in tab storage until refresh expiry",
+      "expired or malformed sessions are cleared",
+      "API-rejected device session clears pairing and requires a new pair",
+      "unrelated authorization failures preserve device pairing",
+      "owner-scoped session listing and revocation"
+    ]
+  },
+  "clientCandidate": {
+    "mainBundle": "main-7B3KQ2TV.js",
+    "sha256": "D8D1B8FA4B041B09D8B8A8B342B7596A67C724D0C1C40C698EB57CE0BAA1AAA9",
+    "runtime": {
+      "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "systemMemoryEnabled": false,
+      "systemFileStorageEnabled": false,
+      "systemDocumentRagEnabled": false,
+      "systemAudioEnabled": false
+    },
+    "deviceSessionKeyPresent": true,
+    "webSessionRestoreBranchPresent": true,
+    "pwaAssets": {
+      "manifest.webmanifest": { "present": true, "bytes": 1387 },
+      "ngsw-worker.js": { "present": true, "bytes": 84643 },
+      "ngsw.json": { "present": true, "bytes": 6674 }
+    }
+  },
+  "androidCandidate": {
+    "artifact": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "9B9ACFA9C693B72C5AAD53EAC5769E17BB69F39C9C7DC03DC734F9B2B7974A9D",
+    "build": "Gradle :app:assembleDebug succeeded",
+    "embeddedRuntime": {
+      "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false
+    },
+    "deviceSessionKeyPresent": true,
+    "webSessionRestoreBranchPresent": true,
+    "connectedDevices": "none"
+  },
+  "sourceRuntimeConfig": {
+    "apiBaseUrl": "http://127.0.0.1:3001",
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": false,
+    "publicSignupEnabled": false
+  },
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app",
+    "htmlStatus": 200,
+    "mainBundle": "main-A3SKVIVO.js",
+    "bundleBytes": 1943830,
+    "bundleSha256": "9A1961CB88CF49AB9F026441C580BF8BBCABE28040BDB1462F03C166E41F2120",
+    "deviceSessionKeyPresent": true,
+    "pairingRecoveryCopyPresent": true,
+    "webSessionRestoreBranchPresent": false,
+    "pwaEndpoints": {
+      "manifest.webmanifest": { "status": 200, "contentType": "text/html; charset=utf-8", "bytes": 5903 },
+      "ngsw-worker.js": { "status": 200, "contentType": "text/html; charset=utf-8", "bytes": 5903 },
+      "ngsw.json": { "status": 200, "contentType": "text/html; charset=utf-8", "bytes": 5903 }
+    },
+    "publishedByThisRun": false
+  },
+  "localSystem": {
+    "apiHealth": "ok",
+    "apiReadiness": "ready",
+    "apiDatabase": "ok",
+    "gatewayHealth": "ok",
+    "activeInferences": 0,
+    "contextStandard": 8192,
+    "memoryAvailableBytes": 5551394816,
+    "memoryGateBytes": 8589934592,
+    "gpuFreeMiB": 13425,
+    "storageStatus": "ok",
+    "freeStorageBytes": 9564151808,
+    "backupStatus": "fresh",
+    "backupCount": 4,
+    "services": {
+      "api": { "state": "responding" },
+      "nodeGateway": { "state": "responding" },
+      "tts": { "state": "unreachable" },
+      "privateOverlay": { "state": "online" }
+    }
+  },
+  "openGates": [
+    "Production still serves the previous Client build without the browser sessionStorage restore branch; publish approval is pending.",
+    "Production PWA asset routes currently return HTML fallback despite HTTP 200.",
+    "Android APK was built but no physical device or emulator is attached.",
+    "D05 live inference is below the 8 GiB free-RAM preflight.",
+    "R2 has no canonical cutover or independent recovery custody.",
+    "TTS service is unreachable; live audio and mobile playback remain unverified.",
+    "Live provider accounts/connectors remain deferred.",
+    "Memory and vector retrieval remain disabled in runtime."
+  ]
+}

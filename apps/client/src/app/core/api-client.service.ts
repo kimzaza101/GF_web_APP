@@ -97,6 +97,15 @@ export class ApiClientService {
     }
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${deviceToken}`);
+    const isFormData =
+      typeof FormData !== "undefined" && init.body instanceof FormData;
+    if (
+      init.body !== undefined &&
+      !isFormData &&
+      !headers.has("Content-Type")
+    ) {
+      headers.set("Content-Type", "application/json");
+    }
     return this.fetchApi(
       new URL(path.replace(/^\//u, ""), `${this.config.apiBaseUrl}/`),
       { ...init, headers },

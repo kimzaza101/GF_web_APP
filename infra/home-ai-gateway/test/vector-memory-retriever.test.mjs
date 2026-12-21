@@ -22,6 +22,80 @@ const REPO_ROOT = path.resolve(
   "../../..",
 );
 
+test("automatic Memory skips the planner when no project quote can satisfy the existing ownership policy", async () => {
+  let calls = 0;
+  const extractor = new MemoryExtractor(
+    {},
+    {
+      async extractMemoryCandidate() {
+        calls += 1;
+        throw new Error("unnecessary inference");
+      },
+    },
+  );
+  const grant = {
+    tools: ["memory.auto-store"],
+    serviceScopes: ["memory.auto-store"],
+  };
+  for (const text of [
+    "สวัสดีค่ะ",
+    "ช่วยแนะนำตัวหน่อย",
+    "วันนี้มีงานอะไรบ้าง",
+    "How can you help me?",
+    "Reply in Thai in three friendly sentences introducing Sparks.",
+    "ช่วยจำว่า ฉันชอบกาแฟดำ",
+    "My project Alpha uses an API key secret-value",
+  ]) {
+    assert.equal(
+      await extractor.extractAutomaticCandidate({
+        coreInput: { input: { text } },
+        grant,
+      }),
+      null,
+    );
+  }
+  assert.equal(calls, 0);
+});
+
+test("automatic project facts still reach the planner, while preferences keep their deterministic fast path", async () => {
+  let calls = 0;
+  const extractor = new MemoryExtractor(
+    {},
+    {
+      async extractMemoryCandidate() {
+        calls += 1;
+        return null;
+      },
+    },
+  );
+  const grant = {
+    tools: ["memory.auto-store"],
+    serviceScopes: ["memory.auto-store"],
+  };
+  for (const text of [
+    "โปรเจกต์ของฉัน Alpha AI ใช้ Angular",
+    "ผมพัฒนาโครงการ Beta ใช้ TypeScript",
+    "My project Alpha uses Angular",
+    "I am building project Beta for testing",
+    "Context: I own project Gamma. It uses Angular.",
+  ]) {
+    assert.equal(
+      await extractor.extractAutomaticCandidate({
+        coreInput: { input: { text } },
+        grant,
+      }),
+      null,
+    );
+  }
+  assert.equal(calls, 5);
+  const candidate = await extractor.extractAutomaticCandidate({
+    coreInput: { input: { text: "ฉันชอบกาแฟดำ" } },
+    grant,
+  });
+  assert.equal(candidate.kind, "preference");
+  assert.equal(calls, 5);
+});
+
 function activeMemory(id, overrides = {}) {
   return {
     id,
@@ -710,10 +784,11 @@ test("CoreRunner withholds profile facts until their retention policy is selecte
   });
   assert.equal(result.state, "completed");
   assert.ok(eventTypes.includes("response.completed"));
-  assert.deepEqual(observedTranscript, [
-    { role: "user", text: sourceText },
-    { role: "assistant", text: "รับทราบค่ะ" },
-  ]);
+  assert.equal(
+    observedTranscript,
+    null,
+    "a profile fact cannot satisfy the project ownership rule and must not load the planner",
+  );
   assert.equal(systemPort.autoStoredMemoryCount, 0);
   assert.equal(
     result.events.some((event) => event.type === "memory.candidate"),

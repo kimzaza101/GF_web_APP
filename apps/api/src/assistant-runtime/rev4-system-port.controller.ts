@@ -28,6 +28,7 @@ import {
   Rev4GoogleDriveOutputSchema,
   Rev4MoodleAssignmentsOutputSchema,
   REV4_READONLY_CONNECTOR_TOOLS,
+  REV4_WRITE_TOOLS,
   Rev4VectorMemorySearchRequestSchema,
   Rev4VectorMemorySearchResponseSchema,
   type Rev4AgendaTodayData,
@@ -35,13 +36,18 @@ import {
   type Rev4TasksTodayData,
   type Rev4RunGrant,
   type Rev4ToolReceipt,
+  type Rev4WriteExecutorKey,
 } from "@secretary/contracts";
 import type { AgendaTodayResult } from "../local-data/agenda-executor.js";
+import { readCalendarRange } from "../local-data/calendar-range.js";
+import { EventsRepository } from "../local-data/events.repository.js";
+import { CalendarRangeDataSchema } from "@secretary/contracts";
 import { AgendaExecutor } from "../local-data/agenda-executor.js";
 import { LocalSessionService } from "../local-auth/local-session.service.js";
 import { AudioCacheService } from "./audio-cache.service.js";
 import { Rev4ConversationRepository } from "./rev4-conversation.repository.js";
 import { Rev4RunsService } from "./rev4-runs.service.js";
+import { Rev4WriteConfirmationService } from "./rev4-write-confirmation.service.js";
 import { PersonalMemoryRepository } from "../local-data/personal-memory.repository.js";
 import { PersonalMemoryPreferencesRepository } from "../local-data/personal-memory-preferences.repository.js";
 import { LocalFileRepository } from "../local-data/local-file.repository.js";
@@ -70,6 +76,10 @@ function isAgendaExecutorKey(
     "tasks.today.read",
     "events.today.read",
   ].includes(value);
+}
+
+function isWriteExecutorKey(value: string): value is Rev4WriteExecutorKey {
+  return REV4_WRITE_TOOLS.some(({ executorKey }) => executorKey === value);
 }
 
 function formatLocalDateTime(value: string, timezone: string): string {
@@ -347,6 +357,9 @@ export class Rev4SystemPortController {
     @Inject(LocalFileRepository)
     private readonly localFiles?: LocalFileRepository,
     @Optional() private readonly plugins?: PluginRegistry,
+    @Optional()
+    @Inject(Rev4WriteConfirmationService)
+    private readonly writeConfirmations?: Rev4WriteConfirmationService,
   ) {}
 
   private activeRunSessionId(grant: Rev4RunGrant): string | null {
@@ -902,6 +915,9 @@ export class Rev4SystemPortController {
       throw new BadRequestException("Invalid Rev4 execute-tool request.");
     }
     const { proposal, grant } = parsed.data;
+    const proposalEffect = isWriteExecutorKey(proposal.executorKey)
+      ? ("write" as const)
+      : ("read" as const);
     const rejected = (errorCode: Rev4ToolReceipt["errorCode"]) =>
       Rev4ToolReceiptSchema.parse({
         runId: proposal.runId,
@@ -909,7 +925,7 @@ export class Rev4SystemPortController {
         receiptId: randomUUID(),
         executorKey: proposal.executorKey,
         status: "rejected",
-        effect: "read",
+        effect: proposalEffect,
         errorCode,
       });
 
@@ -1017,6 +1033,99 @@ export class Rev4SystemPortController {
         grantHash,
         rejected,
       });
+    }
+    if (isWriteExecutorKey(proposal.executorKey)) {
+      if (
+        process.env["LOCAL_AI_WRITE_TOOLS_ENABLED"] !== "true" ||
+        !this.writeConfirmations ||
+        !this.conversations
+      ) {
+        return rejected("TOOL_NOT_ALLOWED");
+      }
+      const writeExecutorKey = proposal.executorKey;
+      const run = this.conversations.getRun(grant.ownerId, grant.runId);
+      const execution =
+        this.grantExecutionRepository.executeBudgetedStep<Rev4ToolReceipt>({
+          jti: grant.jti,
+          runId: grant.runId,
+          grantHash,
+          stepId: proposal.stepId,
+          requestHash,
+          toolBudget: grant.toolBudget,
+          execute: () => {
+            const confirmation = this.writeConfirmations!.stageProposal({
+              ownerId: grant.ownerId,
+              runId: grant.runId,
+              conversationId: run.conversationId,
+              stepId: proposal.stepId,
+              toolName: writeExecutorKey,
+              args: proposal.arguments as Record<string, unknown>,
+            });
+            return {
+              runId: proposal.runId,
+              stepId: proposal.stepId,
+              receiptId: randomUUID(),
+              executorKey: writeExecutorKey,
+              status: "awaiting_confirmation" as const,
+              effect: "write" as const,
+              confirmation,
+              errorCode: "CONFIRMATION_REQUIRED" as const,
+            };
+          },
+          parseReceipt: (receipt) => Rev4ToolReceiptSchema.parse(receipt),
+        });
+      if (!execution) return rejected("UNAUTHORIZED");
+      if ("rejected" in execution) {
+        return rejected(
+          execution.rejected === "budget_exceeded"
+            ? "TOOL_BUDGET_EXCEEDED"
+            : "UNAUTHORIZED",
+        );
+      }
+      return execution.receipt;
+    }
+    if (proposal.executorKey === "calendar.range.read") {
+      const context = this.runs?.calendarContext(
+        grant.runId,
+        grant.ownerId,
+        grant.deviceId,
+        grant.epoch,
+      );
+      if (
+        !context ||
+        JSON.stringify(proposal.arguments) !== JSON.stringify(context.query)
+      )
+        return rejected("INVALID_ARGUMENTS");
+      const execution =
+        this.grantExecutionRepository.executeBudgetedStep<Rev4ToolReceipt>({
+          jti: grant.jti,
+          runId: grant.runId,
+          grantHash,
+          stepId: proposal.stepId,
+          requestHash,
+          toolBudget: grant.toolBudget,
+          execute: () => ({
+            runId: proposal.runId,
+            stepId: proposal.stepId,
+            receiptId: randomUUID(),
+            executorKey: "calendar.range.read",
+            status: "succeeded",
+            effect: "read",
+            data: CalendarRangeDataSchema.parse(
+              readCalendarRange(
+                new EventsRepository(),
+                grant.ownerId,
+                context.query,
+                context.timezone,
+                context.snapshot,
+              ),
+            ),
+          }),
+          parseReceipt: (receipt) => Rev4ToolReceiptSchema.parse(receipt),
+        });
+      if (!execution || "rejected" in execution)
+        return rejected("UNAUTHORIZED");
+      return execution.receipt;
     }
     if (!isAgendaExecutorKey(proposal.executorKey)) {
       return rejected("TOOL_NOT_ALLOWED");

@@ -1,0 +1,48 @@
+{
+  "operation": "w05-production-source-preflight",
+  "capturedAtUtc": "2026-10-14T02:46:32.411Z",
+  "deployment": {
+    "performed": false,
+    "approvalRequired": true,
+    "targetProjectName": "gf-web-app-secretary",
+    "plannedMethod": "Vercel production deployment from isolated curated source stage; remote production build uses project production environment"
+  },
+  "sourceStage": {
+    "path": ".cache/w05-vercel-source-chat-e85-20261014",
+    "manifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e85-20261014.json",
+    "manifestSha256": "5a905f1be341527ba72bde6634695596349fc0a2b6baa8dcf94572a9f284f32d",
+    "fileCount": 273,
+    "bytes": 16255414,
+    "inventorySha256": "c3ef4c9bedd6e8b771d586b379c45c535213d9c333341f9873cded2928fcb50a",
+    "chatPageSha256": "6b68d1d3fd872d51e7d20a42f2d03d92e32976fa91798fccf45b29edf3c19827",
+    "chatApiSha256": "c1817ede1527fd7fc1875e315f0c5552aed3e1684e211c1faecb5498f7544d7a",
+    "runtimeConfigSourceExcluded": true,
+    "localEnvFilesIncluded": false,
+    "recoveryArchivesOrDatabaseFilesIncluded": false
+  },
+  "candidate": {
+    "mainBundle": "main-4GBAWXPK.js",
+    "mainBytes": 1997946,
+    "mainSha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643",
+    "localFocusedRegressions": "32/32 passed",
+    "clientTypecheck": "passed",
+    "focusedLintAndFormat": "passed",
+    "productionBuild": "passed"
+  },
+  "buildPolicy": {
+    "vercelBuildCommand": "npm run build:contracts && npm run build:behavior && npm run build:client",
+    "runtimeConfigGeneratedBy": "write-client-config.mjs using Vercel production environment",
+    "postDeploymentChecksRequired": [
+      "served main bundle SHA-256 equals the reviewed candidate",
+      "public runtime-config SHA-256 equals the reviewed Production config"
+    ]
+  },
+  "boundaries": {
+    "productionDeploymentPerformed": false,
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "ownerPromptSubmitted": false,
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

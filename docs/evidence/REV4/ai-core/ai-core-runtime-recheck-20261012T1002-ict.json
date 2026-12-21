@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T03:02:34.785Z",
+  "gatewayHealth": {
+    "statusCode": 200,
+    "status": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "vectorMemoryEnabled": false,
+    "automaticMemoryEnabled": false,
+    "embeddingProfileConfigured": false,
+    "audioEnabled": false
+  },
+  "ollama": {
+    "apiStatusCode": 200,
+    "residentModels": 0
+  },
+  "systemDiagnostics": {
+    "checkedAtUtc": "2026-10-12T03:01:34.098Z",
+    "status": "ok",
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "availableMemoryBytes": 6011850752,
+    "gpuFreeMiB": 13359,
+    "diskFreeBytes": 9607499776
+  },
+  "systemServices": {
+    "checkedAtUtc": "2026-10-12T03:01:47.482Z",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable"
+  },
+  "inference": {
+    "startedForThisCheck": false,
+    "reason": "available host RAM is below the 8 GiB D05/M01 qualification floor"
+  },
+  "latestBoundedQualificationNotRepeated": {
+    "compositeGateway": "4/4",
+    "hybridRouter": "80/80",
+    "standalone9B": "9/11",
+    "productionModelSelected": false
+  },
+  "rootCiFromCurrentContinuation": {
+    "status": "passed",
+    "testCount": 372,
+    "healthSmoke": "passed"
+  }
+}

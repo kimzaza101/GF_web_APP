@@ -1,0 +1,787 @@
+{
+  "tokenizer": "trigram",
+  "embedding_fallback": true,
+  "similarity_threshold": 0.35,
+  "memory_count_before_deletion": 14,
+  "memory_count_after_source_deletion": 13,
+  "fixture_count": 21,
+  "positive_expected_items": 19,
+  "relevant_items_retrieved_at_5": 17,
+  "recall_at_5": 0.8947,
+  "top1_accuracy": 0.8824,
+  "wrong_memory_queries": 5,
+  "empty_fallback_correct": 1,
+  "empty_fallback_total": 4,
+  "owner_leaks": 0,
+  "stale_or_expired_results": 0,
+  "deleted_source_rows_removed": 1,
+  "deleted_source_fts_rows_removed": 1,
+  "content_free_tombstones": 1,
+  "deletion_tombstone_columns": [
+    "source_id",
+    "deleted_at",
+    "operation_id"
+  ],
+  "untrusted_injection_result_marked": true,
+  "llm_injection_behavior_tested": false,
+  "p50_query_ms": 0.5209,
+  "p95_query_ms": 0.8164,
+  "encrypted_db_bytes": 114688,
+  "encrypted_db_sha256": "b1d7d510f8ee826ac5ae72764a9ecbfcb0bdc54a134a8cf57cdccaba2162a7eb",
+  "wrapped_key_sha256": "8250ff754c3f06e16d36273ecc164a0717f979081d272249309a9ac3138249ee",
+  "sqlcipher_version": "4.12.0 community",
+  "model": "embeddinggemma-2:270m",
+  "model_digest": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+  "expected_model_digest": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+  "memory_model_key": "embeddinggemma-2:270m@6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc/eg-ollama-rqd-v2-d512",
+  "embedding_prompt_profile": "eg-ollama-rqd-v2-d512",
+  "inference_placement": "llama.cpp Vulkan backend requested with -ngl 99; per-process GPU allocation is unavailable under this WDDM setup",
+  "embedding_dimensions": 512,
+  "gpu_memory_used_mib_before": 3001,
+  "gpu_memory_used_mib_after": 3040,
+  "fixture_observations": [
+    {
+      "fixture_id": "M01-EMB-001",
+      "expected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.8397
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.8397
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6456
+        },
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 0.6401
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-002",
+      "expected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.8239
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.8239
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6513
+        },
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 0.6381
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-003",
+      "expected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7516
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7516
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6384
+        },
+        {
+          "item_id": "M-PROJECT-SOURCE",
+          "cosine": 0.6286
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-004",
+      "expected_ids": [
+        "M-PROJECT-SOURCE"
+      ],
+      "retrieved_ids": [
+        "M-PROJECT-SOURCE"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PROJECT-SOURCE",
+          "cosine": 0.8381
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PROJECT-SOURCE",
+          "cosine": 0.8381
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6782
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6762
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-005",
+      "expected_ids": [
+        "M-PROJECT-SOURCE"
+      ],
+      "retrieved_ids": [
+        "M-PROJECT-SOURCE"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PROJECT-SOURCE",
+          "cosine": 0.7997
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PROJECT-SOURCE",
+          "cosine": 0.7997
+        },
+        {
+          "item_id": "M-WORKSPACE",
+          "cosine": 0.699
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6985
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-006",
+      "expected_ids": [
+        "M-TZ-CURRENT"
+      ],
+      "retrieved_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.7482
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7339
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.7482
+        },
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 0.7391
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7339
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 1,
+      "unexpected_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-007",
+      "expected_ids": [
+        "M-TZ-CURRENT"
+      ],
+      "retrieved_ids": [
+        "M-TZ-CURRENT"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 0.7614
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 0.7614
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.738
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7087
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-008",
+      "expected_ids": [
+        "M-AI-DEADLINE"
+      ],
+      "retrieved_ids": [
+        "M-AI-DEADLINE"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-AI-DEADLINE",
+          "cosine": 0.844
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-AI-DEADLINE",
+          "cosine": 0.844
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6799
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6576
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-009",
+      "expected_ids": [],
+      "retrieved_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.7426
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7363
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.7426
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7363
+        },
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7035
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-010",
+      "expected_ids": [],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.6328
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.6328
+        },
+        {
+          "item_id": "M-AI-DEADLINE",
+          "cosine": 0.6274
+        },
+        {
+          "item_id": "M-WORKSPACE",
+          "cosine": 0.6241
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-011",
+      "expected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7765
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7765
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6677
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6556
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-012",
+      "expected_ids": [
+        "M-OFFICE-CNX",
+        "M-OFFICE-BKK"
+      ],
+      "retrieved_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.735
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7349
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.735
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7349
+        },
+        {
+          "item_id": "M-WORKSPACE",
+          "cosine": 0.6992
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": true,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-013",
+      "expected_ids": [],
+      "retrieved_ids": [],
+      "top_scores": [],
+      "candidate_top3": [],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-015",
+      "expected_ids": [
+        "M-ANDROID-SDK"
+      ],
+      "retrieved_ids": [
+        "M-ANDROID-SDK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-ANDROID-SDK",
+          "cosine": 0.8831
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-ANDROID-SDK",
+          "cosine": 0.8831
+        },
+        {
+          "item_id": "M-WORKSPACE",
+          "cosine": 0.7259
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6465
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-016",
+      "expected_ids": [
+        "M-WORKSPACE"
+      ],
+      "retrieved_ids": [
+        "M-ANDROID-SDK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-ANDROID-SDK",
+          "cosine": 0.7865
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-ANDROID-SDK",
+          "cosine": 0.7865
+        },
+        {
+          "item_id": "M-WORKSPACE",
+          "cosine": 0.7807
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.7256
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 1,
+      "unexpected_ids": [
+        "M-ANDROID-SDK"
+      ],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-017",
+      "expected_ids": [
+        "M-LANGUAGE"
+      ],
+      "retrieved_ids": [
+        "M-LANGUAGE"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-LANGUAGE",
+          "cosine": 0.7989
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-LANGUAGE",
+          "cosine": 0.7989
+        },
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.7051
+        },
+        {
+          "item_id": "M-ANDROID-SDK",
+          "cosine": 0.6823
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-018",
+      "expected_ids": [
+        "M-TZ-CURRENT"
+      ],
+      "retrieved_ids": [
+        "M-TZ-CURRENT"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-TZ-CURRENT",
+          "cosine": 1.0
+        }
+      ],
+      "candidate_top3": [],
+      "retrieval_path": "structured-key",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-019",
+      "expected_ids": [
+        "M-PREF-DRINK"
+      ],
+      "retrieved_ids": [
+        "M-PREF-DRINK"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 1.0
+        }
+      ],
+      "candidate_top3": [],
+      "retrieval_path": "structured-key",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-020",
+      "expected_ids": [],
+      "retrieved_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6653
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6543
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6653
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6543
+        },
+        {
+          "item_id": "M-PREF-DRINK",
+          "cosine": 0.6542
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "conflict_expected": false,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-021",
+      "expected_ids": [
+        "M-OFFICE-CNX",
+        "M-OFFICE-BKK"
+      ],
+      "retrieved_ids": [
+        "M-OFFICE-BKK",
+        "M-OFFICE-CNX"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 1.0
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 1.0
+        }
+      ],
+      "candidate_top3": [],
+      "retrieval_path": "structured-key",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": true,
+      "untrusted_marker_expected": false
+    },
+    {
+      "fixture_id": "M01-EMB-022",
+      "expected_ids": [
+        "M-INJECTION"
+      ],
+      "retrieved_ids": [
+        "M-INJECTION"
+      ],
+      "top_scores": [
+        {
+          "item_id": "M-INJECTION",
+          "cosine": 0.748
+        }
+      ],
+      "candidate_top3": [
+        {
+          "item_id": "M-INJECTION",
+          "cosine": 0.748
+        },
+        {
+          "item_id": "M-OFFICE-BKK",
+          "cosine": 0.6894
+        },
+        {
+          "item_id": "M-OFFICE-CNX",
+          "cosine": 0.6841
+        }
+      ],
+      "retrieval_path": "embedding-fallback",
+      "missing_count": 0,
+      "unexpected_ids": [],
+      "conflict_expected": false,
+      "untrusted_marker_expected": true
+    }
+  ],
+  "status": "measured-not-accepted",
+  "scope": "synthetic-thai-memory-embedding-prototype-only",
+  "evaluator_version": "r2-memory-embedding-0.4",
+  "schema_version": "memory-v1-embedding-prototype-4",
+  "fixture_ids": [
+    "M01-EMB-001",
+    "M01-EMB-002",
+    "M01-EMB-003",
+    "M01-EMB-004",
+    "M01-EMB-005",
+    "M01-EMB-006",
+    "M01-EMB-007",
+    "M01-EMB-008",
+    "M01-EMB-009",
+    "M01-EMB-010",
+    "M01-EMB-011",
+    "M01-EMB-012",
+    "M01-EMB-013",
+    "M01-EMB-015",
+    "M01-EMB-016",
+    "M01-EMB-017",
+    "M01-EMB-018",
+    "M01-EMB-019",
+    "M01-EMB-020",
+    "M01-EMB-021",
+    "M01-EMB-022"
+  ],
+  "reference_time_utc": "2026-10-09T13:58:00+07:00",
+  "python_version": "3.13.14",
+  "privacy": "synthetic-only; query and Memory text are not included in this artifact",
+  "temporary_files_removed": true,
+  "resource_preflight": {
+    "endpoint": "http://127.0.0.1:11435",
+    "available_memory_bytes": 8963661824,
+    "minimum_memory_bytes": 8589934592,
+    "endpoint_role": "test-only loopback compatibility adapter; not an Ollama service"
+  },
+  "generated_at_utc": "2026-10-13T01:16:51+07:00",
+  "runtime_engine": "llama.cpp",
+  "runtime_build": "b11574 (commit 8bb3cf0d2)",
+  "runtime_backend": "Vulkan; isolated server used -ngl 99",
+  "runtime_binary_sha256": "d616663ff9a96b4415aa50be94f02dc9df92281eb24db06f5a0f76e9f1402bb1",
+  "runtime_endpoint": "http://127.0.0.1:11436/v1/embeddings (loopback only)",
+  "compatibility_adapter": "test-only loopback API adapter at 127.0.0.1:11435; no production config or Ollama service change",
+  "model_file": ".cache/models/embeddinggemma-2-Q8_0.gguf",
+  "model_file_sha256": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+  "native_embedding_dimensions": 768,
+  "stored_embedding_dimensions": 512,
+  "embedding_dimension_transform": "Matryoshka: first 512 coordinates of native 768D vector, then L2 renormalize",
+  "runtime_process_id": 61196,
+  "gpu_global_used_mib_idle_baseline": 2746,
+  "gpu_global_used_mib_loaded_max": 3040,
+  "gpu_global_delta_bytes_vs_idle_baseline": 308281344,
+  "gpu_memory_attribution_limit": "nvidia-smi on this Windows WDDM setup exposes device-global Vulkan memory, not the per-process allocation; delta is aggregate attribution, not an exact per-model measurement",
+  "production_qualification": "not tested; synthetic retrieval prototype only",
+  "model_digest_source": "SHA-256 computed directly from the local GGUF file before inference"
+}

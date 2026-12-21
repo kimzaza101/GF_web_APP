@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "checkedAtLocal": "2026-10-12T10:50:47.553+07:00",
+  "system": {
+    "diagnosticsStatus": "ok",
+    "storage": "ok",
+    "backups": {
+      "status": "fresh",
+      "count": 4
+    },
+    "api": "ready",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio disabled",
+    "availableRamBytes": 5551599616,
+    "availableRamGiB": 5.17,
+    "freeVramMiB": 13416,
+    "freeDiskBytes": 9592606720
+  },
+  "aiCore": {
+    "gatewayHealth": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "loadedOllamaModels": 0,
+    "vectorMemoryEnabled": false,
+    "automaticMemoryEnabled": false,
+    "audioEnabled": false,
+    "newInferenceStarted": false,
+    "d05M01BlockedByRam": true,
+    "minimumFreeRamGiB": 8,
+    "latestPriorQualification": {
+      "compositeGateway": "4/4 bounded scenarios",
+      "hybridRouter": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "productionModelSelected": false
+    }
+  },
+  "deviceSession": {
+    "focusedRegressionTests": {
+      "passed": 25,
+      "failed": 0
+    },
+    "localClientCandidate": {
+      "bundle": "main-WQGRD2FA.js",
+      "sha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+      "pairingRecoveryCopyPresent": true,
+      "pwaAssetsPresent": true,
+      "published": false
+    },
+    "production": {
+      "homepageStatus": 200,
+      "servedBundle": "main-A3SKVIVO.js",
+      "pairingRecoveryMarkerPresent": false,
+      "refreshRouteMarkerPresent": false,
+      "manifestAndServiceWorkerPaths": "HTTP 200 SPA HTML fallback"
+    }
+  },
+  "latestFullCi": "376/376; see system-goal-recheck-20261012T1031-ict.json",
+  "physicalAndroidDeviceCount": 0,
+  "hostedMutationPerformed": false,
+  "remainingGates": [
+    "publish the reviewed Client candidate, then pair the Owner again and verify page reload plus token refresh through relay",
+    "create and restore a passphrase-protected Owner archive with independent recovery custody before any canonical cutover",
+    "free at least 8 GiB RAM and rerun D05/M01 qualification",
+    "connect a physical Android device and complete native UI acceptance",
+    "review actual Client audio playback and lip sync before enabling Audio",
+    "complete Memory privacy, retention, deletion, and recovery acceptance before enabling Memory",
+    "complete Calendar, Moodle, Gmail, and Drive connectors in the final segment per user request"
+  ]
+}

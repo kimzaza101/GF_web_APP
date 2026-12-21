@@ -19,6 +19,13 @@ export const requireAuthGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const deviceSessions = inject(DeviceSessionService);
   const router = inject(Router);
+  const config = inject(RUNTIME_CONFIG);
+
+  if (
+    config.systemDataBackend === "local" &&
+    (await deviceSessions.canOpenCachedPages())
+  )
+    return true;
 
   try {
     if (await auth.getVerifiedUser()) return true;
@@ -28,7 +35,10 @@ export const requireAuthGuard: CanActivateFn = async (_route, state) => {
   try {
     if (await deviceSessions.getAccessToken()) return true;
   } catch {
-    // An expired or revoked paired session must not authorize the app shell.
+    // Keep an existing paired route during a temporary offline token refresh.
+    // Expired/revoked sessions clear paired() inside DeviceSessionService, and
+    // System still enforces the token on every business request.
+    if (deviceSessions.paired()) return true;
   }
   return router.createUrlTree(["/login"], {
     queryParams: { returnUrl: state.url },
@@ -46,6 +56,7 @@ export const requireDeviceSessionGuard: CanActivateChildFn = async (
   }
 
   const deviceSessions = inject(DeviceSessionService);
+  if (await deviceSessions.canOpenCachedPages()) return true;
   try {
     if (await deviceSessions.getAccessToken()) return true;
   } catch {
@@ -59,6 +70,12 @@ export const publicOnlyGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const deviceSessions = inject(DeviceSessionService);
   const router = inject(Router);
+  const config = inject(RUNTIME_CONFIG);
+  if (
+    config.systemDataBackend === "local" &&
+    (await deviceSessions.canOpenCachedPages())
+  )
+    return router.createUrlTree(["/home"]);
   try {
     if (await auth.getVerifiedUser()) return router.createUrlTree(["/home"]);
   } catch {
@@ -68,7 +85,9 @@ export const publicOnlyGuard: CanActivateFn = async () => {
     if (await deviceSessions.getAccessToken())
       return router.createUrlTree(["/home"]);
   } catch {
-    // Keep pairing available when the device session is unavailable.
+    // A locally paired client can return to the app shell while offline.
+    // Invalid/expired sessions clear paired() before this fallback is checked.
+    if (deviceSessions.paired()) return router.createUrlTree(["/home"]);
   }
   return true;
 };

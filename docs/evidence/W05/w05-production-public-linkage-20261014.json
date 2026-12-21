@@ -1,0 +1,24 @@
+{
+  "operation": "w05-production-public-linkage-verification",
+  "capturedAtUtc": "2026-10-13T19:31:07.956Z",
+  "origin": "https://gf-web-app-secretary.vercel.app",
+  "main": "main-LFT6SFT6.js",
+  "mainBytes": 1988990,
+  "mainSha256": "a6c92489b5a7232657c8c5ddad80bfb150b9bb6f5ba928eb0a19c8e999bb7679",
+  "candidateBundleByteMatch": true,
+  "candidateConfigSemanticMatch": true,
+  "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+  "activeRunRoutePresent": true,
+  "eventBatchRoutePresent": true,
+  "firstTextEventPresent": true,
+  "replayBindingValidationPresent": true,
+  "runtimeFlags": {
+    "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+    "backend": "local",
+    "relay": true,
+    "audio": false,
+    "signup": false
+  },
+  "authenticatedFlowVerified": false,
+  "physicalFlowVerified": false
+}

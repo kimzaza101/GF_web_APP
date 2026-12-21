@@ -1,0 +1,28 @@
+{
+  "operation": "w05-canonical-run-counts-only",
+  "capturedAtUtc": "2026-10-13T20:57:38.729Z",
+  "scopeStartUtc": "2026-10-13T20:52:07.000Z",
+  "label": "chat-run-a-after-receipt",
+  "runs": [],
+  "messages": [],
+  "eventTypes": [],
+  "eventStates": [],
+  "errorCodes": [],
+  "eventSequenceGapRunCount": 0,
+  "duplicateRunRoleMessageGroups": 0,
+  "tableCounts": {
+    "rev4_conversations": 2,
+    "rev4_runs": 1,
+    "rev4_messages": 1,
+    "rev4_tool_receipts": 0,
+    "tasks": 1,
+    "events": 0,
+    "notes": 0,
+    "reminders": 0,
+    "local_files": 0
+  },
+  "readOnly": true,
+  "queryOnly": true,
+  "ownerIdsRunIdsMessageIdsTokensRowsOrContentSaved": false,
+  "runExecutedByObserver": false
+}

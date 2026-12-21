@@ -6,14 +6,18 @@ import { fileURLToPath } from "node:url";
 import { Injectable, Optional } from "@nestjs/common";
 import { openLocalSqliteDatabase } from "./database-key.js";
 
-export const CURRENT_LOCAL_SCHEMA_VERSION = 7;
+export const CURRENT_LOCAL_SCHEMA_VERSION = 10;
 
 @Injectable()
 export class LocalDatabase {
   private static instance: LocalDatabase | null = null;
   public readonly db: BetterSqlite3.Database;
+  public readonly dbPath: string;
 
-  public constructor(@Optional() dbPath?: string) {
+  private static resolveFinalPath(dbPath?: string): {
+    projectRoot: string;
+    finalPath: string;
+  } {
     const projectRoot = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
       "../../../..",
@@ -26,6 +30,12 @@ export class LocalDatabase {
             projectRoot,
             configuredPath || path.join(".local-data", "local_secretary.db"),
           );
+    return { projectRoot, finalPath };
+  }
+
+  public constructor(@Optional() dbPath?: string) {
+    const { projectRoot, finalPath } = LocalDatabase.resolveFinalPath(dbPath);
+    this.dbPath = finalPath;
 
     const dir = path.dirname(finalPath);
     if (!fs.existsSync(dir)) {
@@ -50,20 +60,29 @@ export class LocalDatabase {
       );
     }
     this.initPragmas();
-    this.initSchema(schemaVersion);
+    // Current-schema connections must not take a migration write lock on startup.
+    // Eight independent WAL writers can otherwise queue identical DDL transactions.
+    if (schemaVersion < CURRENT_LOCAL_SCHEMA_VERSION)
+      this.initSchema(schemaVersion);
+    LocalDatabase.instance = this;
   }
 
   public static getInstance(dbPath?: string): LocalDatabase {
-    if (!LocalDatabase.instance) {
+    const { finalPath } = LocalDatabase.resolveFinalPath(dbPath);
+    if (
+      !LocalDatabase.instance ||
+      !LocalDatabase.instance.db.open ||
+      LocalDatabase.instance.dbPath !== finalPath
+    ) {
       LocalDatabase.instance = new LocalDatabase(dbPath);
     }
     return LocalDatabase.instance;
   }
 
   private initPragmas(): void {
+    this.db.exec("PRAGMA busy_timeout = 5000;");
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA foreign_keys = ON;");
-    this.db.exec("PRAGMA busy_timeout = 5000;");
     this.db.exec("PRAGMA secure_delete = ON;");
   }
 
@@ -118,6 +137,37 @@ export class LocalDatabase {
       );
 
       CREATE INDEX IF NOT EXISTS idx_events_user_time ON events(user_id, start_at, end_at);
+
+      CREATE TABLE IF NOT EXISTS device_calendar_links (
+        owner_id TEXT NOT NULL,
+        device_id TEXT NOT NULL,
+        calendar_id TEXT NOT NULL,
+        event_id TEXT NOT NULL,
+        native_id TEXT,
+        base_hash TEXT,
+        PRIMARY KEY(owner_id, device_id, calendar_id, event_id),
+        UNIQUE(owner_id, device_id, calendar_id, native_id)
+      );
+
+      CREATE TABLE IF NOT EXISTS phone_calendar_snapshots (
+        owner_id TEXT NOT NULL,
+        device_id TEXT NOT NULL,
+        month TEXT NOT NULL,
+        captured_at TEXT NOT NULL,
+        received_at TEXT NOT NULL,
+        calendar_name TEXT,
+        payload TEXT NOT NULL,
+        PRIMARY KEY(owner_id, device_id, month)
+      );
+      CREATE TABLE IF NOT EXISTS phone_calendar_requests (
+        owner_id TEXT NOT NULL,
+        month TEXT NOT NULL,
+        device_key TEXT NOT NULL,
+        request_id TEXT NOT NULL UNIQUE,
+        requested_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        PRIMARY KEY(owner_id, month, device_key)
+      );
 
       CREATE TABLE IF NOT EXISTS notes (
         id TEXT PRIMARY KEY,
@@ -298,6 +348,39 @@ export class LocalDatabase {
         receipt_json TEXT NOT NULL,
         created_at TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS rev4_write_confirmations (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL,
+        run_id TEXT NOT NULL,
+        conversation_id TEXT NOT NULL,
+        step_id TEXT NOT NULL,
+        tool_name TEXT NOT NULL CHECK(tool_name IN (
+          'tasks.create', 'tasks.update', 'tasks.complete',
+          'events.create', 'events.update',
+          'notes.create', 'notes.update'
+        )),
+        status TEXT NOT NULL CHECK(status IN (
+          'pending', 'confirmed', 'cancelled', 'expired', 'conflict', 'failed'
+        )) DEFAULT 'pending',
+        summary TEXT NOT NULL,
+        args_json TEXT NOT NULL,
+        action_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        decided_at TEXT,
+        result_entity_id TEXT,
+        error_code TEXT,
+        receipt_json TEXT,
+        UNIQUE(run_id, step_id)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_rev4_write_confirmations_owner_conversation
+        ON rev4_write_confirmations(owner_id, conversation_id, created_at DESC, id);
+
+      CREATE INDEX IF NOT EXISTS idx_rev4_write_confirmations_owner_status_expiry
+        ON rev4_write_confirmations(owner_id, status, expires_at);
 
       CREATE TABLE IF NOT EXISTS reminders (
         id TEXT PRIMARY KEY,
@@ -512,6 +595,15 @@ export class LocalDatabase {
             ON tasks(user_id, idempotency_key)
             WHERE idempotency_key IS NOT NULL;
         `);
+      }
+
+      const eventColumns = this.db
+        .prepare("PRAGMA table_info(events)")
+        .all() as Array<{ name: string }>;
+      if (!eventColumns.some((column) => column.name === "category")) {
+        this.db.exec(
+          "ALTER TABLE events ADD COLUMN category TEXT NOT NULL DEFAULT 'appointment' CHECK(category IN ('work','appointment','important','holiday','other'));",
+        );
       }
 
       const localFileColumns = this.db

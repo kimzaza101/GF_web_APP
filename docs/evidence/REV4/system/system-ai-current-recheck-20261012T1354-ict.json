@@ -1,0 +1,84 @@
+{
+  "recorded_at_local": "2026-10-12T13:54:48.4440636+07:00",
+  "system_diagnostics_checked_at_utc": "2026-10-12T06:54:47.505Z",
+  "branch": "codex/rev4-ai-core",
+  "head": "1cce67b",
+  "system": {
+    "status": "ok",
+    "api_ready": "ready",
+    "node_gateway": "ok",
+    "private_overlay": "online",
+    "storage": "ok",
+    "backups": "fresh",
+    "backup_count": 5,
+    "backup_newest_age_seconds": 5084,
+    "d_free_bytes": 9511383040,
+    "tts": "unreachable"
+  },
+  "resources": {
+    "ram_available_bytes": 3926974464,
+    "ram_available_gib": 3.66,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_total_mib": 16311,
+    "gpu_free_mib": 13842,
+    "ollama_resident_models": 0,
+    "d05_watcher_pid_alive": true
+  },
+  "ai_core": {
+    "status": "ok",
+    "active_inferences": 0,
+    "concurrency": 1,
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b"
+    },
+    "memory": {
+      "vector_enabled": false,
+      "automatic_capture_enabled": false,
+      "embedding_profile_configured": false
+    },
+    "audio_enabled": false
+  },
+  "tests": {
+    "root_ci": "392/392 pass",
+    "ai_core_p08": "86/86 pass",
+    "device_session": "16/16 pass",
+    "pwa_service_worker_hashes": "52/52",
+    "pwa_manifest_icons": "8/8",
+    "pwa_offline_shell": "passed"
+  },
+  "d05_m01": {
+    "status": "not run at this check; RAM floor unmet",
+    "required_ram_gib": 8,
+    "actual_ram_gib": 3.66,
+    "required_free_vram_mib": 4096,
+    "actual_free_vram_mib": 13842,
+    "inference_started": false
+  },
+  "production": {
+    "http_status": 200,
+    "current_client_bundle": "main-A3SKVIVO.js",
+    "candidate": "main-SBUIMRKM.js",
+    "candidate_sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+    "candidate_published": false,
+    "data_backend": "local",
+    "relay_enabled": true,
+    "public_signup_enabled": false,
+    "memory_enabled": false
+  },
+  "open_gates": [
+    "Vercel Production release and Owner pairing/relay roundtrip",
+    "D05/M01 live qualification after 8 GiB free RAM",
+    "C0/P08/G08 live acceptance",
+    "Current-source protected R2 archive, restore and independent custody",
+    "Physical Android UI acceptance",
+    "Audio playback/listening acceptance"
+  ]
+}

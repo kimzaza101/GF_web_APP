@@ -1,0 +1,48 @@
+{
+  "evidenceId": "E88",
+  "workPackage": "W05",
+  "operation": "deploy-and-verify-e85-client-production",
+  "capturedAtLocal": "2026-10-14T09:52:20+07:00",
+  "productionAuthorization": "Owner approved deployment of the isolated E85 Client stage.",
+  "deployment": {
+    "provider": "Vercel",
+    "projectName": "gf-web-app-secretary",
+    "projectId": "prj_SD8UClXdO5FXoHwafxapjOzWDGbu",
+    "deploymentId": "3pykLJ94gytBXPa4xaVVHpP3QaUF",
+    "deploymentUrl": "https://gf-web-app-secretary-fn11u1r8r-kimmie.vercel.app",
+    "productionAlias": "https://gf-web-app-secretary.vercel.app",
+    "ready": true,
+    "cliVersion": "64.0.2",
+    "nodeVersion": "24.18.0",
+    "cliExitCode": 0,
+    "sourceStage": ".cache/w05-vercel-source-chat-e85-20261014",
+    "stageFileCount": 273,
+    "stageBytes": 16255414,
+    "stageInventorySha256": "c3ef4c9bedd6e8b771d586b379c45c535213d9c333341f9873cded2928fcb50a",
+    "remoteBuildCommand": "npm run build:contracts && npm run build:behavior && npm run build:client",
+    "runtimeConfigGeneratedFrom": "Vercel Production project environment",
+    "remoteBuildCompleted": true
+  },
+  "publicVerification": {
+    "checkedAtLocal": "2026-10-14T09:52:20+07:00",
+    "indexHttpStatus": 200,
+    "mainAsset": "main-4GBAWXPK.js",
+    "mainHttpStatus": 200,
+    "mainBytes": 1997946,
+    "mainSha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643",
+    "mainMatchesReviewedCandidate": true,
+    "runtimeConfigPath": "/assets/runtime-config.json",
+    "runtimeConfigHttpStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesReviewedProductionConfig": true
+  },
+  "scope": {
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "ownerPromptSubmitted": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

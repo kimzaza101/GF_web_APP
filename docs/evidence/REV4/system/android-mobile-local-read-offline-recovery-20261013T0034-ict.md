@@ -1,0 +1,11 @@
+# Android mobile local-read and offline-recovery check — 2026-10-13 00:34 ICT
+
+The HONOR DNP-NX9 running Android 16 retained its existing Owner/device sessions. Runtime configuration on the installed debug APK reported local System data with the remote Vercel/Supabase relay enabled. The Owner auth endpoint returned HTTP 200, the PC relay key endpoint returned HTTP 200, and encrypted read-only relay jobs were accepted with HTTP 202 followed by successful HTTP 200 job polls.
+
+The read-only Home, Calendar, and Tasks screens loaded without connectivity banners, loading indicators, or errors. Home showed its two expected empty summaries; Calendar showed an empty agenda; Tasks rendered one row. No task text, event/note content, HTTP response bodies, authorization headers, tokens, or SQLite rows were inspected. No business mutation, logout, or unpair occurred.
+
+Offline Detection was exercised using WebView network emulation. With navigator offline, the offline banner appeared. During the first recovery attempt the phone display was in Doze; WebView auth refreshes failed with `ERR_NAME_NOT_RESOLVED` and Home temporarily showed the generic re-login error, while Android shell DNS/ping to Supabase and Vercel succeeded. After the user woke/unlocked the device, the existing session recovered. A second offline-to-online emulation while the phone remained awake cleared the banner automatically without manually dispatching an online event; the app completed a read-only relay health request. A real Wi-Fi/cellular/VPN network change was not performed.
+
+This confirms a scoped physical Android read-only path through the configured relay and local System data route, plus automatic recovery from the simulated offline-to-online transition. It does not verify fresh password login, a signed Android release, write/confirmation/idempotency behavior, recovery from a real network switch, or full PWA offline continuity. See the [machine-readable evidence](android-mobile-local-read-offline-recovery-20261013T0034-ict.json).
+
+The temporary ADB forward created for WebView inspection was removed. One 20,535-byte black-screen diagnostic image remains at `.cache/mobile-inspect.png`: automatic policy review rejected its deletion command.

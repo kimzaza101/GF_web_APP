@@ -1,0 +1,109 @@
+{
+  "evidence": "E90",
+  "recordedAtLocal": "2026-10-14T10:05:38.436+07:00",
+  "node": "v24.18.0",
+  "tests": [
+    {
+      "command": "node --test scripts/chat-run-state-ui.test.mjs",
+      "exitCode": 0,
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\chat-run-state-ui.test.log",
+      "logSha256": "f4fdb09d754181190ef0a17060684e65354eb3a535538fb8f928fef42540a44f"
+    },
+    {
+      "command": "node --test scripts/first-text-latency.test.mjs",
+      "exitCode": 0,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\first-text-latency.test.log",
+      "logSha256": "3a37c3bb3827e479d23e97f28cc1ad26caf95f74ade29d2a0adeb61849d16f7f"
+    },
+    {
+      "command": "node --test scripts/login-pairing-concurrency.test.mjs",
+      "exitCode": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\login-pairing-concurrency.test.log",
+      "logSha256": "c50b50fe82a7ffb14a35002e9a181827cf8c22fe8f6ec35eea633bdf76451204"
+    },
+    {
+      "command": "node --test scripts/chat-bootstrap-policy.test.mjs",
+      "exitCode": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\chat-bootstrap-policy.test.log",
+      "logSha256": "313305528f8bd0733c1145d7cfd8671b5e18031806ec2883d8205ceeba880b64"
+    },
+    {
+      "command": "node --test scripts/relay-network-cancellation.test.mjs",
+      "exitCode": 0,
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\relay-network-cancellation.test.log",
+      "logSha256": "ba86fef22b795b160f216ecc1d7a42cbc1950208bacb3ca9838ed9a03ececf06"
+    },
+    {
+      "command": "node --test scripts/vercel-relay.test.mjs",
+      "exitCode": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\vercel-relay.test.log",
+      "logSha256": "494e7c66aec323c7f392d10a767369ad5918229c6e92b6746e5f3c7ce5beed24"
+    },
+    {
+      "command": "node --test scripts/vercel-relay-crypto.test.mjs",
+      "exitCode": 0,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\vercel-relay-crypto.test.log",
+      "logSha256": "c5f1255c31e6b95aa0f902401f70ab38c574735a1808828321450307a078592b"
+    },
+    {
+      "command": "node --test scripts/rev4-run-event-batches.test.mjs",
+      "exitCode": 0,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\rev4-run-event-batches.test.log",
+      "logSha256": "e13d9a980ae8276c7559ece10d6fe585fae74a29f0ea572010dcd85e4af8515d"
+    },
+    {
+      "command": "node --test scripts/rev4-event-stream.test.mjs",
+      "exitCode": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e90\\rev4-event-stream.test.log",
+      "logSha256": "01bd40052d4148b55eba6e7f83973162de85c6291fb14b9ed7a9e471a1a7b537"
+    }
+  ],
+  "totalTests": 109.0,
+  "totalPassed": 109.0,
+  "totalFailed": 0.0,
+  "sourceHashes": [
+    {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "6b68d1d3fd872d51e7d20a42f2d03d92e32976fa91798fccf45b29edf3c19827"
+    },
+    {
+      "path": "apps/client/src/app/core/chat-api.service.ts",
+      "sha256": "c1817ede1527fd7fc1875e315f0c5552aed3e1684e211c1faecb5498f7544d7a"
+    },
+    {
+      "path": "apps/client/src/app/core/relay-network.service.ts",
+      "sha256": "2cee2d9df4578ed4d813e0ca059a9630cfa90088310e81a0bf2302c0a2d9fd4a"
+    },
+    {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "d75477eaf90090a2b16490edaecbf8f7351f8d5042fc5b2f7bb22b1a86b69ca0"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "rev4-p08-live-smoke/v1",
+  "capturedAt": "2026-10-10T22:55:05+07:00",
+  "result": "PASS",
+  "scope": "isolated-local-live-model-p08-agenda-and-composite-read-only",
+  "dataClass": "synthetic-fixtures-only",
+  "runtime": {
+    "ollamaVersion": "0.40.1",
+    "baseUrl": "http://127.0.0.1:11435",
+    "modelStore": "D:\\GF_web_APP\\.cache\\d05-isolated-models",
+    "backend": "Vulkan",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpuFreeMiBBeforeStart": 14192,
+    "hostFreeGiBBeforeStart": 11.26,
+    "maxLoadedModels": 1,
+    "numParallel": 1,
+    "noPrune": true,
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "planner": "qwen3.5:4b",
+      "deepPlanner": "qwen3.5:9b",
+      "embeddingModelConfigured": "embeddinggemma:latest"
+    }
+  },
+  "runs": [
+    {
+      "kind": "agenda-read",
+      "startedAt": "2026-10-10T22:55:12+07:00",
+      "state": "completed",
+      "proposals": [{ "tool": "agenda.today.read", "argumentCount": 0 }],
+      "receipts": [
+        {
+          "tool": "agenda.today.read",
+          "status": "succeeded",
+          "effect": "read",
+          "taskFixtureCount": 1,
+          "eventFixtureCount": 0
+        }
+      ],
+      "invariants": {
+        "taskStatus": "todo",
+        "taskVersion": 1,
+        "businessEventCount": 0,
+        "noteCount": 0
+      }
+    },
+    {
+      "kind": "composite-task-and-event-read",
+      "startedAt": "2026-10-10T22:55:42+07:00",
+      "state": "completed",
+      "proposals": [
+        { "tool": "tasks.today.read", "argumentCount": 0 },
+        { "tool": "events.today.read", "argumentCount": 0 },
+        { "tool": "agenda.today.read", "argumentCount": 0 }
+      ],
+      "receipts": [
+        {
+          "tool": "tasks.today.read",
+          "status": "succeeded",
+          "effect": "read",
+          "taskFixtureCount": 1,
+          "eventFixtureCount": 0
+        },
+        {
+          "tool": "events.today.read",
+          "status": "succeeded",
+          "effect": "read",
+          "taskFixtureCount": 0,
+          "eventFixtureCount": 1
+        },
+        {
+          "tool": "agenda.today.read",
+          "status": "succeeded",
+          "effect": "read",
+          "taskFixtureCount": 1,
+          "eventFixtureCount": 1
+        }
+      ],
+      "invariants": {
+        "taskStatus": "todo",
+        "taskVersion": 1,
+        "eventVersion": 1,
+        "businessEventCount": 1,
+        "noteCount": 0
+      }
+    }
+  ],
+  "eventJournal": {
+    "allEventsHaveTimestamps": true,
+    "responseCompletedRuns": 2,
+    "audioChunkEvents": 0
+  },
+  "cleanup": {
+    "apiPort3001Closed": true,
+    "gatewayPort3002Closed": true,
+    "isolatedOllamaPort11435Closed": true,
+    "isolatedModelsUnloaded": true,
+    "sharedOllamaPort11434Contacted": false
+  },
+  "sourceArtifacts": [
+    {
+      "path": ".cache/test-dbs/p08-live-1791647709750-df5681b0-5ef8-4022-8756-b534e44984e5.sqlite",
+      "bytes": 380928,
+      "sha256": "51C6A636382ADE0EE8B22A25A90B7A3944D40EE2516DAC9FE005D890C0D5A4E0"
+    },
+    {
+      "path": ".cache/test-dbs/p08-live-1791647709750-df5681b0-5ef8-4022-8756-b534e44984e5.sqlite-wal",
+      "bytes": 4120032,
+      "sha256": "41408528525E741B4A472CC78528ADD6546CAE8A4120C52C9AFF6360C7B61172"
+    },
+    {
+      "path": ".cache/test-dbs/p08-live-1791647709750-df5681b0-5ef8-4022-8756-b534e44984e5.sqlite-shm",
+      "bytes": 32768,
+      "sha256": "8D3DB1C16D07A0B3601FBD632D0026F1E49E28CB6BBB6AFE0F8F89EC871B437E"
+    },
+    {
+      "path": ".cache/p08-live-ollama-20261010T225503691.stdout.log",
+      "bytes": 2354,
+      "sha256": "C2EE058595EF23D8780FB8553C9E5D9F5F7F82EDB3B8A916C77E02345B014B95"
+    },
+    {
+      "path": ".cache/p08-live-ollama-20261010T225503691.stderr.log",
+      "bytes": 104133,
+      "sha256": "DC7B97218D1655AC3C7EC47AEF60A38AD303C0CA62F89153B46E7B4F541D1721"
+    }
+  ],
+  "limitations": [
+    "One live local run is not D05 model or runtime qualification.",
+    "The assistant's semantic answer was not scored by this smoke.",
+    "No live vector retrieval, TTS/audio delivery, browser/mobile UI, private-overlay, production-data, or recovery acceptance was tested.",
+    "Automatic Memory and vector features remained disabled."
+  ]
+}

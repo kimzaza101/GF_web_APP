@@ -1,0 +1,103 @@
+{
+  "checked_at_ict": "2026-10-13T05:18:52+07:00",
+  "root_ci": {
+    "status": "passed",
+    "tests": 421,
+    "failed": 0,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "production_build": "passed",
+    "health_smoke": "passed",
+    "nonfatal_node_module_type_warnings": 2
+  },
+  "tts_suite": {
+    "status": "passed",
+    "tests": 41,
+    "failed": 0,
+    "warning": "Starlette/httpx TestClient deprecation; no test failure"
+  },
+  "system": {
+    "status": "ok",
+    "api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "relay_worker_task": "running",
+    "sqlite": "healthy",
+    "fresh_encrypted_backups": 8,
+    "data_acl_objects_verified": 44,
+    "secret_files_verified": 3,
+    "d_drive_free_bytes": 9747992576,
+    "d_drive_floor_bytes": 5368709120,
+    "available_ram_bytes": 5523075072,
+    "free_vram_mib": 13059,
+    "audio_enabled": false,
+    "tts": "unreachable while Audio is disabled"
+  },
+  "live_gateway": {
+    "status": "ok",
+    "ollama_connected": true,
+    "ollama_version": "0.40.1",
+    "active_inferences": 0,
+    "max_concurrent": 1,
+    "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+    "router": "qwen3:1.7b",
+    "fast_planner": "qwen3.5:4b",
+    "deep_planner": "qwen3.5:9b",
+    "standard_context": 8192,
+    "router_context": 2048,
+    "memory_context": 4096,
+    "embedding_model": "embeddinggemma:latest",
+    "embedding_dimensions": 512,
+    "vector_memory_enabled": true,
+    "automatic_capture_enabled": true,
+    "new_live_inference_started": false
+  },
+  "core_evidence": {
+    "d05_composite": "4/4 bounded live-Gateway scenarios; qualification only",
+    "hybrid_router": "80/80 synthetic; qualification only",
+    "standalone_qwen35_9b": "9/11; not passed",
+    "full_p08": "passed on synthetic SQLite at 8192 context; max one model resident; min RAM 10.38 GiB; min free VRAM 7435 MiB; no OOM",
+    "m01": "not passed; exact EmbeddingGemma 2 candidate below retrieval targets",
+    "production_model_selected": false
+  },
+  "production": {
+    "login_http": 200,
+    "bundle": "main-O7FQKGJK.js",
+    "supabase_auth_health_http": 200,
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false
+  },
+  "android": {
+    "adb_visible_devices": [
+      "emulator-5554"
+    ],
+    "physical_phone_visible": false,
+    "emulator_login_form": "renders, fields blank, no login attempt"
+  },
+  "integrity": {
+    "git_diff_check": "passed",
+    "d05_summary_sidecar": "matched",
+    "d05_gateway_sidecar": "matched",
+    "p08_full_route_sidecar": "matched",
+    "system_p08_sidecar": "matched",
+    "pre_record_worktree_changes": 904,
+    "staged_changes": 0
+  },
+  "gates_still_open": [
+    "fresh Owner login and pairing -> authenticated relay -> local SQLite read",
+    "physical Android install and signed release",
+    "real network-switch and offline restart acceptance",
+    "current-source R2 recovery, independent key custody, rollback and cutover review",
+    "D05/M01 production model and embedding qualification/selection",
+    "Owner-reviewed Memory retrieval, privacy, deletion and restore behavior",
+    "live Client audio playback, interruption and lip sync",
+    "final C0/P08/G08-G12 acceptance",
+    "live provider credentials and OAuth acceptance; deferred by user direction"
+  ],
+  "limitations": [
+    "No Owner credentials, access tokens, hosted business rows, or Memory content were read.",
+    "No fresh model inference was started because 5.15 GiB RAM is below the 8-10 GiB guard.",
+    "Production health and synthetic/integration passes do not prove fresh mobile login, owner-reviewed quality, recovery custody, or phase acceptance."
+  ]
+}

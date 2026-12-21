@@ -1,0 +1,29 @@
+{
+  "operation": "w05-e64-read-only-production-baseline",
+  "capturedAtUtc": "2026-10-13T22:58:08.7888988Z",
+  "origin": "https://gf-web-app-secretary.vercel.app",
+  "http": {
+    "html": 200,
+    "mainBundle": 200,
+    "runtimeConfig": 200
+  },
+  "main": {
+    "name": "main-JHHVODBZ.js",
+    "bytes": 1992058,
+    "sha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+    "matchesE63": true
+  },
+  "runtimeConfig": {
+    "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "matchesE63": true,
+    "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+    "supabaseUrl": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "systemAudioEnabled": false,
+    "publicSignupEnabled": false,
+    "publishableKeyPresent": true
+  },
+  "deploymentOrMutationPerformed": false,
+  "authenticatedOwnerDataOrCredentialValuesRead": false
+}

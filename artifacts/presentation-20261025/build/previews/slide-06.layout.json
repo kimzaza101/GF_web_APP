@@ -1,0 +1,11 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/a1fjrn","index":5,"layout":{"id":"ly/knup4zat","name":"Blank"},"backgroundColor":"rgba(255,248,247,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/6lw3a1ov","kind":"textbox","name":"หน้าจอหลักของแอป","position":{"left":64,"top":46,"width":1152,"height":96},"text":"หน้าจอหลักของแอป","style":{"fontSize":43,"typeface":"Tahoma","color":"#33272E","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/ton2lwnm","kind":"textbox","name":"06","position":{"left":1165,"top":671,"width":52,"height":30},"text":"06","style":{"fontSize":17,"typeface":"Tahoma","color":"#786771","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"im/rm1gjyxc","kind":"image","position":{"left":140,"top":157,"width":235,"height":514},"fit":"contain","alt":"หน้าแรกจากแอป Android จริง"},
+{"id":"sh/fq54n65s","kind":"textbox","name":"หน้าแรก","position":{"left":140,"top":126,"width":235,"height":30},"text":"หน้าแรก","style":{"fontSize":22,"typeface":"Tahoma","color":"#A6243C","bold":true,"alignment":"center"},"geometry":"rect","lineWidth":0},
+{"id":"im/1c3yp8fe","kind":"image","position":{"left":506,"top":157,"width":235,"height":514},"fit":"contain","alt":"ปฏิทินจากแอป Android จริง"},
+{"id":"sh/cfy14b25","kind":"textbox","name":"ปฏิทิน","position":{"left":506,"top":126,"width":235,"height":30},"text":"ปฏิทิน","style":{"fontSize":22,"typeface":"Tahoma","color":"#A6243C","bold":true,"alignment":"center"},"geometry":"rect","lineWidth":0},
+{"id":"im/q5wj6h0v","kind":"image","position":{"left":872,"top":157,"width":235,"height":514},"fit":"contain","alt":"บันทึกจากแอป Android จริง"},
+{"id":"sh/qdgj21kf","kind":"textbox","name":"บันทึก","position":{"left":872,"top":126,"width":235,"height":30},"text":"บันทึก","style":{"fontSize":22,"typeface":"Tahoma","color":"#A6243C","bold":true,"alignment":"center"},"geometry":"rect","lineWidth":0}
+]}

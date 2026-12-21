@@ -1,0 +1,139 @@
+{
+  "evidenceId": "E105",
+  "workPackage": "W05",
+  "operation": "owner-approved-live-active-stream-stop-and-cancelled-terminal-reload",
+  "capturedAtUtc": "2026-10-14T05:10:36.031Z",
+  "productionBasis": "E102 deployed E101 bundle; public assets/config match reviewed hashes, audio=false",
+  "ownerAuthorization": "Owner approved exactly one E105 Stop and reload run.",
+  "ownerEmulator": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "prompt": "E105: อธิบายการต่อสตรีมเดิมอย่างละเอียด 20 ย่อหน้า แต่ละย่อหน้า 3 ประโยค พร้อมตัวอย่าง",
+    "submittedExactlyOnce": true,
+    "sendAtUtc": "2026-10-14T05:05:28.870Z",
+    "firstPartialObservedAtUtc": "2026-10-14T05:05:37.464Z",
+    "firstPartialObservationUpperBoundMs": 8594
+  },
+  "stop": {
+    "tapAtUtc": "2026-10-14T05:05:46.929Z",
+    "firstPartialObservationToTapMs": 9465,
+    "serverTerminalAtUtc": "2026-10-14T05:05:49.105Z",
+    "relayReceiptAtUtc": "2026-10-14T05:05:49.255Z",
+    "tapToSystemTerminalMs": 2176,
+    "tapToRelayReceiptMs": 2326,
+    "relayAcknowledgement": true,
+    "systemHttpStatus": 201,
+    "uiTerminalFirstObservedAtUtc": "2026-10-14T05:06:16.888Z",
+    "tapToUiTerminalObservationUpperBoundMs": 29959,
+    "uiTerminalLabel": "หยุดการตอบแล้ว"
+  },
+  "postTerminalObservation": {
+    "atUtc": "2026-10-14T05:07:59.593Z",
+    "secondsAfterTerminalObservation": 102.705,
+    "visibleLateText": false
+  },
+  "reload": {
+    "tapAtUtc": "2026-10-14T05:08:36.930Z",
+    "initialObservationAtUtc": "2026-10-14T05:08:54.091Z",
+    "initialObservation": "Chat rendered while status metadata was still pending",
+    "settledObservationAtUtc": "2026-10-14T05:09:14.451Z",
+    "terminalLabelVisible": true,
+    "terminalLabel": "สถานะล่าสุด: หยุดการตอบแล้ว",
+    "existingPairingReachedChat": true,
+    "newPairingOrLoginPromptObserved": false,
+    "statusObservationUpperBoundAfterReloadMs": 37521,
+    "newRunCountSinceReload": 0,
+    "canonicalRunUnchanged": true,
+    "cancelledPartialAssistantNotPersisted": true
+  },
+  "canonicalMetadata": {
+    "operation": "e105-canonical-live-stop-and-reload-metadata-readonly",
+    "capturedAtUtc": "2026-10-14T05:10:35.548Z",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "runFingerprint": "1b0f2067a6be7c745bb5d1f74a101b2296b4b906af23e63ff768ccf1c2d2a732",
+    "relayReceipt": {
+      "event": "relay_job_finished",
+      "at": "2026-10-14T05:05:49.255Z",
+      "status": "succeeded",
+      "errorCode": null,
+      "systemHttpStatus": 201,
+      "systemOperation": "run_cancel",
+      "cancellationAcknowledged": true,
+      "runFingerprint": "1b0f2067a6be7c745bb5d1f74a101b2296b4b906af23e63ff768ccf1c2d2a732",
+      "requestFingerprint": "9141744c64a188b95bd3adf863b973c41d06687010698d6a7825226f6ddbfe85"
+    },
+    "canonicalRun": {
+      "matchedRunCount": 1,
+      "state": "cancelled",
+      "createdAt": "2026-10-14T05:05:32.173Z",
+      "terminalAt": "2026-10-14T05:05:49.105Z",
+      "latestInConversation": true,
+      "eventCount": 537,
+      "textDeltaCount": 526,
+      "textFinalCount": 0,
+      "textFinalBeforeStopTapCount": 0,
+      "deltaBeforeStopTapCount": 472,
+      "postCancellationEvents": 0,
+      "cancellationTerminalSequence": 537,
+      "messageCounts": [
+        {
+          "role": "user",
+          "count": 1
+        }
+      ],
+      "finalAndStateTimes": [
+        {
+          "seq": 1,
+          "type": "run.state",
+          "state": "accepted",
+          "created_at": "2026-10-14T05:05:32.197Z"
+        },
+        {
+          "seq": 2,
+          "type": "run.state",
+          "state": "running",
+          "created_at": "2026-10-14T05:05:32.197Z"
+        },
+        {
+          "seq": 537,
+          "type": "run.state",
+          "state": "cancelled",
+          "created_at": "2026-10-14T05:05:49.105Z"
+        }
+      ]
+    },
+    "runCountInConversationSinceSend": 1,
+    "newRunCountSinceReload": 0,
+    "reloadAtUtc": "2026-10-14T05:08:36.930Z",
+    "includesOwnerIdsTokensOrContent": false
+  },
+  "validation": {
+    "liveMidStreamCanonicalCancellationVerified": true,
+    "canonicalTextFinalBeforeStop": 0,
+    "canonicalAssistantFinalRows": 0,
+    "postTerminalEvents": 0,
+    "latestCancelledLabelHydrationVerified": true,
+    "noDuplicateRunsFromReload": true
+  },
+  "frozenEvidence": {
+    ".cache/repo-audit-20261014/w05-e105/canonical-before-reload.json": "f4924e7dd86e43971620bc0d1702d358600a0838e7f82028841ed26c1a9f007d",
+    ".cache/repo-audit-20261014/w05-e105/canonical-after-settled-reload.json": "bbf21783c12adfe202a4c40767c8dcc9a51889fdee7ef16bd8edddd74cda904e",
+    ".cache/repo-audit-20261014/w05-e105/canonical-after-reload.json": "5fc3b8dbad765a890debfa492fa2dccca0bcb25a1032753feca6666171dc1d59"
+  },
+  "limitations": [
+    "The first observed partial was followed by Stop as the next input; observation-to-tap was9.465s, so instantaneous cancellation is not claimed.",
+    "First-text/UI latency values are observation upper bounds; browser performance marks were not captured.",
+    "Raw Ollama transport abortion and GPU release were not independently traced; evidence proves live mid-stream System cancellation and no later canonical output.",
+    "Actual EMU bundle request was not instrumented; E102 verifies public Production hashes.",
+    "Audio is disabled and was not exercised; fresh pairing/key revoke, in-flight offline/retry, external network and physical scope remain open."
+  ],
+  "scope": {
+    "ownerDataEffect": "One authorized user message and run; no assistant final row",
+    "canonicalQueriesReadonly": true,
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "goalStatus": "ACTIVE"
+  }
+}

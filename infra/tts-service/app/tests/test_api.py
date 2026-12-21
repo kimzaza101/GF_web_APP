@@ -1,12 +1,44 @@
 """API Integration tests for FastAPI endpoints."""
 
+import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
+from app.core.audio_utils import generate_wav_bytes
+from app.core.config import Settings, get_settings
+from app.core.engine_provider import get_engine_manager
 from app.main import app
 
 
+class TestEngineManager:
+    available = True
+
+    def get_statuses(self):
+        return {
+            "f5_thai": {"available": self.available, "device": "cuda"},
+            "vachana": {"available": False, "device": "cpu"},
+        }
+
+    def synthesize(self, **kwargs):
+        del kwargs
+        if not self.available:
+            raise RuntimeError("No synthesis engine.")
+        return generate_wav_bytes(duration_ms=100), "f5_thai", False, None
+
+
+test_manager = TestEngineManager()
+app.dependency_overrides[get_engine_manager] = lambda: test_manager
+
+
+@pytest.fixture(autouse=True)
+def reset_tts_settings(monkeypatch):
+    monkeypatch.setenv("TTS_AUTH_TOKEN", "")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 def test_api_health_endpoint() -> None:
+    test_manager.available = True
     client = TestClient(app)
     response = client.get("/health")
     assert response.status_code == 200
@@ -17,6 +49,27 @@ def test_api_health_endpoint() -> None:
     assert "vachana" in data["engines"]
     assert data["engines"]["f5_thai"]["device"] == "cuda"
     assert data["engines"]["vachana"]["device"] == "cpu"
+
+
+def test_api_liveness_does_not_wait_for_engine_readiness(monkeypatch) -> None:
+    def unavailable_dependencies():
+        raise RuntimeError("GPU health must not be called by process liveness")
+
+    monkeypatch.setattr(test_manager, "get_statuses", unavailable_dependencies)
+    response = TestClient(app).get("/health/live")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "service": "tts"}
+
+
+def test_api_health_reports_degraded_when_no_real_engine_is_ready() -> None:
+    test_manager.available = False
+    try:
+        response = TestClient(app).get("/health")
+        assert response.status_code == 200
+        assert response.json()["status"] == "degraded"
+        assert response.json()["engines"]["f5_thai"]["available"] is False
+    finally:
+        test_manager.available = True
 
 
 def test_api_synthesize_and_retrieve_audio() -> None:

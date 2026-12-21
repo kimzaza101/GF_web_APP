@@ -1,0 +1,57 @@
+{
+  "operation": "w05-canonical-run-counts-only",
+  "capturedAtUtc": "2026-10-13T21:11:23.673Z",
+  "scopeStartUtc": "2026-10-13T21:08:00.000Z",
+  "label": "chat-run-c",
+  "runs": [
+    {
+      "state": "failed",
+      "count": 1
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "count": 1
+    }
+  ],
+  "eventTypes": [
+    {
+      "type": "run.error",
+      "count": 1
+    },
+    {
+      "type": "run.state",
+      "count": 3
+    }
+  ],
+  "eventStates": [
+    {
+      "state": "accepted",
+      "count": 3
+    }
+  ],
+  "errorCodes": [
+    {
+      "code": "MODEL_UNAVAILABLE",
+      "count": 1
+    }
+  ],
+  "eventSequenceGapRunCount": 0,
+  "duplicateRunRoleMessageGroups": 0,
+  "tableCounts": {
+    "rev4_conversations": 5,
+    "rev4_runs": 3,
+    "rev4_messages": 3,
+    "rev4_tool_receipts": 0,
+    "tasks": 1,
+    "events": 0,
+    "notes": 0,
+    "reminders": 0,
+    "local_files": 0
+  },
+  "readOnly": true,
+  "queryOnly": true,
+  "ownerIdsRunIdsMessageIdsTokensRowsOrContentSaved": false,
+  "runExecutedByObserver": false
+}

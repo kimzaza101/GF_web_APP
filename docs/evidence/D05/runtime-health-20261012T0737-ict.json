@@ -1,0 +1,49 @@
+{
+  "status": "healthy-idle",
+  "observed_at": "2026-10-12T07:37:12+07:00",
+  "scope": "read-only live Node Gateway and local resource health; no model inference",
+  "gateway": {
+    "status": "ok",
+    "active_inferences": 0,
+    "max_concurrent": 1,
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "memory": {
+      "vector_enabled": false,
+      "automatic_capture_enabled": false,
+      "embedding_profile_configured": false,
+      "embedding_profile_key": null,
+      "embedding_dimensions": null
+    },
+    "audio_enabled": false
+  },
+  "ollama": {
+    "api_status": "responding",
+    "loaded_models": 0
+  },
+  "resources": {
+    "available_ram_bytes": 6939602944,
+    "free_vram_mib": 13396,
+    "inference_floor_ram_bytes": 8589934592,
+    "inference_started": false
+  },
+  "automated_verification": {
+    "root_ci_tests_passed": 366,
+    "root_ci_tests_failed": 0,
+    "format_lint_typecheck_build_health_smoke": "passed"
+  },
+  "latest_bounded_qualification": {
+    "composite_gateway_scenarios_passed": 4,
+    "composite_gateway_scenarios_total": 4,
+    "hybrid_router_cases_passed": 80,
+    "hybrid_router_cases_total": 80,
+    "standalone_9b_cases_passed": 9,
+    "standalone_9b_cases_total": 11,
+    "production_model_selected": false
+  },
+  "production_memory_enabled": false,
+  "production_data_changed": false
+}

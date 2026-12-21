@@ -17,11 +17,14 @@ import {
 import type { LocalFile } from "@secretary/contracts";
 import { LocalFileApiService } from "../core/local-file-api.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
+import { saveDownloadedFile } from "../core/save-downloaded-file";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
 
 @Component({
   selector: "app-local-files-page",
   standalone: true,
   imports: [
+    SparksIconComponent,
     DatePipe,
     IonButton,
     IonCard,
@@ -42,6 +45,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
     </ion-header>
     <ion-content>
       <main class="files-page">
+        <h1 class="desktop-page-heading">ไฟล์ของฉัน</h1>
         @if (!enabled) {
           <ion-card>
             <ion-card-header>
@@ -77,11 +81,13 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                 ></progress>
                 <p>กำลังส่งไฟล์แบบเข้ารหัส {{ uploadPercent() }}%</p>
               }
-              @if (config.remoteRelayEnabled) {
-                <ion-note color="medium">
-                  ดาวน์โหลดไฟล์บนเว็บผ่าน relay ยังไม่เปิด; ใช้เครื่อง PC
-                  เพื่อดาวน์โหลด
-                </ion-note>
+              @if (files.downloadProgress() !== null) {
+                <progress
+                  max="100"
+                  [value]="downloadPercent()"
+                  aria-label="ความคืบหน้าดาวน์โหลดไฟล์แบบเข้ารหัส"
+                ></progress>
+                <p role="status">กำลังดาวน์โหลดไฟล์ {{ downloadPercent() }}%</p>
               }
               <input
                 #filePicker
@@ -122,9 +128,11 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   <ion-button
                     slot="end"
                     fill="outline"
-                    [disabled]="busy() || config.remoteRelayEnabled"
+                    [disabled]="busy()"
                     (click)="download(file)"
-                    >ดาวน์โหลด</ion-button
+                    ><app-sparks-icon
+                      name="memory/download"
+                    />ดาวน์โหลด</ion-button
                   >
                   <ion-button
                     slot="end"
@@ -132,17 +140,32 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                     fill="clear"
                     [disabled]="busy()"
                     (click)="remove(file)"
-                    >ลบ</ion-button
+                    ><app-sparks-icon name="actions/delete" />ลบ</ion-button
                   >
                 </ion-item>
               } @empty {
-                <p>ยังไม่มีไฟล์</p>
+                @if (!files.error()) {
+                  <img
+                    class="status-art"
+                    src="assets/ui/illustrations/memo.jpg"
+                    alt=""
+                    width="100"
+                    height="86"
+                  />
+                  <p>ยังไม่มีไฟล์</p>
+                }
               }
             </ion-card-content>
           </ion-card>
         }
+        @if (notice()) {
+          <p role="status">{{ notice() }}</p>
+        }
         @if (files.error()) {
           <ion-note color="danger" role="alert">{{ files.error() }}</ion-note>
+          <ion-button fill="clear" (click)="refresh()"
+            ><app-sparks-icon name="system/reconnect" />ลองอีกครั้ง</ion-button
+          >
         }
       </main>
     </ion-content>
@@ -169,6 +192,7 @@ export class LocalFilesPageComponent {
   readonly documentRagEnabled =
     this.config.systemDocumentRagEnabled && this.enabled;
   readonly busy = signal(false);
+  readonly notice = signal<string | null>(null);
 
   constructor() {
     if (this.enabled) void this.refresh();
@@ -193,16 +217,16 @@ export class LocalFilesPageComponent {
   }
 
   async download(file: LocalFile): Promise<void> {
+    if (this.busy()) return;
+    this.notice.set(null);
     this.busy.set(true);
     try {
       const blob = await this.files.download(file.id);
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = objectUrl;
-      anchor.download = file.file_name;
-      anchor.rel = "noopener";
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
+      const result = await saveDownloadedFile(blob, file.file_name);
+      if (result !== "cancelled")
+        this.notice.set(
+          result === "saved" ? "บันทึกไฟล์แล้ว" : "เริ่มดาวน์โหลดไฟล์แล้ว",
+        );
     } catch (error) {
       this.files.error.set(
         error instanceof Error ? error.message : "ดาวน์โหลดไฟล์ไม่สำเร็จ",
@@ -254,6 +278,10 @@ export class LocalFilesPageComponent {
     return Math.round((this.files.uploadProgress() ?? 0) * 100);
   }
 
+  downloadPercent(): number {
+    return Math.round((this.files.downloadProgress() ?? 0) * 100);
+  }
+
   indexStatusLabel(status: LocalFile["index_status"]): string {
     const labels: Record<LocalFile["index_status"], string> = {
       not_indexed: "ยังไม่ทำดัชนี",
@@ -270,7 +298,7 @@ export class LocalFilesPageComponent {
     return labels[status];
   }
 
-  private async refresh(): Promise<void> {
+  async refresh(): Promise<void> {
     try {
       await this.files.refresh();
     } catch {

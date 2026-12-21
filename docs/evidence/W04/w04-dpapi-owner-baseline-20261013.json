@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E46",
+  "capturedAtUtc": "2026-10-13T13:26:17.2842219Z",
+  "capturedAtLocalICT": "2026-10-13 20:26:17 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "TEMPORARY_PROFILE_CREATED_OWNER_DPAPI_BASELINE_PASS_ALTERNATE_PROFILE_PENDING",
+  "ownerProvidedMetadata": {
+    "account": "GFRecoveryW04",
+    "enabled": true,
+    "standardUser": true,
+    "expires": "2026-10-14T13:20:37.8386540Z",
+    "passwordCaptured": false
+  },
+  "localAccountRecheck": {
+    "exists": true,
+    "enabled": true,
+    "usersGroup": true,
+    "administratorsGroup": false,
+    "profileLoaded": false,
+    "expires": "2026-10-14T13:20:37.8386540Z"
+  },
+  "ownerProfileDpapiBaseline": {
+    "applicationHelperRoundtrip": true,
+    "syntheticRandomKey": true,
+    "syntheticKeyCaptured": false,
+    "protectedEnvelopeBytes": 412,
+    "envelopeSha256": "133C97A2BA8409897C3B9473EA8214F0B60CF0C879E3E2A6C1869865C80FEA04"
+  },
+  "alternateProfile": {
+    "runasPasswordPromptDisplayed": true,
+    "attemptCanceledWithoutPassword": true,
+    "crossProfileTestCompleted": false,
+    "codexTerminalAvailable": false,
+    "runnerPath": ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1",
+    "runnerSyntaxErrors": 0,
+    "nodeTestSyntaxErrors": 0
+  },
+  "sourceSha256": {
+    "apps/api/dist/local-data/database-key.js": "5a1277eeae24aa2e75e9e98377578188de88089c0ccaff85c27307cd28abf6fb",
+    "scripts/protect-local-db-key.ps1": "f055a177661874c9a8abf4e1ef096560f6f042bb7261e469044fa642f5d9b4ae",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation.mjs": "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1": "30b4903dbe307a3ae574128844848cca193e7c2c9e33a5ab9479c66f9243e99a"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-dpapi-owner-baseline-and-account-20261013.log",
+    "sha256": "eab99383f8a04958cdd6bfce2dbbce3e4ddc6c91b60912c35eb3cb9752e99ccf"
+  },
+  "remainingW04Gates": [
+    "Run the cross-profile DPAPI test in the Owner personal Windows Terminal and return only its JSON metadata.",
+    "Apply hosted migrations 20261013095613 and 20261013120000 only after explicit authorization.",
+    "Independent archive restore, session revocation/re-pair, rollback, tombstone replay and source reconciliation remain open."
+  ],
+  "privacyBoundary": "Only a synthetic random key was used for the DPAPI baseline. No real archive/database key, recovery secret, service credential, Owner identifier, or row was read or logged."
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_core_readiness_recheck",
+  "checked_at": "2026-10-13T00:43:49+07:00",
+  "ci": {
+    "command": "npm run ci",
+    "exit_code": 0,
+    "tests": {
+      "passed": 405,
+      "failed": 0,
+      "skipped": 0
+    },
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "client_api_build": "passed",
+    "health_smoke": "passed"
+  },
+  "local_runtime": {
+    "api": {
+      "ready_http": 200,
+      "health_http": 200
+    },
+    "gateway": {
+      "health_http": 200,
+      "status": "ok",
+      "active_inferences": 0,
+      "context_limits": {
+        "standard": 8192,
+        "router": 2048,
+        "memory_extraction": 4096
+      },
+      "vector_memory_enabled": true,
+      "automatic_memory_capture_enabled": true,
+      "embedding_profile_configured": true,
+      "audio_enabled": false
+    },
+    "services": {
+      "api": "responding",
+      "gateway": "responding",
+      "private_overlay": "online",
+      "tts": "unreachable while Audio is disabled"
+    },
+    "ollama": {
+      "status": "connected",
+      "version": "0.40.1",
+      "resident_models": 0
+    }
+  },
+  "host": {
+    "diagnostics": "ok",
+    "available_ram_bytes": 11124436992,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_free_mib": 13280,
+    "data_drive_free_bytes": 10274607104,
+    "minimum_free_bytes": 5368709120,
+    "database_bytes": 327680,
+    "wal_bytes": 951752,
+    "encrypted_backup_count": 7,
+    "newest_backup_age_seconds": 19397
+  },
+  "access_control": {
+    "local_data_acl_verified": true,
+    "local_data_objects": 43,
+    "secret_acl_verified": true,
+    "secret_files": 3
+  },
+  "scheduled_tasks": {
+    "local_system": "Running",
+    "relay_worker": "Running",
+    "database_backup": "Ready; last run 2026-10-12 03:00 ICT result 0; next run 2026-10-13 03:00 ICT"
+  },
+  "production_client": {
+    "base_url": "https://gf-web-app-secretary.vercel.app",
+    "page_http": 200,
+    "main_bundle": "main-LAL6IF6O.js",
+    "main_bundle_http": 200,
+    "main_bundle_bytes": 1967496,
+    "main_bundle_sha256": "d08cc0213a8085eeef2dc371e76617d8c311b09ddaf4b5d38ea449b3bdaca6bb",
+    "session_storage_marker": true,
+    "refresh_token_marker": true,
+    "runtime_config_http": 200,
+    "system_data_backend": "local",
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false,
+    "system_audio_enabled": false,
+    "pwa_assets": {
+      "ngsw.json": 200,
+      "ngsw-worker.js": 200,
+      "manifest.webmanifest": 200
+    },
+    "pwa_integrity": {
+      "ngsw_hash_table_entries": 52,
+      "hash_matches": 52,
+      "hash_failures": 0,
+      "manifest_icons": 8,
+      "manifest_icons_available": 8,
+      "spa_routes_http_200": 5
+    }
+  },
+  "android": {
+    "current_adb_devices": 0,
+    "current_windows_physical_android_or_mtp_match": false,
+    "latest_physical_read_only_relay_check": "2026-10-13T00:34+07:00; passed with existing paired session",
+    "current_retest": "not possible; no Android device enumerated by ADB"
+  },
+  "acceptance": {
+    "c0": "NOT PASSED",
+    "p08_g08_g12": "acceptance remains open; local implementation and synthetic/live qualification evidence are not production acceptance",
+    "d05_m01": "IN QUALIFICATION / NOT PASSED; no production model selected",
+    "r2": "open; current-source restore/rollback, independent key custody, reconciliation/cutover and deletion replay not accepted",
+    "mobile": "existing-session read-only path passed; fresh login, signed release and real network transition remain open",
+    "audio": "disabled; live local F5 synthesis was verified previously, but client/mobile playback and lip sync remain open",
+    "providers": "read-only provider connectors deferred to the final segment per user direction"
+  },
+  "safety": {
+    "credentials_or_tokens_read": false,
+    "business_data_changed": false,
+    "logout_or_unpair": false,
+    "hosted_data_mutation": false,
+    "inference_started_in_this_recheck": false
+  }
+}

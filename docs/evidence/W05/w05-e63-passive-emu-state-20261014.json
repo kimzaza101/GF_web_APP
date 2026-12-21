@@ -1,0 +1,57 @@
+{
+  "operation": "w05-passive-emu-state",
+  "capturedAtUtc": "2026-10-13T22:17:42.314Z",
+  "ui": {
+    "route": "/chat",
+    "loadingSpinner": true,
+    "chatErrorPresent": false,
+    "chatErrorClass": null,
+    "chatErrorLength": 0,
+    "conversationOptionCount": 0,
+    "visibleMessageRowCount": 0,
+    "submitButtons": 1,
+    "firstVisibleScript": "/main-GU2FIE44.js",
+    "relayResourceCount": 92
+  },
+  "networkEvents": [
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "start": 17193.727256,
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "start": 17195.645337,
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "start": 17197.629386,
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "start": 17200.586725,
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "DELETE",
+      "start": 17201.752383,
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "start": 17205.232279,
+      "status": 200
+    }
+  ],
+  "readOnly": true,
+  "actionsSubmitted": false,
+  "responseBodiesHeadersStorageTokensOwnerIdsAndChatContentRead": false
+}

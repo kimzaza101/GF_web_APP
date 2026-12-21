@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_ai_core_runtime_resource_guard",
+  "checked_at": "2026-10-13T02:48:00+07:00",
+  "automated_tests": {
+    "root_ci": {
+      "result": "passed",
+      "tests_passed": 416,
+      "tests_failed": 0,
+      "format": "passed",
+      "lint": "passed",
+      "typecheck": "passed",
+      "client_api_build": "passed",
+      "health_smoke": "passed"
+    },
+    "gateway_focused": {
+      "result": "passed",
+      "tests_passed": 30,
+      "tests_failed": 0,
+      "format": "passed",
+      "lint": "passed"
+    }
+  },
+  "runtime_resource_guard": {
+    "production_server_wired": true,
+    "serialized_model_calls": true,
+    "new_standard_model_min_free_ram_bytes": 8589934592,
+    "new_deep_planner_min_free_ram_bytes": 10737418240,
+    "new_model_min_free_vram_mib": 4096,
+    "resident_model_min_free_ram_bytes": 3758096384,
+    "resident_model_min_free_vram_mib": 2048,
+    "cpu_only_skips_vram_sample": true,
+    "roles": [
+      "intent_router",
+      "persona",
+      "fast_planner",
+      "deep_planner",
+      "memory_extraction",
+      "classification_embedding",
+      "memory_embedding"
+    ]
+  },
+  "live_host": {
+    "supervisor_restart": "graceful_and_ready",
+    "api": "ready",
+    "node_gateway": "ready",
+    "active_inferences": 0,
+    "ollama_resident_models": 0,
+    "storage": "ok",
+    "fresh_backup_count": 7,
+    "private_tailnet": "online",
+    "tts": "unreachable_while_audio_disabled",
+    "available_ram_bytes": 6881042432,
+    "free_vram_mib": 13235,
+    "d_drive_free_bytes": 9945219072,
+    "live_model_inference_started": false
+  },
+  "mobile": {
+    "user_reported_phone_plugged_and_awake": true,
+    "adb_devices": 0,
+    "recognized_android_mtp_adb_device": false,
+    "physical_acceptance_completed": false
+  },
+  "ai_core_qualification": {
+    "hybrid_router": "80/80_synthetic",
+    "composite_gateway": "4/4_synthetic",
+    "standalone_qwen35_9b": "9/11",
+    "m01_embeddinggemma2": {
+      "recall_at_5": "17/19",
+      "positive_top1": "15/17",
+      "wrong_memory_queries": 5,
+      "empty_negatives": "1/4",
+      "accepted": false
+    },
+    "production_model_selected": false,
+    "c0_p08_g08_g12_accepted": false
+  },
+  "scope_notes": {
+    "production_deployed": false,
+    "hosted_config_changed": false,
+    "production_business_data_changed": false,
+    "owner_memory_preferences_or_content_read_or_changed": false,
+    "provider_connectors_enabled": false
+  },
+  "remaining_gates": [
+    "free at least 10 GiB host RAM before live DeepPlanner/P08 qualification",
+    "select an accepted production model and embedding profile",
+    "physical Android enumeration, install, fresh login, pairing, relay, and native UI acceptance",
+    "owner-approved release signing and signed distribution verification",
+    "authenticated offline PWA restart and real network-switch verification",
+    "authenticated Client audio playback, interruption, and lip-sync acceptance",
+    "owner-reviewed Memory privacy, deletion, and recovery",
+    "current-source R2 restore, rollback, and independent recovery-key custody",
+    "final C0/P08/G08-G12 acceptance",
+    "real provider connectors deferred to the final implementation segment"
+  ]
+}

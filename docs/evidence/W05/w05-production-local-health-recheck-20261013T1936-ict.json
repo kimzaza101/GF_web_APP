@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E40",
+  "capturedAtUtc": "2026-10-13T12:36:25.770Z",
+  "workPackages": [
+    "W05",
+    "W08"
+  ],
+  "status": "PRODUCTION_STILL_OLD_LOCAL_HEALTH_OK_TTS_UNAVAILABLE",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "htmlStatus": 200,
+    "mainAsset": "https://gf-web-app-secretary.vercel.app/main-O7FQKGJK.js",
+    "mainAssetStatus": 200,
+    "mainAssetBytes": 1968085,
+    "mainAssetSha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a",
+    "containsActiveRunRoute": false,
+    "containsRecoveryTombstoneRoute": false,
+    "runtimeConfigStatus": 200,
+    "runtimeFlags": {
+      "systemDataBackend": "local",
+      "systemMemoryEnabled": true,
+      "systemFileStorageEnabled": true,
+      "systemDocumentRagEnabled": true,
+      "systemAudioEnabled": false,
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false
+    }
+  },
+  "localService": {
+    "readOnlyEndpoints": {
+      "3001/health": {
+        "httpStatus": 200,
+        "reportedStatus": "ok",
+        "service": "api",
+        "checks": null
+      },
+      "3001/ready": {
+        "httpStatus": 200,
+        "reportedStatus": "ready",
+        "service": "api",
+        "checks": {
+          "localDatabase": "ok"
+        }
+      },
+      "3002/health": {
+        "httpStatus": 200,
+        "reportedStatus": "ok",
+        "service": null,
+        "checks": null
+      }
+    },
+    "tts": {
+      "port": 8090,
+      "listener": false,
+      "healthHttpStatus": null,
+      "error": "fetch failed"
+    }
+  },
+  "localCandidate": {
+    "name": "main-5WDNZ2G6.js",
+    "bytes": 1988572,
+    "sha256": "5d96fd4147eab08916adb67a1acfb57fc1e77e9f4a2759cb1e81987739650875"
+  },
+  "comparisonToE37": {
+    "productionMainHashUnchanged": true,
+    "activeRunRouteUnchanged": true,
+    "tombstoneRouteUnchanged": true
+  },
+  "boundary": "Unauthenticated public GETs and localhost health GETs only. No Owner session/data, relay request, hosted mutation, production write or deployment. TTS check was a read-only connection attempt; local health does not prove Owner/device acceptance.",
+  "log": {
+    "path": ".cache/repo-audit-20261013/w05-production-local-health-recheck-20261013T1936-ict.log",
+    "sha256": "94478b2be1f388e586090d3b2ac718ca2368881cf030bb1ce843c02a60fbbe0f"
+  }
+}

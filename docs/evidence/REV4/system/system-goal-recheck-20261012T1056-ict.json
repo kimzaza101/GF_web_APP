@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "checkedAtLocal": "2026-10-12T10:56:35.932+07:00",
+  "system": {
+    "diagnosticsStatus": "ok",
+    "storage": "ok",
+    "backups": {
+      "status": "fresh",
+      "count": 4
+    },
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio disabled",
+    "availableRamBytes": 4764065792,
+    "availableRamGiB": 4.44,
+    "freeVramMiB": 13425,
+    "freeDiskBytes": 9596129280
+  },
+  "aiCore": {
+    "gatewayHealth": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "residentOllamaModels": 0,
+    "vectorMemoryEnabled": false,
+    "automaticMemoryEnabled": false,
+    "audioEnabled": false,
+    "newInferenceStarted": false,
+    "d05M01BlockedByRam": true,
+    "minimumFreeRamGiB": 8,
+    "latestPriorQualification": {
+      "compositeGateway": "4/4 bounded scenarios",
+      "hybridRouter": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "productionModelSelected": false
+    }
+  },
+  "production": {
+    "homepageStatus": 200,
+    "servedBundle": "main-A3SKVIVO.js",
+    "pwaAssetPaths": "HTTP 200 SPA HTML fallback",
+    "localRecoveryBuildPublished": false,
+    "hostedMutationPerformed": false
+  },
+  "physicalAndroidDeviceCount": 0,
+  "r2LatestEvidence": "Owner-filtered SQLCipher stage and ValidateOnly export; encrypted archive/recovery custody remain open"
+}

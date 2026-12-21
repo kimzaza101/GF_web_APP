@@ -1,0 +1,117 @@
+{
+  "operation": "w05-e70-owner-emu-after-worker-restart",
+  "capturedAtUtc": "2026-10-13T23:34:40.412Z",
+  "elapsedMs": 40100,
+  "pageLoadEvent": true,
+  "ui": {
+    "route": "/chat",
+    "loadingSpinner": false,
+    "chatErrorPresent": false,
+    "chatErrorClass": null,
+    "chatErrorLength": 0,
+    "conversationOptionCount": 12,
+    "messageRows": 2,
+    "mainBundle": "/main-QBCXHEFS.js"
+  },
+  "relayNetworkEvents": [
+    {
+      "path": "/api/relay/client-keys",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/pc-key",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "POST",
+      "status": 202
+    },
+    {
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "serviceWorkerBypassed": true,
+  "sameTab": true,
+  "actionsSubmitted": false,
+  "responseBodiesHeadersTokensRequestIdsOwnerIdsAndChatContentRead": false
+}

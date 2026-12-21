@@ -22,6 +22,8 @@ npm run worker:relay
 
 The DPAPI file is tied to the Windows account that created it; run the worker as that same account. The worker polls over outbound HTTPS only. It uses at-least-once queue delivery, so System write routes must keep their own idempotency protections. Native Client private keys use the OS-backed Capacitor Secure Storage plugin; browser/PWA keys are tab-memory only, so closing that tab loses pending response decryption state. Client request/response plaintext and authorization values are never logged.
 
+The selected relay worker keeps its existing sanitized event on stdout and also writes a local daily JSONL outcome file under `D:\GF_web_APP\.cache\relay-outcomes`. Persisted records contain the outcome timestamp/status, bounded error and System HTTP codes, and a SHA-256 request fingerprint instead of the raw request ID; prompts, response bodies, Owner/device IDs, and credentials are excluded. Records older than 30 days are pruned. A local log write failure emits a fixed error code and does not change a completed relay result. The Windows scheduled worker must be restarted after this source change before its running process loads the logger; a candidate build or fixture pass does not prove live log capture.
+
 The implementation has local HPKE/dispatch tests only. No hosted migration, worker Auth user, DPAPI configuration, Vercel environment, deployment, or cross-network relay has been accepted or verified yet.
 
 ## Earlier P07 queue worker
@@ -34,7 +36,7 @@ The remaining `src/worker.mjs` implementation below documents an earlier P07 wor
 - The worker receives only the three ai_queue_worker_* RPC permissions. The database checks the claim again inside each RPC.
 - Keep the Supabase service-role/secret key on a trusted cloud API only. Never configure it in the host worker or client.
 - GATEWAY_URL is fixed to http://127.0.0.1:3002; the worker rejects remote gateway URLs and never reads a URL from a queue message.
-- Logs contain event names, request IDs, and queue message IDs only. They do not include prompts, model output, authorization headers, or credentials.
+- Existing stdout events retain their request IDs for the current runtime event shape. Persisted Rev4 relay outcome files replace those IDs with SHA-256 fingerprints; neither surface includes prompts, model output, authorization headers, or credentials.
 
 Create the worker Auth user through the trusted Supabase admin surface, set app_metadata.ai_queue_worker to boolean true, and provision its password through a secure environment or secret store. Do not put the claim in user_metadata, which users can change.
 

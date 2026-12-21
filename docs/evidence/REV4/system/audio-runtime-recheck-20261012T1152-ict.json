@@ -1,0 +1,29 @@
+{
+  "capturedAt": "2026-10-12T11:52:14+07:00",
+  "pythonTtsUnitTests": {
+    "command": "npm run test:tts",
+    "passed": 49,
+    "failed": 0,
+    "warning": "Starlette deprecation warning for httpx integration; no test failure."
+  },
+  "guardedLiveF5Attempt": {
+    "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/rev4-tts-live-local-smoke.ps1",
+    "result": "stopped-at-preflight",
+    "failureStage": "preflight",
+    "ramFreeGiB": 4.76,
+    "ramRequiredGiB": 5,
+    "freeVramMiB": 13395,
+    "vramRequiredMiB": 8192,
+    "qualifiedOfflineModelCache": true,
+    "qualifiedCheckpointHash": true,
+    "testPortsAlreadyListening": false,
+    "servicesStarted": false,
+    "reason": "Host RAM fell below the guarded F5 smoke floor; the script exited before starting either service."
+  },
+  "priorLiveF5Evidence": "tts-live-smoke-20261012T0920-ict.json",
+  "runtime": {
+    "systemAudioEnabled": false,
+    "ttsServiceAfterAttempt": "unreachable",
+    "physicalSpeakerOrMobilePlaybackVerified": false
+  }
+}

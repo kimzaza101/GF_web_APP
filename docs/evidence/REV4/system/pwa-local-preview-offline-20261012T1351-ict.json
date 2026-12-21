@@ -1,0 +1,34 @@
+{
+  "recorded_at": "2026-10-12T13:51:54+07:00",
+  "candidate_bundle": "main-SBUIMRKM.js",
+  "candidate_bundle_sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+  "online_http_smoke": {
+    "passed": 6,
+    "total": 6,
+    "routes": [
+      "/login",
+      "/main-SBUIMRKM.js",
+      "/ngsw-worker.js",
+      "/ngsw.json",
+      "/manifest.webmanifest",
+      "/assets/runtime-config.json"
+    ]
+  },
+  "browser": {
+    "local_login_route_rendered": true,
+    "login_and_pairing_controls_visible": true,
+    "login_submitted": false
+  },
+  "offline": {
+    "preview_server_stopped": true,
+    "loopback_port_4174_closed": true,
+    "new_tab_opened_same_login_route": true,
+    "login_shell_rendered_from_cached_app": true
+  },
+  "pwa_asset_integrity": {
+    "service_worker_hashes": "52/52",
+    "manifest_icons": "8/8",
+    "evidence": "pwa-candidate-integrity-20261012T1348-ict.json"
+  },
+  "scope": "Local unauthenticated Client shell was verified online and from browser cache after stopping the loopback preview server. Does not verify authenticated offline data/sync, device pairing, process restart, Android, or Production."
+}

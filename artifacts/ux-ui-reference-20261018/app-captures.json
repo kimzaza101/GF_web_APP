@@ -1,0 +1,218 @@
+[
+  {
+    "platform": "app",
+    "file": "app/02-chat-with-character.jpg",
+    "route": "/chat",
+    "label": "แชตพร้อมตัวละครและคำตอบ",
+    "capturedAt": "2026-10-18T16:52:38.727Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/01-home.jpg",
+    "route": "/home",
+    "label": "หน้าแรก",
+    "capturedAt": "2026-10-18T16:53:07.096Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/03-tasks-list.jpg",
+    "route": "/tasks",
+    "label": "งาน — รายการทั้งหมด",
+    "capturedAt": "2026-10-18T16:53:23.800Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/03a-tasks-create-form.jpg",
+    "route": "/tasks",
+    "label": "งาน — แบบฟอร์มสร้าง",
+    "capturedAt": "2026-10-18T16:53:30.120Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/03b-tasks-edit-form.jpg",
+    "route": "/tasks",
+    "label": "งาน — แบบฟอร์มแก้ไข",
+    "capturedAt": "2026-10-18T16:53:43.047Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/04-calendar-month.jpg",
+    "route": "/calendar",
+    "label": "ปฏิทิน — ภาพรวมเดือน",
+    "capturedAt": "2026-10-18T16:54:02.247Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/04a-calendar-agenda.jpg",
+    "route": "/calendar",
+    "label": "ปฏิทิน — นัดหมายในวันที่เลือก",
+    "capturedAt": "2026-10-18T16:54:13.957Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/04b-calendar-create-form.jpg",
+    "route": "/calendar",
+    "label": "ปฏิทิน — แบบฟอร์มนัดหมายใหม่",
+    "capturedAt": "2026-10-18T16:54:31.475Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/04c-calendar-edit-form.jpg",
+    "route": "/calendar",
+    "label": "ปฏิทิน — แบบฟอร์มแก้ไขนัดหมาย",
+    "capturedAt": "2026-10-18T16:54:50.303Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/05-notes-list.jpg",
+    "route": "/notes",
+    "label": "บันทึก — ค้นหาและรายการ",
+    "capturedAt": "2026-10-18T16:55:01.626Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/05a-notes-create-form.jpg",
+    "route": "/notes",
+    "label": "บันทึก — แบบฟอร์มเขียนบันทึก",
+    "capturedAt": "2026-10-18T16:55:11.388Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/05b-notes-edit-form.jpg",
+    "route": "/notes",
+    "label": "บันทึก — แบบฟอร์มแก้ไข",
+    "capturedAt": "2026-10-18T16:55:26.921Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/06-memory-top.jpg",
+    "route": "/memory",
+    "label": "ความจำ — การตั้งค่าและเสนอรายการใหม่",
+    "capturedAt": "2026-10-18T16:55:47.096Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/06a-memory-lists.jpg",
+    "route": "/memory",
+    "label": "ความจำ — แบบฟอร์มและสถานะรายการว่าง",
+    "capturedAt": "2026-10-18T16:56:00.790Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/07-files.jpg",
+    "route": "/files",
+    "label": "ไฟล์ในเครื่อง — อัปโหลดและรายการไฟล์",
+    "capturedAt": "2026-10-18T16:56:06.831Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/08-settings-profile.jpg",
+    "route": "/settings",
+    "label": "ตั้งค่า — โปรไฟล์และอุปกรณ์",
+    "capturedAt": "2026-10-18T16:56:18.000Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/08c-settings-reminders.jpg",
+    "route": "/settings",
+    "label": "ตั้งค่า — tombstone การเตือนและเมนูท้ายหน้า",
+    "capturedAt": "2026-10-18T16:56:33.317Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/08a-settings-devices.jpg",
+    "route": "/settings",
+    "label": "ตั้งค่า — รายการอุปกรณ์ที่จับคู่",
+    "capturedAt": "2026-10-18T16:56:55.402Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/08b-settings-pairing-bottom.jpg",
+    "route": "/settings",
+    "label": "ตั้งค่า — ท้ายรายการอุปกรณ์และปุ่มยกเลิกการจับคู่",
+    "capturedAt": "2026-10-18T16:57:01.740Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/09-live2d-debug-top.jpg",
+    "route": "/debug/live2d",
+    "label": "หน้าทดสอบ Live2D — ส่วนตัวอย่างโมเดล",
+    "capturedAt": "2026-10-18T16:57:21.706Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/09a-live2d-debug-controls.jpg",
+    "route": "/debug/live2d",
+    "label": "หน้าทดสอบ Live2D — motion และอารมณ์",
+    "capturedAt": "2026-10-18T16:57:28.153Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/02a-chat-text-only.jpg",
+    "route": "/chat",
+    "label": "แชต — สนทนาแบบข้อความ",
+    "capturedAt": "2026-10-18T16:57:59.754Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/02b-chat-proposal-text.jpg",
+    "route": "/chat",
+    "label": "แชต — ข้อความเสนอคำสั่ง",
+    "capturedAt": "2026-10-18T16:58:12.632Z",
+    "width": 390,
+    "height": 895
+  },
+  {
+    "platform": "app",
+    "file": "app/02c-chat-confirmed-tools.jpg",
+    "route": "/chat",
+    "label": "แชต — การ์ดคำสั่งที่ยืนยันแล้ว",
+    "capturedAt": "2026-10-18T16:58:42.260Z",
+    "width": 390,
+    "height": 895
+  }
+]

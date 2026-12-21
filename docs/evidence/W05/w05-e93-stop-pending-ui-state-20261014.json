@@ -1,0 +1,45 @@
+{
+  "evidenceId": "E93",
+  "workPackage": "W05",
+  "operation": "client-cancellation-pending-ui-regression",
+  "capturedAtLocal": "2026-10-14T10:33:10+07:00",
+  "command": "node --test scripts/chat-run-state-ui.test.mjs",
+  "runtime": {
+    "node": "v24.18.0"
+  },
+  "result": {
+    "tests": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0
+  },
+  "regression": {
+    "test": "confirmed cancellation displays cancelled and ignores late old-run events",
+    "serverCancelAcknowledgement": "deferred during the assertion",
+    "cancellingStateImmediatelyAfterStopInvocation": true,
+    "runEventStreamAborted": true,
+    "resumeReplayAborted": true,
+    "lateTextIgnored": true,
+    "lateAudioObjectDeletedAndNotEnqueued": true,
+    "cancellingStateAfterConfirmedAcknowledgement": false,
+    "finalState": "cancelled"
+  },
+  "source": {
+    "clientPage": {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "6b68d1d3fd872d51e7d20a42f2d03d92e32976fa91798fccf45b29edf3c19827"
+    },
+    "test": {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "c306ac5ec0d227771a59a9641d51733e18ea9b9b7980509c90f5038652fbe3cb"
+    }
+  },
+  "scope": {
+    "fixtureOnly": true,
+    "productionChanged": false,
+    "ownerDataAccessed": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "interpretation": "The local component state exposes cancellation-pending immediately before the server acknowledgement promise settles, and suppresses later text/audio in this fixture. This does not prove that the E92 native EMU tap was delivered before its first post-tap screenshot, does not verify hosted cancellation acknowledgement, and does not measure audio playback."
+}

@@ -1,0 +1,150 @@
+{
+  "operation": "w05-e64-short-long-poll-active-worker-fast-start-relay-role-keepalive",
+  "capturedAtUtc": "2026-10-13T22:53:31.1415732Z",
+  "implementation": {
+    "system": {
+      "shortLongPollMaximumWaitMs": 1750,
+      "abortOnRequestCloseOrCancel": true,
+      "notifyOnFirstPersistedEventOrTerminal": true,
+      "registerBeforeSecondReadToAvoidMissedNotification": true,
+      "batchItemLimit": 8,
+      "batchByteLimit": 73728
+    },
+    "relayWorker": {
+      "activeRunPollIntervalMs": 75,
+      "activeHotWindowMs": 15000,
+      "idlePollIntervalMs": 750
+    },
+    "client": {
+      "firstEventBatchRequestDelayMs": 0,
+      "nextBatchAfterNonemptyResponseDelayMs": 0,
+      "receiptFastStartDelayMs": [
+        150,
+        250,
+        400
+      ],
+      "fastStartWindowMs": 3000,
+      "laterBackoffMs": [
+        1000,
+        2000,
+        4000,
+        6000
+      ],
+      "abortLateResponseAndDeduplicateSequence": true
+    },
+    "ollamaKeepAlive": {
+      "persona": "30m",
+      "embedding": "30m",
+      "router": "2m",
+      "planner": "2m",
+      "deepPlanner": "2m",
+      "memoryExtractionPlanner": "2m",
+      "runtimeGuardStartFreeGpuMinimumMiB": 4096,
+      "runtimeGuardLoadedFreeGpuMinimumMiB": 2048,
+      "singleConcurrentModelRoleSwitchUnloadVerified": true
+    }
+  },
+  "baseline": {
+    "e61": {
+      "sqlFirstTextDeltaAfterRunCreatedMs": 1672,
+      "sqlTerminalAfterRunCreatedMs": 2211,
+      "browserFirstTextAfterSubmitMs": 11161,
+      "browserFirstTextAfterSqlTerminalMs": 5702
+    },
+    "e62BrowserFirstTextAfterServerTerminal": true,
+    "e63OwnerEmuNewChatSubmitted": false,
+    "e64FirstTextMeasurementCaptured": false,
+    "interpretation": "Implementation and fixture timing are set; post-change production first-text latency has not been measured."
+  },
+  "validation": {
+    "npmRunCi": {
+      "exitCode": 0,
+      "rootTestsPassed": 436,
+      "gatewayTestsPassed": 135,
+      "workerTestsPassed": 23,
+      "formatLintTypecheckBuildPassed": true,
+      "healthSmoke": "GET /health and /ready returned valid responses; local SQLite readiness passed.",
+      "log": "docs/evidence/W05/w05-e64-npm-ci-20261014.log",
+      "sha256": "1001039d359a27d3a8f3e84d0dd6210abbffb93d68be674d3aebb6b47fcdebc3"
+    },
+    "focusedSuites": {
+      "passed": 47,
+      "failed": 0,
+      "log": "docs/evidence/W05/w05-e64-focused-tests-20261014.log",
+      "sha256": "efe82e052eb16cb2760c5a18fb4899c09ca502191af76ed0041397850168d86a",
+      "includes": [
+        "cursor event-batch immediate start/first text/abort/order/bounds",
+        "relay fast-start scheduling and cancellation",
+        "role keep_alive payload/resource-guard role switch",
+        "worker 75ms active hot loop and 750ms idle"
+      ]
+    },
+    "productionClientBuild": {
+      "exitCode": 0,
+      "log": "docs/evidence/W05/w05-e64-production-client-build-20261014.log",
+      "sha256": "95422c5d462e79cd87e89c021aada137bf8c5b7e463a10085cb48c5bcc4a4e18",
+      "sourceRuntimeConfigRestoredByteForByte": true,
+      "generatedRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "serviceWorkerRuntimeConfigHashMatches": true,
+      "main": "main-ROF7I45Y.js",
+      "mainBytes": 1992423,
+      "mainSha256": "43c40cbc0da256e8dfb9c5c151fae5bcd4fa1d31d9de8aecbd8df7f4608726db"
+    }
+  },
+  "localRuntime": {
+    "systemApi": "ready",
+    "nodeGateway": "ready",
+    "relayWorkerTask": "Running",
+    "relayWorkerProcessCount": 1,
+    "relayWorkerProcessId": 42248,
+    "ollamaResidentModels": 0,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpuFreeMiB": 14831,
+    "gpuTotalMiB": 16311,
+    "capturedAtUtc": "2026-10-13T22:53:31.1477188Z"
+  },
+  "productionCandidate": {
+    "manifest": "docs/evidence/W05/w05-production-chat-candidate-e64-20261014.json",
+    "manifestSha256": "d6f1302dbdb7246a840f4d4719df1fe8894d6279bb926bb5a5bd002b3925b60d",
+    "deploymentPerformed": false,
+    "productionOrigin": "https://gf-web-app-secretary.vercel.app",
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "main": "main-ROF7I45Y.js",
+    "mainBytes": 1992423,
+    "mainSha256": "43c40cbc0da256e8dfb9c5c151fae5bcd4fa1d31d9de8aecbd8df7f4608726db",
+    "angularServiceWorkerHashConsistent": true,
+    "liveProductionBaseline": {
+      "artifact": "docs/evidence/W05/w05-e64-production-base-readonly-20261014.json",
+      "sha256": "23c2dd08da0404505fadc4d61dc38bdccf9069ea2bb9215d95670a6c4edb1a55",
+      "liveMain": "main-JHHVODBZ.js",
+      "liveMainSha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+      "liveRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "matchesExpectedE63": true
+    }
+  },
+  "ownerEmu": {
+    "freshRunSubmitted": false,
+    "newRelayJobFinishedLineObserved": false,
+    "firstTextMeasurementCaptured": false,
+    "freshLoginRePairAndCancelReloadOfflinePhysicalAcceptance": "open"
+  },
+  "w05": {
+    "status": "OPEN",
+    "reason": "Post-change first-text delivery is unmeasured in Owner EMU/Production; fresh pairing, cancel/late-event, in-flight reload/reattach, retry/dedupe, offline/network and physical acceptance remain."
+  },
+  "w04": {
+    "status": "SKIPPED_BY_OWNER_E58",
+    "restoreOrHostedMutationPerformed": false
+  },
+  "privacy": {
+    "credentialsOwnerIdsAndChatContentCaptured": false,
+    "privateConfigValuesPrinted": false
+  },
+  "artifactSha256": {
+    "w05-e64-npm-ci-20261014.log": "1001039d359a27d3a8f3e84d0dd6210abbffb93d68be674d3aebb6b47fcdebc3",
+    "w05-e64-focused-tests-20261014.log": "efe82e052eb16cb2760c5a18fb4899c09ca502191af76ed0041397850168d86a",
+    "w05-e64-production-client-build-20261014.log": "95422c5d462e79cd87e89c021aada137bf8c5b7e463a10085cb48c5bcc4a4e18",
+    "w05-production-chat-candidate-e64-20261014.json": "d6f1302dbdb7246a840f4d4719df1fe8894d6279bb926bb5a5bd002b3925b60d",
+    "w05-e64-production-base-readonly-20261014.json": "23c2dd08da0404505fadc4d61dc38bdccf9069ea2bb9215d95670a6c4edb1a55"
+  }
+}

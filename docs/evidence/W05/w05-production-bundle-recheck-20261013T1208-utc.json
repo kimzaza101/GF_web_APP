@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E37",
+  "capturedAtUtc": "2026-10-13T12:08:58.6392361Z",
+  "workPackages": ["W05"],
+  "status": "PRODUCTION_STILL_SERVES_PRE_ACTIVE_RUN_AND_TOMBSTONE_CLIENT",
+  "scope": "Unauthenticated read-only fetch of public Production HTML, referenced main bundle, and runtime flags; no auth session, business data, relay request, secret, deployment, or hosted write.",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "htmlStatus": 200,
+    "mainAsset": "main-O7FQKGJK.js",
+    "mainAssetStatus": 200,
+    "mainAssetBytes": 1968085,
+    "mainAssetSha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a",
+    "containsActiveRunRoute": false,
+    "containsRecoveryTombstoneRoute": false,
+    "runtimeConfigStatus": 200,
+    "runtimeFlags": {
+      "systemDataBackend": "local",
+      "systemMemoryEnabled": true,
+      "systemFileStorageEnabled": true,
+      "systemDocumentRagEnabled": true,
+      "systemAudioEnabled": false,
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false
+    }
+  },
+  "localCandidate": {
+    "mainAsset": "apps/client/dist/client/browser/main-5WDNZ2G6.js",
+    "bytes": 1988572,
+    "sha256": "5d96fd4147eab08916adb67a1acfb57fc1e77e9f4a2759cb1e81987739650875",
+    "containsActiveRunRoute": true,
+    "containsRecoveryTombstoneRoute": true,
+    "containsBackupRetirementContract": true,
+    "matchesProductionAsset": false
+  },
+  "limitations": [
+    "Static assets and public flags do not prove authenticated Owner pairing, Vercel-to-Supabase-to-PC delivery, event resumption/cancellation over the network, device/network recovery, or measured first-text latency.",
+    "No deployment or hosted migration was performed. Production still lacks the current active-run and recovery-tombstone Client routes; W05 remains open."
+  ]
+}

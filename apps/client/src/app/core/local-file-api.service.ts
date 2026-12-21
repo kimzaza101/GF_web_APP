@@ -11,6 +11,7 @@ import {
 } from "@secretary/contracts";
 import { ApiClientService } from "./api-client.service";
 import { RUNTIME_CONFIG } from "./runtime-config";
+import { downloadRelayFile } from "./local-file-download.mjs";
 
 @Injectable({ providedIn: "root" })
 export class LocalFileApiService {
@@ -20,6 +21,7 @@ export class LocalFileApiService {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly uploadProgress = signal<number | null>(null);
+  readonly downloadProgress = signal<number | null>(null);
 
   async refresh(): Promise<void> {
     this.loading.set(true);
@@ -156,10 +158,22 @@ export class LocalFileApiService {
     }
   }
 
-  download(id: string): Promise<Blob> {
-    return this.api.requestLocalBlob(
-      `${ApiRoutes.localFiles}/${encodeURIComponent(id)}/download`,
-    );
+  async download(id: string): Promise<Blob> {
+    this.error.set(null);
+    if (!this.config.remoteRelayEnabled)
+      return this.api.requestLocalBlob(
+        `${ApiRoutes.localFiles}/${encodeURIComponent(id)}/download`,
+      );
+    this.downloadProgress.set(0);
+    try {
+      return await downloadRelayFile(
+        id,
+        (path, init) => this.api.requestLocal<unknown>(path, init),
+        (progress) => this.downloadProgress.set(progress),
+      );
+    } finally {
+      this.downloadProgress.set(null);
+    }
   }
 
   async delete(id: string): Promise<void> {

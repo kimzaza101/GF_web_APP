@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-10-12T12:09:19+07:00",
+  "production_config_source": "read-only current Production /assets/runtime-config.json",
+  "candidate": {
+    "session_storage_restore": true,
+    "sha256": "D8D1B8FA4B041B09D8B8A8B342B7596A67C724D0C1C40C698EB57CE0BAA1AAA9",
+    "bundle": "main-7B3KQ2TV.js",
+    "bytes": 1959580
+  },
+  "runtime": {
+    "audio_enabled": false,
+    "remote_relay_enabled": true,
+    "system_data_backend": "local",
+    "public_signup_enabled": false,
+    "file_storage_enabled": false,
+    "memory_enabled": false,
+    "document_rag_enabled": null
+  },
+  "source_restored_to_local": true,
+  "pwa_assets": {
+    "service_worker_manifest": true,
+    "service_worker": true,
+    "manifest": true
+  },
+  "verification": {
+    "root_ci": "passed 386/386",
+    "production_deployed": false,
+    "client_build": "passed"
+  }
+}

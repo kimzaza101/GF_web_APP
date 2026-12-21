@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "evidence_type": "ai_core_system_readiness_recheck",
+  "checked_at": "2026-10-13T01:06:00+07:00",
+  "live_runtime": {
+    "api_ready": true,
+    "api_database": "ok",
+    "node_gateway_status": "ok",
+    "active_inferences": 0,
+    "max_concurrent_inferences": 1,
+    "models_resident": 0,
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b"
+    },
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "memory": {
+      "vector_enabled": true,
+      "automatic_capture_enabled": true,
+      "embedding_profile_configured": true,
+      "embedding_model": "embeddinggemma:latest",
+      "embedding_model_digest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+      "embedding_dimensions": 512
+    },
+    "audio_enabled": false,
+    "ollama": {
+      "status": "connected",
+      "version": "0.40.1",
+      "resident_models": 0
+    }
+  },
+  "system": {
+    "private_overlay": "online",
+    "tts": "unreachable_while_audio_disabled",
+    "storage": "ok",
+    "database_bytes": 327680,
+    "wal_bytes": 951752,
+    "tracked_bytes": 1312200,
+    "free_bytes": 10273763328,
+    "minimum_free_bytes": 5368709120,
+    "backups": {
+      "status": "fresh",
+      "count": 7,
+      "newest_age_seconds": 20645,
+      "max_age_seconds": 108000
+    },
+    "memory_available_bytes": 8874336256,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "free_mib": 13261,
+      "used_mib": 2790,
+      "total_mib": 16311
+    }
+  },
+  "production_client_flags": {
+    "http_status": 200,
+    "memory_enabled": true,
+    "document_rag_enabled": true,
+    "audio_enabled": false,
+    "remote_relay_enabled": true,
+    "data_backend": "local",
+    "public_signup_enabled": false
+  },
+  "verification": {
+    "latest_root_ci": {
+      "result": "passed",
+      "tests": 405,
+      "checked_at": "2026-10-13T00:43:00+07:00"
+    },
+    "c0_system_contract_suite": {
+      "result": "passed",
+      "tests": 35,
+      "command": "npm run test:rev4:c0:system"
+    },
+    "c0_ai_core_suite": {
+      "result": "passed",
+      "tests": 27,
+      "command": "node --test scripts/rev4-ai-c0.test.mjs"
+    },
+    "document_rag": {
+      "result": "passed",
+      "system_tests": 1,
+      "gateway_tests": 3,
+      "fixture_only": true
+    },
+    "adb_devices": 0,
+    "windows_android_or_mtp_device_present": false
+  },
+  "acceptance_limits": [
+    "Passing C0-focused tests do not accept/freeze ADR-0007 or mark C0/P08/G08-G12 accepted.",
+    "Memory and Document RAG production client flags are enabled, but per-owner Memory preferences/content were not read or changed.",
+    "The live vector route uses the pinned 512D embeddinggemma:latest profile; EmbeddingGemma 2 runtime/quality remains not qualified.",
+    "AI model and document retrieval tests use synthetic fixtures; no Owner file/content was read.",
+    "No ADB device was attached, so fresh login, phone relay, Android audio, and physical offline/network-switch checks remain unverified."
+  ],
+  "changes": "No application source, hosted data, Owner preference, phone session, or model/runtime installation was changed."
+}

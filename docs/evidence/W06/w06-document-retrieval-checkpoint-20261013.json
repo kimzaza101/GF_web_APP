@@ -1,0 +1,48 @@
+{
+  "evidenceId": "E21",
+  "capturedAtUtc": "2026-10-13T09:39:38Z",
+  "workPackage": "W06",
+  "status": "ISOLATED_DOCUMENT_RETRIEVAL_FIXTURES_VERIFIED_OWNER_MODEL_PRIVACY_ACCEPTANCE_OPEN",
+  "scope": {
+    "deterministicNoMatch": "When signed document retrieval returns no excerpts, Core emits a fixed no-match response and does not call the Persona model.",
+    "contextBudget": "When every retrieved excerpt is removed by the context budget, Core reports that matches could not fit and does not call Persona; ContextComposer does not label omitted matches as an empty search.",
+    "sourceDeletion": "Deleting an indexed Owner file removes local_document_chunks and local_document_chunks_fts rows; subsequent signed System search returns an empty list.",
+    "injectionAndCitation": "Synthetic prompt-injection text remains escaped as untrusted document data and completed answer receives a filename/chunk citation when a source chunk is present."
+  },
+  "verification": {
+    "targetedCommand": "node --test infra/home-ai-gateway/test/document-retriever.test.mjs scripts/rev4-document-rag-system.test.mjs",
+    "targetedResult": "7 passed, 0 failed (6 Gateway document retrieval/context cases and 1 paired System HTTP + isolated SQLCipher integration case)",
+    "targetedLog": ".cache/repo-audit-20261013/w06-documents-guard-targeted.log",
+    "targetedLogSha256": "ae92980ae9b484736eaa2d3a518e3a4f107a1bfc747e82ded0315de685dc2c8d",
+    "fullCiCommand": "npm run ci with TEMP/TMP/APPDATA/LOCALAPPDATA/npm cache directed to D:\\GF_web_APP\\.cache",
+    "fullCiResult": {
+      "rootTests": 327,
+      "gatewayTests": 130,
+      "workerTests": 16,
+      "passed": 473,
+      "failed": 0,
+      "formatLintTypecheckBuildAndHealthSmoke": "passed"
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w06-document-guard-ci.log",
+    "fullCiLogSha256": "e65c45d0b3ad19faacfee9511b782cdf2f60abe3ed5fd3d96b241bdd69d2d966",
+    "executionBoundaries": {
+      "isolatedSystemSqlCipherHttpFixture": true,
+      "syntheticDocumentsOnly": true,
+      "liveModelInference": false,
+      "ownerDocumentData": false,
+      "productionDeployment": false
+    }
+  },
+  "remainingGates": [
+    "W04 valid encrypted backup, cloud sync, different-profile/device restore, rollback, and post-archive deletion replay remain open.",
+    "W05 deployed Vercel/Supabase/PC/Client relay and fresh Owner/device acceptance remain open.",
+    "Owner has not frozen Thai semantic, privacy, retention, quality, or model digest acceptance criteria; no formal D05/M01/D19 acceptance.",
+    "Document expiry/restore behavior against a restored indexed source was not exercised by this checkpoint."
+  ],
+  "sourceSha256": {
+    "infra/home-ai-gateway/src/rev4/core-runner.mjs": "ee5b57ed4b8812f6ee19299fc51801f8f39df4871ad70e9bcb8bb5999cfef455",
+    "infra/home-ai-gateway/src/rev4/context-composer.mjs": "e67dd624533100cda08435071e6ad0a58e8ed31d77afc90e460bbd251581a39a",
+    "infra/home-ai-gateway/test/document-retriever.test.mjs": "8cfb5a20b805a26443ac3ea888cae4129b547d0accf4c429b58b1d17ea535c1a",
+    "scripts/rev4-document-rag-system.test.mjs": "89dc9b45dee9a360cec839ac3ed2129f13208ad46b08dbdb60cfd655e2cabffa"
+  }
+}

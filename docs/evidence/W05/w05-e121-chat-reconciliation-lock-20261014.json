@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E121",
+  "workPackage": "W05",
+  "operation": "reproduce-and-fix-chat-send-during-conversation-reconciliation",
+  "capturedAtUtc": "2026-10-14T08:38:17Z",
+  "baseline": {
+    "masterPlanRevision": "2.25",
+    "preFixRegression": {
+      "command": "node --test --test-name-pattern=\"conversation selection blocks new submission\" scripts/chat-run-state-ui.test.mjs",
+      "exitCode": 1,
+      "assertion": "sendCalls.length",
+      "expected": 0,
+      "actual": 1,
+      "classification": "REPRODUCED_BUG"
+    }
+  },
+  "implementation": {
+    "source": {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "6db902c25dce64b7729f2f67d9b32261bf83ac58e6e01d412438caf6a71a27c5"
+    },
+    "changes": [
+      "Adds a dedicated conversation-reconciliation signal around conversation selection and browser-online recovery.",
+      "Disables composer and conversation controls during reconciliation, and rejects direct send/selection/new/delete handlers while state is unknown.",
+      "Releases the lock in finally after active-run lookup and restore complete."
+    ]
+  },
+  "regressionTests": {
+    "testFile": {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "94f085ea4e1e18cbf960efcc1752b51aaff71f92f135c36287e3d5155bd9087c"
+    },
+    "cases": [
+      "conversation selection blocks new submission until active-run reconciliation finishes",
+      "browser reconnect blocks new submission until active-run reconciliation finishes"
+    ],
+    "suite": {
+      "command": "node --test scripts/device-session-storage.test.mjs scripts/client-auth-guard.test.mjs scripts/system-connectivity.test.mjs scripts/rev4-event-stream.test.mjs scripts/rev4-event-schema-compat.test.mjs scripts/rev4-run-event-batches.test.mjs scripts/chat-run-state-ui.test.mjs scripts/chat-interrupt.test.mjs",
+      "node": "v24.18.0",
+      "tests": 100,
+      "passed": 100,
+      "failed": 0,
+      "exitCode": 0,
+      "log": {
+        "path": "docs/evidence/W05/w05-e121-focused-regression-20261014.txt",
+        "sha256": "c1660f0cd5333f13e119cb89c8a2ce46d6a60383086bcaa5737599ff0a322fc6"
+      }
+    }
+  },
+  "clientChecks": {
+    "typecheck": {
+      "command": "npm --prefix apps/client run typecheck",
+      "exitCode": 0,
+      "log": {
+        "path": "docs/evidence/W05/w05-e121-client-typecheck-20261014.txt",
+        "sha256": "08db6f91398c0cb776f5617d36b1582c0b2f8222b87298b8241bdf237ba582de"
+      }
+    },
+    "lint": {
+      "command": "npm --prefix apps/client run lint",
+      "exitCode": 0,
+      "log": {
+        "path": "docs/evidence/W05/w05-e121-client-lint-20261014.txt",
+        "sha256": "c5a9a2122d78272cc78a9f9242c4bce5b9404cdf65500eaf14ac4366011b25d0"
+      }
+    },
+    "productionConfigurationBuild": {
+      "command": "node scripts/run-client-cli.mjs build --configuration production",
+      "exitCode": 0,
+      "outputPath": "apps/client/dist/client/browser",
+      "bundle": {
+        "path": "apps/client/dist/client/browser/main-LLSUP2SL.js",
+        "bytes": 2001727,
+        "sha256": "ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8"
+      },
+      "runtimeConfig": {
+        "sha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+        "bytes": 526,
+        "environment": "local-development",
+        "systemDataBackend": "local",
+        "remoteRelayEnabled": false,
+        "systemAudioEnabled": false
+      },
+      "deploymentEligible": false,
+      "log": {
+        "path": "docs/evidence/W05/w05-e121-client-production-build-20261014.txt",
+        "sha256": "bd91ef24fcb121e0b5e45f748c4d723bace415936667bac470360fa89b95e9b6"
+      }
+    },
+    "diffCheck": "git diff --check passed"
+  },
+  "acceptanceBoundary": {
+    "classification": "REPRODUCED_CLIENT_RACE_FIXED_AND_SOURCE_FIXTURE_REGRESSIONS_PASS",
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "The same Client source under test blocks submission through both conversation-selection and reconnect reconciliation windows.",
+      "The composer becomes eligible again after reconciliation finishes."
+    ],
+    "notVerified": [
+      "Owner EMU interaction, Angular TestBed/browser runtime, or production bundle/deployment.",
+      "Live relay receipt, active inference reattachment, provider invocation count, or measured first-text latency.",
+      "Physical Android acceptance and remaining W05/W08 device/audio/release gates."
+    ]
+  },
+  "mutations": {
+    "clientSourceAndRegressionFixture": true,
+    "evidenceAndPlanDocumentation": true,
+    "databaseWrites": false,
+    "hostedChanges": false,
+    "productionDeployment": false,
+    "apiOrWorkerRestart": false,
+    "ownerChatMessage": false
+  }
+}

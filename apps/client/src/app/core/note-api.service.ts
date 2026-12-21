@@ -9,10 +9,14 @@ import {
 } from "@secretary/contracts";
 
 import { ApiClientService } from "./api-client.service";
+import { DeviceReadCacheService } from "./device-read-cache.service";
+import { ReadSupersededError } from "./device-read-cache";
 
 @Injectable({ providedIn: "root" })
 export class NoteApiService {
   private readonly api = inject(ApiClientService);
+  private readonly cache = inject(DeviceReadCacheService);
+  private readGeneration = 0;
   private searchQuery = "";
   private pageSize = 50;
 
@@ -21,11 +25,21 @@ export class NoteApiService {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  async loadNotes(query = "", limit = 50): Promise<Note[]> {
+  constructor() {
+    this.cache.onReset(() => {
+      this.readGeneration++;
+      this.clear();
+      this.error.set(null);
+      this.loading.set(false);
+      this.appliedConfirmationIds.clear();
+    });
+  }
+
+  async loadNotes(query = "", limit = 50, force = false): Promise<Note[]> {
     this.searchQuery = query.trim();
     this.pageSize = limit;
     this.nextCursor.set(null);
-    return this.fetchNotes();
+    return this.fetchNotes(undefined, force);
   }
 
   async loadMore(): Promise<Note[]> {
@@ -34,6 +48,8 @@ export class NoteApiService {
   }
 
   async create(payload: NoteCreate): Promise<Note> {
+    this.readGeneration++;
+    this.cache.invalidate("notes");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -43,6 +59,8 @@ export class NoteApiService {
         { method: "POST", body: JSON.stringify(payload) },
       );
       const created = NoteSchema.parse(value);
+      this.readGeneration++;
+      this.cache.invalidate("notes");
       if (!this.searchQuery || matchesQuery(created, this.searchQuery)) {
         this.notes.update((items) => [created, ...items]);
       }
@@ -56,6 +74,8 @@ export class NoteApiService {
   }
 
   async update(id: string, patch: NotePatch): Promise<Note> {
+    this.readGeneration++;
+    this.cache.invalidate("notes");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -69,6 +89,8 @@ export class NoteApiService {
         { method: "PATCH", body: JSON.stringify(requestPatch) },
       );
       const updated = NoteSchema.parse(value);
+      this.readGeneration++;
+      this.cache.invalidate("notes");
       this.notes.update((items) => {
         const withoutUpdated = items.filter((item) => item.id !== id);
         return !this.searchQuery || matchesQuery(updated, this.searchQuery)
@@ -85,6 +107,8 @@ export class NoteApiService {
   }
 
   async delete(id: string): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("notes");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -93,6 +117,8 @@ export class NoteApiService {
         `${ApiRoutes.systemData}/notes/${id}`,
         { method: "DELETE" },
       );
+      this.readGeneration++;
+      this.cache.invalidate("notes");
       this.notes.update((items) => items.filter((item) => item.id !== id));
     } catch (error) {
       this.error.set(errorMessage(error, "ลบบันทึกไม่สำเร็จ"));
@@ -108,7 +134,8 @@ export class NoteApiService {
     this.searchQuery = "";
   }
 
-  private async fetchNotes(cursor?: string): Promise<Note[]> {
+  private async fetchNotes(cursor?: string, force = false): Promise<Note[]> {
+    const generation = ++this.readGeneration;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -116,22 +143,67 @@ export class NoteApiService {
       if (this.searchQuery) params.set("query", this.searchQuery);
       if (cursor) params.set("cursor", cursor);
       const query = params.toString();
-      const value = await this.api.requestBusinessData<unknown>(
-        `${ApiRoutes.notes}?${query}`,
-        `${ApiRoutes.systemData}/notes?${query}`,
-      );
-      const parsed = NoteListResponseSchema.parse(value);
-      this.notes.set(
-        cursor ? [...this.notes(), ...parsed.items] : parsed.items,
-      );
-      this.nextCursor.set(parsed.next_cursor);
+      const parsed = await this.cache.read({
+        key: `notes:${query}`,
+        force: force || Boolean(cursor),
+        load: () =>
+          this.api.requestBusinessData<unknown>(
+            `${ApiRoutes.notes}?${query}`,
+            `${ApiRoutes.systemData}/notes?${query}`,
+          ),
+        parse: (value) => NoteListResponseSchema.parse(value),
+        apply: (value) => {
+          if (generation !== this.readGeneration) return;
+          this.notes.set(
+            cursor ? [...this.notes(), ...value.items] : value.items,
+          );
+          this.nextCursor.set(value.next_cursor);
+          this.error.set(null);
+        },
+        onRefreshError: () => {
+          if (generation === this.readGeneration)
+            this.error.set(
+              "แสดงบันทึกที่เก็บไว้ในเครื่อง อัปเดตล่าสุดไม่สำเร็จ",
+            );
+        },
+      });
       return parsed.items;
     } catch (error) {
-      this.error.set(errorMessage(error, "โหลดบันทึกไม่สำเร็จ"));
+      if (
+        generation === this.readGeneration &&
+        !(error instanceof ReadSupersededError)
+      )
+        this.error.set(errorMessage(error, "โหลดบันทึกไม่สำเร็จ"));
       throw error;
     } finally {
-      this.loading.set(false);
+      if (generation === this.readGeneration) this.loading.set(false);
     }
+  }
+
+  private readonly appliedConfirmationIds = new Set<string>();
+
+  async refreshAfterConfirmedWrite(
+    confirmationId: string,
+    entity?: unknown,
+  ): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("notes");
+    if (!this.appliedConfirmationIds.has(confirmationId)) {
+      this.appliedConfirmationIds.add(confirmationId);
+      const parsed = NoteSchema.safeParse(entity);
+      if (parsed.success) {
+        const updated = parsed.data;
+        this.notes.update((items) => {
+          const withoutUpdated = items.filter((item) => item.id !== updated.id);
+          return !this.searchQuery || matchesQuery(updated, this.searchQuery)
+            ? [updated, ...withoutUpdated]
+            : withoutUpdated;
+        });
+      }
+    }
+    await this.loadNotes(this.searchQuery, this.pageSize).catch(
+      () => undefined,
+    );
   }
 
   private async versionFor(id: string): Promise<number> {

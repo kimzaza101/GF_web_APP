@@ -1,0 +1,57 @@
+{
+  "checkedAtLocal": "2026-10-12T09:44:47.735+07:00",
+  "source": "local VERCEL=1 Client production build using the current public Production runtime config",
+  "candidateBundle": "main-WQGRD2FA.js",
+  "candidateBundleBytes": 1957610,
+  "candidateBundleSha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+  "candidateRuntimeConfigBytes": 579,
+  "candidateRuntimeConfigSha256": "b87dbf45c8493c6af4023beeff389be107b6dd40a77ff05734e103fe0ad72696",
+  "runtimeConfigMatchesProduction": {
+    "allRequiredFields": true,
+    "optionalDocumentRag": "Production omits this field; candidate defaults false"
+  },
+  "configPolicy": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": false,
+    "fileStorageEnabled": false,
+    "audioEnabled": false
+  },
+  "sessionRecoveryMarkers": {
+    "deviceSessionsRoute": true,
+    "refreshRouteSuffix": true,
+    "refreshTokenField": true
+  },
+  "pwaAssets": {
+    "manifest.webmanifest": {
+      "bytes": 1387,
+      "sha256": "1ef32623fa32d9018b377dd57b377ca087146a5e4ba381617634ebf40c8a60cc"
+    },
+    "ngsw.json": {
+      "bytes": 6674,
+      "sha256": "ebd1ed50ecfc39401ab12e382cf479e8bf708d36b4bbd2545cd985229714ed04"
+    },
+    "ngsw-worker.js": {
+      "bytes": 84643,
+      "sha256": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559"
+    },
+    "safety-worker.js": {
+      "bytes": 785,
+      "sha256": "2df8905dc1736290ab3687df537c491ca59058cd0a1b903f93fb1fb596209cc3"
+    },
+    "worker-basic.min.js": {
+      "bytes": 785,
+      "sha256": "2df8905dc1736290ab3687df537c491ca59058cd0a1b903f93fb1fb596209cc3"
+    }
+  },
+  "credentialScan": {
+    "runtimeKeyClass": "supabase-publishable",
+    "supabaseSecretKeyConfigured": false,
+    "serviceRoleJwtConfigured": false,
+    "privateKeyPemConfigured": false,
+    "openAiSecretConfigured": false,
+    "publishableKeyEmbeddedInJavaScript": false
+  },
+  "candidateDeployed": false
+}

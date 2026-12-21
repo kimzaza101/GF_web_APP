@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-18T15:58:24.137Z",
+  "target": "GF_Release_QA / emulator-5554; isolated D: AVD copied from existing API35 AVD",
+  "androidRelease": "15",
+  "apiLevel": 35,
+  "bootCompleted": true,
+  "appForeground": true,
+  "launcherForeground": false,
+  "notificationsGranted": true,
+  "exactAlarmPermissionPresent": false,
+  "activeSecretaryAlarmCount": 0,
+  "controlled": [
+    {
+      "title": "E158 emulator reminder",
+      "dueAt": "2026-10-18T15:17:00.000Z",
+      "status": "cancelled",
+      "notificationId": 1909431249,
+      "publishedNotificationCount": 0
+    },
+    {
+      "title": "E158 background delivery",
+      "dueAt": "2026-10-18T14:29:00.000Z",
+      "status": "fired",
+      "notificationId": 1577500446,
+      "publishedNotificationCount": 0
+    },
+    {
+      "title": "E158 reboot delivery",
+      "dueAt": "2026-10-18T14:33:00.000Z",
+      "status": "fired",
+      "notificationId": 1601681556,
+      "publishedNotificationCount": 0
+    }
+  ]
+}

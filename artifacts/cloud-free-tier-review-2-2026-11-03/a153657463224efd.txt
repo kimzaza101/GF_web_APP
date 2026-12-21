@@ -1,0 +1,89 @@
+Copy page
+Copy page
+Supported Node.js versions
+Copy page
+Copy page
+Default and available versions
+By default, a new project uses the latest Node.js LTS version available on Vercel.
+Current available versions are:
+26.x
+(default)
+24.x
+22.x
+Only major versions are available. Vercel automatically rolls out minor and patch updates when needed, such as to fix a security issue. These updates apply to builds and Vercel Functions. The exact minor version can differ between the build and the function runtime.
+Setting the Node.js version in project settings
+To override the
+default
+version and set a different Node.js version for new deployments:
+From your
+dashboard
+, select your project.
+Open
+Settings
+in the sidebar.
+On the
+Build and Deployment
+page, navigate to the
+Node.js Version
+section.
+Select the version you want to use from the dropdown. This Node.js version will be used for new deployments.
+Select your Node.js version in Project Settings.
+Version overrides in
+package.json
+You can define the major Node.js version in the
+engines#node
+section of the
+package.json
+to override the one you have selected in the
+Project Settings
+:
+package.json
+{
+"engines"
+:
+{
+"node"
+:
+"26.x"
+}
+}
+For instance, when you set the Node.js version to
+24.x
+in the
+Project Settings
+and you specify a valid
+semver range
+for
+Node.js 26
+(e.g.
+26.x
+) in
+package.json
+, Vercel deploys your project with the
+latest 26.x
+version of Node.js.
+The following table lists some example version ranges and the available Node.js version they map to:
+Version in package.json | Version deployed
+26.x ^26.0.0 >=22.0.0 | latest 26.x version
+24.x ^24.0.0 | latest 24.x version
+22.x ^22.0.0 | latest 22.x version
+For Node.js 26
+fetch
+behavior and the HTTP/1.1 opt-out, see
+Advanced Node.js Usage
+.
+Checking your deployment's Node.js version
+To check the build's Node.js version, run
+node -v
+in the Build Command. To check a function's Node.js version, log
+process.version
+inside the function.
+Last updated
+February 27, 2026
+Previous
+Advanced Node.js Usage
+Next
+Bun
+Was this helpful?
+supported.
+Send

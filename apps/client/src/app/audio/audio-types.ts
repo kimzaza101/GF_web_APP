@@ -27,7 +27,7 @@ export interface LipSyncOptions {
   smoothing?: number;
   /** Volume threshold below which mouth remains completely closed (default 0.03) */
   deadZone?: number;
-  /** Multiplier to scale normalized RMS amplitude to mouth open (default 2.5) */
+  /** Multiplier to scale normalized RMS amplitude to mouth open (default 8) */
   sensitivity?: number;
   /** Update frequency in Hz (default 60) */
   targetFps?: number;

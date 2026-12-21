@@ -1,0 +1,75 @@
+{
+  "operation": "w05-e80-owner-emu-post-restart-first-text-and-stream-check",
+  "capturedAtUtc": "2026-10-14T01:17:54.2550156Z",
+  "device": {
+    "kind": "Android emulator",
+    "serial": "emulator-5554",
+    "profile": "Owner EMU session already open",
+    "browser": "Chrome"
+  },
+  "client": {
+    "url": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+    "loadedMainAsset": "/main-FRW345SK.js",
+    "mainAssetHttpStatus": 200,
+    "mainAssetBytes": 1993034,
+    "mainAssetSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "runtimeConfigHttpStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+  },
+  "localRuntime": {
+    "systemApi": "ready",
+    "nodeGateway": "ready",
+    "relayWorkerScheduledTask": "Running",
+    "matchingRelayWorkerProcessCount": 1
+  },
+  "ownerEmuRun": {
+    "actionTimeConfirmationReceived": true,
+    "prompt": "E74: ต่อสตรีมเดิมอย่างไร?",
+    "messagesSubmitted": 1,
+    "sendAtUtc": "2026-10-14T01:17:01.073Z",
+    "firstTextMetric": {
+      "event": "gf:chat-first-text-latency",
+      "durationMs": 15070.099999997765,
+      "observedAtUtc": "2026-10-14T01:17:16.144Z",
+      "runIdStored": false
+    },
+    "inProgressUiObservedAtUtc": "2026-10-14T01:17:26.0915884Z",
+    "inProgressUi": {
+      "partialAssistantTextVisible": true,
+      "typingIndicatorVisible": true,
+      "processingStatusVisible": true,
+      "screenshot": "w05-e80-owner-emu-streaming-in-progress-20261014.png",
+      "screenshotSha256": "CDC6E6133DEF39F41434286387D76E4B9712D62C40A31E5FF5DDB327D82A796D"
+    },
+    "terminalUiObservedAtUtc": "2026-10-14T01:17:54.2550156Z",
+    "sendToTerminalObservationMs": 53182.0156,
+    "terminalUi": {
+      "completeAssistantReplyVisible": true,
+      "processingCompleteStatusVisible": true,
+      "inputCleared": true,
+      "invalidEventBatchVisible": false,
+      "connectionLostFallbackVisible": false,
+      "screenshot": "w05-e80-owner-emu-stream-complete-20261014.png",
+      "screenshotSha256": "6BCDA42528789E3D872B0899FAB9D1B97C6A75A66D005BABC89EA7205257D9FC"
+    },
+    "pageReloadedDuringRun": false,
+    "providerRerunRequested": false,
+    "credentialsOrOwnerIdentifiersSaved": false
+  },
+  "gate": {
+    "w05": "OPEN",
+    "firstTextLatency": "measured in live Owner EMU at 15070.1 ms",
+    "progressiveTextBeforeTerminal": "observed in the live UI",
+    "savedFinalReply": "visible without reload",
+    "remaining": [
+      "cancel and late-event/playback behavior",
+      "retry and dedupe behavior",
+      "fresh pairing and key/session rotation or revocation",
+      "offline/restart and external-network switching",
+      "physical device acceptance"
+    ],
+    "overallGoal": "ACTIVE",
+    "overallCompleteClaim": false
+  }
+}

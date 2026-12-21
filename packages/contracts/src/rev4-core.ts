@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { Rev4ConnectorToolDefinitionSchema } from "./rev4-connectors.js";
+import { Rev4WriteToolDefinitionSchema } from "./rev4-write-tools.js";
+import { CalendarToolDefinitionSchema } from "./calendar-query.js";
 
 const Uuid = z.uuid();
 const UtcTimestamp = z.iso.datetime();
@@ -44,6 +46,8 @@ export const Rev4ToolDefinitionSchema = z.union([
       .strict(),
   ]),
   Rev4ConnectorToolDefinitionSchema,
+  Rev4WriteToolDefinitionSchema,
+  CalendarToolDefinitionSchema,
 ]);
 
 const CoreInputPayloadSchema = z

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_existing_session_mobile_read_only_recheck",
+  "checked_at": "2026-10-13T00:05:04+07:00",
+  "device": {
+    "adb_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "serial_redacted": true
+  },
+  "client": {
+    "package_id": "app.gfweb.secretary",
+    "build_variant": "debug",
+    "apk_sha256": "3de6b89341e380ea496ccae207634676b31a1ff91cf50036f706d12e79071a52"
+  },
+  "system": {
+    "checked_at": "2026-10-12T23:59:19+07:00",
+    "local_api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "tts": "unreachable_audio_disabled",
+    "diagnostics": "ok",
+    "available_ram_bytes": 11015593984,
+    "free_gpu_memory_mib": 13294,
+    "free_disk_bytes": 10282176512,
+    "fresh_encrypted_backup_count": 7
+  },
+  "session_and_ui": {
+    "starting_route": "/settings",
+    "paired_state_visible_after_webview_reload": true,
+    "login_form_visible": false,
+    "final_route": "/home",
+    "home_loading_indicators_after_settle": 0,
+    "home_error_cards_after_settle": 0,
+    "connectivity_banner_after_settle": false
+  },
+  "transport_trace": {
+    "auth_user_get_200": 6,
+    "relay_pc_key_get_200": 5,
+    "relay_client_key_post_200": 1,
+    "relay_job_post_202": 5,
+    "relay_job_poll_get_200_observed": 3,
+    "scope": "WebView CDP status metadata only; the trace ended before every poll was observed"
+  },
+  "actions": {
+    "automation_collected_credentials_or_tokens": false,
+    "automation_inspected_relay_response_bodies_or_business_content": false,
+    "logout_or_unpair_performed": false,
+    "business_mutations": 0,
+    "temporary_adb_forward_removed": true,
+    "test_screenshot_removed": true
+  },
+  "result": "The existing paired session restored after a WebView reload and the Home read-only UI settled without visible connectivity or data errors. Five relay jobs were accepted; three HTTP 200 poll responses were observed during the bounded trace. A separate same-session UI snapshot four seconds later showed no Home loading indicators, no error cards, and no connectivity banner.",
+  "limitations": [
+    "The response bodies were intentionally not inspected, so this trace alone does not prove the terminal receipt status of all five accepted jobs.",
+    "The earlier same-APK live relay check recorded five accepted and five completed responses: android-mobile-relay-live-20261012T2224-ict.json.",
+    "This recheck uses the existing paired session; it does not verify a fresh password login, signed release APK, offline restart, or write path."
+  ]
+}

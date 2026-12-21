@@ -1,0 +1,43 @@
+{
+  "checkedAtLocal": "2026-10-12T08:24:50.8679231+07:00",
+  "apkPath": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+  "bytes": 17034395,
+  "sha256": "ffe4a37d87320120e1c3a7a0dc4d859165eaf8253125148ac760f96ac2169c05",
+  "packageName": "app.gfweb.secretary",
+  "signatureVerified": true,
+  "runtimeConfigEntry": "assets/public/assets/runtime-config.json",
+  "runtimePolicy": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "apiUsesHttps": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": false,
+    "filesEnabled": false,
+    "audioEnabled": false
+  },
+  "liveProductionSettingsMatch": {
+    "Backend": true,
+    "Relay": true,
+    "ApiUrl": true,
+    "SupabaseUrl": true,
+    "PublishableKey": true,
+    "Signup": true,
+    "Memory": true,
+    "Files": true,
+    "Audio": true
+  },
+  "sessionRecoveryMarkers": {
+    "SessionStorage": true,
+    "RefreshToken": true,
+    "RefreshExpiry": true,
+    "PairingRequired": true
+  },
+  "privilegedCredentialMarkerScan": {
+    "SupabaseSecretKey": false,
+    "ServiceRoleJwt": false,
+    "PrivateKeyPem": false,
+    "OpenAiSecret": false
+  },
+  "adbDeviceCount": 0,
+  "installedOnPhysicalDevice": false
+}

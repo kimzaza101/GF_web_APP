@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T03:13:40Z",
+  "observedAtLocal": "2026-10-12T10:11:48.705+07:00",
+  "source": {
+    "method": "single read-only Owner-filtered Supabase CLI Management API query",
+    "projectRef": "urkhlsfhbxuwsdtshpfb",
+    "ownerAuthMatches": 1,
+    "databasePasswordUsed": false,
+    "hostedDataChanged": false
+  },
+  "import": {
+    "status": "owner-scoped-managed-query-import-complete-review-required",
+    "databasePath": "D:/GF_web_APP/.local-data/r2-imports/owner-managed-api-20261012T101148705-da795a1cef6441e4a94b37bb2d91e6e7.db",
+    "databaseBytes": 4096,
+    "canonicalCutover": false,
+    "ownerScope": "one internally matched Auth user; all imported rows map to its single profile",
+    "counts": {
+      "profiles": 1,
+      "tasks": 0,
+      "events": 0,
+      "notes": 0
+    },
+    "rowHashes": {
+      "profiles": "29729eaf2296d721513f9b24aa7bde7fb809c298ecc605d834a70a687a27bfc1",
+      "tasks": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "events": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "notes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "schemaVersion": 6,
+    "cipher": "sqlcipher",
+    "integrityCheck": "ok",
+    "foreignKeyErrors": 0,
+    "stagedPlaintextRemoved": true
+  },
+  "accessControl": {
+    "localDataRootVerified": true,
+    "verifiedObjects": 34,
+    "allowedPrincipals": [
+      "current user",
+      "SYSTEM",
+      "Administrators"
+    ]
+  },
+  "remainingR2Gates": [
+    "create and verify an encrypted Owner-scoped export archive with truthful source provenance",
+    "prove independent archive restore and retain reviewed recovery custody",
+    "obtain release/canonical-cutover approval before replacing the active PC database"
+  ]
+}

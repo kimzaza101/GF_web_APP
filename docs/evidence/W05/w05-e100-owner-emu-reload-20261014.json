@@ -1,0 +1,45 @@
+{
+  "evidenceId": "E100",
+  "workPackage": "W05",
+  "operation": "existing-paired-owner-emu-same-tab-reload",
+  "capturedAtUtc": "2026-10-14T04:29:56.448Z",
+  "reloadAtUtc": "2026-10-14T04:27:07.757Z",
+  "observedAtUtc": "2026-10-14T04:27:24.705Z",
+  "existingSessionReachedChat": true,
+  "pairingPromptShown": false,
+  "canonicalSavedFinalDisplayed": true,
+  "latestTerminalStatusLabelVisible": false,
+  "canonicalMetadata": {
+    "operation": "canonical-same-tab-reload-metadata-readonly",
+    "capturedAtUtc": "2026-10-14T04:29:56.447Z",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "state": "cancelled",
+    "newRunCountInConversationSinceReload": 0,
+    "messageCounts": [
+      {
+        "role": "assistant",
+        "count": 1
+      },
+      {
+        "role": "user",
+        "count": 1
+      }
+    ],
+    "eventCount": 266,
+    "includesOwnerIdsOrContent": false
+  },
+  "reproducedGap": "After reload, saved final text from before Stop is displayed, but the latest cancelled System state is not restored to the status label.",
+  "limitations": [
+    "No active-run reload, fresh pairing, external network, physical device or audio acceptance is established.",
+    "No provider invocation trace was captured; canonical rows show no new run or events from this reload."
+  ],
+  "scope": {
+    "ownerPromptSubmitted": false,
+    "queryReadonly": true,
+    "workerRestarted": false,
+    "systemApiRestarted": false,
+    "productionChanged": false,
+    "w05Status": "OPEN"
+  }
+}

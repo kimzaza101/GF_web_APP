@@ -1,0 +1,19 @@
+{
+  "evidenceId": "E139",
+  "capturedAtUtc": "2026-10-14T12:40:59Z",
+  "operation": "read-only-vercel-deployment-inspect",
+  "deploymentId": "dpl_6fCzgDyB5fDoa245riZqVWZ9yLBr",
+  "target": "production",
+  "readyState": "READY",
+  "buildCount": 1,
+  "functionBuildCount": 0,
+  "builds": [
+    {
+      "builder": "@vercel/vc-build",
+      "readyState": "READY",
+      "outputDirectory": "apps/client/dist/client/browser",
+      "runtimeFunction": false
+    }
+  ],
+  "credentialsPrinted": false
+}

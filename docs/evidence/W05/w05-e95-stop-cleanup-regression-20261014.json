@@ -1,0 +1,54 @@
+{
+  "evidenceId": "E95",
+  "workPackage": "W05",
+  "operation": "confirmed-stop-run-scoped-audio-cleanup-regression",
+  "capturedAtLocal": "2026-10-14T10:43:35+07:00",
+  "runtime": {
+    "node": "v24.18.0",
+    "command": "node --test scripts/chat-run-state-ui.test.mjs",
+    "tests": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "prettier": "passed"
+  },
+  "source": {
+    "path": "apps/client/src/app/pages/chat.page.ts",
+    "sha256": "6b68d1d3fd872d51e7d20a42f2d03d92e32976fa91798fccf45b29edf3c19827",
+    "changedByThisCheckpoint": false
+  },
+  "test": {
+    "path": "scripts/chat-run-state-ui.test.mjs",
+    "sha256": "1712594154642db099f4b5196d48b75f85ba8878244930642a5770bb9217e8b7",
+    "assertionsAdded": [
+      "confirmed cancellation clears streamedAudioChains",
+      "confirmed cancellation clears streamedAudioChunkIds",
+      "confirmed cancellation clears mutedStreamAudioRuns after the pending fetch resolves",
+      "confirmed cancellation clears locallyStoppedStreamRuns",
+      "confirmed cancellation clears lastRunEventSequences",
+      "acknowledged cancellation retains audio mute while an object fetch remains pending"
+    ]
+  },
+  "assertionsCovered": [
+    "cancelling state is set before deferred server acknowledgement",
+    "late text/audio are suppressed",
+    "server acknowledgement can arrive before in-flight audio fetch completes",
+    "pending fetched audio is deleted and never enqueued after cancellation",
+    "run-scoped maps/sets are cleared only after the pending fetch settles"
+  ],
+  "evidenceLog": {
+    "path": ".cache/repo-audit-20261014/w05-e95/w05-stop-cleanup-regression.log",
+    "sha256": "b03fcb74945ce5b94bdd79b11c10ba4afb2f86c1e400463850459d8954508f07"
+  },
+  "scope": {
+    "fixtureOnly": true,
+    "ownerEmuTest": false,
+    "hostedRelayTest": false,
+    "systemRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

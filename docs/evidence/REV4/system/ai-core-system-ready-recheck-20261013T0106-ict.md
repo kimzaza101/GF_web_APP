@@ -1,0 +1,9 @@
+# AI Core and System readiness recheck — 2026-10-13 01:06 ICT
+
+- API `/ready` reports ready with SQLite healthy; Node Gateway `/health` reports `ok`, zero active inference, concurrency one, and Ollama 0.40.1 connected with zero resident models. Live contexts are **8192 / 2048 / 4096**. The configured Memory vector/automatic policy profile is pinned `embeddinggemma:latest`, **512D**. Audio is disabled.
+- System diagnostics are `ok`: private overlay online, storage healthy, seven fresh encrypted backups, **8.27 GiB** available RAM, **13,261 MiB** free VRAM, and **9.57 GiB** free on D:. TTS is unreachable while Audio remains disabled.
+- Production public runtime config returns HTTP 200 with Memory and Document RAG UI flags enabled, Audio disabled, remote relay enabled, local-PC data selected, and public signup disabled. Per-owner Memory preferences/content were not read or changed.
+- Root CI's latest recorded result remains **405/405**. Fresh focused results from this recheck: C0/System contract integration **35/35**, C0/Core fixtures **27/27**, and Document RAG **4/4** (System 1, Gateway 3). These are local/synthetic checks; they do not freeze/accept ADR-0007 or pass C0/P08/G08–G12 by themselves.
+- The phone is still absent from ADB and Windows' present Android/MTP inventory, so no app UI was inspected during this recheck. No owner file was read. Document RAG is bounded local FTS5 retrieval; it is not a vector index for arbitrary documents.
+- AI Core's exact EmbeddingGemma 2 runtime/quality gate, D05/M01 acceptance and production model choice, Memory privacy/recovery/deletion acceptance, R2 current-source restore/key custody, fresh phone login/signed APK, authenticated offline/network-switch checks, and audio playback/lip sync remain open.
+- Machine-readable evidence: [JSON](ai-core-system-ready-recheck-20261013T0106-ict.json); its sidecar contains the SHA-256.

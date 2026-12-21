@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-12T12:14:36.5922994+07:00",
+  "production_url": "https://gf-web-app-secretary.vercel.app/",
+  "http_status": 200,
+  "production_bundle": "main-A3SKVIVO.js",
+  "production_bundle_sha256": "9A1961CB88CF49AB9F026441C580BF8BBCABE28040BDB1462F03C166E41F2120",
+  "contains_device_session_storage_key": true,
+  "contains_tab_session_restore_helper": false,
+  "local_candidate_bundle": "main-7B3KQ2TV.js",
+  "local_candidate_sha256": "D8D1B8FA4B041B09D8B8A8B342B7596A67C724D0C1C698EB57CE0BAA1AAA9",
+  "local_root_ci": "passed 386/386",
+  "production_deployed": false,
+  "business_data_read_or_written": false,
+  "paired_device_session_created": false,
+  "owner_action_required": "approve production publish; then pair once and verify reload/token refresh"
+}

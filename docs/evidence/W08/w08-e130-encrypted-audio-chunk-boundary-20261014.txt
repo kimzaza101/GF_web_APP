@@ -1,0 +1,34 @@
+W08-E130 focused encrypted audio relay boundary regression
+Date: 2026-10-14, Asia/Bangkok
+Node: v24.18.0
+Command: node --test scripts/vercel-relay-crypto.test.mjs
+✔ relay request and result envelopes round-trip across the shared HPKE codec (15.8627ms)
+✔ relay authentication fails when recipient, owner, direction, or ciphertext changes (6.5965ms)
+✔ relay payloads reject expired contexts before decryption (2.6638ms)
+✔ a full 32 KiB file chunk fits the encrypted relay job and worker JSON limits (5.9916ms)
+✔ a maximum audio chunk survives the worker bound and encrypted relay response (70.6332ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317.177
+Node test exit code: 0
+Command: prettier --end-of-line auto --check scripts/vercel-relay-crypto.test.mjs
+Checking formatting...
+All matched files use Prettier code style!
+Prettier exit code: 0
+
+Full CI verification
+Command: npm run ci
+Exit code: 0
+Format, lint, typecheck, build: passed
+Root tests: 464 passed, 0 failed
+Gateway tests: 135 passed, 0 failed
+Worker tests: 32 passed, 0 failed
+Total tests: 631 passed, 0 failed
+Health smoke: GET /health and /ready valid; local SQLite readiness passed
+Full CI log: .cache/w08-e130-full-ci-20261014.log
+Full CI log SHA-256: 7e4547727dc4c4475f5c1768702a9fa89efa670fd494b523711e886ca9f9957a

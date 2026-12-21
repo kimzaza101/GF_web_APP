@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-10-12T19:38:30+07:00",
+  "status": "passed",
+  "scope": "local System operational readiness, storage, backup freshness, and ACL recheck",
+  "services": {
+    "api_health": "ok",
+    "api_ready": "ready",
+    "node_gateway_health": "ok",
+    "tts": "unreachable; audio remains disabled",
+    "private_overlay": "online"
+  },
+  "storage": {
+    "status": "ok",
+    "database_bytes": 327680,
+    "wal_bytes": 461472,
+    "shared_memory_bytes": 32768,
+    "tracked_bytes": 821920,
+    "free_bytes": 5719396352,
+    "minimum_free_bytes": 5368709120,
+    "backup_status": "fresh",
+    "backup_count": 7,
+    "backup_bytes": 2541548,
+    "newest_backup_age_seconds": 1261,
+    "maximum_backup_age_seconds": 108000
+  },
+  "resources": {
+    "total_ram_bytes": 33980268544,
+    "available_ram_bytes": 10031718400,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_memory_total_mib": 16311,
+    "gpu_memory_used_mib": 2427,
+    "gpu_memory_free_mib": 13624,
+    "resident_ollama_models": 0
+  },
+  "access_control": {
+    "local_data_acl_verified": true,
+    "local_data_object_count": 43,
+    "secrets_acl_verified": true,
+    "secret_file_count": 3
+  },
+  "notes": [
+    "Diagnostics, service probes, and ACL checks were read-only.",
+    "D: free space is 0.33 GiB above the configured 5 GiB minimum; keep future model and build artifacts on D: and recheck before large downloads.",
+    "No model inference was started and no business records were changed."
+  ]
+}

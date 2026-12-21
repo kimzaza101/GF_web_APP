@@ -1,5 +1,10 @@
 # Prompt สำหรับส่งให้ Coding Agent (Behavior Planner)
 
+> **Behavior integration:** package `packages/behavior-planner` และ Client adapter/CharacterController มี implementation แล้ว; ข้อความให้รอ P06 ด้านล่างเป็นแผนเดิม ไม่ใช่ integration hold ใหม่
+
+> **Current authority — 2 พฤศจิกายน 2026:** อ่าน [Master plan Revision 2.83](AI_Secretary_Master_Plan_Latest_TH.md) ก่อนใช้เอกสารนี้ ข้อความด้านล่างเป็น design/แผน/คำสั่งส่งต่องานตามวันที่เดิม ไม่ใช่สถานะปัจจุบันหรือการมอบหมายให้เริ่ม P00/P01 ใหม่ เส้นทาง app ปัจจุบันคือ Vercel HTTPS → encrypted Supabase relay → outbound PC worker → NestJS/SQLCipher schema 10; Node Gateway เป็น Core เดียว E160 personal-use round ปิดแล้ว; W04 recovery, STT และบัญชี provider จริงไม่ใช่ required scope งาน resilience/timing ที่ deferred คงเดิม ผลเก่าไม่ยืนยัน runtime วันนี้ ซึ่ง default local API/Gateway/TTS probes ได้ ECONNREFUSED ดู [ภาพรวมปัจจุบัน](docs/project-overview.md) และ [บันทึกตรวจเอกสาร](docs/audits/documentation-refresh-2026-11-02-th.md)
+
+
 คัดลอกข้อความด้านล่างทั้งหมดไปใช้กับ agent ที่จะรับงานนี้
 
 ---

@@ -1,0 +1,29 @@
+{
+  "capturedAt": "2026-10-12T11:54:01+07:00",
+  "assetPreflight": {
+    "command": "npm run check:live2d:assets",
+    "result": "passed",
+    "modelManifest": "model/sparks.model3.json",
+    "modelVersion": 3,
+    "referencedTextures": 2,
+    "referencedExpressions": 12,
+    "referencedMotionFiles": 9,
+    "distinctMotionFiles": 9,
+    "requiredMotionSet": "met",
+    "lipSyncParameterCount": 1,
+    "referencePathsMatchExactCase": true,
+    "errors": []
+  },
+  "runtimeLogicTests": {
+    "command": "node --test scripts/character-controller.test.mjs scripts/behavior-planner.test.mjs",
+    "passed": 43,
+    "failed": 0,
+    "plannerAverageMs": 0.0066
+  },
+  "runtimeEvidenceLimits": {
+    "browserCubismRenderVerified": false,
+    "physicsVerified": false,
+    "licenseAcceptanceVerified": false,
+    "physicalAndroidRenderVerified": false
+  }
+}

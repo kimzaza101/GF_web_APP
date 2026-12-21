@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E119",
+  "workPackage": "W05",
+  "operation": "owner-session-counts-grouped-by-device-read-only",
+  "capturedAtUtc": "2026-10-14T08:20:13.423Z",
+  "source": {
+    "database": "local SQLCipher canonical System database",
+    "sqliteOpenedReadOnly": true,
+    "queryOnlyEnabled": true,
+    "ownerScope": "rev4_local_owner_binding singleton owner",
+    "scopeStartUtc": "2026-10-14T07:35:09.120Z",
+    "observerScript": ".cache/repo-audit-20261014/w05-e119-owner-session-groups.mjs",
+    "observerScriptSha256": "69b93dfccecd26dd1f7584ae370ddbb9a08260103fa219ef738c25b7b25e80b",
+    "outputContainsDeviceOrSessionIds": false
+  },
+  "ownerSessionGroups": [
+    {
+      "sessionsPerDevice": 1,
+      "activeSessionsPerDevice": 1,
+      "sessionsCreatedSinceE115PerDevice": 0,
+      "ownerDeviceCount": 6
+    },
+    {
+      "sessionsPerDevice": 1,
+      "activeSessionsPerDevice": 1,
+      "sessionsCreatedSinceE115PerDevice": 1,
+      "ownerDeviceCount": 1
+    },
+    {
+      "sessionsPerDevice": 2,
+      "activeSessionsPerDevice": 1,
+      "sessionsCreatedSinceE115PerDevice": 0,
+      "ownerDeviceCount": 1
+    }
+  ],
+  "aggregateTotals": {
+    "ownerDeviceGroups": 8,
+    "ownerSessionRows": 9,
+    "currentlyActiveSessions": 8,
+    "sessionsCreatedSinceE115": 1,
+    "deviceGroupsWithMultipleSessions": 1,
+    "deviceGroupsWithMoreThanOneActiveSession": 0
+  },
+  "correlationLimits": {
+    "newSessionDeviceIdRetained": false,
+    "currentEmuSessionOrDeviceMatched": false,
+    "creationActorOrUiActionBound": false,
+    "groupWithHistoricalInactiveSessionMatchedToCurrentEmu": false
+  },
+  "mutations": {
+    "databaseWrites": false,
+    "productionClientDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "hostedSettingsMutation": false,
+    "chatMessageSent": false
+  },
+  "status": {
+    "classification": "OWNER_SESSIONS_GROUPED_WITHOUT_DEVICE_IDENTIFIERS",
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "limitations": [
+      "The one session created since E115 is in a device group containing one session, but the aggregate does not establish whether that device is the current EMU.",
+      "A different device group contains two session rows, one active, and no row created since E115; E118 reports one earlier revoked session in the Owner aggregate, but neither row identity nor device identity was retained.",
+      "There is at most one active session per grouped device in this snapshot; this does not prove client-side session persistence or explain the E115 pairing-required state.",
+      "The E115 outage time, provider invocation count, and correlated relay receipt remain unavailable."
+    ]
+  }
+}

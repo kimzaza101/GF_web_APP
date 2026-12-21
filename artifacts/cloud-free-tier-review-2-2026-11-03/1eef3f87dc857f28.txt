@@ -1,0 +1,184 @@
+If you are an LLM or other AI agent, you can read the contents of this page as markdown at
+https://northflank.com/docs/v1/application/build/import-container-images.md
+, which has been optimised for AI and LLM tools.
+View .md
+Copy .md
+Import container images
+Import container images into your project's image library to deploy them without a Northflank build. You can copy an image from a registry, upload an archive, or push an image with Docker.
+Imports store a copy in Northflank's registry. To deploy directly from another registry, use an
+external image
+.
+Requirements
+Your role needs
+Images
+→
+Read
+and
+Images
+→
+Import
+permissions for the project.
+A Linux image for
+linux/amd64
+or
+linux/arm64
+. The image must support your deployment's architecture.
+The image and deployment must be in the same project. Import the image into each project that needs it.
+In your project, select
+Images
+under
+Config & data
+. Select
+Import image
+.
+Choose a name and tag
+Use a lowercase image name, such as
+api
+, to group versions of the same image.
+Give each version a unique tag, such as
+release-2026-10-19
+. You cannot overwrite a version tag or import an image with the destination tag
+latest
+. The
+Latest
+selection resolves to the newest ready version.
+New versions can deploy automatically
+If a service uses
+Latest
+with continuous deployment enabled, a new ready version can trigger a deployment. Use a specific version tag when you need to control updates.
+Import from a registry
+The source registry must use HTTPS and a publicly routable address. A registry on a private network is not supported. For a private image, you need matching saved credentials with pull access and access to this project. You also need permission to read those credentials.
+Select
+From Registry
+.
+Enter a
+Source image reference
+, such as
+nginx:1.28
+or
+ghcr.io/example/api:v1
+.
+For a private image, select the appropriate
+registry credentials
+.
+Enter the
+Destination image name
+and
+Destination image tag
+.
+Select
+Import image
+.
+Closing the dialog does not cancel a submitted import.
+Upload an archive
+Use an uncompressed tar archive in Docker (
+docker-archive
+) or OCI image layout (
+oci-archive
+) format. For example, save a local image:
+docker save -o image.tar api:v1
+Select
+Upload Archive
+and choose your file in
+Image archive
+.
+Enter the destination
+Image name
+and
+Image tag
+.
+If the archive contains several images, select one in
+Image in archive
+.
+Select
+Upload image
+.
+Keep the page open until the transfer completes.
+Cancel transfer
+stops an active transfer. If Northflank already received the image, the import can finish after cancellation.
+Push with Docker
+Select
+Docker Push
+to get commands for your project.
+Create an
+API token
+with
+Images
+→
+Import
+permission and access to the project.
+Run the displayed login command with your Northflank username. Enter the token when Docker prompts for a password.
+Run the displayed tag and push commands for your local image and destination name and tag.
+For example, replace the username, project ID, and local image reference (
+api:v1
+) before running:
+docker login -u USERNAME registry.northflank.com
+docker tag api:v1 registry.northflank.com/PROJECT_ID/api:v1
+docker push registry.northflank.com/PROJECT_ID/api:v1
+Deploy and update an image
+Wait until the image shows
+Ready
+in
+Images
+. Transfer completion alone does not make an image ready. If it shows
+Failed
+, open the image to read the error.
+Create a
+deployment service
+or
+job
+in the same project.
+Select
+Northflank
+as the deployment source.
+In
+Link image source
+, select the imported image in
+Image source
+.
+If
+Group
+appears, select
+No group
+for imported images.
+Select a specific
+Image tag
+, or
+Latest
+for the newest ready version.
+Complete the resource configuration and create the service or job.
+To publish an update, import or push the same image name with a new version tag. Services that use
+Latest
+with
+continuous deployment
+enabled receive new ready versions automatically.
+To update a service manually, change its image or tag. This starts a rollout restart:
+Select
+Edit image source
+on the service overview.
+Select
+Northflank
+and choose the image and tag.
+Select
+Update & rollout restart
+.
+Wait for the deployment to become ready.
+Open a ready image in
+Images
+to view its architecture and
+Pull Docker image
+commands. Pulling an imported image requires an API token with
+Images
+→
+Read
+permission.
+©
+2026
+Northflank Ltd. All rights reserved.
+northflank.com
+/
+Terms
+/
+Privacy
+/
+feedback@northflank.com

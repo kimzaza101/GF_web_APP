@@ -1,0 +1,19 @@
+Docs
+Status
+Submit a Support Ticket
+File a Complaint
+Docs
+Status
+Submit a Support Ticket
+File a Complaint
+How many free credits do I get when I sign up?
+Last updated 1 year ago
+While Together has offered free credits on sign up in the past, these promotions have ended.
+This article will be updated if free credits are reintroduced in the future.
+You will need to purchase a credit pack (min $5) and connect your card to use our services.
+Related Articles
+Can I invite other people to use my account?
+What are Together credits used for?
+Will my data be used to train other models?
+How can I submit a ticket?
+Why am I getting a 402 (Payment Required) response from a free model?

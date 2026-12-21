@@ -1,0 +1,56 @@
+{
+  "operation": "w05-e76-readonly-reverification-of-e75-production",
+  "capturedAtUtc": "2026-10-14T00:40:52Z",
+  "source": {
+    "canonicalProduction": "https://gf-web-app-secretary.vercel.app",
+    "loginPath": "/login?ngsw-bypass=true&e75verify=4",
+    "mainAssetPath": "/main-FRW345SK.js?e75verify=4",
+    "runtimeConfigPath": "/assets/runtime-config.json?e75verify=4",
+    "pathsDerivedFromServedHtmlAndClientRuntimeConfigLoader": true
+  },
+  "publicVerification": {
+    "loginGetStatus": 200,
+    "mainGetStatus": 200,
+    "mainBytes": 1993034,
+    "mainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "mainMatchesE75AndLocalCandidate": true,
+    "runtimeConfigGetStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesE75": true,
+    "responseBodiesSaved": false
+  },
+  "priorEvidence": {
+    "path": "docs/evidence/W05/w05-e75-e74-production-deployment-20261014.json",
+    "sha256": "bcebfd13a5525058abce18e18e748bee932d07268fa67fc75aa3c4663fd19263",
+    "sidecarMatches": true
+  },
+  "ownerEmu": {
+    "messageSubmitted": false,
+    "firstTextMeasured": false,
+    "streamRecoveryAccepted": false,
+    "awaitingActionTimeConfirmation": true,
+    "proposedPrompt": "E74: ต่อสตรีมเดิมอย่างไร?",
+    "promptContentPersisted": false
+  },
+  "gate": {
+    "w05": "OPEN",
+    "productionDeployment": "passed",
+    "currentPublicBundleAndConfigReverified": "passed",
+    "ownerFirstTextAndStreamRecovery": "pending",
+    "overallGoal": "active"
+  },
+  "updatedAtUtc": "2026-10-14T00:43:32Z",
+  "localRuntime": {
+    "systemApiHealthGetStatus": 200,
+    "systemApiReadyGetStatus": 200,
+    "nodeGatewayHealthLiveGetStatus": 200,
+    "nodeGatewayHealthGetStatus": 200,
+    "relayScheduledTask": "GFWebAppRelayWorker",
+    "relayTaskState": "Running",
+    "matchingRelayWorkerProcessCount": 1,
+    "processIdPersisted": false,
+    "modelInferenceStarted": false,
+    "operation": "read-only observation; no process was restarted"
+  }
+}

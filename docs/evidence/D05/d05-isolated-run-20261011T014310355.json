@@ -1,0 +1,30 @@
+{
+    "runAt":  "2026-10-11T01:45:15.8684647+07:00",
+    "status":  "failed",
+    "ollamaVersion":  "Warning: could not connect to a running Ollama instance\r\nWarning: client version is 0.40.1",
+    "ollamaEndpoint":  "http://127.0.0.1:11435",
+    "modelStore":  ".cache/d05-isolated-models",
+    "gpuPlacement":  "automatic",
+    "maxLoadedModels":  1,
+    "gatewayProfile":  {
+                           "status":  "failed",
+                           "exitCode":  1,
+                           "artifact":  null,
+                           "sha256":  null
+                       },
+    "qwen35_9b":  {
+                      "status":  "completed",
+                      "exitCode":  0,
+                      "numCtx":  8192,
+                      "numPredict":  1024,
+                      "artifact":  "benchmark-results-20261010T184351416Z.json",
+                      "sha256":  "c89bed336f528d908f46c4371f16268d103f48c87a940f73f44e6224d39d85a8"
+                  },
+    "cleanup":  {
+                    "port11435Closed":  true,
+                    "port3102Closed":  true,
+                    "errors":  [
+
+                               ]
+                }
+}

@@ -4,18 +4,23 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from app.core.config import Settings, get_settings
+from app.core.engine_provider import get_engine_manager
 from app.engines.manager import EngineManager
 
 router = APIRouter(tags=["Health"])
 
 
+@router.get("/health/live")
+async def get_liveness() -> dict:
+    """Keep process liveness independent from slow GPU/dependency probes."""
+    return {"status": "ok", "service": "tts"}
+
+
 @router.get("/health")
-def get_health(settings: Settings = Depends(get_settings)) -> dict:
+def get_health(manager: EngineManager = Depends(get_engine_manager)) -> dict:
     """Return service health and hardware/engine readiness."""
-    manager = EngineManager(settings)
     statuses = manager.get_statuses()
     return {
-        "status": "ok",
+        "status": "ok" if any(item["available"] for item in statuses.values()) else "degraded",
         "engines": statuses,
     }

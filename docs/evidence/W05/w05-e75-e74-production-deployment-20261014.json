@@ -1,0 +1,47 @@
+{
+  "operation": "w05-e75-e74-production-deployment-and-exact-bundle-verification",
+  "capturedAtUtc": "2026-10-14T00:38:23Z",
+  "deployment": {
+    "deploymentId": "dpl_7APKfbPXTgtKCxTHgCd2hSKs1jGx",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentUrl": "https://gf-web-app-secretary-efvv6hqk1-kimmie.vercel.app",
+    "canonicalProductionAlias": "https://gf-web-app-secretary.vercel.app",
+    "vercelCliVersion": "64.0.2",
+    "sourceSnapshot": ".cache/w05-vercel-source-chat-e74-20261014",
+    "sourceSnapshotManifestSha256": "25f913dc19e48f7728ec2a8f4c5c4dc141105b67bc11e3ca23c0a23a9a11377b",
+    "deploymentLog": ".cache/w05-e74-production-deploy-20261014.log",
+    "deploymentLogBytes": 7456,
+    "deploymentLogSha256": "00a551d28efd03d2194f4eb4d50354c39623d2d45a271466b48f44d9ac9a9eca"
+  },
+  "publicVerification": {
+    "loginGetStatus": 200,
+    "mainBundle": "main-FRW345SK.js",
+    "mainGetStatus": 200,
+    "mainBytes": 1993034,
+    "productionMainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "localCandidateMainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "exactMainBundleMatch": true,
+    "runtimeConfigGetStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesReviewedProductionConfig": true,
+    "responseBodyValuesSaved": false
+  },
+  "ownerEmu": {
+    "newMessageSubmitted": false,
+    "awaitingActionTimeConfirmation": true,
+    "proposedPrompt": "E74: ต่อสตรีมเดิมอย่างไร?",
+    "promptContentPersistedInEvidence": false,
+    "ownerIdentifiersOrCredentialsSaved": false
+  },
+  "gate": {
+    "w05": "OPEN",
+    "productionDeployment": "passed",
+    "exactServedBundleAndConfig": "passed",
+    "ownerFirstTextAndStreamRecovery": "not tested after E74 deployment",
+    "firstTextLatency": "not measured",
+    "w04": "skipped by Owner E58",
+    "overallGoal": "active"
+  }
+}

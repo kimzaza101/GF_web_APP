@@ -1,0 +1,88 @@
+{
+  "recorded_at": "2026-10-12T13:46:46+07:00",
+  "scope": "read-only System and AI Core readiness after CI and focused Core tests",
+  "system": {
+    "diagnostics": "ok",
+    "api_ready": "ready",
+    "node_gateway": "ok",
+    "private_overlay": "online",
+    "storage": "ok",
+    "backups": "fresh",
+    "backup_count": 5,
+    "backup_newest_age_seconds": 4638,
+    "d_free_bytes": 9511419904,
+    "health_smoke": "passed"
+  },
+  "ai_core": {
+    "gateway_status": "ok",
+    "active_inferences": 0,
+    "concurrency": 1,
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b"
+    },
+    "ollama": {
+      "connected": true,
+      "version": "0.40.1",
+      "resident_models": 0
+    },
+    "memory": {
+      "vector_enabled": false,
+      "automatic_capture_enabled": false,
+      "embedding_profile_configured": false
+    },
+    "audio_enabled": false
+  },
+  "resources": {
+    "ram_available_bytes": 3590721536,
+    "ram_available_gib": 3.34,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_total_mib": 16311,
+    "gpu_free_mib": 13844,
+    "d05_watcher_pid_alive": true
+  },
+  "tests": {
+    "root_ci_tests": 392,
+    "root_ci_passed": true,
+    "ai_core_p08_tests": 86,
+    "ai_core_p08_passed": true,
+    "device_session_tests": 16,
+    "device_session_passed": true
+  },
+  "d05_m01": {
+    "result": "not run; RAM preflight unmet",
+    "required_ram_gib": 8,
+    "actual_ram_gib": 3.34,
+    "required_vram_mib": 4096,
+    "actual_vram_mib": 13844,
+    "inference_started": false
+  },
+  "production": {
+    "current_bundle": "main-A3SKVIVO.js",
+    "http_status": 200,
+    "data_backend": "local",
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false,
+    "memory_enabled": false,
+    "session_recovery_candidate": "main-SBUIMRKM.js",
+    "candidate_sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+    "candidate_published": false
+  },
+  "open_acceptance": [
+    "Production release and Owner device-session/relay roundtrip",
+    "D05/M01 live model qualification after RAM floor",
+    "C0/P08/G08 production acceptance",
+    "Current-source encrypted R2 archive, restore and separate custody",
+    "Physical Android install/UI",
+    "Audio playback and listening; Audio remains disabled",
+    "Real provider connectors deferred per user direction"
+  ],
+  "classification": "Local services healthy and automated suites pass; production integration and live model/device/recovery gates remain open"
+}

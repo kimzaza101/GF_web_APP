@@ -7,6 +7,7 @@ import logging
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -496,8 +497,8 @@ def _is_f5_warm_service_alive() -> bool:
         return False
 
 
-def _auto_start_f5_warm_service() -> None:
-    """Spawns the warm F5-TTS background microservice if not running."""
+def _auto_start_f5_warm_service() -> bool:
+    """Spawns the warm F5-TTS background microservice if not running and waits for it."""
     sm120_py = r"D:\AML\sm120-windows\Scripts\python.exe"
     service_script = SERVICE_ROOT / "scripts" / "f5_service.py"
     if Path(sm120_py).exists() and service_script.exists():
@@ -512,8 +513,13 @@ def _auto_start_f5_warm_service() -> None:
                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0,
             )
             logger.info("Spawning F5-TTS warm background engine...")
+            for _ in range(16):
+                time.sleep(0.5)
+                if _is_f5_warm_service_alive():
+                    return True
         except Exception as exc:
             logger.error("Failed to spawn F5 warm service: %s", exc)
+    return False
 
 
 @router.post("/api/stt/synthesize-clone")
@@ -530,38 +536,46 @@ def synthesize_clone(req: CloneVoiceRequest) -> Dict[str, Any]:
     if not _is_f5_warm_service_alive():
         _auto_start_f5_warm_service()
 
-    try:
-        payload = json.dumps({
-            "gen_text": req.text,
-            "ref_audio": ref_audio,
-            "output_path": str(out_path),
-            "speed": req.speed,
-            "step": req.step,
-            "cfg": req.cfg,
-        }).encode("utf-8")
+    if _is_f5_warm_service_alive():
+        try:
+            payload = json.dumps({
+                "gen_text": req.text,
+                "ref_audio": ref_audio,
+                "speed": req.speed,
+                "step": req.step,
+                "cfg": req.cfg,
+            }).encode("utf-8")
 
-        f5_req = urllib.request.Request(
-            f"{F5_WARM_URL}/synthesize",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(f5_req, timeout=30.0) as f5_resp:
-            res_data = json.loads(f5_resp.read().decode("utf-8"))
-            if res_data.get("success"):
-                duration = _get_audio_duration(out_path)
-                return {
-                    "success": True,
-                    "filename": out_filename,
-                    "audio_url": f"/api/stt/audio/{out_filename}",
-                    "duration": duration,
-                    "text": req.text,
-                    "ref_audio": ref_audio,
-                    "elapsed_seconds": res_data.get("elapsed_seconds", 2.0),
-                    "engine_mode": "warm_gpu",
-                }
-    except Exception as warm_err:
-        logger.warning("F5 warm engine call failed (%s). Falling back to offline CLI...", warm_err)
+            headers = {
+                "Content-Type": "application/json",
+                "Accept": "audio/wav",
+            }
+            warm_token = os.getenv("F5_WARM_TOKEN", "").strip()
+            if warm_token:
+                headers["Authorization"] = f"Bearer {warm_token}"
+
+            f5_req = urllib.request.Request(
+                f"{F5_WARM_URL}/synthesize",
+                data=payload,
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(f5_req, timeout=30.0) as f5_resp:
+                audio_bytes = f5_resp.read()
+                if audio_bytes.startswith(b"RIFF") and audio_bytes[8:12] == b"WAVE":
+                    out_path.write_bytes(audio_bytes)
+                    duration = _get_audio_duration(out_path)
+                    return {
+                        "success": True,
+                        "filename": out_filename,
+                        "audio_url": f"/api/stt/audio/{out_filename}",
+                        "duration": duration,
+                        "text": req.text,
+                        "ref_audio": ref_audio,
+                        "engine_mode": "warm_gpu",
+                    }
+        except Exception as warm_err:
+            logger.warning("F5 warm engine call failed (%s). Falling back to offline CLI...", warm_err)
 
     # 2. Fallback Path: Offline CLI (Guaranteed never to hang on internet)
     sm120_py = r"D:\AML\sm120-windows\Scripts\python.exe"
@@ -592,7 +606,14 @@ def synthesize_clone(req: CloneVoiceRequest) -> Dict[str, Any]:
     sm120_torch_lib = r"D:\AML\sm120-windows\Lib\site-packages\torch\lib"
     env["PATH"] = f"{sm120_scripts};{sm120_torch_lib};" + env.get("PATH", "")
 
-    res = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    res = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+    )
     if res.returncode != 0:
         logger.error("Clone synthesis failed: %s", res.stderr)
         raise HTTPException(status_code=500, detail=f"Synthesis failed: {res.stderr}")

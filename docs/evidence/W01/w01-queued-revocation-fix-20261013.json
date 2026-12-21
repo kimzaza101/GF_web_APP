@@ -1,0 +1,75 @@
+{
+  "evidenceId": "W01-E34",
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "workspace": "D:\\GF_web_APP",
+  "targetWorkPackage": "W01",
+  "verdict": "IMPLEMENTATION AND REGRESSION VERIFIED; REAL OWNER/DEVICE FLOW OPEN",
+  "ci": {
+    "command": "npm.cmd run ci",
+    "exitCode": 0,
+    "log": ".cache/w01-cleanup-ci.log",
+    "logSha256": "d458534dbc25b85f5f87673c515f34bc0c517fe259797cc0a565c3be5a34ff5d",
+    "results": {
+      "root": "355 passed, 0 failed",
+      "gatewaySafe": "130 passed, 0 failed",
+      "workerSafe": "16 passed, 0 failed",
+      "combined": "501 passed, 0 failed"
+    },
+    "stages": [
+      "Prettier format check",
+      "ESLint",
+      "TypeScript typecheck",
+      "contracts and behavior builds",
+      "production Client and API builds",
+      "root tests (including rev4-session-revoke-queued regression suite)",
+      "Gateway safe tests",
+      "worker safe tests",
+      "isolated GET /health and /ready plus local SQLite readiness"
+    ]
+  },
+  "reproductions": {
+    "queuedRevocation": {
+      "test": ".cache/w01-audit-temp/w01-revoke-queued.test.mjs",
+      "result": "PASSED (exit 0)",
+      "observedCoreDispatchesAfterRevoke": 0,
+      "expectedCoreDispatchesAfterRevoke": 0,
+      "stateImmediatelyAfterRevoke": "cancelled",
+      "stateAfterDeferredDispatch": "cancelled"
+    },
+    "cleanupRegression": {
+      "test": ".cache/w01-audit-temp/w01-revoked-run-cleanup.test.mjs",
+      "result": "PASSED (exit 0)",
+      "activeRunRegistrationsAfterRejection": 0,
+      "expectedActiveRegistryCount": 0,
+      "runIdStillBound": false,
+      "scope": "actual System services and isolated SQLite; no Gateway/model request"
+    }
+  },
+  "regressionSuite": {
+    "test": "scripts/rev4-session-revoke-queued.test.mjs",
+    "testsPassed": 6,
+    "testsFailed": 0,
+    "coverage": [
+      "revoke before deferred execution: token invalidated, run cancelled, 0 Gateway dispatches",
+      "revoke after run starts: cancels active run and rejects post-revoke grant checks",
+      "consumed refresh-token replay before dispatch cancels queued run and prevents dispatch",
+      "session isolation: revoking one session does not cancel runs of another session",
+      "late callback or retry cannot revive a cancelled run",
+      "rejecting revoked session cleans up active registries and abort listener without affecting other runs"
+    ]
+  },
+  "sourceHashes": {
+    "apps/api/src/assistant-runtime/rev4-conversation.repository.ts": "929ddb8861320367ffba0b7ca0bf75f23a3e5adb2eb99fa8a927387434e90b8d",
+    "apps/api/src/assistant-runtime/rev4-conversation.service.ts": "3beab09023bd4a254fce5732469a8da4ec7c2706a7eee5f0c8dbf52005379a2c",
+    "apps/api/src/assistant-runtime/rev4-runs.service.ts": "eeefd3ee498a26d5434cc19f11a78787b39562734cd419163d6413a179d4b249",
+    "package.json": "37d281da149e5dceea7de862cdee22d3bd8b6056e1de129291d33f56e281bb31",
+    "scripts/rev4-portable-recovery.test.mjs": "df3fdc4a220f3afcf651969329c3c47703bf1bfc61092b9cca001f3f082c5bb6",
+    "scripts/rev4-session-revoke-queued.test.mjs": "0d12cee99c5e57306afff42e437a92fcc0467ecd3c79eab0ff4cfaddad12568d"
+  },
+  "acceptanceLimits": [
+    "No live Owner login or account-backed pairing acceptance was performed",
+    "No physical Android device or browser flow was exercised",
+    "Automated local verification only; real owner/device acceptance retained as OPEN"
+  ]
+}

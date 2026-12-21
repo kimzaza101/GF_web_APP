@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="#1F1B23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title-location-pin">
+<title id="title-location-pin">Location Pin</title>
+<path d="M12 22 S4.5 14.9 4.5 10 A7.5 7.5 0 1 1 19.5 10 C19.5 14.9 12 22 12 22 Z" fill="#FBE9ED" stroke="#B5263A" stroke-width="1.8" /><circle cx="12" cy="10" r="2.3" fill="none" stroke="#B5263A" stroke-width="1.7"/>
+</svg>

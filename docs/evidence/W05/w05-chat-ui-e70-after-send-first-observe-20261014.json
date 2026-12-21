@@ -1,0 +1,66 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T23:35:27.274Z",
+  "metadata": {
+    "route": "/chat",
+    "loadedMain": "/main-QBCXHEFS.js",
+    "chatPageVisible": true,
+    "errorPresent": false,
+    "errorClass": "none",
+    "boundedErrorCode": null,
+    "knownError": null,
+    "boundedRunErrorCode": null,
+    "runStatus": "กำลังประมวลผล",
+    "connectionUnknown": false,
+    "messageRowCount": 2,
+    "userRowCount": 1,
+    "assistantRowCount": 1,
+    "conversationOptionCount": 13,
+    "newTitleConversationCount": 6,
+    "activeConversationIsNew": true,
+    "newConversationDisabled": true,
+    "loadingIndicator": false,
+    "assistantNonemptyCount": 0,
+    "streamingIndicatorCount": 1,
+    "input": {
+      "x": 131.8095245361328,
+      "y": 746.5714721679688,
+      "width": 239.61904907226562,
+      "height": 44,
+      "visible": true
+    },
+    "send": {
+      "x": 300.1815490722656,
+      "y": 746.5714721679688,
+      "width": 77.125,
+      "height": 36,
+      "visible": true
+    },
+    "stop": {
+      "x": 382.7767868041992,
+      "y": 746.5714721679688,
+      "width": 64.06547546386719,
+      "height": 36,
+      "visible": true
+    },
+    "newConversation": {
+      "x": 229.52083587646484,
+      "y": 28,
+      "width": 116.92262268066406,
+      "height": 36,
+      "visible": true
+    },
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": {
+      "startedAtUtc": "2026-10-13T23:34:46.443Z",
+      "firstText": []
+    }
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "e70-after-send-first-observe"
+}

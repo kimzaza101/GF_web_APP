@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-12T12:44:19+07:00",
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app/",
+    "status": 200,
+    "bundle": {
+      "status": 200,
+      "bundle": "main-A3SKVIVO.js",
+      "bundleSha256": "9a1961cb88cf49ab9f026441c580bf8bbcabe28040bdb1462f03c166e41f2120",
+      "containsTabSessionRestoreBranch": false
+    },
+    "config_fetch_status": 200,
+    "runtime": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "audioEnabled": false
+    },
+    "pwa_routes": {
+      "/manifest.webmanifest": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/ngsw-worker.js": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/ngsw.json": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      }
+    }
+  },
+  "candidate": {
+    "bundle": "main-7B3KQ2TV.js",
+    "sha256": "d8d1b8fa4b041b09d8b8a8b342b7596a67c724d0c1c40c698eb57ce0baa1aaa9",
+    "bytes": 1959580,
+    "containsTabSessionRestoreBranch": true,
+    "runtime": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "fileStorageEnabled": false,
+      "documentRagEnabled": false,
+      "audioEnabled": false
+    },
+    "pwa": {
+      "ngswHashEntries": 52,
+      "ngswHashesVerified": 52,
+      "ngswAllHashesVerified": true,
+      "ngswMismatches": [],
+      "webManifestIconEntries": 8,
+      "webManifestIconsFound": 8,
+      "webManifestIconsMissing": []
+    }
+  },
+  "source_runtime_config": {
+    "restoredToLocal": true,
+    "settings": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": false,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "fileStorageEnabled": false,
+      "documentRagEnabled": false,
+      "audioEnabled": false
+    }
+  },
+  "release": {
+    "published": false,
+    "ownerPairingRetested": false,
+    "businessDataAccessed": false
+  },
+  "method_note": "Restore-branch check resolves the minified identifier assigned to the rev4-device-session key and checks for storage getItem(key); generic occurrences of sessionStorage or refreshExpiresAt are not counted."
+}

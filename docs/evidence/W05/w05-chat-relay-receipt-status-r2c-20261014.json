@@ -1,0 +1,48 @@
+{
+  "operation": "w05-relay-receipt-status-only",
+  "capturedAtUtc": "2026-10-13T21:02:27.752Z",
+  "receipts": [
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "processing",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "queued",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "processing",
+      "errorCode": null
+    }
+  ],
+  "requestIdsQueriesEnvelopesBodiesOwnerDataOrTokensSaved": false,
+  "relayEnvelopeDecrypted": false
+}

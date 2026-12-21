@@ -1,0 +1,113 @@
+Spaces
+Create and host awesome
+Machine Learning
+applications
+Create new Space
+with your Hugging Face account
+or
+📖
+Read the documentation
+Watch intro guide
+Build, host, and share your ML apps using Spaces in just a few minutes.
+Optimized for AI
+Your Spaces applications run on our optimized ML infrastructure. Deploy your application at scale in a few
+				clicks.
+ZeroGPU
+A new kind of distributed GPU that automatically scales your applications on the fly.
+Add Text-To-Image
+c188fc0
+akhaliq
+commited on 3 days ago
+Change description
+c155fc6
+aliabd
+commited on 4 days ago
+Static
+Gradio
+Docker
+Streamlit
+Static
+Gradio
+Docker
+Streamlit
+CPU basic
+CPU upgrade
+T4 small
+T4 medium
+A10G small
+A10G medium
+A10G large
+Explore Spaces built by the community
+Try out over
+500,000 spaces
+!
+Explore all
+The Smol Training Playbook
+📚
+The secrets to building world-class LLMs
+Kolors Virtual Try-On
+👕
+Generate virtual try‑on images
+LTX-2 Video Fast
+🎥
+Fast high quality video with audio generation
+Qwen3-TTS Demo
+🎙
+Generate speech from text with voice design, cloning, or presets
+Wan2.2 Animate
+👁
+Wan2.2 Animate
+AnyCoder
+🏆
+Generate code snippets from plain text
+FLUX.2 [Klein] 9B
+💻
+Generate or edit images from text prompts
+DeepSite v4
+🐳
+Generate any application by Vibe Coding it
+Joy Caption Beta One
+🖼
+Generate detailed captions or tags for any uploaded image
+Z Image Turbo
+🖼
+Generate images from text prompts in seconds
+Open LLM Leaderboard
+🏆
+Track, rank and evaluate open LLMs and chatbots
+Hunyuan3D-2.1
+👻
+Image-to-3D Generation
+Frequently Asked Questions
+Find answers to common questions about Spaces
+Is there a limit of how many Spaces I can have?
+Static Spaces are free for everyone with no limit. Gradio and Docker Spaces run on compute and require a paid plan (PRO for individuals, Team or Enterprise for organizations).
+Can I use secrets?
+Yes, Spaces have secrets management so you don't have to hardcode tokens or keys into your application.
+Can I use a GPU?
+You can
+upgrade your Space to use a GPU
+, or even
+✉️ request a free community grant
+if you are building a cool demo!
+What is the hardware limit?
+Each environment is currently limited to 16GB RAM and 8 CPU cores.
+Where can I learn more about Streamlit and Gradio?
+Gradio
+and
+Streamlit
+are very easy to learn and use. We suggest you to check their respective sites.
+Can I add my tool for building apps?
+Please
+contact us
+if you would like to use your own tool to build apps.
+Where can I read the documentation?
+You can find the official Spaces documentation at
+https://huggingface.co/docs/hub/spaces
+.
+Where can I ask questions if I need help?
+For general feedback post to this
+discussion
+, for specific questions go to the
+forum
+.

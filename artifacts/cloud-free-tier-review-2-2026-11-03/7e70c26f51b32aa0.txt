@@ -1,0 +1,66 @@
+Copy page
+Copy page
+Usage & Pricing for Cron Jobs
+Copy page
+Copy page
+Cron Jobs
+are
+available
+on
+all
+plans
+Cron jobs invoke
+Vercel Functions
+. This means the same
+usage
+and
+pricing
+limits will apply.
+| Number of cron jobs per project | Minimum interval | Scheduling precision
+Hobby | 100 cron jobs | Once per day | Per-hour (±59 min)
+Pro | 100 cron jobs | Once per minute | Per-minute
+Enterprise | 100 cron jobs | Once per minute | Per-minute
+Hobby scheduling limits
+Hobby accounts are limited to cron jobs that run
+once per day
+. Cron
+expressions that would run more frequently will fail during deployment.
+Hobby plans have two restrictions on cron jobs:
+Daily execution limit
+: Cron jobs can only run once per day. Expressions like
+0 * * * *
+(per-hour) or
+*/30 * * * *
+(every 30 minutes) will fail deployment with the error:
+Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.
+Timing precision
+: Vercel cannot assure a timely cron job invocation. For example, a cron job configured as
+0 1 * * *
+(every day at 1 am) will trigger anywhere between 1:00 am and 1:59 am.
+For cron jobs that run more frequently or with precise timing,
+upgrade to our
+Pro
+plan
+.
+Experience Vercel Pro for free
+Unlock the full potential of Vercel Pro during your 14-day trial with $20 in credits. Benefit from Pro features like team collaboration and enhanced analytics.
+Start your free Pro trial
+Pricing
+Cron jobs are included in
+all plans
+.
+You use a function to invoke a cron job, and therefore
+usage
+and
+pricing
+limits for these functions apply to all cron job executions:
+Functions limits and pricing
+Last updated
+July 15, 2026
+Previous
+Managing Cron Jobs
+Next
+Queues
+Was this helpful?
+supported.
+Send

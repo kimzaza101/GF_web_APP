@@ -1,0 +1,44 @@
+{
+  "checkedAtLocal": "2026-10-12T13:13:36+07:00",
+  "apkPath": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+  "apkBytes": 17596336,
+  "apkSha256": "f3572c456e3044c148350d7413f252c4d4d52b1c99452792b6142bfe561da7ca",
+  "packageId": "app.gfweb.secretary",
+  "versionName": "1.0",
+  "targetSdk": 36,
+  "buildTask": ":app:assembleDebug --no-daemon",
+  "gradle": "BUILD SUCCESSFUL",
+  "androidSdk": "E:/AndroidSDK read-only",
+  "gradleUserCache": "D:/GF_web_APP/.cache/gradle",
+  "runtimeConfigPath": "assets/public/assets/runtime-config.json",
+  "runtimeConfigSha256": "b87dbf45c8493c6af4023beeff389be107b6dd40a77ff05734e103fe0ad72696",
+  "runtimePolicy": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": false,
+    "fileStorageEnabled": false,
+    "documentRagEnabled": false,
+    "audioEnabled": false
+  },
+  "bundle": "assets/public/main-SBUIMRKM.js",
+  "bundleSha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+  "sessionRecoveryMarkers": {
+    "sessionStorageRestore": true,
+    "deviceSessionsRoute": true,
+    "refreshRouteSuffix": true,
+    "refreshTokenField": true,
+    "recoverRejectedAccessToken": true,
+    "publishableKeyEmbeddedInJavaScript": false
+  },
+  "apkSignatureVerified": true,
+  "pwaAssetsEmbedded": {
+    "manifest": true,
+    "serviceWorker": true,
+    "ngsw": true
+  },
+  "localRuntimeConfigRestored": true,
+  "adbDeviceCount": 0,
+  "physicalInstallAndUiAcceptance": false,
+  "published": false
+}

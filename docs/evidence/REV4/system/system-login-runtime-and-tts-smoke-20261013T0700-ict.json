@@ -1,0 +1,58 @@
+{
+  "checked_at": "2026-10-13T07:00:30+07:00",
+  "scope": "Production Auth configuration and local System/TTS health; no Owner credentials or business data used",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "runtime_config_http": 200,
+    "supabase_host": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "api_host": "gf-web-app-secretary.vercel.app",
+    "web_redirect_host": "gf-web-app-secretary.vercel.app",
+    "native_redirect_scheme": "app.gfweb.secretary:",
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false,
+    "system_data_backend": "local",
+    "audio_enabled": false,
+    "supabase_auth_health_http": 200,
+    "email_provider_enabled": true,
+    "email_signup_enabled": false,
+    "unauthenticated_relay_jobs_http": 401,
+    "unauthenticated_relay_result": "authentication_required"
+  },
+  "pc_system": {
+    "api_health": "ready",
+    "node_gateway_health": "ready",
+    "supervisor_scheduled_task": "running",
+    "api_supabase_host_matches_production": true,
+    "api_http": 200,
+    "gateway_http": 200
+  },
+  "login_observation": {
+    "fresh_owner_password_login_attempted": false,
+    "credentials_or_owner_data_accessed": false,
+    "physical_phone_visible_in_adb": false,
+    "confirmed_root_cause": false,
+    "interpretation": "Production Auth, local API configuration, and the unauthenticated relay route are reachable. The protected Owner sign-in and subsequent PC pairing cannot be distinguished without the exact on-screen error or a connected device/session."
+  },
+  "offline_tts_smoke": {
+    "result": "passed",
+    "engine": "f5_thai",
+    "duration_ms": 2922,
+    "audio_bytes": 140332,
+    "sample_rate": 24000,
+    "channels": 1,
+    "bits_per_sample": 16,
+    "pcm_sample_count": 70144,
+    "non_silent_samples": 66018,
+    "sample_saved": false,
+    "network_mode": "offline; loopback only",
+    "available_ram_gib": 10.56,
+    "free_vram_mib": 13461,
+    "post_run_tts_ports_8090_8092": "closed",
+    "post_run_ollama_resident_models": 0,
+    "limitations": [
+      "Standalone synthesis only; in-product playback and lip sync were not tested.",
+      "Concurrent Ollama plus F5 TTS resource use was not tested.",
+      "Production Audio remains disabled."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-10-18T15:53:27.488Z",
+  "platform": "Android 15 emulator API35",
+  "controlledAnswer": "E158 4-step reply",
+  "uiSpeakingObserved": true,
+  "live2dVisible": true,
+  "nativeAudioPlayerStartedAt": "2026-10-18T15:52:39.163Z",
+  "nativeAudioType": "AAudio",
+  "mediaMuted": false,
+  "ownerListening": {
+    "result": "ACCEPTED",
+    "answer": "เสียงชัดและตรงข้อความ",
+    "recordedAt": "2026-10-18T16:01:59.935Z",
+    "scope": "Controlled Thai four-step answer on GF_Release_QA emulator"
+  },
+  "mouthTimingQuality": "NOT_CERTIFIED"
+}

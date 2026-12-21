@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E41",
+  "capturedAtUtc": "2026-10-13T12:47:07Z",
+  "capturedAtLocalICT": "2026-10-13 19:47:07 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "LOCAL_ARCHIVE_HASH_VERIFIED_DRIVE_OBJECT_PRESENT_ACCESS_RESTRICTED_RECOVERY_OPEN",
+  "backupCommandMetadata": {
+    "source": "user-provided successful command output",
+    "provider": "Google Drive File Stream",
+    "encrypted": true,
+    "dataAndDatabaseKeyIncluded": true,
+    "currentUserDpapiDependency": false,
+    "encryption": "AES-256-GCM",
+    "kdf": "scrypt-n131072-r8-p1",
+    "schemaVersion": 7,
+    "archiveBytes": 406358,
+    "archiveSha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "snapshotBytes": 405504,
+    "snapshotSha256": "37278fbd6eeef0c0cfca678950842d31004739bac1fc06fb5fe3ae9b378a9d06"
+  },
+  "localArchive": {
+    "path": "H:\\\\My Drive\\\\AIIIIIIIIIIII\\\\gf-secretary-recovery-20261013T1700+0700.gfrec",
+    "exists": true,
+    "bytes": 406358,
+    "sha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "matchesCommandMetadata": true,
+    "lastWriteUtc": "2026-10-13T12:42:20.036Z"
+  },
+  "cloudObservation": {
+    "method": "read-only Google Drive UI",
+    "folder": "AIIIIIIIIIIII",
+    "fileName": "gf-secretary-recovery-20261013T1700+0700.gfrec",
+    "objectVisible": true,
+    "driveDisplayedSize": "397 KB",
+    "driveDisplayedModifiedDate": "2026-10-13",
+    "remoteExactBytesAvailable": false,
+    "remoteSha256Available": false,
+    "remoteObjectPresenceVerified": true,
+    "access": {
+      "initialDetailsPane": "Anyone with the link can view",
+      "finalShareDialog": "Restricted; only people with access can open the link",
+      "finalAccessList": "Owner only",
+      "refreshedDetailsPane": "Private to you",
+      "assistantPermissionChangeSubmitted": false,
+      "transitionCause": "not inferred"
+    },
+    "parentFolderAccess": {
+      "generalAccess": "Restricted",
+      "linkText": "Only people with access can open this link",
+      "accessList": "Owner only",
+      "inheritedExternalViewerObserved": false,
+      "checkedAtUtc": "2026-10-13T12:53:45Z"
+    }
+  },
+  "remainingW04Gates": [
+    "independent new-profile/device restore with session revocation and mobile re-pair",
+    "archive-to-actual-source count reconciliation",
+    "restore rollback proof",
+    "tombstone replay",
+    "hosted migration/release evidence"
+  ],
+  "privacyBoundary": "No recovery secret, archive plaintext, database rows, or Owner identifier was captured. No download/decryption, database mutation, hosted mutation, production change, or deployment occurred. Workspace writes are limited to the E41 log, manifest, sidecar, and master-plan record.",
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-portable-recovery-archive-verification.log",
+    "sha256": "64ae59de63e11daae32dd0d869a299e4af2c01131c01a36d6c343b1e17387c57"
+  }
+}

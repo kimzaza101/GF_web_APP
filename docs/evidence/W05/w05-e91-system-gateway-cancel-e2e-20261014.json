@@ -1,0 +1,76 @@
+{
+  "evidence": "E91",
+  "recordedAtLocal": "2026-10-14T10:12:49.823+07:00",
+  "node": "v24.18.0",
+  "isolation": "Actual local System API + Node Gateway + SQLCipher test DB + FakeModelProvider synthetic text; no Owner or Production data",
+  "assertions": [
+    "Observed a text.delta before cancellation",
+    "POST /runs/:id/cancel returned cancelled=true",
+    "Persisted run reached cancelled and batch included terminal cancellation",
+    "No text.final was persisted and only the user message row remained",
+    "No event appeared in the 120ms post-terminal check"
+  ],
+  "steps": [
+    {
+      "command": "npm run build:contracts",
+      "exitCode": 0,
+      "tests": null,
+      "passed": null,
+      "failed": null,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91\\build-contracts.log",
+      "logSha256": "36a5eb0ef9f79b0857a306d8b909d667f67551f942412c633ebfb0629a4ac175"
+    },
+    {
+      "command": "npm run build:api",
+      "exitCode": 0,
+      "tests": null,
+      "passed": null,
+      "failed": null,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91\\build-api.log",
+      "logSha256": "6250ea401ad7d50c0314b09a9afde4df9671f5fdf034692b08fc1573868ac773"
+    },
+    {
+      "command": "node --test scripts/rev4-p08-gateway-system.e2e.test.mjs",
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91\\system-gateway-cancel-e2e.log",
+      "logSha256": "976200c18637d2ab28e7fca90e29065813e7722ebd681e10e13130482f6c6bd7"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/rev4-p08-gateway-system.e2e.test.mjs",
+      "sha256": "b5dbce7143568da0e243e84d3595785082794463624039f7fa2392e9d9118d54"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-conversation.controller.ts",
+      "sha256": "a89567ad7a1ab7028f52a087e612f4e7669007473e7d4e08ad02f42a34a4702a"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-conversation.service.ts",
+      "sha256": "c1e6ebc60cca719c2af4169ce9afe89ffad0fdd20d8591e200913d47c57b29f4"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-conversation.repository.ts",
+      "sha256": "929ddb8861320367ffba0b7ca0bf75f23a3e5adb2eb99fa8a927387434e90b8d"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-runs.service.ts",
+      "sha256": "eeefd3ee498a26d5434cc19f11a78787b39562734cd419163d6413a179d4b249"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/app.mjs",
+      "sha256": "e74fb90c087aefe429441a3aea8548f977bf5dd7e88c9e1eaedeb80c02872577"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/rev4/core-runner.mjs",
+      "sha256": "562c999507371fc094228297f8aa73efdfebeb65b8c3eff31fdfa28b4c8e07b0"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/rev4/model-provider.mjs",
+      "sha256": "d93d7b4168e2f4dfb5f0a7bc2f77708cbf84ef8561768888d0777a8323126207"
+    }
+  ]
+}

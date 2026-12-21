@@ -20,9 +20,16 @@ import {
 import type { Profile } from "@secretary/contracts";
 
 import { AuthService } from "../core/auth.service";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { SparksIllustrationComponent } from "../ui/sparks-illustration.component";
+import {
+  ChatApiService,
+  type RetainedConversationTombstone,
+} from "../core/chat-api.service";
 import { DeviceSessionService } from "../core/device-session.service";
 import { ProfileApiService } from "../core/profile-api.service";
 import { ReminderApiService } from "../core/reminder-api.service";
+import { ReminderNotificationsService } from "../core/reminder-notifications.service";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
 import { canShowBusinessSettings } from "../core/local-settings-policy.mjs";
 import {
@@ -35,6 +42,8 @@ import {
   selector: "app-profile-settings-page",
   standalone: true,
   imports: [
+    SparksIllustrationComponent,
+    SparksIconComponent,
     FormsModule,
     RouterLink,
     IonButton,
@@ -57,6 +66,10 @@ import {
     </ion-header>
     <ion-content>
       <main class="settings-page">
+        <div class="mobile-settings-heading">
+          <app-sparks-illustration name="settings" [size]="80" />
+          <h1>ตั้งค่า</h1>
+        </div>
         @if (
           canShowBusinessSettings(
             runtime.systemDataBackend,
@@ -116,6 +129,7 @@ import {
                   >
                 }
                 <ion-button expand="block" type="submit" [disabled]="busy()">
+                  <app-sparks-icon name="memory/save" />
                   {{ busy() ? "กำลังบันทึก…" : "บันทึกโปรไฟล์" }}
                 </ion-button>
               </form>
@@ -185,7 +199,9 @@ import {
                 color="medium"
                 [disabled]="pairingBusy()"
                 (click)="unpairDevice()"
-                >ยกเลิกการจับคู่</ion-button
+                ><app-sparks-icon
+                  name="system/unpair"
+                />ยกเลิกการจับคู่</ion-button
               >
             } @else {
               <p class="auth-help">
@@ -201,7 +217,9 @@ import {
                 fill="outline"
                 [disabled]="pairingBusy() || !deviceSessions.ready()"
                 (click)="pairCurrentOwner()"
-                >จับคู่ด้วยบัญชีเจ้าของที่เข้าสู่ระบบ</ion-button
+                ><app-sparks-icon
+                  name="system/paired-device"
+                />จับคู่ด้วยบัญชีเจ้าของที่เข้าสู่ระบบ</ion-button
               >
               <form (ngSubmit)="pairDevice()">
                 <ion-item>
@@ -238,6 +256,115 @@ import {
             }
           </ion-card-content>
         </ion-card>
+        @if (deviceSessions.ready() && deviceSessions.paired()) {
+          <ion-card>
+            <ion-card-header
+              ><ion-card-title
+                >ประวัติ tombstone สำหรับกู้คืน</ion-card-title
+              ></ion-card-header
+            >
+            <ion-card-content>
+              <p class="auth-help">
+                รายการนี้เก็บเฉพาะรหัสสนทนาและเวลา ระบบจะเก็บ tombstone
+                จนกว่าคุณจะหมุนเวียน backup เก่าทั้งหมดและสั่งลบด้วยตนเอง
+              </p>
+              <ion-button
+                expand="block"
+                fill="outline"
+                [disabled]="recoveryTombstonesLoading()"
+                (click)="loadRecoveryTombstones()"
+              >
+                {{
+                  recoveryTombstonesLoading()
+                    ? "กำลังโหลด…"
+                    : "โหลดรายการ tombstone"
+                }}
+              </ion-button>
+              @if (recoveryTombstonesError()) {
+                <ion-note
+                  color="danger"
+                  class="auth-message"
+                  aria-live="polite"
+                >
+                  {{ recoveryTombstonesError() }}
+                </ion-note>
+              }
+              @if (recoveryTombstonesNotice()) {
+                <ion-note
+                  color="success"
+                  class="auth-message"
+                  aria-live="polite"
+                >
+                  {{ recoveryTombstonesNotice() }}
+                </ion-note>
+              }
+              @if (
+                recoveryTombstonesLoaded() && recoveryTombstones().length === 0
+              ) {
+                <p>ไม่มี tombstone ที่ต้องจัดการ</p>
+              }
+              @for (
+                tombstone of recoveryTombstones();
+                track tombstone.tombstoneId
+              ) {
+                <ion-item>
+                  <ion-label>
+                    <h3>Conversation ID: {{ tombstone.conversationId }}</h3>
+                    <p>
+                      สร้างเมื่อ
+                      {{ formatDeviceSessionTime(tombstone.createdAt) }}
+                    </p>
+                    <p>
+                      {{
+                        tombstone.appliedAt
+                          ? "นำไปใช้กับ recovery แล้ว " +
+                            formatDeviceSessionTime(tombstone.appliedAt)
+                          : "รอการ replay กับ recovery ครั้งถัดไป"
+                      }}
+                    </p>
+                    @if (tombstone.appliedAt) {
+                      <label>
+                        <input
+                          type="checkbox"
+                          [checked]="
+                            releaseConfirmationId() === tombstone.conversationId
+                          "
+                          (change)="
+                            setReleaseConfirmation(
+                              tombstone.conversationId,
+                              $event
+                            )
+                          "
+                        />
+                        ฉันลบหรือหมุนเวียน backup เก่าทั้งหมดแล้ว
+                      </label>
+                    }
+                  </ion-label>
+                  @if (tombstone.appliedAt) {
+                    <ion-button
+                      slot="end"
+                      fill="outline"
+                      color="danger"
+                      [disabled]="
+                        releaseConfirmationId() !== tombstone.conversationId ||
+                        releasingTombstoneId() !== null
+                      "
+                      (click)="
+                        releaseRecoveryTombstone(tombstone.conversationId)
+                      "
+                    >
+                      {{
+                        releasingTombstoneId() === tombstone.conversationId
+                          ? "กำลังลบ…"
+                          : "ยืนยันและลบ"
+                      }}
+                    </ion-button>
+                  }
+                </ion-item>
+              }
+            </ion-card-content>
+          </ion-card>
+        }
         @if (
           canShowBusinessSettings(
             runtime.systemDataBackend,
@@ -256,6 +383,16 @@ import {
                 และชื่อเตือนจะไม่แสดงบนหน้าจอล็อก
               </p>
               <form (ngSubmit)="createReminder()">
+                @if (nativeReminders.supportsNativeNotifications) {
+                  <ion-button fill="outline" (click)="enableExactReminders()"
+                    >อนุญาตปลุกและเตือนตรงเวลา</ion-button
+                  >
+                  @if (nativeReminders.precisionWarning()) {
+                    <p role="status">
+                      ยังไม่ได้อนุญาตปลุกและเตือน การแจ้งเตือนอาจล่าช้า
+                    </p>
+                  }
+                }
                 <ion-item>
                   <ion-label position="stacked">ข้อความเตือน</ion-label>
                   <ion-input
@@ -352,8 +489,21 @@ export class ProfileSettingsPageComponent {
   readonly runtime = inject(RUNTIME_CONFIG);
   readonly canShowBusinessSettings = canShowBusinessSettings;
   private readonly profiles = inject(ProfileApiService);
+  private readonly chat = inject(ChatApiService);
   readonly deviceSessions = inject(DeviceSessionService);
   readonly reminderApi = inject(ReminderApiService);
+  readonly nativeReminders = inject(ReminderNotificationsService);
+
+  async enableExactReminders(): Promise<void> {
+    try {
+      await this.nativeReminders.enableExactAlarms();
+      await this.reminderApi.load("pending");
+    } catch {
+      this.reminderError.set(
+        "เปิดสิทธิ์ปลุกและเตือนไม่สำเร็จ กรุณาลองอีกครั้ง",
+      );
+    }
+  }
   private readonly router = inject(Router);
   readonly busy = signal(false);
   readonly error = signal("");
@@ -365,6 +515,13 @@ export class ProfileSettingsPageComponent {
   readonly pairingError = signal("");
   readonly pairingSaved = signal("");
   readonly revokingSessionId = signal<string | null>(null);
+  readonly recoveryTombstones = signal<RetainedConversationTombstone[]>([]);
+  readonly recoveryTombstonesLoading = signal(false);
+  readonly recoveryTombstonesLoaded = signal(false);
+  readonly recoveryTombstonesError = signal("");
+  readonly recoveryTombstonesNotice = signal("");
+  readonly releaseConfirmationId = signal<string | null>(null);
+  readonly releasingTombstoneId = signal<string | null>(null);
   email = this.auth.user()?.email ?? "";
   displayName = "";
   timezone = "Asia/Bangkok";
@@ -380,6 +537,7 @@ export class ProfileSettingsPageComponent {
         if (!this.deviceSessions.paired()) return undefined;
         void this.load();
         void this.loadReminders();
+        void this.loadRecoveryTombstones();
         return this.deviceSessions.loadActiveSessions();
       })
       .catch((cause: unknown) => {
@@ -398,7 +556,11 @@ export class ProfileSettingsPageComponent {
       await this.deviceSessions.loadActiveSessions();
       this.pairingCode = "";
       this.pairingSaved.set("จับคู่อุปกรณ์แล้ว");
-      await Promise.all([this.load(), this.loadReminders()]);
+      await Promise.all([
+        this.load(),
+        this.loadReminders(),
+        this.loadRecoveryTombstones(),
+      ]);
     } catch (cause) {
       this.pairingError.set(
         cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ",
@@ -416,7 +578,11 @@ export class ProfileSettingsPageComponent {
       await this.deviceSessions.pairCurrentOwner();
       await this.deviceSessions.loadActiveSessions();
       this.pairingSaved.set("จับคู่บัญชีเจ้าของกับเครื่องหลักแล้ว");
-      await Promise.all([this.load(), this.loadReminders()]);
+      await Promise.all([
+        this.load(),
+        this.loadReminders(),
+        this.loadRecoveryTombstones(),
+      ]);
     } catch (cause) {
       this.pairingError.set(
         cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ",
@@ -433,6 +599,9 @@ export class ProfileSettingsPageComponent {
       await this.deviceSessions.unpair();
       this.pairingSaved.set("ยกเลิกการจับคู่และล้าง token บนอุปกรณ์แล้ว");
       this.reminderApi.clear();
+      this.recoveryTombstones.set([]);
+      this.recoveryTombstonesLoaded.set(false);
+      this.releaseConfirmationId.set(null);
     } catch (cause) {
       this.pairingError.set(
         cause instanceof Error ? cause.message : "ยกเลิกการจับคู่ไม่สำเร็จ",
@@ -508,6 +677,54 @@ export class ProfileSettingsPageComponent {
       dateStyle: "medium",
       timeStyle: "short",
     });
+  }
+
+  setReleaseConfirmation(conversationId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement | null)?.checked === true;
+    this.releaseConfirmationId.set(checked ? conversationId : null);
+  }
+
+  async loadRecoveryTombstones(): Promise<void> {
+    this.recoveryTombstonesLoading.set(true);
+    this.recoveryTombstonesError.set("");
+    this.recoveryTombstonesNotice.set("");
+    try {
+      this.recoveryTombstones.set(
+        await this.chat.listRetainedConversationTombstones(),
+      );
+      this.recoveryTombstonesLoaded.set(true);
+      this.releaseConfirmationId.set(null);
+    } catch (cause) {
+      this.recoveryTombstonesError.set(
+        cause instanceof Error
+          ? cause.message
+          : "โหลดรายการ tombstone ไม่สำเร็จ",
+      );
+    } finally {
+      this.recoveryTombstonesLoading.set(false);
+    }
+  }
+
+  async releaseRecoveryTombstone(conversationId: string): Promise<void> {
+    if (this.releaseConfirmationId() !== conversationId) return;
+    this.releasingTombstoneId.set(conversationId);
+    this.recoveryTombstonesError.set("");
+    this.recoveryTombstonesNotice.set("");
+    try {
+      await this.chat.releaseConversationTombstoneAfterBackupRetirement(
+        conversationId,
+        true,
+      );
+      this.releaseConfirmationId.set(null);
+      await this.loadRecoveryTombstones();
+      this.recoveryTombstonesNotice.set("ลบ tombstone แล้ว");
+    } catch (cause) {
+      this.recoveryTombstonesError.set(
+        cause instanceof Error ? cause.message : "ลบ tombstone ไม่สำเร็จ",
+      );
+    } finally {
+      this.releasingTombstoneId.set(null);
+    }
   }
 
   async save(): Promise<void> {

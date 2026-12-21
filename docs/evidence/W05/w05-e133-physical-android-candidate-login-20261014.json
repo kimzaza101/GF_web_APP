@@ -1,0 +1,100 @@
+{
+  "evidenceId": "E133",
+  "capturedAtUtc": "2026-10-14T12:02:21Z",
+  "workPackages": [
+    "W05"
+  ],
+  "operation": "physical-android-candidate-package-login-shell-smoke",
+  "candidate": {
+    "sourceEvidence": "E126",
+    "sourceStage": ".cache/w05-vercel-source-chat-e125-20261014/apps/client/dist/client/browser",
+    "bundle": "main-LLSUP2SL.js",
+    "bundleSha256": "ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8",
+    "runtimeConfig": "assets/runtime-config.json",
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "serviceWorkerManifest": "ngsw.json",
+    "serviceWorkerManifestSha256": "3b8c91c726922a1f6e22e55a6b45218bfcd00e69a899fdb9386ac1ccc063a2d3",
+    "deployedToProduction": false,
+    "productionAudioEnabled": false
+  },
+  "webAssetComparison": {
+    "sourceFileCount": 99,
+    "apkCandidateFileCount": 99,
+    "exactSha256Matches": 99,
+    "missing": 0,
+    "mismatched": 0,
+    "generatedCordovaShimsExcluded": [
+      "cordova.js",
+      "cordova_plugins.js"
+    ]
+  },
+  "apk": {
+    "path": ".cache/w05-e133-phoneqa-debug.apk",
+    "bytes": 17048380,
+    "sha256": "cefa510a40449c8577495746cdc21069adf5d0387362ecb6d9a4ab5cfcf69fbf",
+    "applicationId": "app.gfweb.secretary.phoneqa",
+    "versionName": "1.0",
+    "versionCode": 1,
+    "minSdk": 24,
+    "targetSdk": 36,
+    "signingCertificate": "Android Debug",
+    "signerSha256": "422f51c109e9eaa71d1ace678b64f2e4f30179cfbf2d0d02c84515faf16f83eb",
+    "buildLog": "docs/evidence/W05/w05-e133-phoneqa-build-20261014-retry.log",
+    "buildLogBytes": 20502,
+    "buildLogSha256": "7a862fb84c162bb42422b19327a60f78b215490fffb85c07ddf690b0e6eeeb30"
+  },
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "DNP-NX9",
+    "androidVersion": "16",
+    "apiLevel": 36,
+    "primaryAbi": "arm64-v8a",
+    "serialRecorded": false
+  },
+  "install": {
+    "installedAsSeparatePackage": true,
+    "originalProductionPackagePresent": true,
+    "appDataCleared": false,
+    "originalPackageReplaced": false,
+    "firstInstallTimeLocal": "2026-10-14 19:00:16",
+    "lastUpdateTimeLocal": "2026-10-14 19:00:16"
+  },
+  "launch": {
+    "activity": "app.gfweb.secretary.phoneqa/app.gfweb.secretary.MainActivity",
+    "activityResumedAtCapture": true,
+    "ownerConfirmedVisibleScreen": "login",
+    "ownerConfirmedLoginUiComplete": true,
+    "authenticationPerformed": false,
+    "pairingPerformed": false,
+    "chatOpened": false,
+    "chatPromptSent": false
+  },
+  "mutations": {
+    "networkSettingsChanged": false,
+    "apiOrWorkerRestarted": false,
+    "databaseOrHostedSettingsChanged": false,
+    "productionDeployment": false
+  },
+  "result": "The E126 Production-config Client candidate is embedded byte-for-byte across 99 web assets in a separately installed Android debug package; Owner confirms the complete Login screen is visible on the physical device.",
+  "acceptance": {
+    "physicalCandidatePackageInstall": true,
+    "candidateWebAssetHashLinkage": true,
+    "loginShellVisible": true,
+    "ownerAuthentication": false,
+    "pairing": false,
+    "authenticatedRelay": false,
+    "streamOrOutage": false,
+    "firstTextLatency": false,
+    "actualAudioPlayback": false,
+    "lipSync": false,
+    "signedRelease": false
+  },
+  "limitations": [
+    "APK is signed with the Android Debug certificate and is not a release-signed acceptance artifact.",
+    "The package uses the E126 Production runtime config but E126 is not deployed; current Production remains E114.",
+    "Owner confirmed the Login UI is complete; no credentials were entered and no pairing, Chat prompt, relay, network-outage, audio or signed-release acceptance was performed.",
+    "The pre-existing app.gfweb.secretary package remains installed and was not updated or cleared.",
+    "The already approved E119 run remains specific to Owner EMU and is pending an accessible EMU target."
+  ]
+}

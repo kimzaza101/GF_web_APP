@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E51",
+  "capturedAtUtc": "2026-10-13T17:07:21.5601856Z",
+  "capturedAtLocalICT": "2026-10-14 00:07:21 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "CURRENTUSER_DPAPI_CROSS_PROFILE_ISOLATION_AND_REVERSE_OWNER_VERIFICATION_PASSED",
+  "run": {
+    "runId": "93fe96a9a49640c087649f3b47150ffe",
+    "recoveryAccount": "GFRecoveryW04",
+    "childExitCode": 0,
+    "stdoutSha256": "dfdf0b50c117cf26c46fc07bad349e94413d8aaf296b93a1138ca5a0225e713f",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrBytes": 0,
+    "result": {
+      "operation": "recovery-profile",
+      "username": "GFRecoveryW04",
+      "currentUserRoundtrip": true,
+      "sameProfileRoundtripBeforeCrossProfileCheck": true,
+      "ownerEnvelopeRejected": true,
+      "syntheticKeyCaptured": false
+    }
+  },
+  "ownerReverseVerification": {
+    "operation": "owner-verify",
+    "recoveryEnvelopeRejected": true,
+    "ownerEnvelopeAccepted": true,
+    "syntheticKeyCaptured": false
+  },
+  "account": {
+    "enabled": true,
+    "accountExpiresUtc": "2026-10-14T13:20:37.8386540Z",
+    "accountSid": "S-1-5-21-1407254801-394346471-397002197-1007",
+    "passwordCaptured": false
+  },
+  "acceptance": {
+    "recoveryProfileOwnCurrentUserRoundtrip": true,
+    "ownerEnvelopeRejectedByRecoveryProfile": true,
+    "recoveryEnvelopeRejectedByOwnerProfile": true,
+    "ownerEnvelopeAcceptedByOwnerProfile": true,
+    "syntheticKeyCaptured": false
+  },
+  "sourceSha256": {
+    "apps/api/src/local-data/database-key.ts": "2934e7b8eee643d67b783b90c95ae334918a86e01cbb446bc104c5327e5e08cc",
+    "apps/api/dist/local-data/database-key.js": "1c0ee6eb33472f774306ddb383ebb01549eb57b00e9f5c24a9065178547f86d4",
+    "scripts/protect-local-db-key.ps1": "f055a177661874c9a8abf4e1ef096560f6f042bb7261e469044fa642f5d9b4ae",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation.mjs": "376aadbec1b995def60e52a536cbbc207bcbc6685673a1fc2adfed0d70215497",
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1": "94fd9db365941476ac1c36a38b4f6a0753d61210fe2968302800a3d1f67b14b3",
+    ".cache/repo-audit-20261013/w04-profile-test.cmd": "ee639a50ab65040839414e2d4b3ace65d2889b15a904d59d358771f0b78d32ee",
+    "docs/evidence/W04/w04-dpapi-execution-policy-repair-20261013.json": "1964bff605348988b3cc79c1252ef0a25b6bfbb6ea01094fc3c28fa7d9d971c8",
+    ".cache/repo-audit-20261013/w04-profile-93fe96a9a49640c087649f3b47150ffe.stdout": "dfdf0b50c117cf26c46fc07bad349e94413d8aaf296b93a1138ca5a0225e713f",
+    ".cache/repo-audit-20261013/w04-profile-93fe96a9a49640c087649f3b47150ffe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".cache/repo-audit-20261013/w04-profile-93fe96a9a49640c087649f3b47150ffe.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261014/w04-dpapi-cross-profile-20261014.log",
+    "sha256": "c5407c9cf416a8803bdc9f70f580ae5bcf6900510496aa5fa30c21abc46395cb"
+  },
+  "remainingW04Gates": [
+    "Restore the Owner-approved encrypted archive from a different Windows profile/device into verified-empty isolated targets using the hidden local recovery-secret prompt.",
+    "Verify archive-to-source table counts, data scope, and new-profile database-key protection; keep canonical database/keyring untouched.",
+    "Verify prior device-session revocation/re-pair, rollback, and tombstone replay against an authorized recovery.",
+    "Google Drive remote exact-byte/hash and sync confirmation remain distinct from local archive evidence; no hosted migration has been applied."
+  ],
+  "boundary": "Synthetic random DPAPI envelopes only. No recovery secret, real archive decryption, Owner row/content, canonical DB/keyring write, hosted RPC/migration, or restore publish occurred."
+}

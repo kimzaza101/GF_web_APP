@@ -1,0 +1,49 @@
+{
+  "capturedAt": "2026-10-12T11:50:06+07:00",
+  "localDataAcl": {
+    "verified": true,
+    "mode": "verify",
+    "objectCount": 34
+  },
+  "localSecretsAcl": {
+    "verified": true,
+    "mode": "verify",
+    "secretFileCount": 3
+  },
+  "backupTask": {
+    "registered": true,
+    "state": "Ready",
+    "actionMatchesWorkspaceRunner": true,
+    "schedule": "daily at 03:00 local time",
+    "lastRunTime": "2026-10-12T03:00:01+07:00",
+    "lastTaskResult": 0,
+    "nextRunTime": "2026-10-13T03:00:00+07:00",
+    "missedRuns": 0
+  },
+  "localSystemSupervisor": {
+    "registered": true,
+    "state": "Running"
+  },
+  "relayWorker": {
+    "registered": true,
+    "state": "Running",
+    "principal": "kimha"
+  },
+  "diagnostics": {
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "api": "responding",
+    "nodeGateway": "responding",
+    "tts": "unreachable",
+    "privateOverlay": "online",
+    "availableRamBytes": 5551394816,
+    "d05RamMinimumBytes": 8589934592,
+    "freeVramMiB": 13425
+  },
+  "notes": [
+    "This is read-only local verification; no task registration or ACL mutation was performed.",
+    "The daily backup task is Ready and its action matches the workspace backup runner; four encrypted backups are currently fresh.",
+    "The Windows SID allow-lists were verified but are omitted from this report."
+  ]
+}

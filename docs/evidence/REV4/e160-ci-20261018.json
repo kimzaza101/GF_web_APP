@@ -1,0 +1,31 @@
+{
+  "command": "npm.cmd run ci",
+  "startedAt": "2026-10-18T16:43:12.266Z",
+  "endedAt": "2026-10-18T16:44:41.400Z",
+  "exitCode": 0,
+  "signal": null,
+  "suites": [
+    {
+      "tests": 515,
+      "passed": 515,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "tests": 141,
+      "passed": 141,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "tests": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "logPath": ".cache/lipsync-fix-20261018/ci.log",
+  "logSha256": "355d30f04ac3fb567b60fdf1b1ba04120679262c0d99a38dbee4033c33a67bbe",
+  "clientRuntimeConfigRestored": true,
+  "originalClientRuntimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f"
+}

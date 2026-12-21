@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E55",
+  "capturedAtUtc": "2026-10-13T18:10:23Z",
+  "capturedAtLocalICT": "2026-10-14 01:10:23 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "RESTORE_SECRET_TRANSPORT_REPAIRED_RERUN_PENDING",
+  "previousOwnerRun": {
+    "runId": "9da6e5e659fe4f358918b7180c7fc673",
+    "childExitCode": 1,
+    "stderrLogCaptured": false,
+    "failurePoint": "unknown; the prior launcher did not preserve the child diagnostic",
+    "hostedTombstoneListCallOutcome": "unknown; no child diagnostic or success metadata was emitted",
+    "hostedTombstoneAggregateCheck": {
+      "method": "Supabase read-only aggregate; no owner_id or conversation_id was returned",
+      "totalRows": 0,
+      "pendingRows": 0,
+      "rowsMarkedDuringFailedRunWindow": 0,
+      "attemptWindowUtc": "2026-10-13T17:36:10Z/2026-10-13T17:36:25Z",
+      "markerWriteObserved": false,
+      "listRpcCallProven": false
+    },
+    "publishedDatabase": false,
+    "publishedDpapiKey": false,
+    "createdGrantKeyStore": false,
+    "canonicalDatabaseOrKeyringTouched": false
+  },
+  "repair": {
+    "causeEstablished": false,
+    "change": "Restore CLI can receive a one-use framed recovery secret through a local ACL-protected named pipe, avoiding reliance on runas child stdin TTY.",
+    "ownerInput": "Service-role key and recovery secret entered only at hidden PowerShell prompts; the recovery secret is entered twice and UTF-8/NFC length-checked.",
+    "pipeAclExplicitRuleCount": 2,
+    "pipeAclPrincipals": [
+      "Owner current Windows SID",
+      "GFRecoveryW04 SID"
+    ],
+    "pipeNameOnlyInChildEnvironment": true,
+    "recoverySecretInArguments": false,
+    "recoverySecretInEnvironment": false,
+    "recoverySecretOnDiskOrInLogs": false,
+    "stderrOnlyChildCapture": true,
+    "childStderrPathPattern": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\restore-<run-id>.stderr.log",
+    "buffersClearedAfterTransfer": true
+  },
+  "verification": {
+    "apiBuildExitCode": 0,
+    "sourceNodeCheckExitCode": 0,
+    "testNodeCheckExitCode": 0,
+    "targetedTestFile": "scripts/rev4-portable-recovery.test.mjs",
+    "targetedTestsPassed": 20,
+    "targetedTestsFailed": 0,
+    "prettierExitCode": 0,
+    "windowsPowerShellVersion": "5.1.26100.8875",
+    "windowsPowerShellRunnerParseErrors": 0,
+    "syntheticSecureStringUtf8FixtureMatched": true,
+    "dotnetToNodeNamedPipeFixtureMatched": true,
+    "fixtureBytes": 46,
+    "actualPipeAclRuleCount": 2,
+    "outputContainsOnlyFixtureMetadata": true,
+    "testsLogSha256": "5a5e7c4ded6d52e822fed1d2af90cb39422796f129e0516c204b23bbb681eec8",
+    "integrationLogSha256": "e21b0ea4f1176177f10b78d5545e80045ffa178a06260724228026efda19ab67"
+  },
+  "preflight": {
+    "recoveryProfile": {
+      "account": "GFRecoveryW04",
+      "enabled": true,
+      "standardUser": true,
+      "profileLoadedAtCapture": false,
+      "profilePath": "C:\\Users\\GFRecoveryW04",
+      "expiresAtLocalICT": "2026-10-14T20:20:37.838654+07:00"
+    },
+    "archive": {
+      "bytes": 406358,
+      "sha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+      "matchesOwnerVerifiedMetadata": true,
+      "remoteGoogleDriveExactBytesAndHashVerified": false
+    },
+    "restoreTargetsPresent": 0,
+    "transientRecoveryStagingEntries": 0,
+    "canonicalDatabaseOrKeyringTouchedDuringThisRepair": false
+  },
+  "sourceHashesSha256": {
+    "scripts/local-portable-recovery.mjs": "c25868a91ff54ff1e653869b82b742c6c1525ce15e7c481dda2fc2b1eb8bbebe",
+    "scripts/rev4-portable-recovery.test.mjs": "1878223ebde912b195d1c88248b5af78b1beba9a220f894bc88779dcf42d1db2",
+    "w04-run-independent-recovery-restore.ps1": "5e6df0fe8418c09e0c19277d1abb58088c90e274f7cb61baa637bacff32bc90f",
+    "w04-recovery-profile-restore.cmd": "f7715b077e18a4c7de525af4e7e9cfaa8de1bd21ce899e2a2faae714fddcf1ac",
+    "w04-powershell-pipe-interoperability.ps1": "5dcfba43d3ac3597ef5a1684d6db418432c40b80f1fa1aef520c6728b81a4b13",
+    "w04-pipe-interoperability-probe.mjs": "9afcebae89f431224d91090ae204b18b20788d95f990e4a2894849ac9a7e0adb"
+  },
+  "boundary": {
+    "secretsCapturedOrLogged": false,
+    "archivePublished": false,
+    "ownerRowsOrIdsReadIntoEvidence": false,
+    "priorAttemptHostedTombstoneListCall": "unknown",
+    "hostedTombstoneMarkerWritesObserved": 0,
+    "rollbackOrReplayAcceptanceComplete": false,
+    "pcLossOrNewDeviceAcceptanceComplete": false,
+    "remoteArchiveSyncAndExactHashVerified": false,
+    "samePcSeparateProfileOnly": true
+  },
+  "nextOwnerAction": {
+    "terminal": "Owner native Windows Terminal; not the Codex hidden Terminal pane",
+    "command": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File 'D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-run-independent-recovery-restore.ps1'",
+    "hiddenPrompts": [
+      "gf-web-app Supabase service-role secret key",
+      "recovery secret (hidden, 20-1024 UTF-8 bytes)",
+      "same recovery secret a second time for confirmation",
+      "GFRecoveryW04 Windows account password at runas prompt"
+    ],
+    "response": "Return only the JSON metadata or the secret-free stderr/error text; do not send a credential in chat."
+  }
+}

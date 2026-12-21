@@ -24,6 +24,7 @@ import {
 import type { PersonalMemory, PersonalMemoryKind } from "@secretary/contracts";
 import { RUNTIME_CONFIG } from "../core/runtime-config";
 import { PersonalMemoryApiService } from "../core/personal-memory-api.service";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
 
 const MEMORY_KINDS: PersonalMemoryKind[] = [
   "preference",
@@ -40,6 +41,7 @@ const MEMORY_KINDS: PersonalMemoryKind[] = [
   selector: "app-personal-memory-page",
   standalone: true,
   imports: [
+    SparksIconComponent,
     DatePipe,
     FormsModule,
     IonBadge,
@@ -67,6 +69,7 @@ const MEMORY_KINDS: PersonalMemoryKind[] = [
     </ion-header>
     <ion-content>
       <main class="memory-page">
+        <h1 class="desktop-page-heading">ความจำ AI</h1>
         @if (!enabled) {
           <ion-card>
             <ion-card-header>
@@ -271,20 +274,22 @@ const MEMORY_KINDS: PersonalMemoryKind[] = [
                   >
                   <div class="actions">
                     <ion-button size="small" (click)="approve(candidate)"
-                      >ยืนยันความหมายนี้</ion-button
+                      ><app-sparks-icon
+                        name="memory/remember"
+                      />ยืนยันความหมายนี้</ion-button
                     >
                     <ion-button
                       size="small"
                       fill="outline"
                       (click)="edit(candidate)"
-                      >แก้ไข</ion-button
+                      ><app-sparks-icon name="actions/edit" />แก้ไข</ion-button
                     >
                     <ion-button
                       size="small"
                       color="danger"
                       fill="clear"
                       (click)="reject(candidate)"
-                      >ปฏิเสธ</ion-button
+                      ><app-sparks-icon name="ai/reject" />ปฏิเสธ</ion-button
                     >
                   </div>
                 </article>
@@ -320,12 +325,23 @@ const MEMORY_KINDS: PersonalMemoryKind[] = [
                       color="danger"
                       fill="clear"
                       (click)="remove(item)"
-                      >ลบความจำนี้</ion-button
+                      ><app-sparks-icon
+                        name="memory/forget"
+                      />ลบความจำนี้</ion-button
                     >
                   </div>
                 </article>
               } @empty {
-                <p>ยังไม่มีความจำที่ยืนยันแล้ว</p>
+                @if (!memory.error()) {
+                  <img
+                    class="status-art"
+                    src="assets/ui/illustrations/memo.jpg"
+                    alt=""
+                    width="100"
+                    height="86"
+                  />
+                  <p>ยังไม่มีความจำที่ยืนยันแล้ว</p>
+                }
               }
             </ion-card-content>
           </ion-card>

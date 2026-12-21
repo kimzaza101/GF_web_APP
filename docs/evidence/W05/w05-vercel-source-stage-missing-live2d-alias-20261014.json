@@ -1,0 +1,1320 @@
+{
+  "operation": "w05-curated-vercel-source-stage",
+  "stagedAtUtc": "2026-10-13T19:24:45.911Z",
+  "stagePath": "D:\\GF_web_APP\\.cache\\w05-vercel-source-candidate-20261014",
+  "fileCount": 258,
+  "bytes": 16129354,
+  "fileInventorySha256": "b9113d2397a27b5ff4ec91c8ff7776d459cf9efa8f0ac9695612a214c0f7163b",
+  "excludedCanonicalEnvironmentKeysDatabaseRecoveryArchives": true,
+  "generatedRuntimeConfigExcluded": true,
+  "productionBuildRequiresExplicitHostedEnvironment": true,
+  "project": {
+    "projectId": "prj_SD8UClXdO5FXoHwafxapjOzWDGbu",
+    "orgId": "team_I5oiFEqW6xwk7kZRwRhppVq3",
+    "projectName": "gf-web-app-secretary",
+    "settings": {
+      "createdAt": 1791708977813,
+      "framework": null,
+      "devCommand": null,
+      "installCommand": null,
+      "buildCommand": null,
+      "outputDirectory": null,
+      "rootDirectory": null,
+      "directoryListing": false,
+      "nodeVersion": "24.x"
+    }
+  },
+  "deploymentPerformed": false,
+  "files": [
+    {
+      "path": ".npmrc",
+      "bytes": 44,
+      "sha256": "adf05a7a99f542796a9aa412daad88f03b010bd73b35bf4619f1051815d8d4ee"
+    },
+    {
+      "path": ".vercel/project.json",
+      "bytes": 406,
+      "sha256": "dee571bc72a09b748c5387303bda0df0b8d2d429336cb28484ffbcf2dc03867d"
+    },
+    {
+      "path": ".vercelignore",
+      "bytes": 800,
+      "sha256": "d4c97655684926d68ca81545b7d7a6100de77c3454c98274c8bd48661408ca1e"
+    },
+    {
+      "path": "api/_lib/relay.js",
+      "bytes": 17616,
+      "sha256": "406297c9e51fb9ca4883338e25f29b23fecdcf542f91674470f69774cfd61ba4"
+    },
+    {
+      "path": "api/relay/client-keys.js",
+      "bytes": 172,
+      "sha256": "d456849c4836ed709e0ce28debfd5a215f85a4a3b7e938a3f1401d3bcbcda936"
+    },
+    {
+      "path": "api/relay/jobs.js",
+      "bytes": 148,
+      "sha256": "f0f8a33181a077c8afea8778c21bc0cc993a635832e9b4dd51e1ced081f50366"
+    },
+    {
+      "path": "api/relay/pc-key.js",
+      "bytes": 159,
+      "sha256": "38f800fe88306f2d3112506568dec5b8559a15e7ca9fdd28914efba98224dac4"
+    },
+    {
+      "path": "apps/api/package.json",
+      "bytes": 772,
+      "sha256": "bbc2403291fa8e6508fdf24718d1943d9c7ecbd80c79d96a82682716774b4fb9"
+    },
+    {
+      "path": "apps/client/angular.json",
+      "bytes": 1589,
+      "sha256": "9bb3a2fc03334b1b01602df92eff9b8e1990fbe4073d745107f2df5c501c6067"
+    },
+    {
+      "path": "apps/client/ngsw-config.json",
+      "bytes": 680,
+      "sha256": "0cdca637fcf4715ae99b07450ce48cd3923f57b89f78ceed98b4a771e7b45950"
+    },
+    {
+      "path": "apps/client/package.json",
+      "bytes": 1965,
+      "sha256": "87482725d7151af4f25e2b8aa265f2756e009deff79b3b68bc1d298cb4b3d600"
+    },
+    {
+      "path": "apps/client/public/icons/apple-touch-icon.png",
+      "bytes": 38621,
+      "sha256": "fca3a1c43536bf6e4b151f0b2e4cc7f3a0f8947493bb67d54943d10a4a55de29"
+    },
+    {
+      "path": "apps/client/public/icons/icon-128x128.png",
+      "bytes": 2875,
+      "sha256": "2f17085589c393dd593fbb1dada76c83bc5421cadb0efbfd2999020127b57d7e"
+    },
+    {
+      "path": "apps/client/public/icons/icon-144x144.png",
+      "bytes": 3077,
+      "sha256": "d09450d82d89a6abe872d5a3dffe0c59e25d7ad4e293506da6591eb490539653"
+    },
+    {
+      "path": "apps/client/public/icons/icon-152x152.png",
+      "bytes": 3293,
+      "sha256": "e36832c8b62acf6612fae9aba0f6ca13d06c43faad219919c2ebaa3a4005b1cd"
+    },
+    {
+      "path": "apps/client/public/icons/icon-192x192.png",
+      "bytes": 4306,
+      "sha256": "8cea7177bd110420d3b495f9e13567a7f068d4eead1bb99babfd2984a2f4e0b8"
+    },
+    {
+      "path": "apps/client/public/icons/icon-384x384.png",
+      "bytes": 11028,
+      "sha256": "f31a48335d3a82fab7b6f3baa50c08a03639b209afdb46af76831da4c49063e4"
+    },
+    {
+      "path": "apps/client/public/icons/icon-512x512.png",
+      "bytes": 16332,
+      "sha256": "7faee466b0bcb0dadb14ae0ba4c6c71ef335facdea3b099c2afe546885764571"
+    },
+    {
+      "path": "apps/client/public/icons/icon-72x72.png",
+      "bytes": 1995,
+      "sha256": "eaf1af0ed115345d558609b32d44b42e77c8380711667d1a7d013f09253abaf0"
+    },
+    {
+      "path": "apps/client/public/icons/icon-96x96.png",
+      "bytes": 2404,
+      "sha256": "69df10ee4742febf5a66c1639cd411a18c00b9516bf6261d95d55fcc7e22c16f"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-128.png",
+      "bytes": 22573,
+      "sha256": "379748c5aedcd14960a4d7e2be7820f62f73145d77ba6975172f38e094844a20"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-144.png",
+      "bytes": 27433,
+      "sha256": "d4aeecf4463d9b3c1c6298a0697a791c20622fed8636a2beafd8f0086f97d179"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-152.png",
+      "bytes": 29850,
+      "sha256": "c23f076f7bff1ac799c1ae99669bc12ad1880b6017dfe4c9528abd0139c94661"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-192.png",
+      "bytes": 42998,
+      "sha256": "330c6a0fd09d16161b23dc781f2c56fdfb2dec7669a5ae8e1b02389f49f2f5e6"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-384.png",
+      "bytes": 127392,
+      "sha256": "c508a0df2cf4b1e7496d7b548281ec3ba30e7521bc98b60caf3f4cd1c3ac78ab"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-512.png",
+      "bytes": 201519,
+      "sha256": "f00de62483c1bda39fcf793940cf5b8e972759cfe13493d0697c9aba60919e3a"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-72.png",
+      "bytes": 8486,
+      "sha256": "795cbddecc798d8750d87717146432f123fede57bf017b587206f66bc501fd16"
+    },
+    {
+      "path": "apps/client/public/icons/secretary-96.png",
+      "bytes": 13869,
+      "sha256": "8da560407f9f0db28c7dbde62cf84463b778d38c88d49e3185121b20d70bd5cd"
+    },
+    {
+      "path": "apps/client/public/manifest.webmanifest",
+      "bytes": 1387,
+      "sha256": "1ef32623fa32d9018b377dd57b377ca087146a5e4ba381617634ebf40c8a60cc"
+    },
+    {
+      "path": "apps/client/src/app/app.component.ts",
+      "bytes": 303,
+      "sha256": "f82cdd2df94212618e2f3ab8044a48d54141e5a671fc5344bcdd555871c17ccd"
+    },
+    {
+      "path": "apps/client/src/app/app.routes.ts",
+      "bytes": 2806,
+      "sha256": "a8d61ded41beb4894352a1029bb7e7017028417ee5bbcda279558287cb8a1e61"
+    },
+    {
+      "path": "apps/client/src/app/audio/audio-queue-core.ts",
+      "bytes": 1774,
+      "sha256": "0d6470fa5b7b105b86711133f306fa90dc7db810cffd011821683feb22be81a6"
+    },
+    {
+      "path": "apps/client/src/app/audio/audio-queue.service.ts",
+      "bytes": 4428,
+      "sha256": "d47bfccd0305607719d6aa677b242d2ad855078225a9bf410eb0f9b3757da3df"
+    },
+    {
+      "path": "apps/client/src/app/audio/audio-types.ts",
+      "bytes": 934,
+      "sha256": "b89a2e19b0f8f1c50435ea5bfdf9b0778e7f4a09d1fb76d2e30dcf73852c11f1"
+    },
+    {
+      "path": "apps/client/src/app/audio/lip-sync-math.ts",
+      "bytes": 2666,
+      "sha256": "cca9059f54ec37a834066ec42929cf7be7a93b738420a0642d099c0bbdbb8ec5"
+    },
+    {
+      "path": "apps/client/src/app/audio/lip-sync.service.ts",
+      "bytes": 4859,
+      "sha256": "0f813e6d371cacf43fbe7f121e343e0dcf7b680162d376317271617ed83e10f8"
+    },
+    {
+      "path": "apps/client/src/app/calendar/calendar-time.ts",
+      "bytes": 7351,
+      "sha256": "af1277231bf735b186e20f0fec0309f5e9e86d5ceae26adab557684ccc37251f"
+    },
+    {
+      "path": "apps/client/src/app/calendar/calendar.page.ts",
+      "bytes": 27352,
+      "sha256": "454c2540d52efd12615ac3f9d64dca07a09ee0330cde1afd71e250e634637a28"
+    },
+    {
+      "path": "apps/client/src/app/character/behavior/behavior-planner.service.ts",
+      "bytes": 1644,
+      "sha256": "07f9f49068f03c9bd04135c4e0f16cf8d7c547ef025e827a9172d4caed6fa897"
+    },
+    {
+      "path": "apps/client/src/app/character/character-controller.contract.ts",
+      "bytes": 567,
+      "sha256": "a93e6e3f07700a834c798506cf7eab60e80003b4de08097967ae9a916c181299"
+    },
+    {
+      "path": "apps/client/src/app/character/character-controller.policy.d.mts",
+      "bytes": 995,
+      "sha256": "d84545d3953285cfbd3b0f9eb98b01c3abd07dcfc8a41d53ec5ae358f333b4fb"
+    },
+    {
+      "path": "apps/client/src/app/character/character-controller.policy.mjs",
+      "bytes": 2572,
+      "sha256": "9ce2d75f7244ba48d40b7d61c3d071c44ddba773580c9c336a0846e12d8ae0f5"
+    },
+    {
+      "path": "apps/client/src/app/character/character-controller.service.ts",
+      "bytes": 16549,
+      "sha256": "f87d68af19d223a55131f9cace1013a5e9f09eaf3fff7875e5a81beb00001c95"
+    },
+    {
+      "path": "apps/client/src/app/character/character-stage.component.ts",
+      "bytes": 4242,
+      "sha256": "64275c1907394be7f9b073478feac7c29d9440583cbe95cd1cca12de5bfd7063"
+    },
+    {
+      "path": "apps/client/src/app/character/live2d/cubism-core-types.d.ts",
+      "bytes": 238,
+      "sha256": "1e7f0d0bd6cf6cc3196c77bbfd0121694079b4549fa77e7d548d8050204c8fc2"
+    },
+    {
+      "path": "apps/client/src/app/character/live2d/live2d-debug.page.ts",
+      "bytes": 29505,
+      "sha256": "fd438cb7fd53e8e6fc29d566e0ac2a665b88f43b9eed1aaa2d1033bd82b0ec17"
+    },
+    {
+      "path": "apps/client/src/app/core/api-client.service.ts",
+      "bytes": 5733,
+      "sha256": "be099ff98731f1c610d0655e89ff8b8cc2ec4f31a707b1b1c3640d6b7ab8ba5e"
+    },
+    {
+      "path": "apps/client/src/app/core/api-contracts.ts",
+      "bytes": 73,
+      "sha256": "17a98780188fb993a2de9f203d39e0b9ee8fb31e9487d689acceb3b79294f5df"
+    },
+    {
+      "path": "apps/client/src/app/core/auth.guard.ts",
+      "bytes": 2401,
+      "sha256": "049acf484464ff55aca3dc38b2f72f4b49ecc77feb14cc2b65abcbc0815cc5b1"
+    },
+    {
+      "path": "apps/client/src/app/core/auth.service.ts",
+      "bytes": 5135,
+      "sha256": "1e079bef1ff4f6bfc1c9ec3a23304cc8a25a5aee91ededd1128e24fca14ea0f8"
+    },
+    {
+      "path": "apps/client/src/app/core/business-data-routing.ts",
+      "bytes": 421,
+      "sha256": "bd728d7f1f5c7c5c202046cc327c7dbf5fc866d66daccd815a5536ce95995f23"
+    },
+    {
+      "path": "apps/client/src/app/core/chat-api.service.ts",
+      "bytes": 23382,
+      "sha256": "7ae4521a47dcc7488094bcbe7ed5dee40f591b81c2ef9892833961d927237a88"
+    },
+    {
+      "path": "apps/client/src/app/core/chat-interrupt.d.mts",
+      "bytes": 156,
+      "sha256": "a7aec2cc0a16148172633c0e282ad4441e6cd48c9349ce75798fff9e059c3e92"
+    },
+    {
+      "path": "apps/client/src/app/core/chat-interrupt.mjs",
+      "bytes": 958,
+      "sha256": "e94b2d6aac5f0c9884e1f3377de4b7dc61662c4d580de12db3d9de5ef785d9b4"
+    },
+    {
+      "path": "apps/client/src/app/core/device-session-route-policy.d.mts",
+      "bytes": 110,
+      "sha256": "c1d1aeca2bfac50ed02241d734058b328901e7fd5941a7c3695c18d19570c3f0"
+    },
+    {
+      "path": "apps/client/src/app/core/device-session-route-policy.mjs",
+      "bytes": 134,
+      "sha256": "d10f47752d3f945b660694d86832ee124bc0b756e72782d6d88fcaa11dfffb5d"
+    },
+    {
+      "path": "apps/client/src/app/core/device-session.service.ts",
+      "bytes": 15868,
+      "sha256": "52cef35d07c369ce1461895e47b3fb3203e2859c0b6da9b8131dcc451a8c29c6"
+    },
+    {
+      "path": "apps/client/src/app/core/event-api.service.ts",
+      "bytes": 4996,
+      "sha256": "b459c4a735ff3465134eb3d85a180dfb7d846799c9ed253d39c76c3c04c8072c"
+    },
+    {
+      "path": "apps/client/src/app/core/first-text-latency.d.mts",
+      "bytes": 445,
+      "sha256": "aa3e2e111e0b1233a5c10f1693f8835aab623bcb5c402da881c54386249a8e01"
+    },
+    {
+      "path": "apps/client/src/app/core/first-text-latency.mjs",
+      "bytes": 1353,
+      "sha256": "643772e9936798498648b1dff19794e030b6a8e908f91040976f04507a906c93"
+    },
+    {
+      "path": "apps/client/src/app/core/local-api-error.d.mts",
+      "bytes": 607,
+      "sha256": "110e5a45c93454950c43ea5c1518a76950f52c580969dd2dde0f34c81640c2a2"
+    },
+    {
+      "path": "apps/client/src/app/core/local-api-error.mjs",
+      "bytes": 2025,
+      "sha256": "6e038662bfe70c24cdc78b35d1150188b76456a82e72aa2a6ff325539ab21752"
+    },
+    {
+      "path": "apps/client/src/app/core/local-file-api.service.ts",
+      "bytes": 5854,
+      "sha256": "4fd573b7df0f114a503c3beb25623249b20bd96b1392574de0c16a2b721a250d"
+    },
+    {
+      "path": "apps/client/src/app/core/local-settings-policy.d.mts",
+      "bytes": 116,
+      "sha256": "c24065eadeeaea8e2032638f499c8b27ef8df29814c02fd96dcac5ea8c23d812"
+    },
+    {
+      "path": "apps/client/src/app/core/local-settings-policy.mjs",
+      "bytes": 133,
+      "sha256": "c53cb01ce90f2341b5daa8e4248f1c135fbe92fc952f92cd815535eab60f2f3d"
+    },
+    {
+      "path": "apps/client/src/app/core/native-auth-lifecycle.service.ts",
+      "bytes": 1574,
+      "sha256": "b1339ecc5146f5f017b3a209a945e8b7ee3a6460e8ca9e7bc98fcc288f7e2af5"
+    },
+    {
+      "path": "apps/client/src/app/core/native-secure-storage.ts",
+      "bytes": 1910,
+      "sha256": "5be83784c58f863a2ea2f9db3a12144766517f8f1b612b1d0d6db85cab39ab30"
+    },
+    {
+      "path": "apps/client/src/app/core/note-api.service.ts",
+      "bytes": 5069,
+      "sha256": "452d2b54178a95ed83a412f92ef740cb8e3f4c9ff5bd896be527870920cc8da4"
+    },
+    {
+      "path": "apps/client/src/app/core/personal-memory-api.service.ts",
+      "bytes": 3743,
+      "sha256": "6340690ee5d0cf835786b4818c30a3a21cd7b4cc406f4d0a02a822cd797a5e2e"
+    },
+    {
+      "path": "apps/client/src/app/core/profile-api.service.ts",
+      "bytes": 1158,
+      "sha256": "6202f3ffb6e6af2585fa7d6051800ff3082be3bd818b41a1652b5799f3d9c9dc"
+    },
+    {
+      "path": "apps/client/src/app/core/relay-crypto.d.mts",
+      "bytes": 1293,
+      "sha256": "7d89034b6d7e18fc247fedbc4618a1fc5115d371cc1be1c6eafd80c58e1f6c9a"
+    },
+    {
+      "path": "apps/client/src/app/core/relay-crypto.mjs",
+      "bytes": 7801,
+      "sha256": "18ad480794c1f8c81e2156be9ceb6e24bd07a7eb1e8f41b14c02c956222cc768"
+    },
+    {
+      "path": "apps/client/src/app/core/relay-network.service.ts",
+      "bytes": 16046,
+      "sha256": "63ec3d9ff82d386ef6a33cfe1917bcb9ae25c1a52113d9f70a6e12c7bf292f4d"
+    },
+    {
+      "path": "apps/client/src/app/core/reminder-api.service.ts",
+      "bytes": 5412,
+      "sha256": "ef22f3949534e66e3eaea82157bf05dc9201fea0ec53bf01642832d8e9a4c8ca"
+    },
+    {
+      "path": "apps/client/src/app/core/reminder-notifications.service.ts",
+      "bytes": 6646,
+      "sha256": "1340d7a8250a6ed9d7981e6a021f8a8eed6061841c7d262709ecc5e6a6586986"
+    },
+    {
+      "path": "apps/client/src/app/core/rev4-event-batch-replay.d.mts",
+      "bytes": 663,
+      "sha256": "2d85508ede70abbf9ac047f5d9c23f9fedf550f8dfa0fe0a6cce001483c466ce"
+    },
+    {
+      "path": "apps/client/src/app/core/rev4-event-batch-replay.mjs",
+      "bytes": 2156,
+      "sha256": "cc6983522ac4c0538dbc073408a77e1e70998fd843b99c98d5568d2ff933ce94"
+    },
+    {
+      "path": "apps/client/src/app/core/rev4-event-batch-stream.d.mts",
+      "bytes": 920,
+      "sha256": "c3a68ef38a73e0f7902308ddae11dd9e7e7636ef32a82e8920a14308a0b96445"
+    },
+    {
+      "path": "apps/client/src/app/core/rev4-event-batch-stream.mjs",
+      "bytes": 4074,
+      "sha256": "3efe68e1dbc3837def13f68a4f82645a7d74ab66b0e6ed2fb6c466a420b73790"
+    },
+    {
+      "path": "apps/client/src/app/core/runtime-config-validation.ts",
+      "bytes": 1930,
+      "sha256": "cc0dbeb817695143f81d4ab3eaead1e5b4fe12920f1c9756a7888bbdcfefc807"
+    },
+    {
+      "path": "apps/client/src/app/core/runtime-config.ts",
+      "bytes": 558,
+      "sha256": "006c0e481811403f945754b3fe2ce28ce8bc14ff15bf783f63ce84ab9c9d2937"
+    },
+    {
+      "path": "apps/client/src/app/core/system-connectivity-probe.ts",
+      "bytes": 2086,
+      "sha256": "c09fe1b2729887d8d7a0725e6e3571997f957a3603ceea3191148195d486b96d"
+    },
+    {
+      "path": "apps/client/src/app/core/system-connectivity.service.ts",
+      "bytes": 1946,
+      "sha256": "c1cfb8a58a8dcc2320f32267cea21e53ac7adedb8108ad8fd6ec70d1c0d1c259"
+    },
+    {
+      "path": "apps/client/src/app/core/tab-device-session-store.d.mts",
+      "bytes": 658,
+      "sha256": "66293138995d9d61b3c1c30530a2222d9000ef6da5d93a1043552d3c6834e145"
+    },
+    {
+      "path": "apps/client/src/app/core/tab-device-session-store.mjs",
+      "bytes": 925,
+      "sha256": "c269e4c2870576964c3c32148ce235f09c54e6cbbc715f8b46312ec1e2b862d4"
+    },
+    {
+      "path": "apps/client/src/app/core/task-api.service.ts",
+      "bytes": 6069,
+      "sha256": "54d3937ba7b4bbdc89f7f7ed8eabd73c1f62e952dd6221090749b8c15d128efc"
+    },
+    {
+      "path": "apps/client/src/app/notes/notes.page.ts",
+      "bytes": 16979,
+      "sha256": "665deec14ec01b46a7f4f92b33000f8e206cc0ff6c93c11edec49dd5ac542630"
+    },
+    {
+      "path": "apps/client/src/app/pages/auth-callback.page.ts",
+      "bytes": 2417,
+      "sha256": "f28beeabae28b60674ce5611c45bce35947697b7bd7a4b4acbb56482377820f9"
+    },
+    {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "bytes": 38998,
+      "sha256": "e740ae5dfcdbbbfb91fa48d07d2213692c2546bc43a75b65ecc43a61a783b6f5"
+    },
+    {
+      "path": "apps/client/src/app/pages/forgot-password.page.ts",
+      "bytes": 3528,
+      "sha256": "e037f78ac77da98671f99c01b5c72ba4b9ed7cecda4c6fd491d464774cf8c95b"
+    },
+    {
+      "path": "apps/client/src/app/pages/home.page.ts",
+      "bytes": 9142,
+      "sha256": "6bebd5a423a9c0944c6916555a99a3fdfa49ebdc8ead0d95dfa1dae9fda11e35"
+    },
+    {
+      "path": "apps/client/src/app/pages/local-files.page.ts",
+      "bytes": 9856,
+      "sha256": "f25b236dcadc910b5fd5613732174ee3ea20e1ea494c5bb032386bb5ef05f1ee"
+    },
+    {
+      "path": "apps/client/src/app/pages/login.page.ts",
+      "bytes": 11202,
+      "sha256": "92e272b4fd331a428482ad3a03e001fb14128ecfd8c5e66ad7bc9533d5b9ba27"
+    },
+    {
+      "path": "apps/client/src/app/pages/page-placeholder.component.ts",
+      "bytes": 2077,
+      "sha256": "1820ead53c87dac1958ccdb6ef53c2629251d81eb1228f6f4bc1c83e0eff21e5"
+    },
+    {
+      "path": "apps/client/src/app/pages/personal-memory.page.ts",
+      "bytes": 17588,
+      "sha256": "eaef067a445387e138511057cf987f5f5e4ac88e4eb8a90374b915addc884f48"
+    },
+    {
+      "path": "apps/client/src/app/pages/profile-settings.page.ts",
+      "bytes": 28941,
+      "sha256": "b17e7f7bab39efe752862529ae489d417567b03acc00ba57d0add7d6bd91c40e"
+    },
+    {
+      "path": "apps/client/src/app/pages/register.page.ts",
+      "bytes": 5077,
+      "sha256": "e6f26d122622f636ee8a3b2ff4062a969ec9165eda883b10862597870953f111"
+    },
+    {
+      "path": "apps/client/src/app/pages/reset-password.page.ts",
+      "bytes": 3640,
+      "sha256": "a26520cb5ce31de8d1760cc6d3bf312298283a7ddb6c2baa958537a7c294d2ab"
+    },
+    {
+      "path": "apps/client/src/app/pages/tasks.page.ts",
+      "bytes": 18792,
+      "sha256": "4cbc6bedaffe441f4daf98aa0d1e788ffd4203ae4e8922b639cdbce35df9dbb1"
+    },
+    {
+      "path": "apps/client/src/app/tabs/tabs-shell.component.ts",
+      "bytes": 6142,
+      "sha256": "8a623d88176584f7e571658fd0cbb3c0ddb857c6ca2ad5010b3d1d81cfeb6f42"
+    },
+    {
+      "path": "apps/client/src/index.html",
+      "bytes": 2225,
+      "sha256": "6040beeae67fdfea3c331e7d685a3edb11078bcb97e1c272ba4bc6f3a9506a2a"
+    },
+    {
+      "path": "apps/client/src/main.ts",
+      "bytes": 3977,
+      "sha256": "2c5ba781bfe5c8482309df1bb07574f39eda77e00f131a299fe2df28dbbac77a"
+    },
+    {
+      "path": "apps/client/src/styles.css",
+      "bytes": 1545,
+      "sha256": "ab910761087553e19b002c019ac4b46b60e3c761e07ee299678a04139983d638"
+    },
+    {
+      "path": "apps/client/tsconfig.app.json",
+      "bytes": 234,
+      "sha256": "55a96863330d75fef6db5ece321b980be4ef1f00b82dd16331579d79cdcf1708"
+    },
+    {
+      "path": "apps/client/tsconfig.json",
+      "bytes": 799,
+      "sha256": "8b73410f7353e8b74961b9eab0ac553e3a40a17337c3904561430d41fec7e500"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/CHANGELOG.md",
+      "bytes": 6982,
+      "sha256": "21556a2d10d8fe8aa5f9ff61786eed77b02f9595a8d8e713ba12de4e291c8327"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/LICENSE.md",
+      "bytes": 520,
+      "sha256": "b81e37048010ef1d336106151201a0323c3309cae44aecdedf57831fe88fa991"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/live2dcubismcore.d.ts",
+      "bytes": 15015,
+      "sha256": "25fcaa2a6dfe311db95ad1795a2a7e6286d9192719df4e2c3e634915dc050334"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/live2dcubismcore.js",
+      "bytes": 246861,
+      "sha256": "3ba426cc788d74f276598e98fe97983214f2a95758b48dafb1e606d041db1ba7"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/live2dcubismcore.js.map",
+      "bytes": 29138,
+      "sha256": "787d6c213e62eedf3617d79cff892a8599b96eba80418b27ddafc96b4a763454"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/live2dcubismcore.min.js",
+      "bytes": 228042,
+      "sha256": "8741f739779b5d5210872bd3d7d99f0f1e56e6c87409e7d26d6bb4b80aa1ef47"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/README.ja.md",
+      "bytes": 1093,
+      "sha256": "45c33c96ad56c571c7982f3c5b4819647184fc4da6e3d8c5e4a3460693db468c"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/README.md",
+      "bytes": 770,
+      "sha256": "7a27d6d2586c555fca63e25baa9369f9da8a83781e35900c4b09ea437a5297f5"
+    },
+    {
+      "path": "CubismSdkForWeb-5-r.5/Core/RedistributableFiles.txt",
+      "bytes": 205,
+      "sha256": "d16c123688299e1e69a7f5ebc01b3bd75a8d408c024002a7d35b2aae94003f8c"
+    },
+    {
+      "path": "model/dedicated_vbridger.vbridger",
+      "bytes": 26567,
+      "sha256": "5c6b64a841919e4ef7ee496c7a3c10405d19a31ba122f241a273425e6159174e"
+    },
+    {
+      "path": "model/Expressions/01_dark_face.exp3.json",
+      "bytes": 161,
+      "sha256": "556710d9f995b86e2357a0d84a402162185040b552568efe44cc618d5262a813"
+    },
+    {
+      "path": "model/Expressions/02_blush_hearts.exp3.json",
+      "bytes": 561,
+      "sha256": "379948733174655da94ddfadce51a22cb5f7351f1438177c30520ec9f37c0c7c"
+    },
+    {
+      "path": "model/Expressions/03_angry.exp3.json",
+      "bytes": 361,
+      "sha256": "444ec74ccc80349c172dc10d645475a7665d7e4289bdaac4fa1fbfe97a9b6977"
+    },
+    {
+      "path": "model/Expressions/04_dizzy.exp3.json",
+      "bytes": 561,
+      "sha256": "d3c3619ada41289d11063a67fb3fa2b7be88fd597cb8028da188785f46787054"
+    },
+    {
+      "path": "model/Expressions/05_wince.exp3.json",
+      "bytes": 361,
+      "sha256": "34cdcb5c2337b1ea70ee908ed53803b5cb3f4677585fb5ce02fa1257289dc84b"
+    },
+    {
+      "path": "model/Expressions/06_blank_stare.exp3.json",
+      "bytes": 361,
+      "sha256": "4f9172e689a638b04bba6aab6ffcee0c1e907fe83e1c060cb564fe850028df07"
+    },
+    {
+      "path": "model/Expressions/07_star_eyes.exp3.json",
+      "bytes": 461,
+      "sha256": "06bead788e8f6a15ecc52f981ebbe519ae35acea05e9899606efd2582cd94a9e"
+    },
+    {
+      "path": "model/Expressions/08_tears.exp3.json",
+      "bytes": 461,
+      "sha256": "a0aee9be066f1b3237806c3e5ad3f77c33ed52b375cd995c519e4a2b16938287"
+    },
+    {
+      "path": "model/Expressions/10_hold_heart.exp3.json",
+      "bytes": 263,
+      "sha256": "7b51049dbb2f56b3d4a1219d809f0d90dda5ee1f39107ffde5e288b9520dfe94"
+    },
+    {
+      "path": "model/Expressions/11_begging.exp3.json",
+      "bytes": 263,
+      "sha256": "8c63e137f4631160e4c713e1fe2228b463db7fddf06dadc3aca219b3c91976bf"
+    },
+    {
+      "path": "model/Expressions/monthly_card.exp3.json",
+      "bytes": 161,
+      "sha256": "ebdf6ca46ab0f5328e7c32b52683d60cd38a18fd5f422d99946e63e4f3552021"
+    },
+    {
+      "path": "model/Expressions/watermark.exp3.json",
+      "bytes": 574,
+      "sha256": "8a7e7308f3852f0b9cbe21ecbd7f4057c264c9991417e445cfcb4397acd24970"
+    },
+    {
+      "path": "model/hotkey_settings_guide.png",
+      "bytes": 46927,
+      "sha256": "cdf8be852aa067501d55f80b9e95991823576cf4c1363bae8ec4b673a32b737a"
+    },
+    {
+      "path": "model/icon.png",
+      "bytes": 274051,
+      "sha256": "b7dda2fa4232ba7eb2d4d271336ddeb93beda966a717f95cfc59973103db8213"
+    },
+    {
+      "path": "model/items_pinned_to_model.json",
+      "bytes": 453,
+      "sha256": "b104d5e1058355bb74c784f8eb3753bd6939c2794f72debaf219e9746fa8bee9"
+    },
+    {
+      "path": "model/Motions/happy_bounce.motion3.json",
+      "bytes": 4300,
+      "sha256": "d5eed6f0c42465b42e8c71db0f14a025753f2226ef5d2264fe81f4c84e84a424"
+    },
+    {
+      "path": "model/Motions/idle_loop.motion3.json",
+      "bytes": 3124,
+      "sha256": "d4887eabeda5109fbfa404cfd4c32bb4146bd231b42b4a76598f8a10ffcfd035"
+    },
+    {
+      "path": "model/Motions/look_away.motion3.json",
+      "bytes": 4185,
+      "sha256": "856b16e0f61c047c0d11322288e872dc9bc115171165c8e0900c5aa986952367"
+    },
+    {
+      "path": "model/Motions/nod.motion3.json",
+      "bytes": 3126,
+      "sha256": "a25080e2b148d578697f2b92f41b465fc61b7d55cc90636ef03a87249c07fab7"
+    },
+    {
+      "path": "model/Motions/sleep_animation.motion3.json",
+      "bytes": 2989,
+      "sha256": "be119b7aebd9927ee4ec6fb0b1a03dc8834abddaf77ea332684f41ea5325b0a4"
+    },
+    {
+      "path": "model/Motions/surprised.motion3.json",
+      "bytes": 3154,
+      "sha256": "0dbdd6134a8be0536cdab7153abf154c1d44ce836cb981b5755ac1754c437689"
+    },
+    {
+      "path": "model/Motions/talk_soft.motion3.json",
+      "bytes": 3125,
+      "sha256": "2f76c71a4487c053a63c927c1ad09a031dafba046f318ac31f5f4294c8b50303"
+    },
+    {
+      "path": "model/Motions/thinking_chin.motion3.json",
+      "bytes": 3929,
+      "sha256": "10b965922ef0bb64ab9423797d76c1c83b5152a660bbc90ee2a1ce04ed445f01"
+    },
+    {
+      "path": "model/Motions/thinking.motion3.json",
+      "bytes": 3927,
+      "sha256": "7a1c4b0b6ecfe095fa2449cf0b87d2f38f352e85b2f0384a34fb30314679c34a"
+    },
+    {
+      "path": "model/sparks.4096/texture_00.png",
+      "bytes": 4749647,
+      "sha256": "83d3d8347313ff3b476242e73235a024982332ac25cecc190833d8251234359e"
+    },
+    {
+      "path": "model/sparks.4096/texture_01.png",
+      "bytes": 4168914,
+      "sha256": "6a19dbee246b4088a0e44ebb479e9646454748ed4827cfa40be064fe21881c0b"
+    },
+    {
+      "path": "model/sparks.4096/texture_02.png",
+      "bytes": 165239,
+      "sha256": "67580d5215d66dcd3a18734fcebdb8299ecec2693268587f85e85fec73342b03"
+    },
+    {
+      "path": "model/sparks.cdi3.json",
+      "bytes": 38731,
+      "sha256": "b3dcd82192c0aab033c000493a1c4d1056d64058d6c01e297ae8e344c4a4a3a6"
+    },
+    {
+      "path": "model/sparks.moc3",
+      "bytes": 3626368,
+      "sha256": "46bc2ea62bdb6665ae8be3872cee1c2af186dd46398eac6f296748ba1283b0b4"
+    },
+    {
+      "path": "model/sparks.model3.json",
+      "bytes": 2252,
+      "sha256": "8d32be397f8376b15670babb6b751f3c661b44d07d02851c9e9dff67342a7944"
+    },
+    {
+      "path": "model/sparks.physics3.json",
+      "bytes": 170551,
+      "sha256": "79bf1eb88024d693935b64862f19c252877a8fc4289aa573575b4d04c33f693b"
+    },
+    {
+      "path": "model/sparks.vtube.json",
+      "bytes": 72450,
+      "sha256": "d7303616ce123f393d35acc1fec5be45c28276d1da5c2c7449a1baa97b35ecc6"
+    },
+    {
+      "path": "model/sparks.xyplugin.json",
+      "bytes": 91,
+      "sha256": "d9e56d0bd21215df54a964dbdc43f4c08d81d5374edcfd4d45a49bd93ff47679"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 344164,
+      "sha256": "46af346758380d9a66d58327874d21195c9e1a25e5d38a23ad2488337e567e76"
+    },
+    {
+      "path": "package.json",
+      "bytes": 10582,
+      "sha256": "8f7e0e08f71347f8ddd841477639eac39a08da930ad2e446dfc08060919c9178"
+    },
+    {
+      "path": "packages/behavior-planner/package.json",
+      "bytes": 444,
+      "sha256": "21ebd1521b12f1f4449c7b6d36cd0c7cef9c1e151c78c07ef6e4cd808e01db98"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-config.ts",
+      "bytes": 2935,
+      "sha256": "5c420b6e4c4f89932ca6231b035789251b244096728b04665f793df163a17eda"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-defaults.ts",
+      "bytes": 999,
+      "sha256": "72a0300a2f0d7969dd577efe27b91544a3f3100f94e61b4d51ed1706f91ca5ab"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-planner.ts",
+      "bytes": 6081,
+      "sha256": "6efb6ebfe2c4ef684e5b065dbf672335c02b3e1f6f7930bbad110e8d991d5148"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-policy.ts",
+      "bytes": 325,
+      "sha256": "fde5cae847dbe496d651aaa07bcb64c3bc11b8e158259a2baefef7d3c6a2a264"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-profile.registry.ts",
+      "bytes": 1891,
+      "sha256": "937a3aced33c739f4ce7fde0a4e60a92a2351f7d57b3ed8127d6860ff763b1d1"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-state-machine.ts",
+      "bytes": 1626,
+      "sha256": "2a0e85de02c33b808638c632a16033a3ab4d60f60657853881e2bc6caf2b9990"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-types.ts",
+      "bytes": 2603,
+      "sha256": "fe3a2c08abfa56265ec9e2dc8436743e0df7a9371da5b28efe0b9463c656e0f7"
+    },
+    {
+      "path": "packages/behavior-planner/src/behavior-utils.ts",
+      "bytes": 901,
+      "sha256": "010a4008a1980b2fb398857cbd40dff536d58a2c9b999b015dae0df012343db0"
+    },
+    {
+      "path": "packages/behavior-planner/src/emotion-blender.ts",
+      "bytes": 6082,
+      "sha256": "91e318f47afb9beb591cf833104d70e11d3fc0b7d8b7b8ceda32c68e36b1225b"
+    },
+    {
+      "path": "packages/behavior-planner/src/gesture-selector.ts",
+      "bytes": 3502,
+      "sha256": "b873862894d32ce7e37f0e2df9685b8a0d67b040c85218912a210378f096809a"
+    },
+    {
+      "path": "packages/behavior-planner/src/index.ts",
+      "bytes": 489,
+      "sha256": "fafbf1f5e7fc91a3ed6c6819f22b10d45e5029997d26b417067fc0bf636782e3"
+    },
+    {
+      "path": "packages/behavior-planner/src/rule-based-behavior-policy.ts",
+      "bytes": 1762,
+      "sha256": "f5f50ae0a1b31b25c7e2b450b1102a47ebfadb81143423e5afccc60a325fc449"
+    },
+    {
+      "path": "packages/behavior-planner/src/variation-selector.ts",
+      "bytes": 1354,
+      "sha256": "7f96b596becf9b9a02230f7a05a3024d420d8d471742fc9e6c305e9343650d5e"
+    },
+    {
+      "path": "packages/behavior-planner/tsconfig.json",
+      "bytes": 410,
+      "sha256": "986caf7c3f1099333d8b14c12d004a799b9aec1e073b2c0b482e3e17d3138924"
+    },
+    {
+      "path": "packages/contracts/package.json",
+      "bytes": 652,
+      "sha256": "549ef06a75501256e3d8b712b8d4c163ec7d845d891616bf75964a1be4fe3ce1"
+    },
+    {
+      "path": "packages/contracts/src/device-sessions.ts",
+      "bytes": 1345,
+      "sha256": "92fda286278721bfecd64c5c13a6ea6d60b9d7c4020de51715840db4852ee01b"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "bytes": 14614,
+      "sha256": "4c369bd813637e31e0d00f2e28b986566cbe4a018b92ab1de1c0e6a54e53fb41"
+    },
+    {
+      "path": "packages/contracts/src/local-files.ts",
+      "bytes": 2766,
+      "sha256": "9fadafedb66e2ae9b5eac8eb5a7014604aef815d03e857affbd9499a95a9ef2d"
+    },
+    {
+      "path": "packages/contracts/src/personal-memory-auto.ts",
+      "bytes": 6341,
+      "sha256": "6cf95eff50a34eac7e3b2881cfa0e8d120c122bb0c1c8b76a740d1c9ceab6a0d"
+    },
+    {
+      "path": "packages/contracts/src/personal-memory-preferences.ts",
+      "bytes": 905,
+      "sha256": "c4987ea763a80e9903d2cb328483b3a0789105aff4a16fda5c0bb5c7108c8eef"
+    },
+    {
+      "path": "packages/contracts/src/personal-memory.ts",
+      "bytes": 4886,
+      "sha256": "daa8a46cfb5d052f9b301eab358d927e8adce2fc7e921f50be2fae23133df45d"
+    },
+    {
+      "path": "packages/contracts/src/reminders.ts",
+      "bytes": 1688,
+      "sha256": "0f7177197ba6ae8d4d95f6b8438442b75d13f40d4287498509c0b75e2c39ff58"
+    },
+    {
+      "path": "packages/contracts/src/rev4-audio.ts",
+      "bytes": 1539,
+      "sha256": "9182d61056ac7fb8f2fcb785d368f25d5de762a3f4607e93b10b9c5fbcb21696"
+    },
+    {
+      "path": "packages/contracts/src/rev4-connectors.ts",
+      "bytes": 10920,
+      "sha256": "63b7ceb2b94bed0da101d339227c42b2ec6fc9d4a77109d2cf62aaac2834ab97"
+    },
+    {
+      "path": "packages/contracts/src/rev4-conversations.ts",
+      "bytes": 4521,
+      "sha256": "79a96b019a2f02cbf9bb52a61f0cb59276c856e54b1f76a13e7cc7b49b2b3c03"
+    },
+    {
+      "path": "packages/contracts/src/rev4-core.ts",
+      "bytes": 2419,
+      "sha256": "6bcf1d6bb13921d5f8c9c7a4f30f38e53080f471d95b85b09fc9984ec1106d20"
+    },
+    {
+      "path": "packages/contracts/src/rev4-events.ts",
+      "bytes": 5709,
+      "sha256": "56957c5d3955edc7d915213d00ae64f3ad36d60e123243ca78b4d89fb9b2cc85"
+    },
+    {
+      "path": "packages/contracts/src/rev4-system-port.ts",
+      "bytes": 12656,
+      "sha256": "5871829c0e8f6f6cac4e7bab6d4b63b43a24fa7b0535d56fb65101d0f6dd5553"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json",
+      "bytes": 410,
+      "sha256": "986caf7c3f1099333d8b14c12d004a799b9aec1e073b2c0b482e3e17d3138924"
+    },
+    {
+      "path": "scripts/assert-build-path.mjs",
+      "bytes": 897,
+      "sha256": "647f00ba8a93a7984a92cfaef09d81cad2fe7aa38bca528d177797a196d6cf83"
+    },
+    {
+      "path": "scripts/copy-live2d-core.mjs",
+      "bytes": 1357,
+      "sha256": "c215b5a937741bb96dde28d9737689521290263f26e412c29cfeb5bf826673d1"
+    },
+    {
+      "path": "scripts/prepare-live2d-assets.mjs",
+      "bytes": 1474,
+      "sha256": "002e691eff4558bfd46bd4e74cd6ddbbba479731efc317da8cc5c4052a99002c"
+    },
+    {
+      "path": "scripts/run-client-cli.mjs",
+      "bytes": 1365,
+      "sha256": "781bfda0c891a95d64c9a4ec4b349aa0d574c0baf2ec81d1bc516f8171e2c035"
+    },
+    {
+      "path": "scripts/write-client-config.mjs",
+      "bytes": 6932,
+      "sha256": "d44739de3b4660f875c91961e166d00ba6c29f4945b82c95ec902efe383f545f"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcalphablend.frag",
+      "bytes": 2189,
+      "sha256": "855b247f02042a808a41e282ee4d7de7cc4533abeb5032b4ab8fe84f7dec107f"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrccolorblend.frag",
+      "bytes": 7525,
+      "sha256": "01d4bf6a14b4a738976e9a538767a21da0defa8816f3845a7df08a7713327538"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrccopy.frag",
+      "bytes": 429,
+      "sha256": "15c67a4ec3adda4c849aff2a8319a3f6aceef8a84d5e5e1f3fb7fd9cd681193c"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcmaskinvertedpremultipliedalpha.frag",
+      "bytes": 1051,
+      "sha256": "1005cff8113de587cf1c0e295288d04d85f0f4ebc223684c8340e017fd8fc788"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcmaskpremultipliedalpha.frag",
+      "bytes": 1043,
+      "sha256": "f84ff615393d26ea6ab7c28747803db6472524c92567c0ad01e8225fbab36a3b"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcpremultipliedalpha.frag",
+      "bytes": 747,
+      "sha256": "c93abe215357cc782a25fc4ef20f5fe1f34e2cc193ee23d763b56b81fae5fce1"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcpremultipliedalphablend.frag",
+      "bytes": 2038,
+      "sha256": "2155076275199a2946959838391dfb856e9d1db91b6ca3abd19ed70d4ff27e15"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/fragshadersrcsetupmask.frag",
+      "bytes": 736,
+      "sha256": "3cccc0b68a56cfbf4bd4841b0a759431dd159812c38dc280981ba633fa0afe7a"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/vertshadersrc.vert",
+      "bytes": 465,
+      "sha256": "291ed3f35f71f1e71e6df33fb055f009a8a9b36ee664f74f24f6cefef0c4029b"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/vertshadersrcblend.vert",
+      "bytes": 738,
+      "sha256": "2589837bd7a6a550a1c3af41b4fa776011e6e71f2531320fa39afcb83b209bf4"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/vertshadersrccopy.vert",
+      "bytes": 392,
+      "sha256": "b7bc4ba7517f405af4812ac47d99bc2b633c99f463c1224029556b00e8dff3cf"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/vertshadersrcmasked.vert",
+      "bytes": 559,
+      "sha256": "6704a9df2e6d3ee5176c72fca4ba59358ba4827a07054b1e0a72a3c574e281fd"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/Shaders/WebGL/vertshadersrcsetupmask.vert",
+      "bytes": 536,
+      "sha256": "649aad2f6c0af55a7a4adcf33dbf78937ef9d77ed6ba917fd716176adce25afe"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/cubismdefaultparameterid.ts",
+      "bytes": 5799,
+      "sha256": "5487998e1fb5fc393b2bcf877b49649aeb43ea929c13827b5a112dd6535be642"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/cubismframeworkconfig.ts",
+      "bytes": 1127,
+      "sha256": "8e41ff3a07ee14929d361fa5d8ff0f533a6022a2eb37c4091974ba530914cf77"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/cubismmodelsettingjson.ts",
+      "bytes": 24398,
+      "sha256": "fed644d56ef0a93ff6bbf4cf772b064b15dcc74158739ad652252d667438f520"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/effect/cubismbreath.ts",
+      "bytes": 3781,
+      "sha256": "ad293c4b516c25c0af5998635d83d24a97ab148002e85195d65163f0e6e29d45"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/effect/cubismeyeblink.ts",
+      "bytes": 7238,
+      "sha256": "ec13207b06c180bbcbdcfb6e3b9eadfe57b51ea27f46db5ab51ac3cfc75d89f9"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/effect/cubismlook.ts",
+      "bytes": 3673,
+      "sha256": "c8617f54ad73050fe63ffb24f3e4748b243b38a2b834ad8a39910e05731bd7c6"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/effect/cubismpose.ts",
+      "bytes": 11714,
+      "sha256": "f098c139b08f34dea9a53beb32d519b46c84653e5f792e69b71f53e41e815635"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/icubismallcator.ts",
+      "bytes": 1948,
+      "sha256": "4bbd1e9d5c8cb3cc98e0c18d6bad62e13c81560ec83a730a4406c38582c87686"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/icubismmodelsetting.ts",
+      "bytes": 6668,
+      "sha256": "9496035b69e7dec57ca30099ee08d2502a80ae2402944f1d971e41c4d9d2fb0d"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/id/cubismid.ts",
+      "bytes": 2297,
+      "sha256": "a75f5bde318d582774fd4a59b0a8da0523a9ef087d765cdddd78221f98f1f209"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/id/cubismidmanager.ts",
+      "bytes": 2429,
+      "sha256": "3539965e5236b16309ac95d80e88f960ce494467cf9d4f028cf12355416792bd"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/live2dcubismframework.ts",
+      "bytes": 8916,
+      "sha256": "b9389e9d663329ad08dcd1b5dcbde7f261622b07fcbc3077df631aef7451e6d4"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismmath.ts",
+      "bytes": 9619,
+      "sha256": "a23744ebf86bf79e5e01b5e539a0da0058969e5ae2ae741d775c4c93ac183880"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismmatrix44.ts",
+      "bytes": 8054,
+      "sha256": "8ef0488976241f3e160aa7182c7ce69d975a64f8c8d65f9a87cca862ce66c855"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismmodelmatrix.ts",
+      "bytes": 4731,
+      "sha256": "57765aa72484f731f394196cfaa31d52d023a3d0cf8465e364e5857af7d8dcba"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismtargetpoint.ts",
+      "bytes": 5780,
+      "sha256": "0f43ed752e770c3e9dc2d867fb69e964f7b1c336a6322124f1d0356047b8b239"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismvector2.ts",
+      "bytes": 4169,
+      "sha256": "89d70c2db4e40423b28d3d62cd97cf9d6b2e006a71c51c639d691468cdbedf75"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/math/cubismviewmatrix.ts",
+      "bytes": 8361,
+      "sha256": "63c8c4e9a996b8507e916234ea30addccffb496dd2926a275b3a6a8133eaf9b6"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismmoc.ts",
+      "bytes": 3691,
+      "sha256": "3a032751c1e4d2eca9bc3aa49b7f2fd46f563d6cc57396630dfb7e83c686a6b9"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismmodel.ts",
+      "bytes": 62675,
+      "sha256": "08565c3d3feb88521758231c35df8952b22d13e6abbd793bd09041c4f6b7b608"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismmodelmultiplyandscreencolor.ts",
+      "bytes": 31882,
+      "sha256": "6366f8e178ca88baaa4631052347763d6f6eb9fbe40c054015a35ac9d4203eca"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismmodeluserdata.ts",
+      "bytes": 4264,
+      "sha256": "460fd6f87c78938da29b740fad8c1dce0cc42880a7aa45f740b082858a572791"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismmodeluserdatajson.ts",
+      "bytes": 3051,
+      "sha256": "1ec2d6a9a212de5161b76ed9e2b64b0d45913caa4c6e524319416f79c620d8a1"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/model/cubismusermodel.ts",
+      "bytes": 15120,
+      "sha256": "95bb58060945f621d0d65ef4743f2c2fac6790bc80aa7d88d3779126fef9af12"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/acubismmotion.ts",
+      "bytes": 14108,
+      "sha256": "81ddaaf9b7428d99c7e5852c46d673238afd77d529f3221b281822cf23bd3dbc"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismbreathupdater.ts",
+      "bytes": 1714,
+      "sha256": "75052a4b87b89a6569ce736ddea46d582ada85c8c9439ce1a03270bc5bd4a739"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismexpressionmotion.ts",
+      "bytes": 12173,
+      "sha256": "8e380ee40839c209d0b98f0ab97b7f01929ffb898104a7fd14791b1e25577c21"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismexpressionmotionmanager.ts",
+      "bytes": 9095,
+      "sha256": "e1a8696c53b8a00b2aefbe22efa50c29d2f4797e626e8603d5ceb7a4c614474b"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismexpressionupdater.ts",
+      "bytes": 2005,
+      "sha256": "c8ba00ac9760c651bb65b0d92d8851e2d163ebf237cd69a3d5c7992af9b01056"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismeyeblinkupdater.ts",
+      "bytes": 2203,
+      "sha256": "937f7caea6d36568f1a8b2d353265533a4b33492efb6b5d426a771fcfe2a6e24"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismlipsyncupdater.ts",
+      "bytes": 3019,
+      "sha256": "d6156b9c3eafe940ed52585f65445a3bfaa9d066247dece9fe5d88f5086e9072"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismlookupdater.ts",
+      "bytes": 2171,
+      "sha256": "f9d4d58aa01d575e3afc1a673de8487ac5aeb5dd5762d12ee82c4e5bfcfd9933"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotion.ts",
+      "bytes": 37929,
+      "sha256": "5ce908a9b1034f209b3b9dc2427d3a2e49c6c960bff92f4f0d4f5bfab08ec589"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotioninternal.ts",
+      "bytes": 4944,
+      "sha256": "12ddb4a096ce75d4cf42bb9ffb46b47e7d9add85ed0753d9fe2e85031987a809"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotionjson.ts",
+      "bytes": 12512,
+      "sha256": "65068f22a4c8bb0d7e6974dcf8040a452a15ca353dcf45230c7e18708b53e622"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotionmanager.ts",
+      "bytes": 3837,
+      "sha256": "b652b9537923e577e7e1177aff5135995a3f2e60e8ddb1165b6ee2f9ebad0469"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotionqueueentry.ts",
+      "bytes": 7264,
+      "sha256": "af01108a8c9a952f60947887a169ecdc8263b252c69d3dd53c847075835ab15f"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismmotionqueuemanager.ts",
+      "bytes": 10723,
+      "sha256": "48b17a74cb609d7bec734a6c04918b5976dd79cbe4e70d4b9e08abc066f0402e"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismphysicsupdater.ts",
+      "bytes": 1735,
+      "sha256": "d9c4177b6b8b7b09839e5376b99699a485a84e813019ca69bee89203632dcd38"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismposeupdater.ts",
+      "bytes": 1660,
+      "sha256": "c7aa3ff525d199474a5ca6c93ed02779c90390359d8bfa37d369ee0edee433dd"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/cubismupdatescheduler.ts",
+      "bytes": 5165,
+      "sha256": "7bb56a328a48f6638f050b530b7e910441349245adffb5d556f263f3bd7e9652"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/icubismupdater.ts",
+      "bytes": 3704,
+      "sha256": "fa043dddc1bf8f7ebcab45063fd667d1c502cda86ccb18bf9058fd0b99b74bd6"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/motion/iparameterprovider.ts",
+      "bytes": 1172,
+      "sha256": "5994085695087ebf70378cb635a6b2ea1ba957bc6250280b3a6597deae6a6d5f"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/physics/cubismphysics.ts",
+      "bytes": 44157,
+      "sha256": "77abe5b55eed25054ff6f8c1e023bdc3235e6f7e0b33c0396cb3676517de3fc3"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/physics/cubismphysicsinternal.ts",
+      "bytes": 8997,
+      "sha256": "ccd207dc5b5054747539858ba9cf90216cbc43c59f93c210ba92faf4eb50f052"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/physics/cubismphysicsjson.ts",
+      "bytes": 17884,
+      "sha256": "7b13c70f3ebe0ac24131274eafd6cb2f3a2fdcf6ca66f54d3b93688bbe70fa2c"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismclippingmanager.ts",
+      "bytes": 38535,
+      "sha256": "4f9319b6e46f7e1e5c6a4a847ed7d225a3a306f61d8fc995e5b8dc7bb962ad96"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismoffscreenmanager.ts",
+      "bytes": 18739,
+      "sha256": "9bc6e7a3e37b2f439f1a00918f685af741dc96c263dcb39183299471cf7ed3d6"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismoffscreenrendertarget_webgl.ts",
+      "bytes": 7505,
+      "sha256": "a80f88ccec9006621458584ecea7612547c7798025daa9c5e3d191428d19b01d"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismrenderer_webgl.ts",
+      "bytes": 62474,
+      "sha256": "9bd7fc24fae13be9e810f0466646ea44a47be01afba4b38beaf9acdc798fa3d3"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismrenderer.ts",
+      "bytes": 13713,
+      "sha256": "fd9dc578bda09dcc153cc8089fb1755abf63936f7d204a2be756defa32863bbe"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismrendertarget_webgl.ts",
+      "bytes": 8527,
+      "sha256": "9f9e78627fa1da81cc85567e8056bab0f168931eca3273b919d2b6bd3a9a6c6e"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/rendering/cubismshader_webgl.ts",
+      "bytes": 70619,
+      "sha256": "20d9cd80c4d128168bd03950104444f02ba88af4b33ed8a2970e1ad9a40b8d30"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/type/csmrectf.ts",
+      "bytes": 2035,
+      "sha256": "0093591d6f0c8942f45a93587195dcc3ac6d8cebcd3826815556e25b14497157"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/utils/cubismarrayutils.ts",
+      "bytes": 1089,
+      "sha256": "603e135b65f324d1e62ca9996a3abdba495f91c9130fd92169a57be15c35a364"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/utils/cubismdebug.ts",
+      "bytes": 5385,
+      "sha256": "fbf159e2059e9f6572451e7dbef7b2702828837ef49ca8196fe1c2157561d5f5"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/utils/cubismjson.ts",
+      "bytes": 29335,
+      "sha256": "d0e3de07a216ee4ba8e52f82b3eb8072d89345c209be1c8e132b7ad428369947"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/utils/cubismjsonextension.ts",
+      "bytes": 3707,
+      "sha256": "3f40386fab5b96118a21b3ac97b78c9a87aef369858ec4b7d5eab78031fb9868"
+    },
+    {
+      "path": "third_party/live2d/cubism-web-sdk-r5/Framework/src/utils/cubismstring.ts",
+      "bytes": 3372,
+      "sha256": "5755884643db12b23dc99d8ddde8937c3b3ef0ef0d9fbca8b18f5a548bcfc8fc"
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 1224,
+      "sha256": "bb798373ddc4ea8f81fcb927f589f7668485c45140d4af57a25f87594118e1f5"
+    }
+  ]
+}

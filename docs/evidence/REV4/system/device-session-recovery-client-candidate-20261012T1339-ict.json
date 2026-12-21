@@ -1,0 +1,55 @@
+{
+  "recorded_at": "2026-10-12T13:39:13+07:00",
+  "scope": "client device-session recovery",
+  "source": "apps/client/src/app/core/api-client.service.ts and local-api-error.mjs",
+  "ci": {
+    "command": "npm run ci",
+    "result": "passed",
+    "tests": 392,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "client_api_build": "passed",
+    "health_smoke": "passed"
+  },
+  "focused_tests": {
+    "command": "node --test scripts/device-session-storage.test.mjs scripts/system-connectivity.test.mjs",
+    "passed": 16,
+    "failed": 0
+  },
+  "behavior": [
+    "Restore paired session from per-tab browser storage after reload.",
+    "On exact device-session guard rejection, refresh once and replay the original request once.",
+    "Clear pairing only after refresh rejection or a repeated guard rejection; preserve it on transient refresh transport failure."
+  ],
+  "candidate": {
+    "bundle": "main-SBUIMRKM.js",
+    "sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+    "runtime_policy": {
+      "api_host": "https://gf-web-app-secretary.vercel.app",
+      "business_data_backend": "local",
+      "remote_relay_enabled": true,
+      "public_signup_enabled": false,
+      "memory_enabled": false,
+      "file_storage_enabled": false,
+      "audio_enabled": false
+    },
+    "recovery_bundle_markers": {
+      "deviceSession": true,
+      "refreshToken": true,
+      "normalizedGuardMessage": true,
+      "pairingRecoveryText": true
+    },
+    "source_runtime_config_restored_to_local": true
+  },
+  "production": {
+    "current_bundle": "main-A3SKVIVO.js",
+    "candidate_published": false,
+    "remaining_acceptance": [
+      "Release approval and Production publish",
+      "Fresh Owner-tab device pairing",
+      "Web reload and token-refresh check through relay to PC"
+    ]
+  },
+  "status": "locally-fixed-and-built; Production still serves prior bundle"
+}

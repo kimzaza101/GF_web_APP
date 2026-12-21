@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E115",
+  "workPackage": "W05",
+  "operation": "e114-production-client-and-owner-emu-offline-reload-reconnect",
+  "capturedAtUtc": "2026-10-14T07:54:57Z",
+  "authorization": "Owner approved the E114 Client-only Production deployment and one E115 Owner EMU prompt with emulator-only Wi-Fi/mobile-data outage, same-tab offline reload, radio restoration, and reconnect inspection.",
+  "production": {
+    "deploymentId": "dpl_7x2EYfLZQFRo2AHuZpwhYnwTLuSf",
+    "deploymentUrl": "https://gf-web-app-secretary-a7hyi0o5n-kimmie.vercel.app",
+    "productionAlias": "https://gf-web-app-secretary.vercel.app/",
+    "status": "READY",
+    "publicAliasRecheckedAtUtc": "2026-10-14T07:32:11Z",
+    "scope": "Client Vercel Production only",
+    "bundle": {
+      "name": "main-W5W7KRXY.js",
+      "bytes": 2001092,
+      "sha256": "cc4672ba47781f9bbfbab20d6a11e3b4e9d2858731e291035b9a0e4d8ff8ce47"
+    },
+    "runtimeConfig": {
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "systemAudioEnabled": false
+    }
+  },
+  "ownerEmu": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "promptSubmissionCount": 1,
+    "promptSha256": "5d839ec3e44f28222b31335b61aa62d2dbd6b49b42d9cbc00afbee0ba822b3b7",
+    "promptTextIncluded": false,
+    "partialResponseVisibleBeforeOutage": true,
+    "wifiAndMobileDataDisabledOnEmulatorOnly": true,
+    "sameChromeTabReloadWhileOffline": true,
+    "offlineObservation": "Chrome showed No internet connection. Immediately after Ctrl+R, existing answer content remained visible (paragraphs 5-7) with the composer; this is a cached UI observation, not proof of server-side stream reattachment.",
+    "networkRestored": {
+      "wifiRadioEnabled": true,
+      "wifiNetworkConnected": false,
+      "savedWifiNetwork": "AndroidWifi",
+      "mobileDataEnabled": true,
+      "mobileDataConnected": true,
+      "mobileNetwork": "T-Mobile 5G"
+    },
+    "postReconnect": "The same Chrome app tab showed the pairing/settings screen and a red pairing-required warning. Selecting Chat did not expose the transcript, and an online Ctrl+R retained the warning.",
+    "reattachmentProven": false,
+    "duplicateCheck": {
+      "duplicateVisibleInImmediateOfflineReloadCapture": false,
+      "canonicalRunCountsRead": false,
+      "transcriptAccessibleAfterReconnect": false,
+      "result": "UNVERIFIED"
+    }
+  },
+  "sanitizedRelayMetadata": {
+    "path": ".cache/relay-outcomes/relay-outcomes-2026-10-14.jsonl",
+    "sha256": "0e46bda52b06209809f462fb4df5ed50fd9f54cd6b4a9d07cb12b922211133d2",
+    "lastModifiedUtc": "2026-10-14T07:39:57Z",
+    "lastVisibleEventAtUtc": "2026-10-14T07:39:57.707Z",
+    "lastVisibleOutcome": "succeeded",
+    "lastVisibleSystemHttpStatus": 200,
+    "correlatedToE115": false,
+    "note": "The local log contains hashed request fingerprints and bounded outcomes, but no available correlation binds its entries to E115. No canonical run/event query or System health request was made."
+  },
+  "mutations": {
+    "ownerChatMessageSent": true,
+    "ownerChatMessageCount": 1,
+    "productionClientDeployment": true,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "databaseMutation": false,
+    "hostedSettingsMutation": false,
+    "pairingAttempt": false,
+    "finalEmuNetworkStateRestored": true
+  },
+  "status": {
+    "classification": "LIVE-UI-FAILURE-AND-PARTIAL-CACHED-RELOAD",
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "limitations": [
+      "The immediate offline reload displayed existing answer text, but no run/event/relay correlation proves that the active provider stream reattached.",
+      "After reconnect the app reported pairing required and the Chat transcript was inaccessible; no duplicate-run count, provider invocation count, or canonical terminal state was verified.",
+      "The UI result does not distinguish session expiry, loss of tab-scoped device-session state, or another runtime cause; no pairing state was changed to investigate further."
+    ]
+  }
+}

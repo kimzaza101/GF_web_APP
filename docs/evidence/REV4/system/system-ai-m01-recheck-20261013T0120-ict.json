@@ -1,0 +1,147 @@
+{
+  "scope": "System and AI Core status with isolated synthetic-only EmbeddingGemma 2 comparison",
+  "generatedAtLocal": "2026-10-13T01:20:56+07:00",
+  "generatedAtUtc": "2026-10-12T18:20:56Z",
+  "system": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio feature disabled",
+    "storage": "ok",
+    "encryptedBackups": {
+      "status": "fresh",
+      "count": 7,
+      "newestAgeSeconds": 21736,
+      "maxAgeSeconds": 108000
+    },
+    "availableRamBytes": 9441947648,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti, 2746 MiB, 13305 MiB, 2 %",
+    "freeDBytes": 10147692544,
+    "minimumFreeDBytes": 5368709120
+  },
+  "integrationEvidence": {
+    "latestRootCi": "405/405 passed at 2026-10-13 00:43 ICT; formatting, lint, typecheck, production builds, health smoke",
+    "latestFocusedTests": {
+      "c0System": 35,
+      "c0AiCore": 27,
+      "documentRag": 4
+    },
+    "scopeLimit": "Local automated and synthetic fixtures only; does not accept/freeze C0/P08 or close external-device and recovery gates"
+  },
+  "m01": {
+    "model": "EmbeddingGemma 2 Q8_0",
+    "modelFile": "D:/GF_web_APP/.cache/models/embeddinggemma-2-Q8_0.gguf",
+    "modelFileSha256": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+    "engine": "llama.cpp b11574, Vulkan",
+    "runtimeProcessId": 61196,
+    "testOnlyLocalCompatibilityAdapter": "127.0.0.1:11435 -> 127.0.0.1:11436/v1/embeddings; no production source/config changed",
+    "dimensionMethod": "768D native; 512D uses first 512 coordinates followed by L2 renormalization",
+    "runs": [
+      {
+        "file": "../../R2/m01-embeddinggemma2-llamacpp-512d-035-20261013T0116-ict.json",
+        "sha256": "7dfaf6aeb6e9dd3b54321f1e77495078cf8e2298e171e2dd6d3fa49a0492699c",
+        "dimensions": 512,
+        "threshold": 0.35,
+        "recall_at_5": 0.8947,
+        "positive_top1_accuracy": 0.8824,
+        "wrong_memory_queries": 5,
+        "negative_cases_empty": false,
+        "empty_correct": 1,
+        "empty_total": 4,
+        "owner_leaks": 0,
+        "stale_expired": 0,
+        "p95_search_ms": 0.8164,
+        "preflight_available_ram_bytes": 8963661824
+      },
+      {
+        "file": "../../R2/m01-embeddinggemma2-llamacpp-512d-042-20261013T0117-ict.json",
+        "sha256": "9b480e44a59a1bef8c6ace997e0269b726757bd89dfab3939c858963c3d5be9b",
+        "dimensions": 512,
+        "threshold": 0.42,
+        "recall_at_5": 0.8947,
+        "positive_top1_accuracy": 0.8824,
+        "wrong_memory_queries": 5,
+        "negative_cases_empty": false,
+        "empty_correct": 1,
+        "empty_total": 4,
+        "owner_leaks": 0,
+        "stale_expired": 0,
+        "p95_search_ms": 0.7009,
+        "preflight_available_ram_bytes": 8852025344
+      },
+      {
+        "file": "../../R2/m01-embeddinggemma2-llamacpp-768d-042-20261013T0117-ict.json",
+        "sha256": "0dd1cb84f3991d5f3acbe433b8bf7476dabaffb7cd86dc4a2ae359185c9cf6ca",
+        "dimensions": 768,
+        "threshold": 0.42,
+        "recall_at_5": 0.8947,
+        "positive_top1_accuracy": 0.8824,
+        "wrong_memory_queries": 5,
+        "negative_cases_empty": false,
+        "empty_correct": 1,
+        "empty_total": 4,
+        "owner_leaks": 0,
+        "stale_expired": 0,
+        "p95_search_ms": 1.186,
+        "preflight_available_ram_bytes": 8951050240
+      }
+    ],
+    "decision": "measured-not-accepted; current evaluator has wrong-memory and recall failures; retain existing application profile pending retrieval improvements and owner review",
+    "sampleEmbeddingSmoke": {
+      "nativeDimensions": 768,
+      "vectors": 2,
+      "norms": "unit",
+      "cosine": 0.94263,
+      "latencyMs": 133,
+      "scope": "one request, not a benchmark"
+    },
+    "gpuAttribution": "Vulkan server visible to nvidia-smi; WDDM did not expose per-process Vulkan bytes, so device-global delta is not exact model allocation",
+    "productionQualification": "not tested"
+  },
+  "android": {
+    "adbDeviceCount": 0,
+    "adbDevices": [],
+    "presentAndroidMtpAdbPnp": [
+      {
+        "name": "spacedesk Android Control",
+        "class": "System",
+        "status": "OK"
+      }
+    ],
+    "connectedTestPorts": [],
+    "phoneUsbFollowup": {
+      "observedAtLocal": "2026-10-13T01:26:48+07:00",
+      "adbDeviceCount": 0,
+      "physicalAndroidMtpHonorAdbDevicePresent": false,
+      "otherUsbAudioDevice": {
+        "name": "iSUPER GAME LINK",
+        "class": "MEDIA",
+        "deviceDescription": "USB Audio Device"
+      },
+      "virtualAndroidRelatedDevice": {
+        "name": "spacedesk Android Control",
+        "class": "System",
+        "physicalPhone": false
+      }
+    }
+  },
+  "cacheCleanup": {
+    "reviewResult": "blocked by automatic approval review",
+    "testCacheBytes": 123403430,
+    "cachePath": ".cache/rev4-m01-llama-b11574",
+    "listeningPortsAfterStop": 0,
+    "pidArtifact": ".cache/m01-ollama.pid",
+    "cleanupAttemptedAlternative": false,
+    "reason": "The recursive removal request was rejected; no alternate deletion route was attempted."
+  },
+  "openGates": [
+    "fresh Android ADB connection and signed/release WebView acceptance",
+    "M01 retrieval quality and D19 owner-reviewed privacy/deletion/recovery gates",
+    "production embedding backend/model profile decision",
+    "C0/P08/G08-G12 final acceptance",
+    "R2 current-source restore/rollback and independent key custody",
+    "authenticated offline PWA restart",
+    "Audio playback and lip sync",
+    "final provider connectors per user instruction"
+  ]
+}

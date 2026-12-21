@@ -1,0 +1,41 @@
+{
+  "runAt": "2026-10-12T15:47:40.3753693+07:00",
+  "scope": "gateway-profile-plus-hybrid-router",
+  "status": "failed",
+  "ollamaVersion": "ollama version is 0.40.1",
+  "ollamaEndpoint": "http://127.0.0.1:11435",
+  "modelStore": ".cache/d05-isolated-models",
+  "gpuPlacement": "automatic",
+  "maxLoadedModels": 1,
+  "gatewayContextLimit": 8192,
+  "routerModel": "qwen3:1.7b",
+  "routerContextLimit": 2048,
+  "candidateContextLimit": 8192,
+  "gatewayProfile": {
+    "status": "failed",
+    "exitCode": 1,
+    "artifact": null,
+    "sha256": null
+  },
+  "hybridRouter": {
+    "status": "not-run",
+    "exitCode": null,
+    "artifact": null,
+    "sha256": null
+  },
+  "qwen35_9b": {
+    "status": "not-run",
+    "exitCode": null,
+    "numCtx": 8192,
+    "numPredict": 1024,
+    "artifact": null,
+    "sha256": null
+  },
+  "cleanup": {
+    "port11435Closed": true,
+    "port3102Closed": true,
+    "errors": [
+      "Hybrid router preflight stopped: requires at least 4096 MiB free VRAM and 8 GiB free host RAM; observed 14200 MiB and 7.99 GiB."
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+command=npm run ci
+
+> gf-web-app-secretary@0.1.0 ci
+> npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run health:smoke
+
+
+> gf-web-app-secretary@0.1.0 format:check
+> prettier --end-of-line auto --check "apps/**/*.{ts,html,css,json}" apps/client/src/app/core/relay-crypto.mjs apps/client/src/app/core/relay-crypto.d.mts apps/client/src/app/core/local-api-error.mjs apps/client/src/app/core/local-api-error.d.mts apps/client/src/app/core/relay-poll-policy.mjs apps/client/src/app/core/relay-poll-policy.d.mts "packages/**/*.{ts,json}" "scripts/**/*.mjs" infra/home-ai-worker/src/relay-protocol.mjs infra/home-ai-worker/src/relay-worker.mjs infra/home-ai-worker/src/generate-relay-keypair.mjs infra/home-ai-worker/test/relay-protocol.test.mjs infra/home-ai-worker/test/relay-worker.test.mjs "api/**/*.js" vercel.json README.md eslint.config.mjs package.json .github/workflows/ci.yml "infra/home-ai-gateway/**/*.mjs" "infra/home-ai-worker/**/*.mjs" infra/home-ai-gateway/package.json infra/home-ai-worker/package.json apps/client/src/app/core/device-session-route-policy.mjs apps/client/src/app/core/device-session-route-policy.d.mts apps/client/src/app/core/local-settings-policy.mjs apps/client/src/app/core/rev4-event-batch-replay.mjs apps/client/src/app/core/rev4-event-batch-replay.d.mts apps/client/src/app/core/local-settings-policy.d.mts apps/client/src/app/core/first-text-latency.mjs apps/client/src/app/core/first-text-latency.d.mts
+
+Checking formatting...
+[warn] apps/client/src/app/pages/chat.page.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+exitCode=1

@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import {
   ApiRoutes,
+  Rev4ConversationActiveRunResponseSchema,
   Rev4ConversationDeleteResponseSchema,
   Rev4ConversationListSchema,
   Rev4ConversationMessageListSchema,
@@ -10,23 +11,43 @@ import {
   REV4_AUDIO_RELAY_CHUNK_BYTES,
   Rev4AudioRelayChunkSchema,
   Rev4RunCancelResponseSchema,
+  Rev4RunEventBatchSchema,
   Rev4RunSubmitResponseSchema,
+  Rev4RunStatusSchema,
+  Rev4RecoveryTombstonePageSchema,
+  Rev4RecoveryTombstoneReleaseResponseSchema,
+  Rev4WriteConfirmationDecisionResponseSchema,
+  Rev4WriteConfirmationListSchema,
+  type Rev4RecoveryTombstone,
   type Rev4ConversationMessage,
+  type Rev4ConversationActiveRun,
   type Rev4ConversationDeleteResponse,
   type Rev4ConversationSummary,
   type Rev4CoreEvent,
   type Rev4RunCancelResponse,
   type Rev4RunSubmitResponse,
+  type Rev4RunStatus,
+  type Rev4WriteConfirmationDecisionResponse,
+  type Rev4WriteConfirmationSummary,
 } from "@secretary/contracts";
 
 import { ApiClientService } from "./api-client.service";
+import { localApiErrorMessage } from "./local-api-error.mjs";
+import { consumeRunEventBatches } from "./rev4-event-batch-stream.mjs";
+import { replayRunEventBatches } from "./rev4-event-batch-replay.mjs";
 import { RUNTIME_CONFIG } from "./runtime-config";
+import { DeviceAllDayService } from "./device-all-day.service";
+import { ProfileApiService } from "./profile-api.service";
+import { resolveCalendarQuestion } from "@secretary/contracts";
 
 export type ConversationItem = Rev4ConversationSummary;
 export type MessageItem = Rev4ConversationMessage;
 export type RunSubmitResponse = Rev4RunSubmitResponse;
 export type RunCancelResponse = Rev4RunCancelResponse;
 export type StreamEvent = Rev4CoreEvent;
+export type WriteConfirmationItem = Rev4WriteConfirmationSummary;
+export type WriteConfirmationDecisionResponse =
+  Rev4WriteConfirmationDecisionResponse;
 
 export interface SynthesizedMessageAudioItem {
   audioId: string;
@@ -38,6 +59,21 @@ const AUDIO_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_AUDIO_ITEMS = 20;
 const MAX_AUDIO_BYTES = 32 * 1024 * 1024;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+export type RetainedConversationTombstone = Rev4RecoveryTombstone;
+
+export class ChatSubmissionRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ChatSubmissionRejectedError";
+  }
+}
+
+const DEFINITE_SUBMISSION_REJECTION_STATUSES = new Set([
+  400, 401, 403, 404, 405, 409, 413, 415, 422,
+]);
 
 class StreamClientError extends Error {
   constructor(
@@ -55,6 +91,8 @@ const MAX_RECONNECT_DELAY_MS = 6_000;
 
 @Injectable({ providedIn: "root" })
 export class ChatApiService {
+  private readonly calendarContext = inject(DeviceAllDayService);
+  private readonly calendarProfile = inject(ProfileApiService);
   private readonly api = inject(ApiClientService);
   private readonly config = inject(RUNTIME_CONFIG);
 
@@ -74,6 +112,95 @@ export class ChatApiService {
     return Rev4ConversationListSchema.parse(value);
   }
 
+  async replayRecoveryTombstones(): Promise<{
+    success: true;
+    tombstonesChecked: number;
+    replayed: number;
+  }> {
+    const value = await this.api.requestLocal<unknown>(
+      "conversations/recovery/tombstones/replay",
+      { method: "POST" },
+    );
+    if (
+      !isRecord(value) ||
+      value["success"] !== true ||
+      !Number.isSafeInteger(value["tombstonesChecked"]) ||
+      !Number.isSafeInteger(value["replayed"])
+    ) {
+      throw new Error("ระบบกู้คืนข้อมูลลบที่ค้างอยู่ไม่สำเร็จ");
+    }
+    return {
+      success: true,
+      tombstonesChecked: Number(value["tombstonesChecked"]),
+      replayed: Number(value["replayed"]),
+    };
+  }
+
+  async listRetainedConversationTombstones(): Promise<
+    RetainedConversationTombstone[]
+  > {
+    const result: RetainedConversationTombstone[] = [];
+    const seenConversationIds = new Set<string>();
+    let afterCreatedAt: string | null = null;
+    let afterConversationId: string | null = null;
+    for (let page = 0; page <= 200; page += 1) {
+      const query = new URLSearchParams({ limit: "500" });
+      if (afterCreatedAt !== null && afterConversationId !== null) {
+        query.set("afterCreatedAt", afterCreatedAt);
+        query.set("afterConversationId", afterConversationId);
+      }
+      const data = await this.api.requestLocal<unknown>(
+        `${ApiRoutes.recoveryTombstones}?${query.toString()}`,
+      );
+      const pageResponse = Rev4RecoveryTombstonePageSchema.safeParse(data);
+      if (!pageResponse.success) {
+        throw new Error("รายการ tombstone สำหรับการกู้คืนโหลดไม่สำเร็จ");
+      }
+      const parsed = pageResponse.data;
+      for (const tombstone of parsed) {
+        const key = tombstone.conversationId.toLowerCase();
+        if (seenConversationIds.has(key)) {
+          throw new Error("รายการ tombstone สำหรับการกู้คืนมีข้อมูลซ้ำ");
+        }
+        seenConversationIds.add(key);
+        result.push(tombstone);
+      }
+      if (result.length > 100_000) {
+        throw new Error("จำนวน tombstone เกินขีดจำกัดที่ปลอดภัย");
+      }
+      if (parsed.length < 500) return result;
+      const last: RetainedConversationTombstone | undefined = parsed.at(-1);
+      if (!last) return result;
+      afterCreatedAt = last.createdAt;
+      afterConversationId = last.conversationId;
+    }
+    throw new Error("จำนวน tombstone เกินขีดจำกัดที่ปลอดภัย");
+  }
+
+  async releaseConversationTombstoneAfterBackupRetirement(
+    conversationId: string,
+    allOlderBackupsRetired: boolean,
+  ): Promise<void> {
+    if (!UUID_PATTERN.test(conversationId) || allOlderBackupsRetired !== true) {
+      throw new Error(
+        "ต้องยืนยันว่าลบหรือหมุนเวียน backup เก่าทั้งหมดแล้วก่อนลบ tombstone",
+      );
+    }
+    const data = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.recoveryTombstones}/${conversationId}/release`,
+      {
+        method: "POST",
+        body: JSON.stringify({ allOlderBackupsRetired: true }),
+      },
+    );
+    const parsed = Rev4RecoveryTombstoneReleaseResponseSchema.safeParse(data);
+    if (!parsed.success || parsed.data.conversationId !== conversationId) {
+      throw new Error(
+        "ลบ tombstone ไม่สำเร็จหรือ backup เก่ายังไม่ถูกลบหรือหมุนเวียน",
+      );
+    }
+  }
+
   async deleteConversation(
     conversationId: string,
   ): Promise<Rev4ConversationDeleteResponse> {
@@ -89,6 +216,53 @@ export class ChatApiService {
       `${ApiRoutes.conversations}/${conversationId}/messages`,
     );
     return Rev4ConversationMessageListSchema.parse(value);
+  }
+
+  async getActiveRun(
+    conversationId: string,
+  ): Promise<Rev4ConversationActiveRun | null> {
+    const value = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.conversations}/${conversationId}/active-run`,
+    );
+    return Rev4ConversationActiveRunResponseSchema.parse(value).activeRun;
+  }
+
+  async getRunStatus(
+    runId: string,
+    conversationId: string,
+  ): Promise<Rev4RunStatus> {
+    if (!UUID_PATTERN.test(runId) || !UUID_PATTERN.test(conversationId)) {
+      throw new Error("Run status scope is invalid.");
+    }
+    const value = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.runs}/${runId}`,
+      { method: "GET", cache: "no-store" },
+    );
+    const status = Rev4RunStatusSchema.parse(value);
+    if (status.id !== runId || status.conversationId !== conversationId) {
+      throw new Error("Run status does not match the selected conversation.");
+    }
+    return status;
+  }
+
+  async replayRunEventsThrough(
+    runId: string,
+    throughSequence: number,
+    onEvent: (event: StreamEvent) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    await replayRunEventBatches<StreamEvent>({
+      runId,
+      throughSequence,
+      signal,
+      requestBatch: (afterSequence, requestSignal) =>
+        this.api.requestLocalResponse(
+          `${ApiRoutes.runs}/${runId}/events/batch?afterSequence=${afterSequence}`,
+          { method: "GET", signal: requestSignal },
+        ),
+      parseBatch: (value) => Rev4RunEventBatchSchema.safeParse(value),
+      onEvent,
+    });
   }
 
   async synthesizeMessageAudio(
@@ -283,18 +457,46 @@ export class ChatApiService {
   async sendMessage(
     conversationId: string,
     text: string,
+    idempotencyKey: string,
+    enableAudio = this.config.systemAudioEnabled,
   ): Promise<RunSubmitResponse> {
-    const value = await this.api.requestLocal<unknown>(
+    let calendarSnapshot;
+    if (resolveCalendarQuestion(text, new Date(), "Asia/Bangkok")) {
+      const context = this.calendarContext;
+      const timezone =
+        this.calendarProfile.profile()?.timezone ??
+        (await this.calendarProfile.load().catch(() => null))?.timezone ??
+        "Asia/Bangkok";
+      try {
+        calendarSnapshot = await context.captureForQuestion(text, timezone);
+      } catch (error) {
+        throw new ChatSubmissionRejectedError(
+          error instanceof Error ? error.message : "อ่านปฏิทินไม่สำเร็จ",
+        );
+      }
+    }
+    const response = await this.api.requestLocalResponse(
       `${ApiRoutes.conversations}/${conversationId}/messages`,
       {
         method: "POST",
-        headers: { "Idempotency-Key": `msg_${crypto.randomUUID()}` },
+        headers: { "Idempotency-Key": idempotencyKey },
         body: JSON.stringify({
           text,
-          enableAudio: this.config.systemAudioEnabled,
+          enableAudio,
+          ...(calendarSnapshot ? { calendarSnapshot } : {}),
         }),
       },
     );
+    const value: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const message = localApiErrorMessage(value, "ส่งข้อความไม่สำเร็จ");
+      // A lost response, retryable HTTP failure or invalid success payload can
+      // follow acceptance. Only authoritative input/auth rejections release it.
+      if (DEFINITE_SUBMISSION_REJECTION_STATUSES.has(response.status)) {
+        throw new ChatSubmissionRejectedError(message);
+      }
+      throw new Error(message);
+    }
     return Rev4RunSubmitResponseSchema.parse(value);
   }
 
@@ -311,9 +513,34 @@ export class ChatApiService {
     onEvent: (event: StreamEvent) => void,
     onComplete: () => void,
     onError: (error: Error) => void,
+    initialSequence = 0,
   ): () => void {
     const abortController = new AbortController();
-    let cursor = 0;
+    let cursor = initialSequence;
+
+    if (this.config.remoteRelayEnabled) {
+      void consumeRunEventBatches<StreamEvent>({
+        runId,
+        signal: abortController.signal,
+        initialSequence: cursor,
+        requestBatch: (afterSequence, signal) =>
+          this.api.requestLocalResponse(
+            `${ApiRoutes.runs}/${runId}/events/batch?afterSequence=${afterSequence}`,
+            { method: "GET", signal },
+          ),
+        parseBatch: (value) => Rev4RunEventBatchSchema.safeParse(value),
+        onEvent: (event) => {
+          cursor = event.seq;
+          onEvent(event);
+        },
+        onComplete: () => {
+          onComplete();
+          abortController.abort();
+        },
+        onError: (error) => onError(error),
+      });
+      return () => abortController.abort();
+    }
 
     void (async () => {
       for (
@@ -455,6 +682,44 @@ export class ChatApiService {
     })();
 
     return () => abortController.abort();
+  }
+
+  async listWriteConfirmations(
+    conversationId: string,
+  ): Promise<WriteConfirmationItem[]> {
+    const value = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.conversations}/${conversationId}/write-confirmations`,
+    );
+    return Rev4WriteConfirmationListSchema.parse(value);
+  }
+
+  async confirmWriteConfirmation(
+    conversationId: string,
+    confirmationId: string,
+    actionHash: string,
+  ): Promise<WriteConfirmationDecisionResponse> {
+    const value = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.conversations}/${conversationId}/write-confirmations/${confirmationId}/confirm`,
+      {
+        method: "POST",
+        body: JSON.stringify({ actionHash }),
+      },
+    );
+    return Rev4WriteConfirmationDecisionResponseSchema.parse(value);
+  }
+
+  async cancelWriteConfirmation(
+    conversationId: string,
+    confirmationId: string,
+  ): Promise<WriteConfirmationDecisionResponse> {
+    const value = await this.api.requestLocal<unknown>(
+      `${ApiRoutes.conversations}/${conversationId}/write-confirmations/${confirmationId}/cancel`,
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    );
+    return Rev4WriteConfirmationDecisionResponseSchema.parse(value);
   }
 }
 

@@ -1,0 +1,25 @@
+W08-E129 local PWA offline-shell check
+Date: 2026-10-14, Asia/Bangkok
+Candidate: W05-E126 isolated Client candidate; main-LLSUP2SL.js SHA-256 ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8
+Browser: Microsoft Edge InPrivate
+Origin: http://127.0.0.1:4177 (local loopback only)
+
+HTTP harness
+- The previous static server on 127.0.0.1:4176 returned 404 for /login?returnUrl=%2Fhome because it did not provide SPA fallback. Edge DevTools reported 504 for that navigation.
+- A temporary fallback-enabled server on 127.0.0.1:4177 returned HTTP 200 for /login?returnUrl=%2Fhome, serving the candidate index.html (6038 bytes).
+- /ngsw-worker.js: HTTP 200, 84643 bytes.
+- /ngsw.json: HTTP 200, 6674 bytes.
+- /assets/runtime-config.json: HTTP 200, 576 bytes.
+- App JS, CSS, manifest, lazy chunks and icons were fetched successfully from the loopback origin during service-worker installation.
+
+Browser result
+- DevTools Application > Service workers showed worker #1 activated and running for http://127.0.0.1:4177/.
+- Enabled DevTools Offline for this InPrivate context, then reloaded /login?returnUrl=%2Fhome in the same tab.
+- The login app shell and controls rendered after reload while offline; the route stayed unchanged.
+- DevTools Network showed 19 requests, 0 B transferred and about 2.2 MB of resources, with app resources fulfilled by the ServiceWorker or disk cache. The visible application request origin was only http://127.0.0.1:4177.
+- Disabled DevTools Offline afterward; the app stayed visible and the service worker remained active. Temporary test servers were stopped.
+
+Scope
+- No credentials, owner login, pairing, Chat prompt, relay/provider invocation, System API call, Production write, restart, or database change.
+- This proves only an unauthenticated local app-shell same-tab offline reload. It does not prove cold restart, Owner session recovery, relay reattachment, TTS/audio playback, listening, lip-sync, physical device, or signed release. W05/W08 remain OPEN.
+- The live DevTools observation was reviewed in-session; no screenshot payload was exported or persisted.

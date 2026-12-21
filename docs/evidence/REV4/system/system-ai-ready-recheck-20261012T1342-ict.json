@@ -1,0 +1,87 @@
+{
+  "recorded_at": "2026-10-12T13:42:08+07:00",
+  "scope": "System and AI Core live readiness; read-only",
+  "checks": {
+    "local_system": {
+      "status": "ok",
+      "storage": "ok",
+      "backups": "fresh",
+      "backup_count": 5,
+      "newest_backup_age_seconds": 4325,
+      "d_free_bytes": 9512828928
+    },
+    "local_services": {
+      "api": "responding",
+      "node_gateway": "responding",
+      "private_overlay": "online",
+      "tts": "unreachable",
+      "audio_enabled": false
+    },
+    "health_smoke": "passed",
+    "production": {
+      "http_status": 200,
+      "currently_served_client_bundle": "main-A3SKVIVO.js",
+      "candidate_client_bundle": "main-SBUIMRKM.js",
+      "candidate_sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+      "candidate_published": false
+    }
+  },
+  "resources": {
+    "available_ram_bytes": 3681296384,
+    "available_ram_gib": 3.43,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_total_mib": 16311,
+    "gpu_free_mib": 13844,
+    "ollama_version": "0.40.1",
+    "ollama_connected": true,
+    "resident_models": 0,
+    "d05_watcher_pid_alive": true
+  },
+  "ai_core": {
+    "status": "ok",
+    "active_inferences": 0,
+    "concurrency": 1,
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b"
+    },
+    "memory": {
+      "vector_enabled": false,
+      "automatic_capture_enabled": false,
+      "embedding_profile_configured": false
+    },
+    "audio_enabled": false
+  },
+  "qualification": {
+    "d05": "not run at this check",
+    "m01": "not run at this check",
+    "required_free_ram_gib": 8,
+    "actual_free_ram_gib": 3.43,
+    "required_free_vram_mib": 4096,
+    "actual_free_vram_mib": 13844,
+    "inference_started": false
+  },
+  "test_evidence": {
+    "full_ci_tests": 392,
+    "full_ci_passed": true,
+    "focused_device_session_tests": 16,
+    "focused_device_session_passed": true,
+    "session_evidence": "device-session-recovery-client-candidate-20261012T1339-ict.json"
+  },
+  "open_acceptance": [
+    "Vercel Production publication and fresh Owner pairing/relay acceptance",
+    "Live D05/M01 qualification after 8 GiB free RAM preflight",
+    "Current-source protected R2 archive, independent recovery custody and restore review",
+    "Physical Android install and native UI acceptance",
+    "C0/P08/G08 end-to-end acceptance",
+    "Audio playback/listening/lip-sync acceptance; Audio currently disabled"
+  ],
+  "classification": "local services healthy; AI Core configured and idle; production/mobile/live-model/recovery gates remain open"
+}

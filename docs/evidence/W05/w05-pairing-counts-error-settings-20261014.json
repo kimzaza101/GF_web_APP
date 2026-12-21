@@ -1,0 +1,23 @@
+{
+  "operation": "w05-canonical-pairing-counts-only",
+  "label": "error-settings",
+  "capturedAtUtc": "2026-10-13T20:19:00.245Z",
+  "windowStartUtc": "2026-10-13T20:04:00.246Z",
+  "ownerBindingCount": 1,
+  "sessions": {
+    "total": 5,
+    "active": 4,
+    "createdInWindow": 0,
+    "refreshedInWindow": 0,
+    "wrongOwner": 0
+  },
+  "pairings": {
+    "createdInWindow": 0,
+    "redeemedInWindow": 0
+  },
+  "readOnly": true,
+  "queryOnly": true,
+  "ownerIdsDeviceIdsOrRowsSaved": false,
+  "tokensOrCodesRead": false,
+  "pairingExecutedByAgent": false
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-12T02:41:22.253Z",
+  "scope": "local-system-and-device-session-refresh",
+  "ci": {
+    "command": "npm run ci",
+    "status": "passed",
+    "testCount": 372,
+    "failed": 0,
+    "healthSmoke": "passed"
+  },
+  "deviceSessionRefresh": {
+    "testFile": "scripts/rev4-p08-http.test.mjs",
+    "expiredAccessTokenStatus": 401,
+    "refreshStatus": 201,
+    "rotatedAccessTokenStatus": 200,
+    "consumedRefreshReplayStatus": 401,
+    "replayRevokesSessionFamily": true,
+    "relayRefreshPathAllowlisted": true
+  },
+  "liveSystem": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable",
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "availableMemoryBytes": 6018265088,
+    "gpuFreeMiB": 13344,
+    "diskFreeBytes": 9608114176,
+    "dataAclVerified": true,
+    "dataAclObjectCount": 33,
+    "secretsAclVerified": true,
+    "secretFileCount": 3,
+    "adbCompatibleDeviceCount": 0
+  },
+  "aiCore": {
+    "newInferenceStarted": false,
+    "reason": "available host RAM is below the 8 GiB qualification floor",
+    "latestBoundedQualification": {
+      "compositeGateway": "4/4",
+      "hybridRouter": "80/80",
+      "standalone9B": "9/11"
+    },
+    "productionModelSelected": false
+  },
+  "production": {
+    "latestObservedBundle": "main-A3SKVIVO.js",
+    "latestObservedLocal": "2026-10-12 09:43 ICT",
+    "candidateBundle": "main-WQGRD2FA.js",
+    "candidateDeployed": false,
+    "ownerPairingAfterReleaseVerified": false,
+    "runtimePolicy": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "memoryEnabled": false,
+      "fileStorageEnabled": false,
+      "audioEnabled": false,
+      "publicSignupEnabled": false
+    },
+    "pwaAssets": {
+      "manifest.webmanifest": "SPA HTML fallback",
+      "ngsw.json": "SPA HTML fallback",
+      "ngsw-worker.js": "SPA HTML fallback"
+    }
+  }
+}

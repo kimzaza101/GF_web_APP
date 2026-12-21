@@ -1,0 +1,55 @@
+{
+  "operation": "w05-e71-bounded-client-stream-recovery-local-candidate",
+  "capturedAtUtc": "2026-10-13T23:56:33.2154983+00:00",
+  "implementation": {
+    "sourcePath": "apps/client/src/app/pages/chat.page.ts",
+    "sourceSha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+    "testPath": "scripts/chat-run-state-ui.test.mjs",
+    "testSha256": "0b029f85c340464e6bb5953949db28e7e59a3e01ddfcadf5258ba15169dc8825",
+    "behavior": [
+      "On stream exhaustion, query the owner-scoped active-run snapshot.",
+      "If the same run remains active, reattach once from the last accepted event sequence.",
+      "If the run is terminal, reload canonical messages instead of leaving a stale connection-loss placeholder.",
+      "If a newer run is active, attach to it through the existing read-only resume path.",
+      "Never resubmit the provider request; preserve the uncertainty state if bounded reattachment still fails."
+    ]
+  },
+  "verification": {
+    "focused": "node --test scripts/chat-run-state-ui.test.mjs",
+    "focusedTests": 27,
+    "focusedPassed": 27,
+    "focusedFailed": 0,
+    "fullCiCommand": "npm run ci",
+    "fullCiExitCode": 0,
+    "rootTests": 438,
+    "rootPassed": 438,
+    "gatewayTests": 135,
+    "gatewayPassed": 135,
+    "workerTests": 23,
+    "workerPassed": 23,
+    "formatLintTypecheckBuildAndHealthSmoke": "passed",
+    "transcript": {
+      "path": "../../.cache/w05-e71-full-ci-20261014.log",
+      "sha256": "02eb4fdcfba129447016c41a315a10eb48f79958128a0825dc45606479209b36"
+    }
+  },
+  "localBuild": {
+    "main": "main-FYKF73DL.js",
+    "mainBytes": 1993022,
+    "mainSha256": "cb4bf1e6d2c9ae8a6566c7e5846198d89a794375a4039fbdbcdd9d449a29a007",
+    "runtimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "approvedProductionRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "matchesProductionRuntimeConfig": false,
+    "productionDeployableFromThisDist": false
+  },
+  "production": {
+    "deployed": false,
+    "currentProductionStillE64": true,
+    "reason": "The current local build contains a non-Production runtime config; the E71 source fix has not been deployed."
+  },
+  "ownerEmu": {
+    "additionalMessageSubmitted": false,
+    "existingE70ResultUnchanged": true,
+    "ownerContentIdsOrCredentialsSaved": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+    "runAt":  "2026-10-11T01:43:00.9188349+07:00",
+    "status":  "failed",
+    "ollamaVersion":  null,
+    "ollamaEndpoint":  "http://127.0.0.1:11435",
+    "modelStore":  ".cache/d05-isolated-models",
+    "gpuPlacement":  "automatic",
+    "maxLoadedModels":  1,
+    "gatewayProfile":  {
+                           "status":  "not-run",
+                           "exitCode":  null,
+                           "artifact":  null,
+                           "sha256":  null
+                       },
+    "qwen35_9b":  {
+                      "status":  "not-run",
+                      "exitCode":  null,
+                      "numCtx":  8192,
+                      "numPredict":  1024,
+                      "artifact":  null,
+                      "sha256":  null
+                  },
+    "cleanup":  {
+                    "port11435Closed":  true,
+                    "port3102Closed":  true,
+                    "errors":  [
+                                   "Method invocation failed because [System.Security.Cryptography.RandomNumberGenerator] does not contain a method named \u0027GetBytes\u0027."
+                               ]
+                }
+}

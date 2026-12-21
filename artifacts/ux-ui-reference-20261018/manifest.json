@@ -1,0 +1,363 @@
+{
+  "purpose": "UX/UI redesign visual reference",
+  "sourceWorkspace": "D:/GF_web_APP",
+  "site": "https://gf-web-app-secretary.vercel.app",
+  "app": "GF_Release_QA / signed E160 release",
+  "recordedAt": "2026-10-18T17:00:23.928621+00:00",
+  "primaryRoutes": [
+    "/home",
+    "/chat",
+    "/tasks",
+    "/calendar",
+    "/notes",
+    "/memory",
+    "/files",
+    "/settings"
+  ],
+  "coverage": [
+    {
+      "route": "/home",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/chat",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/tasks",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/calendar",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/notes",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/memory",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/files",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/settings",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/debug/live2d",
+      "app": "captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/login",
+      "app": "not-captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/forgot-password",
+      "app": "not-captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/register",
+      "app": "not-captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/reset-password",
+      "app": "not-captured",
+      "web": "not-captured"
+    },
+    {
+      "route": "/auth/callback",
+      "app": "not-captured",
+      "web": "not-captured"
+    }
+  ],
+  "notes": [
+    "Browser use ยังถูกปิดกั้นโดย Work settings; ยังไม่มีภาพเว็บจากรอบนี้",
+    "ภาพแอปเก็บผ่านหน้าต่าง emulator ต้นฉบับ 390×895 รวมกรอบหน้าต่างและ navigation ของ Android",
+    "หน้า Login/Forgot password/Register ต้องอยู่ในสถานะออกจากระบบ; ชุดแอปนี้รักษา session ที่ใช้งานอยู่",
+    "Register ถูกปิดใน Production config; Reset password ต้องมี authenticated session; Auth callback เป็นหน้าสถานะชั่วคราว",
+    "แบบฟอร์มเพิ่มและแก้ไขถูกเปิดเพื่อถ่ายภาพแล้วปิด ไม่มีการส่งหรือบันทึกข้อมูล",
+    "Settings มีสถานะ error ของ tombstone และ debug Live2D ไม่มีตัวละครปรากฏในภาพ; เก็บตามที่แอปแสดงจริง ไม่ได้แก้ระบบในรอบนี้"
+  ],
+  "screenshots": [
+    {
+      "platform": "app",
+      "file": "app/01-home.jpg",
+      "route": "/home",
+      "label": "หน้าแรก",
+      "capturedAt": "2026-10-18T16:53:07.096Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 38770,
+      "sha256": "61418f14423e8de2f2000effb291b19f3d63f7618ecb061b7259a93a15ffe7f5"
+    },
+    {
+      "platform": "app",
+      "file": "app/02-chat-with-character.jpg",
+      "route": "/chat",
+      "label": "แชตพร้อมตัวละครและคำตอบ",
+      "capturedAt": "2026-10-18T16:52:38.727Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 56827,
+      "sha256": "9f84e399e42970a775b5d3ef79712fd3b4bbb38eadcc944fca3d993f1dff8f45"
+    },
+    {
+      "platform": "app",
+      "file": "app/02a-chat-text-only.jpg",
+      "route": "/chat",
+      "label": "แชต — สนทนาแบบข้อความ",
+      "capturedAt": "2026-10-18T16:57:59.754Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 59105,
+      "sha256": "006724316ea36139634a2f25296611ef7aef8d1286c2e959aedac81c9f2da91a"
+    },
+    {
+      "platform": "app",
+      "file": "app/02b-chat-proposal-text.jpg",
+      "route": "/chat",
+      "label": "แชต — ข้อความเสนอคำสั่ง",
+      "capturedAt": "2026-10-18T16:58:12.632Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 59551,
+      "sha256": "f383b8434c6ad7a5e25f2b942adc2248e42c23532bd71e9c0603aaf79f918889"
+    },
+    {
+      "platform": "app",
+      "file": "app/02c-chat-confirmed-tools.jpg",
+      "route": "/chat",
+      "label": "แชต — การ์ดคำสั่งที่ยืนยันแล้ว",
+      "capturedAt": "2026-10-18T16:58:42.260Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 62859,
+      "sha256": "de73c947e011e70e88f11e97094dce8b059b9edab7e7a91fe51554a4bf299cb1"
+    },
+    {
+      "platform": "app",
+      "file": "app/03-tasks-list.jpg",
+      "route": "/tasks",
+      "label": "งาน — รายการทั้งหมด",
+      "capturedAt": "2026-10-18T16:53:23.800Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 30342,
+      "sha256": "84cba3a1712680ee645f0e7de47b4715cbe7abaf4d2d2acdd7d3093a0cb1a055"
+    },
+    {
+      "platform": "app",
+      "file": "app/03a-tasks-create-form.jpg",
+      "route": "/tasks",
+      "label": "งาน — แบบฟอร์มสร้าง",
+      "capturedAt": "2026-10-18T16:53:30.120Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 39592,
+      "sha256": "b72e209121d9f5d72117614a347773046c728d70a5259856ac608660bccae90c"
+    },
+    {
+      "platform": "app",
+      "file": "app/03b-tasks-edit-form.jpg",
+      "route": "/tasks",
+      "label": "งาน — แบบฟอร์มแก้ไข",
+      "capturedAt": "2026-10-18T16:53:43.047Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 40412,
+      "sha256": "76a32dbdb51f9592a3f35e84667eb77f32916344a2182928bdee0d5d1a95a37d"
+    },
+    {
+      "platform": "app",
+      "file": "app/04-calendar-month.jpg",
+      "route": "/calendar",
+      "label": "ปฏิทิน — ภาพรวมเดือน",
+      "capturedAt": "2026-10-18T16:54:02.247Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 40008,
+      "sha256": "838f8102a24ea97ec14e9d728489ebcece1a52245e3aa5e6deb2d22a2ac06ae5"
+    },
+    {
+      "platform": "app",
+      "file": "app/04a-calendar-agenda.jpg",
+      "route": "/calendar",
+      "label": "ปฏิทิน — นัดหมายในวันที่เลือก",
+      "capturedAt": "2026-10-18T16:54:13.957Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 41331,
+      "sha256": "c186b2d9327b1066320ce7904917e94266b13fa1b3c98f925ed8035464250a99"
+    },
+    {
+      "platform": "app",
+      "file": "app/04b-calendar-create-form.jpg",
+      "route": "/calendar",
+      "label": "ปฏิทิน — แบบฟอร์มนัดหมายใหม่",
+      "capturedAt": "2026-10-18T16:54:31.475Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 39855,
+      "sha256": "ce886529ece25731bfe651d712071b2fab19eeff28a6c57b6ed42e55248020e4"
+    },
+    {
+      "platform": "app",
+      "file": "app/04c-calendar-edit-form.jpg",
+      "route": "/calendar",
+      "label": "ปฏิทิน — แบบฟอร์มแก้ไขนัดหมาย",
+      "capturedAt": "2026-10-18T16:54:50.303Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 41195,
+      "sha256": "4d23ea78098e4d6b76ef42259017de58fe3086be9b30c0d1598303baf0564e86"
+    },
+    {
+      "platform": "app",
+      "file": "app/05-notes-list.jpg",
+      "route": "/notes",
+      "label": "บันทึก — ค้นหาและรายการ",
+      "capturedAt": "2026-10-18T16:55:01.626Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 33373,
+      "sha256": "0ffbce00ed60e02e039efd0b1911850599632e1cd0d5e0f442d6610a25262e83"
+    },
+    {
+      "platform": "app",
+      "file": "app/05a-notes-create-form.jpg",
+      "route": "/notes",
+      "label": "บันทึก — แบบฟอร์มเขียนบันทึก",
+      "capturedAt": "2026-10-18T16:55:11.388Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 36239,
+      "sha256": "a9075d2f9aacce905516fdc2255c7f274e27ff06c0d8e5eaa10cd28caff41616"
+    },
+    {
+      "platform": "app",
+      "file": "app/05b-notes-edit-form.jpg",
+      "route": "/notes",
+      "label": "บันทึก — แบบฟอร์มแก้ไข",
+      "capturedAt": "2026-10-18T16:55:26.921Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 37629,
+      "sha256": "fa732afd95ecb58ce8725ae9ef13d673f9df613863c0a83483386cb66089770e"
+    },
+    {
+      "platform": "app",
+      "file": "app/06-memory-top.jpg",
+      "route": "/memory",
+      "label": "ความจำ — การตั้งค่าและเสนอรายการใหม่",
+      "capturedAt": "2026-10-18T16:55:47.096Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 44653,
+      "sha256": "9ad8973e776128eb19e8b0c32d9ace2ac18768024c055340d4e1f41febd0e9aa"
+    },
+    {
+      "platform": "app",
+      "file": "app/06a-memory-lists.jpg",
+      "route": "/memory",
+      "label": "ความจำ — แบบฟอร์มและสถานะรายการว่าง",
+      "capturedAt": "2026-10-18T16:56:00.790Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 39235,
+      "sha256": "9a68473ae0afa27a44a7a0039b62b1e0a5221437818b27626a7ea86b323163cc"
+    },
+    {
+      "platform": "app",
+      "file": "app/07-files.jpg",
+      "route": "/files",
+      "label": "ไฟล์ในเครื่อง — อัปโหลดและรายการไฟล์",
+      "capturedAt": "2026-10-18T16:56:06.831Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 38694,
+      "sha256": "e8c19771f4a0f724270881f13524d7ae786394f384c9d1897f8683c6041c7d70"
+    },
+    {
+      "platform": "app",
+      "file": "app/08-settings-profile.jpg",
+      "route": "/settings",
+      "label": "ตั้งค่า — โปรไฟล์และอุปกรณ์",
+      "capturedAt": "2026-10-18T16:56:18.000Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 46170,
+      "sha256": "3762053998f8c00ae23e48a6467a36cf27a10313f9cc7183457f7d02f230f7b1"
+    },
+    {
+      "platform": "app",
+      "file": "app/08a-settings-devices.jpg",
+      "route": "/settings",
+      "label": "ตั้งค่า — รายการอุปกรณ์ที่จับคู่",
+      "capturedAt": "2026-10-18T16:56:55.402Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 54898,
+      "sha256": "0ec3199cfee1bd8e6d365851fc5e3ed74b2fea4d7be546724d2568f70e88b039"
+    },
+    {
+      "platform": "app",
+      "file": "app/08b-settings-pairing-bottom.jpg",
+      "route": "/settings",
+      "label": "ตั้งค่า — ท้ายรายการอุปกรณ์และปุ่มยกเลิกการจับคู่",
+      "capturedAt": "2026-10-18T16:57:01.740Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 54895,
+      "sha256": "e63d034058f16925a4e918da68882a94c2219008b0225940f09d90c06008fabf"
+    },
+    {
+      "platform": "app",
+      "file": "app/08c-settings-reminders.jpg",
+      "route": "/settings",
+      "label": "ตั้งค่า — tombstone การเตือนและเมนูท้ายหน้า",
+      "capturedAt": "2026-10-18T16:56:33.317Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 54414,
+      "sha256": "1dd2b6586b4d955088192253cfb258e89a7bafe2469682ee6f48ed8235d4f430"
+    },
+    {
+      "platform": "app",
+      "file": "app/09-live2d-debug-top.jpg",
+      "route": "/debug/live2d",
+      "label": "หน้าทดสอบ Live2D — ส่วนตัวอย่างโมเดล",
+      "capturedAt": "2026-10-18T16:57:21.706Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 39716,
+      "sha256": "e16d8fe6405b5cba641bdf585b7927784886ff3e9dee082c415178da365ce428"
+    },
+    {
+      "platform": "app",
+      "file": "app/09a-live2d-debug-controls.jpg",
+      "route": "/debug/live2d",
+      "label": "หน้าทดสอบ Live2D — motion และอารมณ์",
+      "capturedAt": "2026-10-18T16:57:28.153Z",
+      "width": 390,
+      "height": 895,
+      "bytes": 30233,
+      "sha256": "01f3635bc04aea2922d4915e06937cd60c7041ed919804826b273bd75228e840"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "evidenceId": "E147",
+  "capturedAtUtc": "2026-10-15T02:49:17.4580773Z",
+  "workPackages": ["W05"],
+  "operation": "read-only-current-production-local-runtime-and-device-preflight",
+  "publicProduction": {
+    "alias": "https://gf-web-app-secretary.vercel.app",
+    "indexHttp": 200,
+    "mainAsset": "main-6URJLQFA.js",
+    "mainHttp": 200,
+    "mainBytes": 2001939,
+    "mainSha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c",
+    "runtimeConfigHttp": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "matchesE139Bundle": true,
+    "matchesE139Config": true,
+    "e144CandidateServed": false
+  },
+  "localRuntime": {
+    "systemHealthPort": 3001,
+    "systemHealthHttp": 200,
+    "systemReadyHttp": 200,
+    "gatewayPort": 3002,
+    "gatewayLiveHttp": 200,
+    "gatewayHealthHttp": 200,
+    "relayWorkerTask": "GFWebAppRelayWorker",
+    "relayWorkerState": "Running",
+    "serviceOrWorkerRestarted": false
+  },
+  "deviceObservation": {
+    "cuaTargetableOwnerSurface": false,
+    "adbCommand": "E:\\AndroidSDK\\platform-tools\\adb.exe devices -l",
+    "adbExitCode": 0,
+    "attachedDeviceCount": 0,
+    "ownerMessageSent": false,
+    "pairingPerformed": false,
+    "phoneNetworkChanged": false,
+    "androidEmulatorProcessCount": 0,
+    "cuaWindowCount": 3
+  },
+  "ownerReportedStatus": {
+    "device": "phoneqa/Owner phone",
+    "screen": "Home/Chat",
+    "independentlyVerified": false,
+    "source": "Owner response in current conversation"
+  },
+  "e144Candidate": {
+    "bundle": "main-ZG2ZTT4C.js",
+    "bytes": 2002038,
+    "sha256": "b9cafa2a6b758265ff077e863eb87b29b8285e5c05e272ff045fb2a86e5cda1c",
+    "presentLocally": true,
+    "deployed": false
+  },
+  "acceptanceBoundary": "Readiness and artifact availability only. This does not prove a live Owner relay, first-text timing, outage/reload reattachment, provider-once, duplicate prevention, audio, physical device behavior, or signed release.",
+  "sideEffects": {
+    "sourceChanged": false,
+    "publicOrHostedMutation": false,
+    "databaseMutation": false,
+    "apiOrWorkerRestarted": false,
+    "ownerAuthOrChat": false,
+    "networkChanged": false,
+    "captures": ".cache/w05-e147-current-preflight-20261015",
+    "scope": "Anonymous Production GETs; loopback health/readiness GETs; scheduled-task state; CUA window inventory; existing ADB-server device inventory."
+  }
+}

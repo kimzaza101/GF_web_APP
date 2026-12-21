@@ -1,0 +1,78 @@
+
+added 536 packages, and audited 541 packages in 55s
+
+found 0 vulnerabilities
+
+> gf-web-app-secretary@0.1.0 build:contracts
+> npm run build --workspace @secretary/contracts
+
+
+> @secretary/contracts@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:behavior
+> npm run build --workspace @secretary/behavior-planner
+
+
+> @secretary/behavior-planner@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:client
+> npm run build --workspace @secretary/client
+
+
+> @secretary/client@0.1.0 prebuild
+> node ../../scripts/write-client-config.mjs && node ../../scripts/prepare-live2d-assets.mjs && node ../../scripts/copy-live2d-core.mjs
+
+Generated the client runtime config.
+Prepared 37 model entries and 13 WebGL shader entries under D:\GF_web_APP\.cache\w05-vercel-source-chat-e121-20261014\apps\client\src\assets\live2d
+Prepared Cubism Core 228042 bytes at D:\GF_web_APP\.cache\w05-vercel-source-chat-e121-20261014\apps\client\src\assets\live2d\core\live2dcubismcore.min.js
+
+> @secretary/client@0.1.0 build
+> node ../../scripts/run-client-cli.mjs build --configuration production
+
+> Building...
+√ Building...
+Initial chunk files   | Names         |  Raw size | Estimated transfer size
+main-LLSUP2SL.js      | main          |   2.00 MB |               364.81 kB
+chunk-BhxAoMEa.js     | -             |  38.03 kB |                13.21 kB
+styles-JOFBVNGP.css   | styles        |  37.36 kB |                 4.76 kB
+polyfills-HCVZEMXE.js | polyfills     |  35.88 kB |                11.64 kB
+chunk-ZzdELAcu.js     | -             |   3.08 kB |                 1.22 kB
+chunk-l5VViNwo.js     | -             | 989 bytes |               989 bytes
+chunk-D9AI81tR.js     | -             | 102 bytes |               102 bytes
+
+                      | Initial total |   2.12 MB |               396.73 kB
+
+Lazy chunk files      | Names         |  Raw size | Estimated transfer size
+chunk-IL16omzb.js     | lappdelegate  | 223.56 kB |                38.12 kB
+chunk-Cn_I36rQ.js     | -             |  26.14 kB |                 7.04 kB
+chunk-BuGymciU.js     | web           |   5.08 kB |                 1.20 kB
+chunk-D2rQmOD1.js     | p-D4NOsSCE    |   4.97 kB |                 1.98 kB
+chunk-yF3Izuzq.js     | -             |   3.45 kB |               935 bytes
+chunk-DZcuOojD.js     | p-C_NQIzjP    |   1.63 kB |               743 bytes
+chunk-CiLi4S_F.js     | web           |   1.49 kB |               535 bytes
+chunk-D_QgKoCk.js     | native        |   1.06 kB |               336 bytes
+chunk-86Z74tQu.js     | web           |   1.05 kB |               383 bytes
+chunk-ytjZ_3lJ.js     | web           |   1.04 kB |               346 bytes
+chunk-1WgjXSTw.js     | p-BmVRXR1y    | 933 bytes |               933 bytes
+chunk-CpVc70pm.js     | p-yjLe0sN2    | 641 bytes |               641 bytes
+chunk-DUBceHzF.js     | p-BUVGbkSc    | 541 bytes |               541 bytes
+chunk-WNq2zf4G.js     | p-q2WJ5Igc    | 253 bytes |               253 bytes
+chunk-CAVlHQ1F.js     | web           | 211 bytes |               211 bytes
+...and 5 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [8.143 seconds] - 2026-10-14T08:46:13.411Z
+
+Output location: D:\GF_web_APP\.cache\w05-vercel-source-chat-e121-20261014\apps\client\dist\client
+
+node=v24.18.0
+npm=11.12.1
+command=npm ci
+npmCiExit=0
+command=npm run build:contracts && npm run build:behavior && npm run build:client
+contractsExit=0
+behaviorExit=0
+clientExit=0

@@ -272,8 +272,9 @@ export class LAppSubdelegate {
     }
     this._captured = true;
 
-    const localX: number = pageX - this._canvas.offsetLeft;
-    const localY: number = pageY - this._canvas.offsetTop;
+    const rect = this._canvas.getBoundingClientRect();
+    const localX = pageX - window.scrollX - rect.left;
+    const localY = pageY - window.scrollY - rect.top;
 
     this._view.onTouchesBegan(localX, localY);
   }
@@ -286,8 +287,9 @@ export class LAppSubdelegate {
       return;
     }
 
-    const localX: number = pageX - this._canvas.offsetLeft;
-    const localY: number = pageY - this._canvas.offsetTop;
+    const rect = this._canvas.getBoundingClientRect();
+    const localX = pageX - window.scrollX - rect.left;
+    const localY = pageY - window.scrollY - rect.top;
 
     this._view.onTouchesMoved(localX, localY);
   }
@@ -296,6 +298,7 @@ export class LAppSubdelegate {
    * クリックが終了したら呼ばれる。
    */
   public onPointEnded(pageX: number, pageY: number): void {
+    if (!this._captured) return;
     this._captured = false;
 
     if (!this._view) {
@@ -303,8 +306,9 @@ export class LAppSubdelegate {
       return;
     }
 
-    const localX: number = pageX - this._canvas.offsetLeft;
-    const localY: number = pageY - this._canvas.offsetTop;
+    const rect = this._canvas.getBoundingClientRect();
+    const localX = pageX - window.scrollX - rect.left;
+    const localY = pageY - window.scrollY - rect.top;
 
     this._view.onTouchesEnded(localX, localY);
   }
@@ -313,6 +317,7 @@ export class LAppSubdelegate {
    * タッチがキャンセルされると呼ばれる。
    */
   public onTouchCancel(pageX: number, pageY: number): void {
+    if (!this._captured) return;
     this._captured = false;
 
     if (!this._view) {
@@ -320,10 +325,8 @@ export class LAppSubdelegate {
       return;
     }
 
-    const localX: number = pageX - this._canvas.offsetLeft;
-    const localY: number = pageY - this._canvas.offsetTop;
-
-    this._view.onTouchesEnded(localX, localY);
+    // A cancelled scroll/gesture must release gaze without firing a model tap.
+    this._live2dManager?.onDrag(0, 0);
   }
 
   public isContextLost(): boolean {

@@ -1,0 +1,60 @@
+{
+  "schema": "rev4-production-pwa-integrity-check-1",
+  "capturedAt": "2026-10-13T08:37:40+07:00",
+  "scope": "Read-only public Production route and Angular service-worker asset integrity check; no sign-in, session, pairing, or business-data operation",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "routes": [
+      { "path": "/login", "status": 200, "contentType": "text/html; charset=utf-8", "bytes": 6038 },
+      { "path": "/manifest.webmanifest", "status": 200, "contentType": "application/manifest+json; charset=utf-8", "bytes": 1387 },
+      { "path": "/ngsw.json", "status": 200, "contentType": "application/json; charset=utf-8", "bytes": 6674 },
+      { "path": "/ngsw-worker.js", "status": 200, "contentType": "application/javascript; charset=utf-8", "bytes": 84643 },
+      { "path": "/assets/runtime-config.json", "status": 200, "contentType": "application/json; charset=utf-8", "bytes": 576 }
+    ],
+    "runtimeConfig": {
+      "apiHost": "gf-web-app-secretary.vercel.app",
+      "supabaseHost": "urkhlsfhbxuwsdtshpfb.supabase.co",
+      "relayEnabled": true,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "audioEnabled": false
+    },
+    "authHealth": {
+      "checkedAt": "2026-10-13T08:39:36+07:00",
+      "status": 200,
+      "publishableKeyPresent": true,
+      "responseBodyRead": false
+    }
+  },
+  "serviceWorkerAssets": {
+    "configVersion": 1,
+    "installModeCounts": { "prefetch": 30, "lazy": 22 },
+    "hashAlgorithm": "SHA-1, as listed by Angular ngsw.json",
+    "checked": 52,
+    "passed": 52,
+    "failed": 0
+  },
+  "localSystem": {
+    "checkedAt": "2026-10-13T08:34:50.823+07:00",
+    "diagnosticsStatus": "ok",
+    "freshEncryptedBackupCount": 8,
+    "freeHostRamBytes": 6590582784,
+    "freeVramMiB": 12926,
+    "freeDiskBytes": 9639260160,
+    "servicesCheckedAt": "2026-10-13T08:36:08.367+07:00",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable while Audio is disabled"
+  },
+  "acceptance": {
+    "productionPwaArtifactsServed": true,
+    "productionPwaAssetHashesMatch": true,
+    "isolatedBrowserServiceWorkerInstallAndOfflineReload": "open",
+    "ownerLoginAttempted": false,
+    "devicePairingAttempted": false,
+    "businessDataQueriedOrChanged": false,
+    "modelInferenceStarted": false,
+    "modelInferenceReason": "Fresh free RAM is below the 8 GiB D05/M01 start threshold."
+  }
+}

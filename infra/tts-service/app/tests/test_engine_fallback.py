@@ -8,6 +8,7 @@ from app.engines.manager import EngineManager, TTSSynthesisError
 def test_primary_engine_success() -> None:
     settings = Settings()
     manager = EngineManager(settings)
+    manager.f5_engine.simulate_success = True
 
     audio_bytes, engine_used, fallback_used, fallback_reason = manager.synthesize(
         text="สวัสดีครับ",
@@ -29,6 +30,7 @@ def test_fallback_on_cuda_oom() -> None:
 
     # Simulate CUDA OOM on F5
     manager.f5_engine.simulate_oom = True
+    manager.vachana_engine.set_available(True)
 
     audio_bytes, engine_used, fallback_used, fallback_reason = manager.synthesize(
         text="ทดสอบระบบเมื่อเกิด GPU OOM",
@@ -48,6 +50,7 @@ def test_fallback_on_inference_failure() -> None:
 
     # Simulate inference failure on F5
     manager.f5_engine.simulate_failure = True
+    manager.vachana_engine.set_available(True)
 
     audio_bytes, engine_used, fallback_used, fallback_reason = manager.synthesize(
         text="ทดสอบกรณี F5 ล้มเหลว",
@@ -65,6 +68,7 @@ def test_fallback_on_timeout() -> None:
     manager = EngineManager(settings)
 
     manager.f5_engine.simulate_timeout = True
+    manager.vachana_engine.set_available(True)
 
     audio_bytes, engine_used, fallback_used, fallback_reason = manager.synthesize(
         text="ทดสอบกรณี Timeout",
@@ -81,6 +85,7 @@ def test_both_engines_fail_raises_error() -> None:
     manager = EngineManager(settings)
 
     manager.f5_engine.simulate_failure = True
+    manager.vachana_engine.set_available(True)
     manager.vachana_engine.simulate_failure = True
 
     with pytest.raises(TTSSynthesisError) as exc_info:
@@ -92,6 +97,7 @@ def test_both_engines_fail_raises_error() -> None:
 def test_unknown_emotion_does_not_crash() -> None:
     settings = Settings()
     manager = EngineManager(settings)
+    manager.f5_engine.simulate_success = True
 
     # Unknown emotion string
     audio_bytes, engine_used, fallback_used, _ = manager.synthesize(

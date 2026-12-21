@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E120",
+  "workPackage": "W05",
+  "operation": "focused-client-session-connectivity-and-chat-regression-suite",
+  "capturedAtUtc": "2026-10-14T08:26:17.313Z",
+  "runtime": {
+    "node": "v24.18.0",
+    "command": "node --test scripts/device-session-storage.test.mjs scripts/client-auth-guard.test.mjs scripts/system-connectivity.test.mjs scripts/rev4-event-stream.test.mjs scripts/rev4-event-schema-compat.test.mjs scripts/rev4-run-event-batches.test.mjs scripts/chat-run-state-ui.test.mjs scripts/chat-interrupt.test.mjs",
+    "exitCode": 0,
+    "tests": 98,
+    "passed": 98,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 8568.9127,
+    "warning": "Node reparsed apps/client/package.json as ES module; this was a performance warning, not a test failure."
+  },
+  "testFiles": [
+    {
+      "path": "scripts/device-session-storage.test.mjs",
+      "sha256": "6f82b0b9c8d0a287138df5722c1856079e29d13b9aff07b739f84ea80a6ff5ff"
+    },
+    {
+      "path": "scripts/client-auth-guard.test.mjs",
+      "sha256": "37d240109b80c1a2bdfc9a93d408cd1c25c747dacaaac4b02fd5a071de103fb4"
+    },
+    {
+      "path": "scripts/system-connectivity.test.mjs",
+      "sha256": "23d9db49c222166fa10c55db02a6c9d07b1ba9017d031c234ef0d1f7fb89b4c6"
+    },
+    {
+      "path": "scripts/rev4-event-stream.test.mjs",
+      "sha256": "072b87ba526138d15521464ffaf76b015d14ff756e25c2eba4a0797d7b830e1b"
+    },
+    {
+      "path": "scripts/rev4-event-schema-compat.test.mjs",
+      "sha256": "24b8b4fdb43dd0b5516e2772e8eb85abfe4612659038c34afe0acc42c3f3ce16"
+    },
+    {
+      "path": "scripts/rev4-run-event-batches.test.mjs",
+      "sha256": "9bc900d52566dcbadb91d40b4bb9c8989e9920d42e275487bbff91033572a087"
+    },
+    {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "34c8b6176e77327721992e7b6098cafc94f606cbe8ec5ab8fb6f35f21cdc7369"
+    },
+    {
+      "path": "scripts/chat-interrupt.test.mjs",
+      "sha256": "8f9964683522eff65c4e6212a8a377462c69421df8fb96e518a5482fab4a054d"
+    }
+  ],
+  "log": {
+    "path": ".cache/repo-audit-20261014/w05-focused-regression-current.log",
+    "sha256": "0b65c35acb665793df9be61bb6b91424369b46ebc4f4310ef27f6336349b0072"
+  },
+  "coverage": {
+    "sessionStorageSurvivesSameTabReloadUntilRefreshExpiry": true,
+    "expiredOrRejectedSessionClearsPairing": true,
+    "refreshTransportFailurePreservesPairedSession": true,
+    "pairedRouteFallsBackDuringTransientOfflineRefresh": true,
+    "connectivityAndPairingRequiredStates": true,
+    "eventSchemaCursorBatchAndTerminalRunUi": true,
+    "chatInterruptBehavior": true,
+    "liveOwnerOrAngularTestBed": false,
+    "livePcRelayOrProductionStreamOutage": false,
+    "physicalDeviceAcceptance": false
+  },
+  "mutations": {
+    "databaseWrites": false,
+    "hostedChanges": false,
+    "productionDeployment": false,
+    "apiOrWorkerRestart": false,
+    "ownerChatMessage": false
+  },
+  "status": {
+    "classification": "FOCUSED_SOURCE_AND_FIXTURE_REGRESSIONS_PASS",
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "limitations": [
+      "The suite verifies source/fixture behavior only and does not reproduce the E115 Owner EMU pairing-required outcome.",
+      "It does not measure Owner first-text latency, prove live relay receipt/provider invocation count, or establish active-stream reattachment under a timed outage.",
+      "The current EMU screen shows the existing Chat page; no pairing action or new Owner message was made."
+    ]
+  }
+}

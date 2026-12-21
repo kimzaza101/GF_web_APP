@@ -1,0 +1,6 @@
+command=npm --prefix apps/client run typecheck
+
+> @secretary/client@0.1.0 typecheck
+> ngc -p tsconfig.app.json --noEmit
+
+exitCode=0

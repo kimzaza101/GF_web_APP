@@ -1,0 +1,93 @@
+{
+  "operation": "w05-e64-local-api-gateway-worker-process-source-check-readonly",
+  "capturedAtUtc": "2026-10-13T23:17:05.8209587Z",
+  "processes": {
+    "supervisor": {
+      "pid": 25064,
+      "parentPid": 2360,
+      "startedUtc": "2026-10-13T22:45:58.1441570Z",
+      "image": "node.exe",
+      "command": "\"C:\\Program Files\\nodejs\\node.exe\" --env-file-if-exists=apps/api/.env scripts/local-system-supervisor.mjs start"
+    },
+    "systemApi": {
+      "pid": 19228,
+      "parentPid": 25064,
+      "startedUtc": "2026-10-13T22:46:00.8367520Z",
+      "image": "node.exe",
+      "command": "\"C:\\Program Files\\nodejs\\node.exe\" apps/api/dist/main.js"
+    },
+    "nodeGateway": {
+      "pid": 33700,
+      "parentPid": 25064,
+      "startedUtc": "2026-10-13T22:46:06.0285110Z",
+      "image": "node.exe",
+      "command": "\"C:\\Program Files\\nodejs\\node.exe\" infra/home-ai-gateway/src/server.mjs"
+    },
+    "relayWorker": {
+      "pid": 42248,
+      "parentPid": 2360,
+      "startedUtc": "2026-10-13T22:46:33.8688190Z",
+      "image": "node.exe",
+      "command": "\"C:\\Program Files\\nodejs\\node.exe\" src/relay-worker.mjs"
+    }
+  },
+  "sourceArtifacts": [
+    {
+      "path": "apps/api/dist/main.js",
+      "bytes": 2245,
+      "lastWriteUtc": "2026-10-13T22:38:23.3016646Z",
+      "sha256": "67c237fd09929c2f7bf42d52f5c7df71d6c45d2e5e8fb7764e533bb1c4ac1e78"
+    },
+    {
+      "path": "apps/api/dist/assistant-runtime/rev4-conversation.controller.js",
+      "bytes": 18010,
+      "lastWriteUtc": "2026-10-13T22:38:23.3441687Z",
+      "sha256": "d4c2941203b5ccccbf788dc958a165dfcada25ae9e6beca915d9cb5f7798fd0a"
+    },
+    {
+      "path": "apps/api/dist/assistant-runtime/rev4-conversation.service.js",
+      "bytes": 14556,
+      "lastWriteUtc": "2026-10-13T22:41:08.7873339Z",
+      "sha256": "050935cf3eca0222139086d241ba7d677e8beac7fb8246df2c1d1b23d17b2a72"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/rev4/live-model-provider.mjs",
+      "bytes": 29002,
+      "lastWriteUtc": "2026-10-13T22:37:12.7597898Z",
+      "sha256": "5d5b61fcf85aff6af39776466e2b6bdbb014a3b0a347dd5754cd1696ed5e70bb"
+    },
+    {
+      "path": "infra/home-ai-worker/src/relay-worker.mjs",
+      "bytes": 18177,
+      "lastWriteUtc": "2026-10-13T22:36:28.9120388Z",
+      "sha256": "4b6025c139a85dbc914ead36fa6be6ebfb55c7c6823fcd4ca104a4f785ed8cc2"
+    }
+  ],
+  "lifecycle": {
+    "systemApiBuiltArtifactsPredateProcess": true,
+    "gatewayLiveModelProviderSourcePredatesProcess": true,
+    "relayWorkerSourcePredatesProcess": true,
+    "inMemorySourceHashesDirectlyMeasured": false
+  },
+  "localSystemCheck": {
+    "command": "node --env-file-if-exists=apps/api/.env scripts/local-system-supervisor.mjs check",
+    "exitCode": 0,
+    "apiState": "ready",
+    "nodeGatewayState": "ready"
+  },
+  "relayTask": {
+    "name": "GFWebAppRelayWorker",
+    "state": "Running",
+    "stdoutRedirected": false,
+    "stderrRedirected": false
+  },
+  "w05": {
+    "productionE64DeploymentPerformed": false,
+    "ownerEmuFreshRunSubmitted": false,
+    "firstTextAfterE64Measured": false,
+    "relayQueuePolled": false,
+    "hostedMutationPerformed": false,
+    "directInMemorySourceHashUnavailable": true
+  },
+  "interpretation": "Current local API/Gateway/worker processes exist and readiness check passes. Compiled API artifacts and current Gateway/worker source timestamps predate their respective process starts, so those files were present at launch; direct in-memory digests are unavailable. This is local runtime evidence only; E64 Client remains undeployed and W05 Owner/Production delivery is not accepted."
+}

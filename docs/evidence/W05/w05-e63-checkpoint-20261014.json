@@ -1,0 +1,99 @@
+{
+  "operation": "w05-e63-client-relay-bounded-request-and-production-checkpoint",
+  "capturedAtUtc": "2026-10-13T22:27:12.984Z",
+  "implementation": {
+    "file": "apps/client/src/app/core/relay-network.service.ts",
+    "systemRelayRequestDeadlineMs": 30000,
+    "timeoutCancelsCommittedRelayJob": true,
+    "perHttpTimeoutMs": 30000,
+    "queueTtlMs": 600000
+  },
+  "validation": {
+    "focusedRelayCancellationTests": {
+      "passed": 11,
+      "failed": 0
+    },
+    "clientTypecheck": "passed",
+    "prettier": "passed",
+    "eslint": "passed",
+    "productionClientBuild": "passed"
+  },
+  "e62": {
+    "productionDeploymentId": "dpl_2iFWjW5bQoG67A1SHFY5Zftp8pnh",
+    "main": "main-GU2FIE44.js",
+    "mainSha256": "579b34895553ecc093e797cae088020b662f0abf84105aa09ed2857957aa8a65",
+    "ownerEmuRunCompleted": true,
+    "serverRunEventSequenceContiguous": true,
+    "firstTextWasAfterServerTerminal": true,
+    "liveEvidenceSha256": "2dc6e30d29f2aa5d31d2d26c57715213f9eec724fd7d4655ae49663274269232",
+    "publicLinkageSha256": "2a5295acf01557e34927d4af6aa51b867cc26057df11bfc5272610b7ab16a3b2",
+    "progressiveStreamingAccepted": false,
+    "browserFirstTextAfterServerTerminal": true
+  },
+  "e63": {
+    "productionDeploymentId": "dpl_6WMWYoK9MrMzSjh9Rgjkd8tjjhgo",
+    "readyState": "READY",
+    "main": "main-JHHVODBZ.js",
+    "mainBytes": 1992058,
+    "mainSha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+    "candidateBytesMatch": true,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigExactMatch": true,
+    "mainCandidateSha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+    "mainCandidateBytes": 1992058,
+    "sourceStageFileCount": 271,
+    "sourceStageManifestSha256": "cec5d0a47682ab35dce4f67282f2e1569b239a03480146e9530963537a33f86a",
+    "publicLinkageEvidenceSha256": "f6fec0631118bc2bcf09666f16fb0b55e52090597c8ef1754c9b77615c97bc56"
+  },
+  "ownerEmu": {
+    "sameTab": true,
+    "serviceWorkerBypassedForReload": true,
+    "newProductionBundleLoaded": true,
+    "at40Seconds": {
+      "elapsedMs": 40208,
+      "loadingSpinner": true,
+      "errorPresent": false,
+      "conversationCount": 10
+    },
+    "settledByMs": 79321,
+    "settled": {
+      "loadingSpinner": false,
+      "errorPresent": false,
+      "conversationCount": 10,
+      "messageRows": 2
+    },
+    "newChatSubmitted": false,
+    "privateContentOrTokensRead": false
+  },
+  "localRuntime": {
+    "api": "ready",
+    "nodeGateway": "ready",
+    "relayWorkerTask": "Running",
+    "relayWorkerProcessObserved": true,
+    "systemOrWorkerRestarted": false
+  },
+  "w05": {
+    "status": "OPEN",
+    "reason": "E62 real Owner sample delivered first text after terminal; E63 reload eventually settled but does not measure first-text latency or certify progressive streaming. Fresh login/re-pair, cancel/late-event, in-flight reload/reattach, retry/dedupe, offline/network and physical acceptance remain."
+  },
+  "w04": {
+    "status": "SKIPPED_BY_OWNER_E58",
+    "continued": false
+  },
+  "artifactSha256": {
+    "w05-e63-client-typecheck-20261014.log": "15e0c93d6e436c5d26b13658e60c8e17531b84a63fae0250a952e93d84665ccb",
+    "w05-e63-format-lint-20261014.json": "b25b803b643d0506e21d15044a2214852297f0ae0e8243c1035680e843b35aad",
+    "w05-e63-local-runtime-20261014.json": "9baefba9fee3edb668a967b10235574dd185c1520c198c0b1b4ace405b8bb6d6",
+    "w05-e63-owner-emu-bootstrap-after-wait-20261014.json": "34fddf7b419e0cac47d04ca9f8fdc0c921fce4aff308c7db2e13861f011e9d30",
+    "w05-e63-owner-emu-relay-timeout-20261014.json": "1d3e3dd99b2697809eb55ddd4ebbc1ae40706d379534179c2ed4965ca21cb20b",
+    "w05-e63-production-deploy-20261014.log": "4a96457337c96fe080530c678f2cd2f7c0bf2b5dad9ab03b6966c0249a643864",
+    "w05-e63-public-linkage-20261014.json": "f6fec0631118bc2bcf09666f16fb0b55e52090597c8ef1754c9b77615c97bc56",
+    "w05-e63-relay-timeout-tests-20261014.log": "f376b473a700240ba40d24afdfd3871df2a9395437a19e3f6aed5a1e168f1b64",
+    "w05-production-chat-candidate-build-e63-20261014.log": "d1feac50b5b758e6faa667aa0960adc957f052db4a7cf03bf204b3b031393840",
+    "w05-production-chat-candidate-e63-20261014.json": "6626238a4da23d4262532b68ab79f89cfb98d82070b6855eb2973e1e3cb03939",
+    "w05-vercel-source-chat-stage-e63-20261014.json": "cec5d0a47682ab35dce4f67282f2e1569b239a03480146e9530963537a33f86a"
+  },
+  "privacy": {
+    "requestIdsOwnerIdsChatTextCredentialsAndRecoveryMaterialCaptured": false
+  }
+}

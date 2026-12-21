@@ -1,0 +1,32 @@
+{
+  "status": "owner-scoped-managed-query-import-complete-review-required",
+  "observed_at": "2026-10-12T07:30:10+07:00",
+  "project_ref": "urkhlsfhbxuwsdtshpfb",
+  "source": "Supabase Management API linked query",
+  "owner_scope": "one internally matched Auth user; every imported row maps to its single profile",
+  "counts": {
+    "profiles": 1,
+    "tasks": 0,
+    "events": 0,
+    "notes": 0
+  },
+  "hashes": {
+    "profiles": "29729eaf2296d721513f9b24aa7bde7fb809c298ecc605d834a70a687a27bfc1",
+    "tasks": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "events": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "notes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "target": {
+    "database_path": "D:\\GF_web_APP\\.local-data\\r2-imports\\owner-managed-api-20261012T073010647-d75c69cd39f34dfd99df11c641c0a09b.db",
+    "bytes": 401408,
+    "sha256": "9eb947eb90feecd2dd75fd5919e9e859a423240f9c945d628df79a6abca1c2d2",
+    "schema_version": 6,
+    "cipher": "sqlcipher",
+    "integrity_check": "ok",
+    "foreign_key_errors": 0
+  },
+  "staged_plaintext_removed": true,
+  "hosted_data_changed": false,
+  "canonical_database_changed": false,
+  "cutover_approved": false
+}

@@ -1,0 +1,817 @@
+{
+  "operation": "w05-emu-passive-browser-metadata",
+  "capturedAtUtc": "2026-10-13T20:52:56.963Z",
+  "metadata": {
+    "route": "/chat",
+    "loginPending": false,
+    "pairingPending": false,
+    "unpairedBanner": false,
+    "resources": [
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 98,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 100,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 302,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 463,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/client-keys",
+        "durationMs": 1571,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 610,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 678,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 718,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1967,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1913,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 852,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1446,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1467,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 3979,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 876,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1406,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1462,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1487,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 2468,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1487,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1548,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1457,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 924,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 3445,
+        "status": 0
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1436,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 814,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 894,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1569,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1772,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1012,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1494,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1040,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1054,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1459,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1495,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 492,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 594,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 613,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 594,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1432,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 2263,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 899,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 2205,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1648,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 829,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1012,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 811,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 861,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1772,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1517,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 842,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 271,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 593,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1402,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1425,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1543,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1650,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1506,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1448,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 886,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1437,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 833,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1530,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 902,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1006,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 861,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1501,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 931,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1462,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 899,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 107,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 200,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 638,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 756,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1366,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1638,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1450,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1413,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 840,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1433,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1377,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1488,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1344,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1443,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1362,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1441,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 376,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 611,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 840,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 809,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 857,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 801,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 87,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 555,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 805,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 797,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 803,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 142,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 634,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 875,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1382,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/token",
+        "durationMs": 269,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 66,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 137,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 563,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 547,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1518,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1057,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1439,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 943,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 325,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 566,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1471,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 851,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 77,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 144,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 559,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 572,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1642,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 823,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1386,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1402,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 140,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 618,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1865,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 962,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1488,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 842,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 923,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 915,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 1467,
+        "status": 200
+      }
+    ]
+  },
+  "passiveNetworkEvents": [
+    {
+      "origin": "https://gf-web-app-secretary.vercel.app",
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200,
+      "fromDiskCache": false
+    },
+    {
+      "origin": "https://gf-web-app-secretary.vercel.app",
+      "path": "/api/relay/jobs",
+      "method": "GET",
+      "status": 200,
+      "fromDiskCache": false
+    }
+  ],
+  "readOnly": true,
+  "actionsSubmitted": false,
+  "responseBodiesHeadersStorageTokensOrOwnerContentRead": false
+}

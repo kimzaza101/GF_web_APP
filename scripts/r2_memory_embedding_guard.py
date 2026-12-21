@@ -4,13 +4,62 @@ from __future__ import annotations
 
 import ctypes
 import os
+import re
 
 ISOLATED_OLLAMA_ENDPOINT = "http://127.0.0.1:11435"
 MIN_FREE_MEMORY_BYTES = 8 * 1024**3
+MODEL_DIGEST_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 
 
 class ResourcePreflightError(RuntimeError):
     pass
+
+
+def validate_expected_model_digest(digest: str | None) -> str:
+    """Require the exact SHA-256 digest before an embedding request is sent."""
+    if not isinstance(digest, str) or not MODEL_DIGEST_RE.fullmatch(digest.strip()):
+        raise ResourcePreflightError(
+            "M01_EXPECTED_MODEL_DIGEST must be a pinned 64-character SHA-256 digest."
+        )
+    return digest.strip().lower()
+
+
+def _unique_model_digest(model_name: str, models: list[dict], source: str) -> str:
+    matches = [model for model in models if model.get("name") == model_name]
+    if len(matches) != 1:
+        raise ResourcePreflightError(
+            f"M01 {source} must contain exactly one entry for the configured model."
+        )
+    digest = matches[0].get("digest")
+    if not isinstance(digest, str) or not MODEL_DIGEST_RE.fullmatch(digest):
+        raise ResourcePreflightError(f"M01 {source} model digest is missing or malformed.")
+    return digest.lower()
+
+
+def validate_model_tag_digest(
+    model_name: str, models: list[dict], expected_digest: str
+) -> str:
+    """Check the local tag against the pinned digest before inference."""
+    expected = validate_expected_model_digest(expected_digest)
+    observed = _unique_model_digest(model_name, models, "tag list")
+    if observed != expected:
+        raise ResourcePreflightError(
+            "M01 local model tag does not match the pinned profile digest."
+        )
+    return observed
+
+
+def validate_loaded_model_digest(
+    model_name: str, models: list[dict], expected_digest: str
+) -> str:
+    """Check the model that actually served requests against the pinned digest."""
+    expected = validate_expected_model_digest(expected_digest)
+    observed = _unique_model_digest(model_name, models, "loaded model list")
+    if observed != expected:
+        raise ResourcePreflightError(
+            "M01 loaded model does not match the pinned profile digest."
+        )
+    return observed
 
 
 class _MemoryStatusEx(ctypes.Structure):

@@ -1,25 +1,19 @@
-"""VachanaTTS2 / CPU Fallback Engine Adapter."""
+"""Vachana adapter placeholder, disabled until a real engine is installed."""
 
 from __future__ import annotations
 
-import logging
 from typing import Optional
 
 from app.core.audio_utils import generate_wav_bytes
 from app.engines.base import TTSEngine
 
-logger = logging.getLogger(__name__)
-
 
 class VachanaEngine(TTSEngine):
-    """VachanaTTS2 Fallback Engine.
-
-    Targets CPU for maximum resilience when GPU is busy or OOM with LLM/Ollama.
-    """
+    """Reports unavailable rather than presenting a test tone as speech."""
 
     def __init__(self, device: str = "cpu") -> None:
         self._device = device
-        self._available = True
+        self.simulate_available = False
         self.simulate_failure = False
 
     @property
@@ -31,10 +25,10 @@ class VachanaEngine(TTSEngine):
         return self._device
 
     def health(self) -> bool:
-        return self._available
+        return self.simulate_available
 
     def set_available(self, available: bool) -> None:
-        self._available = available
+        self.simulate_available = available
 
     def synthesize(
         self,
@@ -45,17 +39,12 @@ class VachanaEngine(TTSEngine):
         reference_audio: Optional[str] = None,
         reference_text: Optional[str] = None,
     ) -> bytes:
-        if not self._available:
-            raise RuntimeError("Vachana fallback engine is currently unavailable.")
-
+        del voice_id, emotion, reference_audio, reference_text
+        if not self.simulate_available:
+            raise RuntimeError("Vachana CPU synthesis is not installed.")
         if self.simulate_failure:
-            raise RuntimeError("Vachana fallback engine failed synthesis.")
-
-        char_count = max(1, len(text))
-        base_duration_ms = int((char_count * 85) / max(0.5, speed))
-        duration_ms = max(400, min(10000, base_duration_ms))
-
-        # Generate audio (CPU fallback produces 24kHz audio)
+            raise RuntimeError("Vachana CPU synthesis failed.")
+        duration_ms = max(400, min(10_000, int((max(1, len(text)) * 85) / max(0.5, speed))))
         return generate_wav_bytes(
             duration_ms=duration_ms,
             sample_rate=24000,

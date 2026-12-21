@@ -1,0 +1,44 @@
+[
+  {
+    "name": "alert",
+    "path": "assets/ui/illustrations/alert.jpg",
+    "bytes": 7730,
+    "sha256": "bb519e5c37955960f57a9dbb0c9234b9e31fc7d635b7a5d28c0f72fe5c879a5c",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  },
+  {
+    "name": "complete",
+    "path": "assets/ui/illustrations/complete.jpg",
+    "bytes": 7161,
+    "sha256": "a5d92956ba8da85220ef2320db44df5646dc5205a0983050631985bfe15c671a",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  },
+  {
+    "name": "thinking",
+    "path": "assets/ui/illustrations/thinking.jpg",
+    "bytes": 6862,
+    "sha256": "e4419ca7b06c119c079639b8e89791a62c412162a1bf302f92a4b2bcc5daa944",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  },
+  {
+    "name": "calendar",
+    "path": "assets/ui/illustrations/calendar.jpg",
+    "bytes": 7335,
+    "sha256": "0b25bfb02131c25291632b9eb48899349c3778a0620fdfbb6fd1e10a723a7b8b",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  },
+  {
+    "name": "memo",
+    "path": "assets/ui/illustrations/memo.jpg",
+    "bytes": 7537,
+    "sha256": "8013d2a541330ec1f0b5934d98d3f806cc867d6b9df934f41e41a0235b9e164b",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  },
+  {
+    "name": "success",
+    "path": "assets/ui/illustrations/success.jpg",
+    "bytes": 7853,
+    "sha256": "25eef6dbedc3381a3952eb241648ed0d963ac8cfe534e3f499a00584db10fa97",
+    "provenance": "Exact embedded image bytes from supplied HTML; no new artwork"
+  }
+]

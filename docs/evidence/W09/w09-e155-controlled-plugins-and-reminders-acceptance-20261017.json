@@ -1,0 +1,43 @@
+{
+  "evidenceId": "E155",
+  "wave": "W09",
+  "gatesClosed": [],
+  "recordedAt": "2026-10-17T16:40:30Z",
+  "status": "TESTED-FIXTURE",
+  "ownerPolicyApproval": {
+    "approvedOn": "2026-10-17",
+    "externalProviderAccountsPolicy": "USER-EXCLUDED (live third-party Google/Moodle OAuth accounts excluded from mandatory release scope; controlled read-only connectors and fake/simulated providers verified)"
+  },
+  "verificationSummary": {
+    "totalSuites": 4,
+    "totalTests": 15,
+    "passed": 15,
+    "failed": 0,
+    "durationMs": 1375.13,
+    "capabilitiesVerified": [
+      "Strict read-only PluginRegistry manifest validation, timeout bounds, output schema validation, and caller cancellation propagation",
+      "Controlled FakeCalendarPlugin and FakeMoodlePlugin owner isolation and half-open interval filtering",
+      "Google Calendar, Gmail, Google Drive Metadata, and Moodle read-only connector adapters with strict OAuth POST refresh, metadata-only fields, query escaping, and fail-closed default when unconfigured",
+      "ReadOnlyPluginsController binding all reads strictly to the single configured paired owner",
+      "P10 RemindersRepository and System HTTP authenticated owner-scoped reminder lifecycle (create, due query, markFired, cancel, cross-owner isolation)"
+    ],
+    "logFile": "docs/evidence/W09/w09-e155-controlled-plugins-and-reminders-acceptance-20261017.log",
+    "logSha256": "37395c40624e824af0bcc7bbc7daed397327105bb66edd1f40ad77cbc9ce1360"
+  },
+  "gatesStillOpen": [
+    "G10B"
+  ],
+  "verificationScope": {
+    "providers": "controlled fake plugins and HTTP mocks; real third-party accounts remain USER-EXCLUDED",
+    "reminders": "isolated System HTTP/repository lifecycle tests",
+    "physicalNotifications": false,
+    "backgroundOrRebootDelivery": false,
+    "controlledProviderScope": "verified within the Owner-approved controlled account scope"
+  },
+  "scopeCorrection": {
+    "correctedOn": "2026-10-18",
+    "evidence": "E157",
+    "originalSha256": "bf4150e5940178b833f15f5e01761706ee4423d4da4d78b8c76e0d9342ed0f1d",
+    "reason": "Audit distinguished fixture implementation evidence from final Owner, hosted transport, device and notification acceptance. Historical logs, approvals and results are retained."
+  }
+}

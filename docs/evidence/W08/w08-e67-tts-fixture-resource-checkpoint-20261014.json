@@ -1,0 +1,72 @@
+{
+  "operation": "w08-safe-tts-fixtures-and-current-emu-resource-recheck",
+  "capturedAtUtc": "2026-10-13T23:15:14.507146Z",
+  "emulator": {
+    "adbPath": "E:\\AndroidSDK\\platform-tools\\adb.exe",
+    "adbAvailable": true,
+    "connectedDeviceCount": 1,
+    "connectedDevices": [
+      "emulator-5554          device product:sdk_gphone16k_x86_64 model:sdk_gphone16k_x86_64 device:emu64xa16k transport_id:1"
+    ],
+    "androidRelease": "17",
+    "physicalDeviceConnected": false,
+    "chromeForeground": true,
+    "urlOrScreenContentInspected": false,
+    "uiActionPerformed": false,
+    "installedIsolatedTestPackage": {
+      "package": "app.gfweb.secretary.codexemu",
+      "installed": true,
+      "foreground": false,
+      "releaseSigningVerified": false
+    }
+  },
+  "resources": {
+    "gpuQuery": [
+      "NVIDIA GeForce RTX 5060 Ti, 16311 MiB, 9029 MiB, 4 %"
+    ],
+    "availableRamBytes": 8300826624,
+    "availableRamGiB": 7.731,
+    "aiRuntimeStartRamMinimumGiB": 8,
+    "aiRuntimeRamGuardSatisfied": false,
+    "f5ColdLoadRamMinimumGiB": 5,
+    "f5RamGuardSatisfied": true,
+    "f5MinimumFreeGpuMiB": 8192,
+    "f5FreeGpuMiB": 9029,
+    "f5GpuGuardSatisfied": true,
+    "ollamaResidentRoleLines": [
+      "scb10x/llama3.1-typhoon2-8b-instruct:latest    979081e0492e    5.4 GB    100% GPU     8192       llamacpp    19 minutes from now    ",
+      "embeddinggemma:latest                          82f094e4c0e1    673 MB    100% GPU     2048       llamacpp    19 minutes from now    "
+    ],
+    "ollamaInferenceRequested": false,
+    "modelsLoadedOrUnloaded": false
+  },
+  "tts": {
+    "port8090ListenerCount": 0,
+    "healthProbeAvailable": false,
+    "serviceEnvFilePresent": false,
+    "synthesisAttempted": false,
+    "audioPlayed": false,
+    "fixtureTests": {
+      "command": "npm run test:tts",
+      "exitCode": 0,
+      "passed": 41,
+      "failed": 0,
+      "warning": "Starlette TestClient/httpx deprecation",
+      "log": "docs/evidence/W08/w08-e67-tts-fixture-tests-20261014.log",
+      "logSha256": "1b87e93473eda2e1b643395498c28bee3d72379da1b7ffa38d2581e75b47c436",
+      "scope": "Selected fixture-safe pytest files; F5 adapter uses MockTransport and reference tests use tmp_path; no dataset audio or model inference"
+    },
+    "f5WarmPort8092ListenerCount": 0
+  },
+  "w08": {
+    "status": "OPEN",
+    "reason": "Safe fixture tests and EMU resource presence are not live F5 synthesis, encrypted relay, client playback, RMS lip-sync, authenticated offline restart/reconnect, physical device or signed release acceptance."
+  },
+  "readonly": {
+    "productionDeploymentPerformed": false,
+    "ownerDataRead": false,
+    "ownerAccountAction": false,
+    "secretCaptured": false,
+    "remoteMutationPerformed": false
+  }
+}

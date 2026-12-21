@@ -1,0 +1,161 @@
+{
+  "operation": "w05-e72-production-deploy-and-owner-emu-single-message-result",
+  "capturedAtUtc": "2026-10-14T00:19:37.1995251Z",
+  "ownerApproval": "User authorized E72 Production deploy and one Owner EMU message; action-time confirmation received immediately before Send",
+  "candidate": {
+    "localManifest": "w05-e72-prod-config-local-build-20261014.json",
+    "localManifestSha256": "4f4a9b9bf0f9a0995970b5be9742b1a76d2338d8b4990ccc8e5fe8d1e3ea08d4",
+    "sourcePath": "apps/client/src/app/pages/chat.page.ts",
+    "sourceSha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+    "stagedSourceSha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+    "stagedSourceMatchesCandidate": true,
+    "e64BaseSourceFiles": [
+      {
+        "path": "apps/api/src/assistant-runtime/rev4-conversation.controller.ts",
+        "sha256": "33fab6fcc940e7b516c9a85f0ad6869a876adccfe9ecd16f976735573f34ef74",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "apps/api/src/assistant-runtime/rev4-conversation.service.ts",
+        "sha256": "c1e6ebc60cca719c2af4169ce9afe89ffad0fdd20d8591e200913d47c57b29f4",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "apps/client/src/app/core/relay-network.service.ts",
+        "sha256": "2cee2d9df4578ed4d813e0ca059a9630cfa90088310e81a0bf2302c0a2d9fd4a",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "apps/client/src/app/core/relay-poll-policy.mjs",
+        "sha256": "b0b05bd5b2963bdd947205e3ac16b6c7573f9ef7e576882f36db4c2ccecc800e",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "apps/client/src/app/core/relay-poll-policy.d.mts",
+        "sha256": "b72203e5dc7230416ad8f005a7d1a93811484b53c91282ae1e386912c3a4e9bd",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-worker/src/relay-worker.mjs",
+        "sha256": "4b6025c139a85dbc914ead36fa6be6ebfb55c7c6823fcd4ca104a4f785ed8cc2",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-worker/test/relay-worker.test.mjs",
+        "sha256": "5885af84fa6370e285144714d89261e71e94cb24a4a79f99d3d9c3cdd9726fab",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-gateway/src/config.mjs",
+        "sha256": "5a82ef2ab52938da96d6b465082dd526b2a401f0447d8b41b24704d77eb94e18",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-gateway/src/app.mjs",
+        "sha256": "e74fb90c087aefe429441a3aea8548f977bf5dd7e88c9e1eaedeb80c02872577",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-gateway/src/rev4/live-model-provider.mjs",
+        "sha256": "5d5b61fcf85aff6af39776466e2b6bdbb014a3b0a347dd5754cd1696ed5e70bb",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-gateway/test/keep-alive.test.mjs",
+        "sha256": "71327613844bb462b96e6a4112f4135162a0138d012b220dbff694158310b98a",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "infra/home-ai-gateway/package.json",
+        "sha256": "cf8f1ac05f2da42516d1d58e1b2c2d09e493a5c0752738cd590ad58062416438",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "scripts/rev4-run-event-batches.test.mjs",
+        "sha256": "774f5271c3ac222bde986f0dc05fc9abeb661835a5b7903a6b6127364cb020fe",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "scripts/relay-network-cancellation.test.mjs",
+        "sha256": "f13620271600f46652f0532844b56b6c46dc9d0e174e849978fe9cf7e33bf90c",
+        "matchesBaseCandidate": true
+      },
+      {
+        "path": "package.json",
+        "sha256": "c111f1c7fd3304b12a197842604f780c3312371b7641fe464ed633ee9af398f3",
+        "matchesBaseCandidate": true
+      }
+    ],
+    "e64BaseSourceFileCount": 15,
+    "e64BaseSourceHashMismatchCount": 0,
+    "stagedSourceFileCount": 283,
+    "stagedSourceBytes": 16430770,
+    "runtimeConfigSourceFileExcluded": true,
+    "nodeModulesExcluded": true
+  },
+  "deployment": {
+    "id": "dpl_4uizcpErj3jCuumcLDQCcoESmbz1",
+    "target": "production",
+    "readyState": "READY",
+    "productionAlias": "https://gf-web-app-secretary.vercel.app",
+    "deploymentHost": "gf-web-app-secretary-pwo5wjkfd-kimmie.vercel.app",
+    "remoteBuildSucceeded": true,
+    "deployTranscript": ".cache/w05-e72-production-deploy-20261014.log",
+    "deployTranscriptSha256": "4a82af041e7564ba0ff7c5723201e8a917be53876ad8bcd01c8270543c26ba05"
+  },
+  "publicVerification": {
+    "capturedAtUtc": "2026-10-14T00:12:38.7118610Z",
+    "loginStatus": 200,
+    "productionMainPath": "main-3VNQ3SBP.js",
+    "mainStatus": 200,
+    "mainBytes": 1993022,
+    "productionMainSha256": "e543ff773245b59ecb40563b0cc6a7d7ed96c99c20fefef31b4882f718ed8253",
+    "reviewedLocalMainPath": "main-FYKF73DL.js",
+    "reviewedLocalMainBytes": 1993022,
+    "reviewedLocalMainSha256": "cb4bf1e6d2c9ae8a6566c7e5846198d89a794375a4039fbdbcdd9d449a29a007",
+    "mainBytesMatch": true,
+    "exactMainSha256Match": false,
+    "productionBundleContainsE72RecoverySymbols": true,
+    "runtimeConfigStatus": 200,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesReviewedProductionConfig": true,
+    "exactBundleDifferenceCause": "unknown"
+  },
+  "ownerEmu": {
+    "surface": "Android Emulator Android 17 Chrome, Owner session visibly on application Home/Chat",
+    "authorizedMessageCount": 1,
+    "promptContentSaved": false,
+    "assistantContentSaved": false,
+    "ownerIdentifiersOrCredentialsSaved": false,
+    "submitClickStartedAtUtc": "2026-10-14T00:15:46.210Z",
+    "firstPostClickUiCaptureAtUtc": "2026-10-14T00:15:47.196Z",
+    "firstPostClickCaptureDelayMs": 986,
+    "pollElapsedMs": [
+      11405,
+      22624,
+      35814
+    ],
+    "terminalErrorObservedAtUtc": "2026-10-14T00:16:39.697Z",
+    "terminalErrorElapsedFromClickMs": 53487,
+    "visibleError": "Relay returned an invalid run event batch",
+    "assistantFallbackDisplayed": true,
+    "nonErrorAssistantFirstTextObserved": false,
+    "firstTextLatencyMs": null,
+    "firstTextLatencyStatus": "not measured; no non-error assistant text appeared through terminal error observation",
+    "postErrorReloadAtUtc": "2026-10-14T00:17:05.692Z",
+    "sameFallbackErrorAfterReload": true,
+    "canonicalFinalTextVerified": false,
+    "successfulStreamRecoveryVerified": false,
+    "providerResubmissionPerformedByAgent": false
+  },
+  "gate": {
+    "w05": "OPEN",
+    "productionDeploy": "passed",
+    "publicBundleAndConfigRead": "passed",
+    "ownerEmuSingleMessage": "submitted once",
+    "firstTextStreamingAndRecovery": "failed acceptance; no assistant first text, invalid event batch fallback",
+    "remaining": "Diagnose relay/System event-batch contract and continue required W05 acceptance",
+    "w04": "skipped by Owner E58",
+    "goal": "active"
+  }
+}

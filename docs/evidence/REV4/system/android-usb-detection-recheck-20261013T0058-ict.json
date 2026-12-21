@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_usb_adb_detection_recheck",
+  "checked_at": "2026-10-13T00:58:00+07:00",
+  "scope": "Read-only host-side Android connectivity check after the user woke and opened the phone app.",
+  "adb_executable": "E:\\AndroidSDK\\platform-tools\\adb.exe",
+  "adb_server_restarted": true,
+  "adb_devices": [],
+  "windows_device_enumeration": {
+    "present_android_or_mtp_device": false,
+    "present_virtual_spacedesk_android_control": true,
+    "visible_phone_identity": false
+  },
+  "result": "blocked_before_app_inspection",
+  "interpretation": "ADB reports no attached device, and Windows does not enumerate a present Android or MTP device. The app/session state on the phone could not be inspected in this check.",
+  "changes": "No phone settings, app data, sessions, pairing, credentials, or business data were changed."
+}

@@ -1,0 +1,76 @@
+{
+  "operation": "w05-e78-post-e74-owner-emu-result-and-local-system-api-refresh",
+  "capturedAtUtc": "2026-10-14T01:08:22Z",
+  "productionBaseline": {
+    "deploymentManifest": "docs/evidence/W05/w05-e75-e74-production-deployment-20261014.json",
+    "independentReverificationManifest": "docs/evidence/W05/w05-e76-readonly-production-reverification-20261014.json",
+    "productionMainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "mainMatchesE74Candidate": true
+  },
+  "ownerEmu": {
+    "device": "Android 17 Medium_Phone emulator",
+    "actionTimeConfirmationReceived": true,
+    "prompt": "E74: ต่อสตรีมเดิมอย่างไร?",
+    "messagesSubmitted": 1,
+    "initialClientError": "Relay returned an invalid run event batch",
+    "initialThaiFallback": "การเชื่อมต่อขาด โปรดลองโหลดบทสนทนาอีกครั้ง",
+    "initialUninterruptedFirstTextObserved": false,
+    "firstTextLatencyMs": null,
+    "afterControlledApiRestartAndConversationReload": {
+      "assistantReplyVisible": true,
+      "reply": "ต่อสตรีมเดิมโดยการกดปุ่ม 'ต่อ' หรือ 'เริ่ม' บนคอนโทรลเลอร์ของคุณ",
+      "observedDeviceClock": "2026-10-14T08:08+07:00",
+      "cacheBypassChatRouteLoaded": true,
+      "cacheBypassRoute": "/chat?ngsw-bypass=true",
+      "sameE74MessageAndReplyVisibleAfterFreshLoad": true,
+      "activeClientAssetHashCaptured": false,
+      "uninterruptedStreamingProven": false
+    },
+    "additionalPromptSent": false,
+    "providerRerunRequested": false,
+    "ownerIdentifiersOrTokensSaved": false,
+    "screenshotPersisted": false
+  },
+  "runtimeDiagnosis": {
+    "beforeRestart": {
+      "systemTaskLastRunLocal": "2026-10-14T06:31:34+07:00",
+      "apiProcessStartedLocal": "2026-10-14T06:31:37+07:00",
+      "apiControllerDistLastWriteLocal": "2026-10-14T07:26:42+07:00",
+      "sharedContractsDistLastWriteLocal": "2026-10-14T07:30:46+07:00",
+      "apiProcessPredatesBuiltArtifacts": true,
+      "contributionToInvalidBatchConfirmed": false
+    },
+    "refresh": {
+      "apiBuildCommand": "npm run build:api",
+      "apiBuildExitCode": 0,
+      "eventBatchFocusedTestCommand": "node --test scripts/rev4-run-event-batches.test.mjs",
+      "eventBatchFocusedTestsPassed": 21,
+      "eventBatchFocusedTestsFailed": 0,
+      "controllerDistSha256": "323341FA2F3DC62CB758BA66C206F012FB0FB30ECD596CEA8A51E5D2B75C14A6",
+      "sharedContractsDistSha256": "3928CCD771E934EBDFBEE4DE8D017FBDE94E4C18118D9F8C885B313EF6B21051",
+      "controlledRestartScript": "scripts/manage-local-system-supervisor-task.ps1 -Mode restart",
+      "restartExitCode": 0,
+      "gracefulStopConfirmed": true,
+      "stoppedPorts": [3001, 3002, 3003],
+      "apiProcessStartedLocal": "2026-10-14T08:00:02+07:00",
+      "apiReady": true,
+      "nodeGatewayReady": true,
+      "postRestartCheckExitCode": 0,
+      "relayWorkerTask": "GFWebAppRelayWorker",
+      "relayWorkerTaskRunning": true,
+      "matchingRelayWorkerProcessCount": 1,
+      "relayWorkerRestarted": false
+    }
+  },
+  "gate": {
+    "w05": "OPEN",
+    "productionAndLocalReadiness": "verified",
+    "ownerConversationReloadRecovery": "visible after controlled API restart and reload",
+    "uninterruptedFirstTextAndStreaming": "not verified",
+    "firstTextLatency": "not measured",
+    "pairingCancellationRetryNetworkAndPhysicalAcceptance": "still required",
+    "nextOwnerMessageRequiresFreshActionTimeConfirmation": true,
+    "overallGoal": "ACTIVE",
+    "overallCompleteClaim": false
+  }
+}

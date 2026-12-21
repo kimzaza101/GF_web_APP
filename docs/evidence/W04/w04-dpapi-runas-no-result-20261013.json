@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E48",
+  "capturedAtUtc": "2026-10-13T13:42:58.9252716Z",
+  "capturedAtLocalICT": "2026-10-13 20:42:58 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "RUNAS_ACCEPTED_BUT_CHILD_RESULT_NOT_CAPTURED",
+  "ownerReported": {
+    "credentialPromptReached": true,
+    "attemptingToStartDisplayed": true,
+    "returnedToPowerShellPrompt": true,
+    "jsonMetadataDisplayed": false,
+    "errorDisplayedAfterAttemptingLine": false,
+    "passwordCaptured": false
+  },
+  "readonlyRecheck": {
+    "accountEnabled": true,
+    "recoveryProfileLoaded": false,
+    "ownerEnvelopeExists": true,
+    "recoveryEnvelopeExists": false,
+    "runResultArtifacts": [],
+    "authenticatedUsersModifyOnTestPaths": true
+  },
+  "crossProfileTestCompleted": false,
+  "sourceSha256": {
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1": "4449c573624ea2d72db1a90a6c16f255457142f8e63d542b10e2178d41b4a415",
+    ".cache/repo-audit-20261013/w04-profile-test.cmd": "9cfe824cef8c3648043c5a550505410e159f37e774441df9cacac9243850eae7",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation.mjs": "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation-20261013/owner-currentuser.dpapi": "133c97a2ba8409897c3b9473ea8214f0b60cf0c879e3e2a6c1869865c80fea04"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-dpapi-runas-no-result-20261013.log",
+    "sha256": "a4a97142a83f1cb142aae76f22c67945ef6ffc981a535f4828e28c575c2b840e"
+  },
+  "nextAction": "Capture the child launcher stdout, stderr and exit code to a unique synthetic-test artifact, then have Owner rerun from personal Windows Terminal.",
+  "privacyBoundary": "No password, recovery secret, Owner database/archive, service credential, Owner identifier, or row content was accessed or logged.",
+  "archivedSourceSnapshots": {
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test-e47.ps1": "4449c573624ea2d72db1a90a6c16f255457142f8e63d542b10e2178d41b4a415",
+    ".cache/repo-audit-20261013/w04-profile-test-e47.cmd": "9cfe824cef8c3648043c5a550505410e159f37e774441df9cacac9243850eae7",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation-e48.mjs": "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee"
+  }
+}

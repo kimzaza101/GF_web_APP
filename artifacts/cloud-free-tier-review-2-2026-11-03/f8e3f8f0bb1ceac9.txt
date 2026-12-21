@@ -1,0 +1,112 @@
+Inference Providers documentation
+Feature Extraction
+Inference Providers
+🏡 View all docs
+AWS Trainium & Inferentia
+Accelerate
+Argilla
+AutoTrain
+Bitsandbytes
+CLI
+Chat UI
+Dataset viewer
+Datasets
+Deploying on AWS
+Diffusers
+Distilabel
+Evaluate
+Google Cloud
+Google TPUs
+Gradio
+Hub
+Hub Python Library
+Huggingface.js
+Inference Endpoints (dedicated)
+Inference Providers
+Kernels
+LeRobot
+Leaderboards
+Lighteval
+Microsoft Azure
+OpenEnv
+Optimum
+PEFT
+Reachy Mini
+Safetensors
+Sentence Transformers
+TRL
+Tasks
+Text Embeddings Inference
+Text Generation Inference
+Tokenizers
+Trackio
+Transformers
+Transformers.js
+Xet
+smolagents
+timm
+Search documentation
+main
+EN
+Join the Hugging Face community
+and get access to the augmented documentation experience
+Collaborate on models, datasets and Spaces
+Faster examples with accelerated inference
+Switch between documentation themes
+Sign Up
+to get started
+Feature Extraction
+Feature extraction is the task of converting a text into a vector (often called “embedding”).
+Example applications:
+Retrieving the most relevant documents for a query (for RAG applications).
+Reranking a list of documents based on their similarity to a query.
+Calculating the similarity between two sentences.
+For more details about the
+feature-extraction
+task, check out its
+dedicated page
+! You will find examples and related materials.
+Recommended models
+thenlper/gte-large
+: A powerful feature extraction model for natural language processing tasks.
+Explore all available models and find the one that suits you best
+here
+, or from the terminal with the
+hf
+CLI
+:
+Copied
+hf models
+ls
+--warm --pipeline-tag feature-extraction --
+sort
+trending_score
+Using the API
+Provider
+deepinfra
+HF Inference API
++1
+Settings
+Settings
+Settings
+API specification
+Request
+Headers |  | 
+authorization | string | Authentication header in the form 'Bearer: hf_****' when hf_**** is a personal user access token with “Inference Providers” permission. You can generate one from your settings page .
+Payload |  | 
+inputs* | unknown | One of the following:
+(#1) | string | 
+(#2) | string[] | 
+normalize | boolean | 
+prompt_name | string | The name of the prompt that should be used by for encoding. If not set, no prompt will be applied.  Must be a key in the sentence-transformers configuration prompts dictionary.  For example if prompt_name is “query” and the prompts is {“query”: “query: ”, …}, then the sentence “What is the capital of France?” will be encoded as “query: What is the capital of France?” because the prompt text will be prepended before any text to encode.
+truncate | boolean | 
+truncation_direction | enum | Possible values: left, right.
+Response
+Body |  | 
+(array) | array[] | Output is an array of arrays.
+Update
+on GitHub
+←
+Chat Completion
+Text to Image
+→

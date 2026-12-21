@@ -1,0 +1,80 @@
+{
+  "evidenceId": "E103",
+  "workPackage": "W05",
+  "operation": "e101-existing-owner-emu-tab-navigation-observation-login-required",
+  "capturedAtUtc": "2026-10-14T04:57:03.007Z",
+  "deploymentSourceEvidence": "E102",
+  "requestedUrl": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+  "navigationSubmittedAtUtc": "2026-10-14T04:53:54.077Z",
+  "observedAtUtc": "2026-10-14T04:54:17.909Z",
+  "method": "Address-field navigation in the existing Chrome tab after public E101 artifact verification",
+  "observedPage": "login",
+  "existingSessionReachedChat": false,
+  "terminalStateHydrationObserved": false,
+  "ownerAuthenticationAutomated": false,
+  "ownerInputRequested": "Owner must log in directly in EMU; do not send credentials in chat.",
+  "canonicalMetadata": {
+    "operation": "e101-owner-emu-reload-canonical-metadata-readonly",
+    "capturedAtUtc": "2026-10-14T04:55:44.249Z",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "runState": "cancelled",
+    "newRunCountInConversationSinceReload": 0,
+    "messageCounts": [
+      {
+        "role": "assistant",
+        "count": 1
+      },
+      {
+        "role": "user",
+        "count": 1
+      }
+    ],
+    "eventCount": 266,
+    "sessionMetadata": {
+      "total": 7,
+      "notRevokedAndRefreshNotExpired": 6,
+      "notRevokedAndAccessNotExpired": 1,
+      "createdAfterReload": 0,
+      "refreshedAfterReload": 0
+    },
+    "includesOwnerIdsTokensOrContent": false
+  },
+  "authenticationSourceMatchesE85": [
+    {
+      "path": "apps/client/src/app/core/auth.service.ts",
+      "matchesE85": true
+    },
+    {
+      "path": "apps/client/src/app/core/auth.guard.ts",
+      "matchesE85": true
+    },
+    {
+      "path": "apps/client/src/app/core/device-session.service.ts",
+      "matchesE85": true
+    },
+    {
+      "path": "apps/client/src/app/core/tab-device-session-store.mjs",
+      "matchesE85": true
+    }
+  ],
+  "frozenEvidence": {
+    ".cache/repo-audit-20261014/w05-e102/reload-before-owner-login.json": "9ef2e2f7645a8ecd8a73d532b5a68cc14be0bf4fa6764b74b8d433ece9b2e44e"
+  },
+  "limitations": [
+    "The exact client session-storage state, browser Auth token and Auth failure reason were not read.",
+    "Server-wide session counts cannot prove that this Chrome tab retains a usable device session.",
+    "Cancelled label hydration is still unverified in the deployed EMU until Owner login/pairing permits Chat.",
+    "Public bundle/config match E101, but the exact asset fetched by this tab was not instrumented.",
+    "A rejected out-of-window toolbar click had no reported input delivery; current tab was reobserved before address navigation."
+  ],
+  "scope": {
+    "ownerPromptSubmitted": false,
+    "canonicalQueriesReadonly": true,
+    "workerRestarted": false,
+    "systemApiRestarted": false,
+    "productionChanged": false,
+    "w05Status": "ACCEPTANCE-OPEN",
+    "goalStatus": "ACTIVE"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "operation": "w05-e61-public-production-linkage",
+  "capturedAtUtc": "2026-10-13T21:47:19.162Z",
+  "origin": "https://gf-web-app-secretary.vercel.app",
+  "htmlStatus": 200,
+  "main": "main-I566FUIW.js",
+  "assetStatus": 200,
+  "bytes": 1991866,
+  "sha256": "548178f0bd9bb73e79f67fe1d0d3a2dd28598c81296388587350015c34b4164e",
+  "candidateMain": "main-I566FUIW.js",
+  "candidateBytes": 1991866,
+  "candidateSha256": "548178f0bd9bb73e79f67fe1d0d3a2dd28598c81296388587350015c34b4164e",
+  "byteMatch": true,
+  "runtimeConfigStatus": 200,
+  "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+  "candidateRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+  "runtimeConfigExactMatch": true,
+  "runtimeFlags": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "systemAudioEnabled": false,
+    "publicSignupEnabled": false
+  },
+  "reservedStopSlotCodePresent": true
+}

@@ -20,6 +20,7 @@ const safeTestFiles = [
   "infra/tts-service/app/tests/test_chunker.py",
   "infra/tts-service/app/tests/test_engine_fallback.py",
   "infra/tts-service/app/tests/test_f5_adapter.py",
+  "infra/tts-service/app/tests/test_f5_assets.py",
   "infra/tts-service/app/tests/test_f5_reference.py",
   "infra/tts-service/app/tests/test_queue.py",
 ];

@@ -1,0 +1,70 @@
+{
+  "evidenceId": "E140",
+  "capturedAtUtc": "2026-10-14T12:50:22Z",
+  "workPackages": ["W05"],
+  "operation": "build-isolated-phoneqa-client-candidate",
+  "status": "CANDIDATE_BUILT_NOT_INSTALLED",
+  "sourceProductionCandidate": "E138 deployed and verified by E139",
+  "sourceStage": ".cache/w05-e140-phoneqa-stage-20261014",
+  "build": {
+    "command": "./gradlew.bat --no-daemon assembleDebug -PclientTestPackage=phoneqa",
+    "result": "BUILD SUCCESSFUL",
+    "gradleVersion": "8.14.3",
+    "androidBuildTools": "36.0.0",
+    "androidCompileSdk": 36,
+    "finalBuildLogPath": "docs/evidence/W05/w05-e140-phoneqa-build-20261014.log",
+    "finalBuildLogBytes": 20886,
+    "finalBuildLogSha256": "1993a244d9d90598bb873573d9016c9aec3d0934ebbb4bcd24e68330b4baab72",
+    "credentialPatternMatches": 0
+  },
+  "apk": {
+    "path": ".cache/w05-e140-phoneqa-stage-20261014/apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 17048472,
+    "sha256": "f9ee9eb95f54514fd1905817aaf9415c16f406463d2a39d4c3cde36e59704e5f",
+    "applicationId": "app.gfweb.secretary.phoneqa",
+    "versionCode": 1,
+    "versionName": "1.0",
+    "signing": "Android Debug",
+    "signerCertificateSha256": "422f51c109e9eaa71d1ace678b64f2e4f30179cfbf2d0d02c84515faf16f83eb",
+    "matchesE133Signer": true
+  },
+  "packagedProductionClient": {
+    "bundleName": "main-6URJLQFA.js",
+    "bundleBytes": 2001939,
+    "bundleSha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c",
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "sourceWebAssetCount": 99,
+    "packagedWebAssetCount": 101,
+    "sourceAssetMismatches": 0,
+    "expectedGeneratedCordovaAssets": ["cordova_plugins.js", "cordova.js"]
+  },
+  "deviceState": {
+    "checkedAtUtc": "2026-10-14T12:50:22Z",
+    "tool": "E:\\AndroidSDK\\platform-tools\\adb.exe devices -l",
+    "attachedDeviceCount": 0,
+    "installed": false,
+    "screenCaptured": false,
+    "ownerLoginOrPairingPerformed": false,
+    "ownerChatMessageSent": false
+  },
+  "systemScope": {
+    "vercelDeployment": false,
+    "apiSourceChanged": false,
+    "localSystemApiRestarted": false,
+    "localRelayWorkerRestarted": false,
+    "databaseChanged": false,
+    "hostedSettingsChanged": false
+  },
+  "acceptanceBoundary": {
+    "W05": "OPEN",
+    "physicalPhoneRelay": "not tested",
+    "firstTextLatency": "not measured",
+    "streamReattachOrOutage": "not tested",
+    "duplicateAbsence": "not tested",
+    "audioPlaybackLipSync": "not tested",
+    "signedAndroidRelease": "not tested",
+    "goal": "ACTIVE",
+    "ownerApprovalRequiredBeforePhoneInstallOrChat": true
+  }
+}

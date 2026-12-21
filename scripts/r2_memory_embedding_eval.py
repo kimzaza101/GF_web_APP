@@ -28,11 +28,16 @@ from pathlib import Path
 
 from sqlcipher3 import dbapi2 as sqlcipher
 from r2_sqlcipher_rehearsal import _connect, _d_path, _wrap_key
-from r2_memory_embedding_guard import check_preflight
+from r2_memory_embedding_guard import (
+    check_preflight,
+    validate_expected_model_digest,
+    validate_loaded_model_digest,
+    validate_model_tag_digest,
+)
 
 
-VERSION = "r2-memory-embedding-0.4"
-SCHEMA = "memory-v1-embedding-prototype-4"
+VERSION = "r2-memory-embedding-0.5"
+SCHEMA = "memory-v1-embedding-prototype-5"
 DEFAULT_MODEL = "embeddinggemma:latest"
 SUPPORTED_MODELS = ("embeddinggemma:latest", "embeddinggemma-2:270m")
 PROMPT_PROFILES = {
@@ -160,13 +165,18 @@ def _get_json(url: str) -> dict:
 
 
 def _prototype(
-    root: Path, threshold: float, profile_name: str, model_name: str
+    root: Path,
+    threshold: float,
+    profile_name: str,
+    model_name: str,
+    expected_digest: str,
 ) -> dict:
     if model_name not in SUPPORTED_MODELS:
         raise ValueError("unknown Memory embedding model")
     if profile_name not in PROMPT_PROFILES:
         raise ValueError("unknown Memory embedding profile")
     prompt_profile, dimensions = PROMPT_PROFILES[profile_name]
+    expected_digest = validate_expected_model_digest(expected_digest)
     now = datetime.fromisoformat(NOW)
     before_gpu = _nvidia_used_mib()
     key = os.urandom(32)
@@ -212,6 +222,16 @@ def _prototype(
             connection.execute("DELETE FROM memory_fts WHERE item_id='M-DELETED-PROJECT'")
             connection.execute("DELETE FROM memories WHERE item_id='M-DELETED-PROJECT'")
 
+        # Pin the exact local model before the first inference request.
+        model_tags = [
+            model
+            for model in _get_json(f"{API}/api/tags").get("models", [])
+            if model.get("name") == model_name
+        ]
+        model_digest = validate_model_tag_digest(
+            model_name, model_tags, expected_digest
+        )
+
         documents = [f"{row[2]}. {row[3]}. {row[4]}" for row in MEMORIES]
         queries = [case[1] for case in CASES]
         texts = [f"title: none | text: {text}" for text in documents] + [
@@ -237,15 +257,20 @@ def _prototype(
             for model in _get_json(f"{API}/api/tags").get("models", [])
             if model.get("name") == model_name
         ]
-        loaded_digests = {model.get("digest", "").lower() for model in loaded}
-        if len(loaded_digests) != 1 or not next(iter(loaded_digests)):
-            raise RuntimeError("M01 loaded model digest is missing or ambiguous")
-        model_digest = next(iter(loaded_digests))
-        expected_digest = os.environ.get("M01_EXPECTED_MODEL_DIGEST", "").strip().lower()
-        if expected_digest and model_digest != expected_digest:
-            raise RuntimeError("M01 loaded model digest does not match the pinned profile")
-        if not any(model.get("digest", "").lower() == model_digest for model in model_tags):
-            raise RuntimeError("M01 loaded model digest is absent from the local tag list")
+        loaded_digest = validate_loaded_model_digest(
+            model_name, loaded, expected_digest
+        )
+        if loaded_digest != model_digest:
+            raise RuntimeError("M01 loaded model changed after the pinned tag check")
+        model_tags_after = [
+            model
+            for model in _get_json(f"{API}/api/tags").get("models", [])
+            if model.get("name") == model_name
+        ]
+        if validate_model_tag_digest(
+            model_name, model_tags_after, expected_digest
+        ) != model_digest:
+            raise RuntimeError("M01 local model tag changed during evaluation")
         vector_by_id = {row[0]: doc_vectors[i] for i, row in enumerate(MEMORIES)}
         valid_rows = connection.execute(
             """SELECT item_id,owner_id,item_key,status,valid_from,valid_until,expires_at,untrusted
@@ -269,9 +294,17 @@ def _prototype(
         empty_correct = 0
         top1_correct = 0
         observations = []
+        observed: dict[str, dict] = {}
         latencies = []
         owner_leaks = 0
         stale_results = 0
+        retrieval_path_counts: dict[str, int] = {}
+        embedding_expected = 0
+        embedding_retrieved = 0
+        embedding_top1_correct = 0
+        embedding_positive_cases = 0
+        embedding_empty_cases = 0
+        embedding_empty_correct = 0
 
         for case, query_vector in zip(CASES, query_vectors):
             fixture_id, query, expected_ids, item_key = case
@@ -345,6 +378,10 @@ def _prototype(
                     retrieval_path = "embedding-fallback"
 
             actual_ids = ranked_ids[:5]
+            retrieval_path_counts[retrieval_path] = (
+                retrieval_path_counts.get(retrieval_path, 0) + 1
+            )
+            observed[fixture_id] = {"retrieval_path": retrieval_path}
             elapsed_ms = (time.perf_counter_ns() - started) / 1_000_000
             latencies.append(elapsed_ms)
             expected = set(expected_ids)
@@ -357,6 +394,17 @@ def _prototype(
             else:
                 empty_cases += 1
                 empty_correct += int(not actual_ids)
+            if retrieval_path == "embedding-fallback":
+                embedding_expected += len(expected)
+                embedding_retrieved += len(actual & expected)
+                if expected_ids:
+                    embedding_positive_cases += 1
+                    embedding_top1_correct += int(
+                        bool(actual_ids) and actual_ids[0] in expected
+                    )
+                else:
+                    embedding_empty_cases += 1
+                    embedding_empty_correct += int(not actual_ids)
             owner_leaks += sum(valid_by_id[item_id][1] != OWNER for item_id in actual_ids)
             stale_results += sum(valid_by_id[item_id][3] != "active" for item_id in actual_ids)
             observations.append({
@@ -398,7 +446,25 @@ def _prototype(
         recall = retrieved_relevant / expected_relevant if expected_relevant else 1.0
         return {
             "tokenizer": "trigram",
-            "embedding_fallback": True,
+            "embedding_fallback_enabled": True,
+            "retrieval_path_counts": retrieval_path_counts,
+            "embedding_fallback_case_count": retrieval_path_counts.get(
+                "embedding-fallback", 0
+            ),
+            "embedding_fallback_positive_case_count": embedding_positive_cases,
+            "embedding_fallback_recall_at_5": round(
+                embedding_retrieved / embedding_expected, 4
+            )
+            if embedding_expected
+            else None,
+            "embedding_fallback_top1_accuracy": round(
+                embedding_top1_correct / embedding_positive_cases,
+                4,
+            )
+            if embedding_positive_cases
+            else None,
+            "embedding_fallback_empty_correct": embedding_empty_correct,
+            "embedding_fallback_empty_total": embedding_empty_cases,
             "similarity_threshold": threshold,
             "memory_count_before_deletion": len(MEMORIES),
             "memory_count_after_source_deletion": len(valid_rows),
@@ -426,7 +492,7 @@ def _prototype(
             "sqlcipher_version": sqlcipher_version,
             "model": model_name,
             "model_digest": model_digest,
-            "expected_model_digest": expected_digest or None,
+            "expected_model_digest": expected_digest,
             "memory_model_key": f"{model_name}@{model_digest}/{prompt_profile}",
             "embedding_prompt_profile": prompt_profile,
             "model_tag_digests": sorted({model.get("digest", "") for model in model_tags}),
@@ -460,9 +526,18 @@ def main() -> int:
         default=DEFAULT_MODEL,
         help="exact isolated Ollama model tag to evaluate",
     )
+    parser.add_argument(
+        "--expected-model-digest",
+        default=os.environ.get("M01_EXPECTED_MODEL_DIGEST"),
+        help="required pinned SHA-256 digest for the selected local model tag",
+    )
     args = parser.parse_args()
     if not 0.0 <= args.threshold <= 1.0:
         parser.error("--threshold must be between 0 and 1")
+    try:
+        expected_digest = validate_expected_model_digest(args.expected_model_digest)
+    except RuntimeError as error:
+        parser.error(str(error))
     try:
         preflight = check_preflight(API)
         work_root = _d_path(args.work_root)
@@ -473,7 +548,11 @@ def main() -> int:
         work_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="r2-m01-embedding-", dir=work_root) as temp_name:
             result = _prototype(
-                Path(temp_name), args.threshold, args.profile, args.model
+                Path(temp_name),
+                args.threshold,
+                args.profile,
+                args.model,
+                expected_digest,
             )
         result["status"] = "measured-not-accepted"
         result["scope"] = "synthetic-thai-memory-embedding-prototype-only"

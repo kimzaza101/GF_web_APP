@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-10-13T11:39:40+07:00",
+  "scope": "Post-inference local System health and resource snapshot",
+  "services": {
+    "api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "tts": "unreachable_as_expected_audio_disabled",
+    "isolated_api_3101_closed": true,
+    "isolated_gateway_3102_closed": true,
+    "isolated_ollama_11435_closed": true
+  },
+  "storage": {
+    "status": "ok",
+    "encrypted_database_bytes": 327680,
+    "wal_bytes": 997072,
+    "tracked_bytes": 1357520,
+    "free_bytes": 9620832256,
+    "minimum_free_bytes": 5368709120
+  },
+  "backups": {
+    "status": "fresh",
+    "count": 8,
+    "total_bytes": 2948746,
+    "newest_age_seconds": 31168,
+    "maximum_age_seconds": 108000
+  },
+  "resources": {
+    "free_host_bytes": 14990831616,
+    "free_host_gib": 13.97,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_free_mib": 12688,
+    "gpu_utilization_percent": 1
+  },
+  "acl": {
+    "data_objects_verified": 44,
+    "secret_files_verified": 3
+  },
+  "linked_qualifications": {
+    "p08": "../P08/ai-core-live-memory-route-20261013T043503791Z.json",
+    "d05": "../D05/d05-isolated-run-20261013T113537739.json",
+    "gateway_profile": "../D05/gateway-qualification-20261013T113651951.json",
+    "router": "../D05/hybrid-intent-qualification-20261013T043719619Z.json"
+  },
+  "limits": [
+    "This local synthetic qualification does not approve or select a production model.",
+    "Production Memory and Audio settings were not changed.",
+    "Owner mobile login, isolated browser offline reload, and live Chat audio/Live2D acceptance remain open."
+  ]
+}

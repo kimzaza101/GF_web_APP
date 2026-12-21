@@ -1,0 +1,97 @@
+{
+  "evidenceId": "E138",
+  "capturedAtUtc": "2026-10-14T12:27:12Z",
+  "workPackages": [
+    "W05"
+  ],
+  "operation": "build-isolated-e137-production-config-client-candidate",
+  "sourceStage": {
+    "path": ".cache/w05-e137-production-candidate-20261014",
+    "baselineManifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e114-20261014.json",
+    "baselineManifestSha256": "4a7edb2b6bac399e92a40ca902a76c5a74dc935945ea11c43fdbdf8ca099e114",
+    "allowlistCount": 273,
+    "candidateInventorySha256": "af0a75a4a9407aad1f6a85e257dff7f09a8013fbd69bf11f9cf4133ad48825a5",
+    "baseE114InventorySha256": "641c2a5526ea1649181e927c75584e566a686a2a1547c51cafff73315c60860b",
+    "sourceDeltaFromE126": [
+      {
+        "path": "apps/client/src/app/pages/chat.page.ts",
+        "previousE126Sha256": "37d26e4cdf3590bd5dc7e388e67e3b23e2c4f048d61bd1c0253ea766591c9aca",
+        "currentE137Sha256": "647c59a3314c962d092cda798bc059c3cfa6d30eafbe3719d3e56e7bf54ffa00"
+      }
+    ],
+    "nonChatFilesMatchingBase": 272,
+    "generatedRuntimeConfigExcludedFromAllowlist": true,
+    "containsDotEnvOrCanonicalDataInAllowlist": false
+  },
+  "toolchain": {
+    "node": "v24.18.0",
+    "npm": "11.12.1",
+    "installCommand": "npm --cache D:\\GF_web_APP\\.cache\\npm --logs-dir D:\\GF_web_APP\\.cache\\npm\\_logs ci",
+    "packagesAdded": 536,
+    "npmAuditVulnerabilities": 0
+  },
+  "build": {
+    "commands": [
+      "npm run build:contracts",
+      "npm run build:behavior",
+      "npm run build:client"
+    ],
+    "contractsExitCode": 0,
+    "behaviorExitCode": 0,
+    "clientProductionExitCode": 0,
+    "bundle": {
+      "path": "main-6URJLQFA.js",
+      "bytes": 2001939,
+      "sha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c"
+    },
+    "browserFileCount": 99,
+    "indexSha256": "607c01613d8a07918def2610eee85efc40c1018a8e470ebbaf881b3af17fce37",
+    "ngswJsonSha256": "0cf9064703a8274ec62ec277ee4a664d113a924cb5278cb6595ca68830260bcf",
+    "log": {
+      "path": "docs/evidence/W05/w05-e138-production-client-candidate-20261014.log",
+      "bytes": 3910,
+      "sha256": "1ac856df14e779c5ea4245b4f72e815178f1685ed1dee0837e60cfe70da23348"
+    }
+  },
+  "productionRuntimeConfig": {
+    "referenceEvidence": "E135",
+    "sourceUrl": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+    "bytes": 576,
+    "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "exactByteMatchToE135": true,
+    "publicFields": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "systemAudioEnabled": false,
+      "publicSignupEnabled": false
+    }
+  },
+  "safety": {
+    "curatedSourceForbiddenFiles": 0,
+    "browserOutputForbiddenFiles": 0,
+    "buildLogCredentialPatternMatches": 0,
+    "canonicalDatabaseRead": false,
+    "sourceUserDataRead": false,
+    "localBuildCacheAndNodeModulesRemainOnD": true
+  },
+  "release": {
+    "candidateOnly": true,
+    "deploymentPerformed": false,
+    "installedPhoneqaUpdated": false,
+    "productionRemainsLastVerifiedE114": true,
+    "requiresFreshOwnerProductionApproval": true
+  },
+  "acceptanceBoundary": {
+    "classification": "ISOLATED_PRODUCTION_CONFIG_BUILD_CANDIDATE",
+    "W05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "Curated 273-file candidate contains E137 chat.page.ts as its only delta from E126; other272 source files match the E114 allowlist.",
+      "Contracts, behavior and Client production build pass after clean npm ci; generated browser runtime config matches E135 Production bytes/hash."
+    ],
+    "notVerified": [
+      "Build output is not deployed or installed on phoneqa.",
+      "No authenticated Owner session, pairing, real relay/provider correlation, first-text, stream reattach/outage, duplicate or audio playback/lip-sync acceptance."
+    ]
+  }
+}

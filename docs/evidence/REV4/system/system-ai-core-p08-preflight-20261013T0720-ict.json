@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "evidence_type": "p08_preflight_reconciliation",
+  "captured_at": "2026-10-13T07:21:10+07:00",
+  "resource_policy": {
+    "p08_runner_initial_ram_gib": 10,
+    "p08_post_router_ram_gib": 10,
+    "deep_planner_new_model_ram_gib": 10,
+    "other_new_model_ram_gib": 8,
+    "minimum_free_vram_mib": 4096,
+    "changed_runtime_resource_guard": false,
+    "rationale": "A prior full 8K P08 run passed after a 10.45 GiB entry preflight. The runner's temporary 11 GiB margin was stricter than that measured successful setup; aligning runner preflight to the unchanged 10 GiB DeepPlanner guard preserves the per-model safety reserve while avoiding an unsupported extra GiB."
+  },
+  "last_successful_full_p08": {
+    "artifact": "../../P08/ai-core-live-memory-route-20261012T233557314Z.json",
+    "sha256": "3ce47fbe6fb3d6a5abe1d5ce6f57c6a26b620a9d4a70323c54dc27c738b3b2f6",
+    "result": "passed",
+    "context": 8192,
+    "entry_ram_gib": 10.45,
+    "min_free_vram_mib": 7423,
+    "max_resident_models": 1,
+    "data_scope": "synthetic local System and Memory fixtures"
+  },
+  "latest_failed_full_p08": {
+    "artifact": "../../P08/ai-core-live-failure-20261013T000314468Z.json",
+    "result": "failed_before_completion",
+    "error_code": "MODEL_UNAVAILABLE",
+    "observed_resident_model": "qwen3.5:4b",
+    "oom": false,
+    "cause_assessment": "The failure artifact shows the Router model remained resident on isolated Ollama at the Persona failure. The runner now unloads only allowlisted models after verifying ownership of its isolated listener. This is a plausible harness-sequencing correction, not yet proven by a fresh full live P08 pass."
+  },
+  "correction_validation": {
+    "powershell_parser": "passed",
+    "resource_guard_harness_preflight_tests": {
+      "passed": 20,
+      "failed": 0
+    },
+    "corrected_full_live_run_attempted": false
+  },
+  "current_resources": {
+    "checked_at": "2026-10-13T07:20:23+07:00",
+    "free_ram_gib": 7.83,
+    "free_vram_mib": 12951,
+    "shared_ollama_resident_models": 0,
+    "isolated_p08_listening_ports": [],
+    "isolated_pid_record_exists": false
+  },
+  "live_gateway_health": {
+    "checked_at": "2026-10-13T00:21:10Z",
+    "status": "ok",
+    "ollama_connected": true,
+    "active_inferences": 0,
+    "max_concurrent": 1,
+    "models": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b",
+      "embedding": "embeddinggemma:latest",
+      "embedding_dimensions": 512
+    },
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "vector_memory_enabled": true,
+    "automatic_memory_capture_enabled": true,
+    "audio_enabled": false,
+    "resident_models": 0
+  },
+  "production_deployment": false,
+  "owner_credentials_or_business_data_accessed": false
+}

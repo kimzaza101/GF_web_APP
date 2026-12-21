@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "evidence_type": "unused_docker_image_cache_cleanup",
+  "checked_at": "2026-10-13T00:51:11+07:00",
+  "action": "Removed only four Docker images reporting zero container references; no containers, volumes, or databases were pruned.",
+  "before": {
+    "image_count": 19,
+    "image_size_gib": 18.29,
+    "reclaimable_image_gib": 1.444,
+    "container_count": 21,
+    "volume_count": 6
+  },
+  "removed": [
+    {
+      "repository": "public.ecr.aws/supabase/logflare",
+      "tag": "1.45.6",
+      "image_id": "99857705cd6c",
+      "unique_mib": 909.7
+    },
+    {
+      "repository": "public.ecr.aws/supabase/vector",
+      "tag": "0.53.0-alpine",
+      "image_id": "ca92d617e905",
+      "unique_mib": 209.5
+    },
+    {
+      "repository": "public.ecr.aws/supabase/pg_prove",
+      "tag": "3.36",
+      "image_id": "eda7c5e68719",
+      "unique_mib": 75.4
+    },
+    {
+      "repository": "public.ecr.aws/supabase/imgproxy",
+      "tag": "v3.8.0",
+      "image_id": "0facd355d50f",
+      "unique_mib": 249.7
+    }
+  ],
+  "after": {
+    "image_count": 15,
+    "image_size_gib": 16.85,
+    "reclaimable_image_gib": 0,
+    "container_count": 21,
+    "running_containers": 21,
+    "volume_count": 6,
+    "reclaimable_volume_mib": 84.26,
+    "docker_root": "/var/lib/docker"
+  },
+  "verification": {
+    "all_containers_remained_running": true,
+    "local_system_and_gateway_responding": true,
+    "private_overlay_online": true,
+    "volumes_removed": 0,
+    "host_data_changed": false
+  },
+  "note": "The remaining 84.26 MiB belongs to two unlinked project-labeled Supabase Edge Runtime volumes; retained because they are project data, not image cache. Docker reports its Linux root as /var/lib/docker, so this records Docker image accounting reclaimed, not a measured host filesystem compaction."
+}

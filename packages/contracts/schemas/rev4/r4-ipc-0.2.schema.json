@@ -349,6 +349,155 @@
             "argumentsSchema"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "publicName": {
+              "type": "string",
+              "const": "get_calendar_range"
+            },
+            "executorKey": {
+              "type": "string",
+              "const": "calendar.range.read"
+            },
+            "schemaVersion": {
+              "type": "string",
+              "const": "1"
+            },
+            "effect": {
+              "type": "string",
+              "const": "read"
+            },
+            "argumentsSchema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "object"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "start_date": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "const": "date"
+                        }
+                      },
+                      "required": ["type", "format"],
+                      "additionalProperties": false
+                    },
+                    "end_date_exclusive": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "const": "date"
+                        }
+                      },
+                      "required": ["type", "format"],
+                      "additionalProperties": false
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "string"
+                        },
+                        "enum": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "string",
+                              "const": "all"
+                            },
+                            {
+                              "type": "string",
+                              "const": "holiday"
+                            },
+                            {
+                              "type": "string",
+                              "const": "important"
+                            },
+                            {
+                              "type": "string",
+                              "const": "work"
+                            },
+                            {
+                              "type": "string",
+                              "const": "appointment"
+                            },
+                            {
+                              "type": "string",
+                              "const": "other"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 6,
+                          "maxItems": 6
+                        }
+                      },
+                      "required": ["type", "enum"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["start_date", "end_date_exclusive", "category"],
+                  "additionalProperties": false
+                },
+                "required": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "const": "start_date"
+                    },
+                    {
+                      "type": "string",
+                      "const": "end_date_exclusive"
+                    },
+                    {
+                      "type": "string",
+                      "const": "category"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "additionalProperties": {
+                  "type": "boolean",
+                  "const": false
+                }
+              },
+              "required": [
+                "type",
+                "properties",
+                "required",
+                "additionalProperties"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "publicName",
+            "executorKey",
+            "schemaVersion",
+            "effect",
+            "argumentsSchema"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -746,6 +895,39 @@
             "arguments"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/Id"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/Id"
+            },
+            "executorKey": {
+              "const": "calendar.range.read"
+            },
+            "schemaVersion": {
+              "const": "1"
+            },
+            "arguments": {
+              "$ref": "#/$defs/CalendarQuery"
+            }
+          },
+          "required": [
+            "runId",
+            "epoch",
+            "stepId",
+            "executorKey",
+            "schemaVersion",
+            "arguments"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -919,6 +1101,9 @@
             },
             {
               "$ref": "#/$defs/MoodleConnectorData"
+            },
+            {
+              "$ref": "#/$defs/CalendarRangeData"
             }
           ]
         },
@@ -933,7 +1118,8 @@
             "plugin.google-calendar.read",
             "plugin.gmail.read",
             "plugin.google-drive.read",
-            "plugin.moodle.read"
+            "plugin.moodle.read",
+            "calendar.range.read"
           ]
         }
       },
@@ -1175,6 +1361,26 @@
             "properties": {
               "data": {
                 "$ref": "#/$defs/MoodleConnectorData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "executorKey": {
+                "const": "calendar.range.read"
+              }
+            },
+            "required": ["status", "executorKey"]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/CalendarRangeData"
               }
             }
           }
@@ -1854,7 +2060,8 @@
         "plugin.google-calendar.read",
         "plugin.gmail.read",
         "plugin.google-drive.read",
-        "plugin.moodle.read"
+        "plugin.moodle.read",
+        "calendar.range.read"
       ]
     },
     "RunGrant": {
@@ -1897,7 +2104,8 @@
               "plugin.google-calendar.read",
               "plugin.gmail.read",
               "plugin.google-drive.read",
-              "plugin.moodle.read"
+              "plugin.moodle.read",
+              "calendar.range.read"
             ]
           },
           "maxItems": 8,
@@ -3273,6 +3481,115 @@
         }
       },
       "required": ["assignments", "truncated"],
+      "additionalProperties": false
+    },
+    "CalendarQuery": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "end_date_exclusive": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "all",
+            "holiday",
+            "important",
+            "work",
+            "appointment",
+            "other"
+          ]
+        }
+      },
+      "required": ["start_date", "end_date_exclusive", "category"],
+      "additionalProperties": false
+    },
+    "CalendarRangeData": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "end_date_exclusive": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "all",
+            "holiday",
+            "important",
+            "work",
+            "appointment",
+            "other"
+          ]
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "device_status": {
+          "type": "string",
+          "enum": ["complete", "unavailable", "stale", "range_mismatch"]
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "items": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "category": {
+                "type": "string",
+                "enum": ["holiday", "important", "work", "appointment", "other"]
+              },
+              "source": {
+                "type": "string",
+                "enum": ["aria", "device"]
+              },
+              "calendar": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": ["title", "date", "category", "source"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date_exclusive",
+        "category",
+        "timezone",
+        "device_status",
+        "truncated",
+        "items"
+      ],
       "additionalProperties": false
     }
   }

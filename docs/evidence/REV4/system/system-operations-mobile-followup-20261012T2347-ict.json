@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_operations_mobile_followup",
+  "checked_at": "2026-10-12T23:47:26+07:00",
+  "system_services": {
+    "checked_at": "2026-10-12T23:47:26+07:00",
+    "local_services_responding": true,
+    "api": "responding",
+    "node_gateway": "responding",
+    "tts": "unreachable_audio_disabled",
+    "private_overlay": "online"
+  },
+  "system_diagnostics": {
+    "checked_at": "2026-10-12T23:46:53+07:00",
+    "status": "ok",
+    "storage": "ok",
+    "backups": "fresh",
+    "memory_available_bytes": 10110808064,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_memory_free_mib": 13294,
+    "storage_free_bytes": 10290384896,
+    "storage_minimum_free_bytes": 5368709120,
+    "fresh_encrypted_backup_count": 7
+  },
+  "android": {
+    "checked_at": "2026-10-12T23:45:46+07:00",
+    "device_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "app_package": "app.gfweb.secretary",
+    "build_variant": "debug",
+    "route_after_webview_reload": "/settings",
+    "paired_indicator_visible": true,
+    "valid_device_session_error_visible": false,
+    "login_form_visible": false,
+    "fresh_login_tested": false,
+    "relay_traffic_instrumented": false
+  },
+  "limits": [
+    "This is a live health/resource snapshot, not final production acceptance.",
+    "The phone check verifies the existing session after a same-route reload; it does not verify new relay responses, fresh password login, offline restart, or a signed release.",
+    "The previous authenticated Android relay read-path is documented separately in android-mobile-relay-live-20261012T2224-ict.json."
+  ]
+}

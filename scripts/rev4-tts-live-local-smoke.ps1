@@ -1,12 +1,33 @@
 ﻿param(
   [string]$PythonPath,
   [switch]$SaveSample,
-  [int]$ModelReadyTimeoutSeconds = 180
+  [switch]$RunGatewaySystemIntegration,
+  [int]$ModelReadyTimeoutSeconds = 180,
+  [ValidatePattern('^e\d{2,3}$')]
+  [string]$EvidenceLabel = "e84"
 )
 
 $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$evidenceDate = Get-Date -Format "yyyyMMdd'T'HHmmss"
+$w08EvidenceRoot = Join-Path $repoRoot "docs\evidence\W08"
+$gatewaySystemEvidenceStem = "w08-$EvidenceLabel-live-f5-gateway-system-$evidenceDate"
+$gatewaySystemEvidencePath = Join-Path $w08EvidenceRoot "$gatewaySystemEvidenceStem.json"
+$gatewaySystemLogPath = Join-Path $w08EvidenceRoot "$gatewaySystemEvidenceStem.log"
+$gatewaySystemIntegration = $null
+$environmentNames = @(
+  "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HOME", "TORCH_HOME",
+  "F5_TEMP_ROOT", "F5_WARM_TOKEN", "TTS_AUTH_TOKEN", "TTS_REFERENCE_AUDIO",
+  "TTS_REFERENCE_TEXT", "TTS_CACHE_ENABLED", "TTS_HOST", "TTS_PORT",
+  "F5_WARM_PORT", "TEMP", "TMP", "LOCAL_AUDIO_ENABLED",
+  "LOCAL_TTS_BASE_URL", "LOCAL_TTS_AUTH_TOKEN", "REV4_W08_LIVE_AUDIO_E2E",
+  "W08_LIVE_AUDIO_EVIDENCE_PATH", "W08_F5_MODEL_REVISION", "W08_F5_MODEL_SHA256"
+)
+$previousEnvironment = @{}
+foreach ($name in $environmentNames) {
+  $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+}
 $ttsRoot = Join-Path $repoRoot "infra\tts-service"
 if ([string]::IsNullOrWhiteSpace($PythonPath)) {
   $launcherPath = Join-Path $ttsRoot "run_web.bat"
@@ -351,6 +372,45 @@ try {
       throw "The validated TTS sample could not be preserved in the evidence directory."
     }
   }
+
+  if ($RunGatewaySystemIntegration) {
+    $failureStage = "gateway-system-audio-integration"
+    New-Item -ItemType Directory -Force -Path $w08EvidenceRoot | Out-Null
+    if (Test-Path -LiteralPath $gatewaySystemEvidencePath) {
+      throw "Today's W08 live integration evidence already exists; refusing to overwrite it."
+    }
+    if (Test-Path -LiteralPath $gatewaySystemLogPath) {
+      throw "Today's W08 live integration log already exists; refusing to overwrite it."
+    }
+    $env:LOCAL_AUDIO_ENABLED = "true"
+    $env:LOCAL_TTS_BASE_URL = "http://127.0.0.1:8090"
+    $env:LOCAL_TTS_AUTH_TOKEN = $token
+    $env:REV4_W08_LIVE_AUDIO_E2E = "true"
+    $env:W08_LIVE_AUDIO_EVIDENCE_PATH = $gatewaySystemEvidencePath
+    $env:W08_F5_MODEL_REVISION = $modelRevision
+    $env:W08_F5_MODEL_SHA256 = $checkpointHash
+    $integrationOutput = @(& node --test scripts/rev4-p08-gateway-system.e2e.test.mjs 2>&1)
+    $integrationExitCode = $LASTEXITCODE
+    [System.IO.File]::WriteAllLines(
+      $gatewaySystemLogPath,
+      [string[]]@($integrationOutput | ForEach-Object { [string]$_ }),
+      [System.Text.UTF8Encoding]::new($false)
+    )
+    if ($integrationExitCode -ne 0) {
+      throw "The live F5 Gateway/System audio integration failed; inspect the secret-free W08 log."
+    }
+    if (-not (Test-Path -LiteralPath $gatewaySystemEvidencePath -PathType Leaf)) {
+      throw "The W08 live integration did not write its evidence manifest."
+    }
+    $gatewaySystemIntegration = [ordered]@{
+      status = "passed"
+      evidence = $gatewaySystemEvidencePath.Substring($repoRoot.TrimEnd('\').Length + 1).Replace("\", "/")
+      evidence_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $gatewaySystemEvidencePath).Hash.ToLowerInvariant()
+      log = $gatewaySystemLogPath.Substring($repoRoot.TrimEnd('\').Length + 1).Replace("\", "/")
+      log_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $gatewaySystemLogPath).Hash.ToLowerInvariant()
+    }
+  }
+
   $failureStage = "complete"
   $summary = [ordered]@{
     status             = "passed"
@@ -368,6 +428,7 @@ try {
     available_ram_gib  = $availableRamGiB
     free_vram_mib      = $freeVramMiB
     network_mode       = "offline; loopback only"
+    gateway_system_audio_integration = $gatewaySystemIntegration
   }
   Write-Output ($summary | ConvertTo-Json -Compress)
 }
@@ -410,29 +471,36 @@ catch {
       } | ConvertTo-Json -Compress))
 }
 finally {
-  if (Test-Path -LiteralPath $audioPath) {
-    [System.IO.File]::Delete($audioPath)
-  }
-  foreach ($process in @($apiProcess, $warmProcess)) {
-    if ($process) {
-      $process.Refresh()
-      if (-not $process.HasExited) {
-        Stop-Process -Id $process.Id
-        $process.WaitForExit(10000) | Out-Null
+  try {
+    if (Test-Path -LiteralPath $audioPath) {
+      [System.IO.File]::Delete($audioPath)
+    }
+    foreach ($process in @($apiProcess, $warmProcess)) {
+      if ($process) {
+        $process.Refresh()
+        if (-not $process.HasExited) {
+          Stop-Process -Id $process.Id
+          $process.WaitForExit(10000) | Out-Null
+        }
+      }
+    }
+    foreach ($logPath in @($warmStdout, $warmStderr, $apiStdout, $apiStderr)) {
+      for ($attempt = 0; $attempt -lt 20 -and (Test-Path -LiteralPath $logPath); $attempt++) {
+        try {
+          [System.IO.File]::Delete($logPath)
+        }
+        catch {
+          Start-Sleep -Milliseconds 250
+        }
+      }
+      if (Test-Path -LiteralPath $logPath) {
+        throw "A temporary TTS service log remained locked after shutdown."
       }
     }
   }
-  foreach ($logPath in @($warmStdout, $warmStderr, $apiStdout, $apiStderr)) {
-    for ($attempt = 0; $attempt -lt 20 -and (Test-Path -LiteralPath $logPath); $attempt++) {
-      try {
-        [System.IO.File]::Delete($logPath)
-      }
-      catch {
-        Start-Sleep -Milliseconds 250
-      }
-    }
-    if (Test-Path -LiteralPath $logPath) {
-      throw "A temporary TTS service log remained locked after shutdown."
+  finally {
+    foreach ($name in $environmentNames) {
+      [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], "Process")
     }
   }
 }

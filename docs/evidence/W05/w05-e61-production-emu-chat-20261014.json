@@ -1,0 +1,232 @@
+{
+  "operation": "w05-e61-production-emu-chat-checkpoint",
+  "capturedAtUtc": "2026-10-13T21:48:56.7797195Z",
+  "workPackage": "W05",
+  "goalStatus": "active",
+  "ownerScope": "existing authenticated Owner session; no fresh login or re-pair performed in this checkpoint",
+  "deployment": {
+    "provider": "Vercel",
+    "deploymentId": "dpl_HonpDguyoLerxKQqaFaR2s3WmbnX",
+    "url": "https://gf-web-app-secretary-a7sw4tbr3-kimmie.vercel.app",
+    "readyState": "READY",
+    "target": "production",
+    "aliases": [
+      "https://gf-web-app-secretary.vercel.app",
+      "https://gf-web-app-secretary-kimmie.vercel.app"
+    ],
+    "cliExitCode": 0,
+    "stageFileCount": 271,
+    "stageBytes": 16243529,
+    "stageFileInventorySha256": "c9c6de231406570e26b0f047b9f27f1ff1195ccdde2cccae97cc4b0b00b1e4b2"
+  },
+  "production": {
+    "htmlStatus": 200,
+    "main": "main-I566FUIW.js",
+    "mainBytes": 1991866,
+    "mainSha256": "548178f0bd9bb73e79f67fe1d0d3a2dd28598c81296388587350015c34b4164e",
+    "candidateByteMatch": true,
+    "runtimeConfigStatus": 200,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigExactMatch": true,
+    "flags": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "systemAudioEnabled": false,
+      "publicSignupEnabled": false
+    },
+    "reservedStopSlotCodePresent": true
+  },
+  "implementation": {
+    "source": "apps/client/src/app/pages/chat.page.ts",
+    "sourceSha256": "6a2eb7472da4f34e04ad74b307bd9066378c55de9cde451d9063791aaa66526d",
+    "uiRegressionTest": "scripts/chat-run-state-ui.test.mjs",
+    "testSourceSha256": "bb195bc65d346ee514148ec0cb208722eb21726dd124dbe341b4bbf37ff4c5c9",
+    "reservedStopSlot": "verified in source and public build; idle stop host CSS visibility:hidden,pointer-events:none,disabled,tabindex -1; native inner button aria-hidden=true"
+  },
+  "validation": {
+    "chatUiTests": {
+      "passed": 25,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "systemSupervisorAndGatewayTests": {
+      "passed": 23,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "clientTypecheckExitCode": 0,
+    "eslintExitCode": 0,
+    "prettierExitCode": 0,
+    "vercelBuildExitCode": 0,
+    "deployExitCode": 0
+  },
+  "localRuntime": {
+    "systemTask": "GFWebAppLocalSystem",
+    "systemTaskState": "Running",
+    "systemLastTaskResult": 267009,
+    "apiHealthStatus": 200,
+    "apiReadyStatus": 200,
+    "apiDatabase": "ok",
+    "gatewayTask": "GFWebAppRelayWorker",
+    "gatewayTaskState": "Running",
+    "gatewayLastTaskResult": 267009,
+    "gatewayLiveStatus": 200,
+    "ollamaVersionStatus": 200,
+    "ollamaVersion": "0.40.3",
+    "restartPerformedInCheckpoint": false
+  },
+  "emu": {
+    "environment": "Android Emulator Chrome",
+    "pageRoute": "/chat",
+    "existingTabReused": true,
+    "newTabOpened": false,
+    "serviceWorkerBypassedForReload": true,
+    "loadedMain": "/main-I566FUIW.js",
+    "chatVisible": true,
+    "errorPresent": false,
+    "runStatus": "ประมวลผลเสร็จแล้ว",
+    "assistantNonemptyCount": 3,
+    "latestCanonicalRunState": "completed",
+    "latestCanonicalRunErrorCode": null,
+    "latestCanonicalRunSequenceContiguous": true,
+    "latestCanonicalRunEvents": [
+      {
+        "sequence": 1,
+        "type": "run.state",
+        "state": "accepted",
+        "atUtc": "2026-10-13T21:42:07.582Z"
+      },
+      {
+        "sequence": 2,
+        "type": "run.state",
+        "state": "running",
+        "atUtc": "2026-10-13T21:42:07.582Z"
+      },
+      {
+        "sequence": 3,
+        "type": "text.delta",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.226Z"
+      },
+      {
+        "sequence": 4,
+        "type": "behavior.intent",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.226Z"
+      },
+      {
+        "sequence": 5,
+        "type": "text.final",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.248Z"
+      },
+      {
+        "sequence": 6,
+        "type": "response.completed",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.248Z"
+      },
+      {
+        "sequence": 7,
+        "type": "run.state",
+        "state": "completed",
+        "atUtc": "2026-10-13T21:42:09.765Z"
+      }
+    ],
+    "latestCanonicalMessagesByRole": [
+      {
+        "role": "assistant",
+        "count": 1
+      },
+      {
+        "role": "user",
+        "count": 1
+      }
+    ],
+    "sqlRunCreatedToFirstTextMs": 1672,
+    "sqlRunCreatedToTerminalMs": 2211,
+    "browserSubmitToFirstTextMs": 11160.900000000373,
+    "browserFirstTextCapturedAtUtc": "2026-10-13T21:42:15.467Z",
+    "reloadAfterCompletion": {
+      "loadedMain": "/main-I566FUIW.js",
+      "errorPresent": false,
+      "messageRowCount": 8,
+      "userRowCount": 5,
+      "assistantRowCount": 3,
+      "streamingIndicatorCount": 0
+    },
+    "idsRowsInputAndChatTextSaved": false
+  },
+  "interpretation": {
+    "systemTextDeltaPersistedBeforeTerminal": true,
+    "browserFirstTextArrivedAfterSqlTerminal": true,
+    "sqlTextDeltaToBrowserFirstTextMs": 6241,
+    "sqlTerminalToBrowserFirstTextMs": 5702,
+    "streamingAcceptance": "not proven; one short response appeared in UI after canonical run terminal",
+    "relayJobFinishedConsoleLine": "not captured in interactive CMD; scheduled worker task state and canonical SQLCipher completion are the available evidence"
+  },
+  "remaining": {
+    "w05": "OPEN: measure/resolve remote first-text delivery gap, fresh login/pairing evidence, cancel/late-event acceptance, in-flight reload/reattach, retry/dedupe, offline/network interruption and worker/API restart acceptance",
+    "physicalDeviceAcceptance": "not proven",
+    "w06ThroughW10": "still required",
+    "w04": "SKIPPED BY OWNER E58; recovery excluded from required scope"
+  },
+  "evidenceFiles": [
+    {
+      "path": "docs/evidence/W05/w05-production-chat-candidate-e61-20261014.json",
+      "sha256": "82fdbb2efb7adfcf9f489307fb150aafc41753cf805dc7cb3e1cb86053dc29c7"
+    },
+    {
+      "path": "docs/evidence/W05/w05-production-chat-candidate-build-e61-20261014.log",
+      "sha256": "06fa8efdac1462124dff2b48d40014585b80ebc0c23db2b8407ae0a14b87d7ca"
+    },
+    {
+      "path": "docs/evidence/W05/w05-vercel-source-chat-stage-e61-20261014.json",
+      "sha256": "a87e8f6392c4c4f7732ec9f92ff647df55c16719c73311c2db8881d7a8f06b2f"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-public-linkage-20261014.json",
+      "sha256": "34a914921c5a86b4b0838809238ccd8359e9f7689a64b16962a72deb0b523aef"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-chat-ui-20261014.log",
+      "sha256": "123243fed6892401abec35e47d7de0169648d6ae0da75ab563eaff525ba0707d"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-system-gateway-20261014.log",
+      "sha256": "c9a87ce1b325307f110b44e255c6fb3432613919c85a22911f927282db08ae6c"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-client-typecheck-20261014.log",
+      "sha256": "08db6f91398c0cb776f5617d36b1582c0b2f8222b87298b8241bdf237ba582de"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-format-20261014.log",
+      "sha256": "f20510a9da4717c51c4cffee6d0dd88d6c9a723d0a83711d01216f5b48961283"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-lint-20261014.log",
+      "sha256": "fbecca8c89e2d28300321f647f2ed68e7ea55655ec0d8be6b7b0a3c16f7ea257"
+    },
+    {
+      "path": "docs/evidence/W05/w05-chat-ui-e61-live-run-initial-20261014.json",
+      "sha256": "c8848a3b7091a3b40547dc33867fe96e9301e63008110dff1ce6065390cdb910"
+    },
+    {
+      "path": "docs/evidence/W05/w05-chat-ui-e61-first-text-probe-20261014.json",
+      "sha256": "25727b4f5860b203f4bfca2d9226b6683899ad1e3a78bfff9e2c6784cdbcb7d9"
+    },
+    {
+      "path": "docs/evidence/W05/w05-chat-ui-e61-live-run-complete-20261014.json",
+      "sha256": "70c705340861232dcda777d9289753284e3850108325b9a4e1e9bbb6c5c45491"
+    },
+    {
+      "path": "docs/evidence/W05/w05-chat-ui-e61-reload-after-complete-20261014.json",
+      "sha256": "5d35ffc72cc75d5c4dc2d6c9bf6c41c8965229e5a44df3a2810bdd38432bea90"
+    },
+    {
+      "path": "docs/evidence/W05/w05-e61-live-run-sqlcipher-20261014.json",
+      "sha256": "7d2f6b17daec55472b29f82b0046434df38fb71686f6680b2edefe62d47e8c03"
+    }
+  ]
+}

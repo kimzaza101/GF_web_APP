@@ -54,7 +54,14 @@ export class AuthService {
     if (!this.isConfigured()) return null;
     const { data, error } = await this.client.auth.getUser();
     if (error) {
-      return null;
+      if (
+        error.status === 401 ||
+        error.status === 403 ||
+        error.name === "AuthSessionMissingError"
+      ) {
+        return null;
+      }
+      throw error;
     }
     this.sessionState.update((session) =>
       session ? { ...session, user: data.user } : session,

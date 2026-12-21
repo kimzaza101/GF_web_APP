@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-10-12T11:55:02+07:00",
+  "command": "node --test scripts/local-files-system.test.mjs scripts/rev4-document-rag-system.test.mjs scripts/rev4-vector-memory-system.test.mjs scripts/rev4-memory-system.test.mjs scripts/rev4-retention-policy.test.mjs scripts/rev4-database-encryption.test.mjs",
+  "passed": 12,
+  "failed": 0,
+  "verifiedBehaviors": [
+    "owner-scoped local file search with explicit text indexing",
+    "SQLite page encryption with FTS5 and WAL support",
+    "encrypted opaque file BLOB round-trip",
+    "encrypted System database path enforcement",
+    "DPAPI key-file protection and encrypted database backup/restore path",
+    "signed owner-scoped document retrieval grant and ledger step",
+    "paired-session-only Memory access with review, search, and delete behavior",
+    "terminal artifact retention while preserving conversations and active runs",
+    "vector Memory candidate staging, signed budget, and owner scope"
+  ],
+  "evidenceLimits": {
+    "usesIsolatedTestDatabases": true,
+    "liveCanonicalDbCutoverVerified": false,
+    "independentRecoveryCustodyVerified": false,
+    "memoryEnabledInRuntime": false,
+    "productionEmbeddingProfileQualified": false
+  }
+}

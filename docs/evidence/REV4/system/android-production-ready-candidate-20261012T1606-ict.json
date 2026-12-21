@@ -1,0 +1,34 @@
+{
+  "recordedAtLocal": "2026-10-12T16:06:01+07:00",
+  "status": "production-configured-android-candidate-awaiting-device",
+  "apkPath": "D:\\GF_web_APP\\apps\\client\\android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+  "apkBytes": 17035315,
+  "apkSha256": "d059946f77a4c4afc129b96ffcd1e652bffea03b5fa88dd5fd5a97a847c42797",
+  "build": {
+    "gradleTask": ":app:assembleDebug",
+    "result": "BUILD SUCCESSFUL",
+    "androidSdk": "E:\\AndroidSDK (read-only)",
+    "gradleUserHome": "D:\\GF_web_APP\\.cache\\gradle"
+  },
+  "runtimeConfig": {
+    "apiHost": "gf-web-app-secretary.vercel.app",
+    "supabaseHost": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "dataBackend": "local",
+    "memory": true,
+    "fileStorage": true,
+    "documentRag": true,
+    "audio": false,
+    "relay": true,
+    "publicSignup": false
+  },
+  "signature": {
+    "verified": true,
+    "scheme": "APK Signature Scheme v2",
+    "certificate": "Android Debug"
+  },
+  "adbDeviceCount": 0,
+  "limits": [
+    "No physical install or screen-level Android acceptance was possible because ADB found no connected devices.",
+    "Audio remains disabled pending a supervised local TTS runtime and playback acceptance."
+  ]
+}

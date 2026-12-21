@@ -52,6 +52,7 @@ infra/tts-service/.venv/
 infra/tts-service/.pytest_cache/
 infra/tts-service/cache/
 infra/tts-service/voices/cloned_*.wav
+infra/tts-service/voices/studio_*.wav
 
 # In-progress benchmark runs
 docs/evidence/D05/*-partial.json

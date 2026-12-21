@@ -1,0 +1,96 @@
+{
+  "schema": "rev4-emulator-system-smoke-1",
+  "recordedAt": "2026-10-13T06:25:34+07:00",
+  "overall": "partial-pass-with-open-gates",
+  "ci": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "testsPassed": 422,
+    "testsFailed": 0,
+    "formatLintTypecheckBuildHealth": "passed"
+  },
+  "focusedIntegration": {
+    "command": "node --test scripts/rev4-p08-gateway-system.e2e.test.mjs scripts/system-data-http.test.mjs",
+    "passed": 2,
+    "failed": 0,
+    "database": "isolated synthetic fixtures",
+    "p08ModelProvider": "fake; no inference"
+  },
+  "emulator": {
+    "serial": "emulator-5554",
+    "package": "app.gfweb.secretary",
+    "activity": "MainActivity",
+    "versionName": "1.0",
+    "targetSdk": 36,
+    "debuggable": true,
+    "screen": "Thai login and device-pairing form visible",
+    "loginAttempted": false,
+    "credentialsEntered": false,
+    "ownerSessionRead": false,
+    "businessDataRead": false,
+    "runtimeConfig": {
+      "clientOrigin": "https://gf-web-app-secretary.vercel.app",
+      "supabaseOrigin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "audioEnabled": false
+    },
+    "supabaseHostDnsAndIcmp": "passed",
+    "httpsFromEmulator": "not verified"
+  },
+  "hostConnectivity": {
+    "productionLoginHttp": 200,
+    "supabaseAuthHealthWithBundledPublishableKeyHttp": 200,
+    "localApiHealthHttp": 200,
+    "localGatewayHealthHttp": 200
+  },
+  "system": {
+    "diagnosticStatus": "ok",
+    "storage": "ok",
+    "freshEncryptedBackups": 8,
+    "privateOverlay": "online",
+    "tts": "unreachable-while-audio-disabled",
+    "availableRamBytes": 9071075328,
+    "availableRamGiB": 8.45,
+    "freeVramMiB": 12917,
+    "freeDiskBytes": 9718353920,
+    "sharedOllamaResidentModels": 0,
+    "isolatedM01PortClosed": true
+  },
+  "aiCore": {
+    "contextLimit": 8192,
+    "latestFullP08Artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T230054782Z.json",
+    "latestFullP08Result": "PASS",
+    "latestFullP08MinimumFreeRamGiB": 5.26,
+    "p08StartReserveGiB": 10,
+    "latestFullP08MinimumFreeVramMiB": 7416,
+    "latestFullP08MaxResidentModels": 1,
+    "latestGatewayQualification": "docs/evidence/D05/gateway-qualification-20261013T055550055.json",
+    "latestGatewayScenariosPassed": "4/4",
+    "latestGatewayMinimumSampledFreeRamGiB": 9.03,
+    "m01Artifact": "docs/evidence/R2/memory-m01-active-512d-th035-20261013T0625+0700.json",
+    "m01Status": "measured-not-accepted",
+    "m01ModelDigestMatchedExpected": true,
+    "m01RecallAt5": "19/19",
+    "m01PositiveTop1": "17/17",
+    "m01NegativeCases": "4/4",
+    "m01WrongMemoryOwnerLeakStale": 0,
+    "freshFullChainRunStarted": false,
+    "freshFullChainRunReason": "8.45 GiB available is below the 10 GiB start reserve"
+  },
+  "androidRelease": {
+    "releaseArtifact": "apps/client/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+    "signed": false
+  },
+  "openGates": [
+    "fresh physical Owner login",
+    "mobile pairing and relay acceptance",
+    "signed Android release",
+    "PWA offline and recovery acceptance",
+    "Audio playback and lip-sync",
+    "Owner-reviewed Memory and deletion acceptance",
+    "current-source R2 recovery and key custody",
+    "production model selection and acceptance",
+    "final C0/P08/G08-G12 acceptance"
+  ]
+}

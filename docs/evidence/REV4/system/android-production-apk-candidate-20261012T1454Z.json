@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-10-12T14:54:26Z",
+  "scope": "Production-config Android APK candidate for physical mobile retest",
+  "artifact": {
+    "path": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 17599302,
+    "sha256": "aaa7b89a152ccef5a6fa03c66c4a6c8ed45baa8bc4a459529d3fdf02cf3c9b3e",
+    "gradle_build": "BUILD SUCCESSFUL",
+    "signature": "verified; v2 scheme; one signer"
+  },
+  "embedded_runtime_config": {
+    "system_data_backend": "local",
+    "remote_relay_enabled": true,
+    "public_signup_enabled": false,
+    "system_audio_enabled": false,
+    "main_bundle": "main-LAL6IF6O.js"
+  },
+  "source_runtime_config": {
+    "system_data_backend": "local",
+    "remote_relay_enabled": false,
+    "restored_after_build": true
+  },
+  "phone": {
+    "unlocked_as_reported_by_owner": true,
+    "adb_devices": "empty at 2026-10-12T14:54:26Z",
+    "apk_installed": false,
+    "fresh_login_pairing_relay_acceptance": "not tested; no ADB device"
+  }
+}

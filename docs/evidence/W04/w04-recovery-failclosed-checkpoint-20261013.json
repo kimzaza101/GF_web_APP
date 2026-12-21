@@ -1,0 +1,70 @@
+{
+  "evidenceId": "E31",
+  "capturedAtUtc": "2026-10-13T11:05:34Z",
+  "workPackage": "W04",
+  "status": "LOCAL_RECOVERY_FAIL_CLOSED_FIXTURES_VERIFIED_EXTERNAL_RECOVERY_OPEN",
+  "ownerDecisions": {
+    "failureModel": "D drive and PC lost; restore on a new Windows profile or device",
+    "recoverySecretCustody": "Owner password manager plus a separate offline copy",
+    "recoveryDestination": "H:\\My Drive\\AIIIIIIIIIIII",
+    "tombstoneRetention": "Retain content-free tombstones until Owner deletes them after rotating all older backups"
+  },
+  "actualRecoveryDestinationReadOnly": {
+    "path": "H:\\My Drive\\AIIIIIIIIIIII",
+    "directoryExists": true,
+    "driveType": 3,
+    "googleDriveFsProcessRunning": true,
+    "gfrecArchiveCount": 0,
+    "driveSyncVerified": false,
+    "ownerRetryStatus": "Owner reported not rerun after the rejected secret-length attempt"
+  },
+  "implementationAudit": {
+    "tombstonesFetchedBeforeRestorePublish": true,
+    "sourceFlow": "restoreRecoveryBackup awaits preparePortableRecoverySnapshotForPublish before copying the replayed snapshot to its restore partial path",
+    "remoteTombstoneReadFailure": "throws before recovery policy replay; script therefore exits before publishing the restored database/key",
+    "productionSourceChanged": false
+  },
+  "controlledFixture": {
+    "recoverySecretBytes": {
+      "sixThaiCharactersUtf8Bytes": 18,
+      "sixThaiCharactersRejected": true,
+      "sevenThaiCharactersUtf8Bytes": 21,
+      "sevenThaiCharactersAccepted": true
+    },
+    "tombstoneFetchFailure": {
+      "remoteListFailureRejected": true,
+      "isolatedConversationRemainedUndeleted": true,
+      "sqliteIntegrityCheck": "ok"
+    },
+    "evidenceLevel": "Isolated LocalDatabase SQLCipher fixture; not an external archive or independent-profile restore"
+  },
+  "verification": {
+    "format": "Prettier check passed",
+    "targetedCommand": "node --test scripts/rev4-portable-recovery.test.mjs",
+    "targetedResult": "18 passed, 0 failed",
+    "targetedLog": ".cache/repo-audit-20261013/w04-w05-recovery-failclosed-targeted.log",
+    "targetedLogSha256": "5d83882d28ef2f23d92b663e2095d4148fde82606a6c5b8a3cb14c0b7ea713d1",
+    "fullCiCommand": "npm run ci",
+    "fullCiResult": {
+      "rootTests": 343,
+      "gatewayTests": 130,
+      "workerTests": 16,
+      "total": 489,
+      "failed": 0,
+      "formatLintTypecheckProductionBuildsAndHealthSmoke": "passed"
+    },
+    "fullCiLog": ".cache/repo-audit-20261013/w04-w05-recovery-failclosed-full-ci.log",
+    "fullCiLogSha256": "dfdddca1a52700e0f007ad37eb0fd1126ba8e3cf114096afe048026efafcecfe"
+  },
+  "sourceSha256": {
+    "scripts/rev4-portable-recovery.test.mjs": "113bd7caed10d99d9835667e9579d1268e87859b10d422f5882169f7df755c60",
+    "scripts/local-portable-recovery.mjs": "7a34c509a017781755c3003a37a218ccebafdc362508b8cc4c4b8dcddb5deaf5"
+  },
+  "remainingGates": [
+    "Owner runs the hidden-prompt backup with an accepted 20-1024 UTF-8 byte recovery secret; verify the resulting encrypted archive and hash",
+    "Verify Google Drive sync completion without reading or logging the secret",
+    "Restore to a different Windows profile or device; verify CurrentUser DPAPI rewrap, integrity, foreign keys and source-count reconciliation",
+    "Verify rollback and post-archive deletion-tombstone replay on the independent restore"
+  ],
+  "boundary": "No .gfrec exists at the approved H: directory at capture time. DriveType=3 and a running GoogleDriveFS process do not prove offsite sync. No Owner secret was read, no archive was created, and no profile/device restore or rollback was performed."
+}

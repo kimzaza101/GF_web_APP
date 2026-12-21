@@ -1,0 +1,58 @@
+{
+  "evidenceId": "E96",
+  "workPackage": "W05",
+  "operation": "owner-emu-cancel-first-partial-and-post-stop-observation",
+  "capturedAtLocal": "2026-10-14T10:47:52+07:00",
+  "ownerEmulator": {
+    "app": "Android Emulator - Medium_Phone:5554",
+    "productionPage": "https://gf-web-app-secretary.vercel.app",
+    "prompt": "E92: อธิบายการต่อสตรีมเดิมอย่างละเอียด พร้อมตัวอย่างสั้น ๆ",
+    "submittedExactlyOnce": true
+  },
+  "stop": {
+    "tappedOnFirstVisiblePartial": true,
+    "tapAtUtc": "2026-10-14T03:47:00.612Z",
+    "terminalStatus": "หยุดการตอบแล้ว",
+    "terminalAtUtc": "2026-10-14T03:47:07.236Z",
+    "terminalLatencyMs": 6624
+  },
+  "postTerminalObservations": [
+    {
+      "atUtc": "2026-10-14T03:47:30.845Z",
+      "secondsAfterTerminal": 23.609,
+      "visibleLateText": false
+    },
+    {
+      "atUtc": "2026-10-14T03:47:48.393Z",
+      "secondsAfterTerminal": 41.157,
+      "visibleLateText": false
+    }
+  ],
+  "relay": {
+    "scheduledTask": "GFWebAppRelayWorker",
+    "state": "Running",
+    "lastTaskResult": 267009,
+    "lastTaskResultHex": "0x41301",
+    "perRunRelayJobFinishedLogFound": false,
+    "serverCancellationAcknowledgement": "NOT_VERIFIED"
+  },
+  "limitations": {
+    "firstTextLatencyMeasured": false,
+    "systemAudioEnabled": false,
+    "audioAcceptance": "NOT_TESTED",
+    "screenshotsRetainedAsFiles": false
+  },
+  "scope": {
+    "systemRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "w08Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "observationLog": {
+    "path": ".cache/repo-audit-20261014/w05-e96-owner-emu-stop/w05-e96-stop-observation.log",
+    "sha256": "14dde17999b8c7204f6c858ccec2006150d4f880c713e2c1aa821ca0080ca1e4"
+  }
+}

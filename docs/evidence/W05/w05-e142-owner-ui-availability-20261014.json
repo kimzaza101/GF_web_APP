@@ -1,0 +1,29 @@
+{
+  "evidenceId": "E142",
+  "capturedAtUtc": "2026-10-14T12:56:45Z",
+  "workPackages": ["W05"],
+  "operation": "read-only-owner-test-target-availability",
+  "computerUse": {
+    "inventoryTool": "cua.getState",
+    "appsCount": 0,
+    "targetableOwnerEmuOrSecretarySurface": false,
+    "unrelatedBrowserTabDetailsStored": false
+  },
+  "android": {
+    "adbTool": "E:\\AndroidSDK\\platform-tools\\adb.exe devices -l",
+    "attachedDeviceCount": 0,
+    "androidEmulatorProcessCount": 0
+  },
+  "testState": {
+    "approvedE119RunAttempted": false,
+    "ownerMessageSent": false,
+    "networkChanged": false,
+    "reloadPerformed": false,
+    "pairingPerformed": false
+  },
+  "sideEffects": "None; availability inventory only.",
+  "blocker": "No targetable Owner EMU/Secretary UI, attached Android device, or emulator process is available for live W05 acceptance.",
+  "nextAction": "Resume live W05 flow when an Owner EMU/Secretary surface is visible or an Android device is attached.",
+  "w05": "OPEN",
+  "goal": "ACTIVE"
+}

@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-10-12T13:48:52+07:00",
+  "candidate_bundle": "main-SBUIMRKM.js",
+  "candidate_bundle_sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+  "service_worker": {
+    "hash_entries": 52,
+    "matching_assets": 52,
+    "missing_assets": 0,
+    "mismatched_assets": 0
+  },
+  "manifest": {
+    "icons": 8,
+    "verified_icon_files": 8,
+    "missing_icon_files": 0
+  },
+  "source_runtime_config_restored_to_local": true,
+  "deployed": false,
+  "scope": "Local Production-config candidate integrity; does not establish a deployed/offline-browser/mobile acceptance result."
+}

@@ -1,0 +1,12 @@
+{
+  "operation": "w05-invalid-token-bootstrap-boundary-probe",
+  "capturedAtUtc": "2026-10-13T20:22:38.375Z",
+  "status": 401,
+  "errorCode": "UNAUTHORIZED",
+  "syntacticBearerLengthAccepted": true,
+  "invalidSyntheticToken": true,
+  "realOwnerTokenUsed": false,
+  "ownerRowsOrCodesSaved": false,
+  "canonicalMutationExpected": false,
+  "label": "after-auth-wiring"
+}

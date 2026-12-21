@@ -1,0 +1,84 @@
+{
+  "evidenceId": "E36",
+  "capturedAtUtc": "2026-10-13T11:59:13.312Z",
+  "workPackages": ["W04"],
+  "status": "LOCAL_POLICY_IMPLEMENTATION_AND_FIXTURES_VERIFIED_LIVE_MIGRATION_AND_RECOVERY_ACCEPTANCE_OPEN",
+  "ownerDecision": {
+    "retention": "Keep each content-free recovery tombstone until the Owner confirms every older recovery backup has either been deleted or rotated.",
+    "restore": "On a new Windows profile or device, revoke all prior sessions and require mobile re-pairing."
+  },
+  "implementation": {
+    "sharedReleaseContract": "allOlderBackupsRetired=true; unknown/legacy request fields and false confirmation are rejected.",
+    "ownerSettings": "Paired System Settings asks the Owner to confirm deletion or rotation of every older backup before releasing an applied tombstone.",
+    "systemRelease": "Owner-scoped paired System API calls a service-role-only RPC; the RPC requires allOlderBackupsRetired=true and applied_at to be set.",
+    "migration": "20261013120000_recovery_tombstone_backup_retirement.sql drops/recreates the same protected RPC signature with delete-or-rotate semantics; local-only and not applied or database-validated."
+  },
+  "targetedTests": {
+    "command": "node --test scripts/rev4-recovery-tombstones.test.mjs scripts/rev4-p08-http.test.mjs",
+    "passed": 11,
+    "failed": 0,
+    "log": ".cache/repo-audit-20261013/w04-backup-retirement-targeted.log",
+    "logSha256": "f956060e839355921d492627255482ca02478fa8e9846320a353e3cf876606ed"
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "tests": {
+      "root": { "passed": 354, "failed": 0 },
+      "gateway": { "passed": 130, "failed": 0 },
+      "worker": { "passed": 16, "failed": 0 },
+      "total": { "passed": 500, "failed": 0 }
+    },
+    "includes": [
+      "Prettier format check",
+      "ESLint",
+      "Client and API typecheck",
+      "production Client and API builds",
+      "root, Gateway, and worker CI suites",
+      "local health/readiness smoke"
+    ],
+    "log": ".cache/repo-audit-20261013/w04-backup-retirement-full-ci.log",
+    "logSha256": "c5f22792db4007a8c4936690300fe600b00d4b0ee9d4424731da22698cc22e94",
+    "clientBundle": "apps/client/dist/client/browser/main-5WDNZ2G6.js",
+    "clientBundleSha256": "5d96fd4147eab08916adb67a1acfb57fc1e77e9f4a2759cb1e81987739650875"
+  },
+  "readOnlyRuntimeChecks": {
+    "checkedAtUtc": "2026-10-13T11:58:55Z",
+    "services": {
+      "api": "responding",
+      "nodeGateway": "responding",
+      "tts": "unreachable",
+      "privateOverlay": "no-state"
+    },
+    "diagnostics": {
+      "storage": "ok",
+      "backups": "fresh",
+      "gpu": "NVIDIA GeForce RTX 5060 Ti available; 14447 MiB free"
+    },
+    "recoveryDestination": {
+      "path": "H:\\My Drive\\AIIIIIIIIIIII",
+      "exists": true,
+      "gfrecArchiveCount": 0,
+      "driveFsRunning": true,
+      "syncVerified": false
+    }
+  },
+  "sourceSha256": {
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "ed0fde36d4a575e7384067b23a960b6977fec830f8d829c25fff2239861b30ab",
+    "apps/api/src/assistant-runtime/rev4-conversation.service.ts": "3beab09023bd4a254fce5732469a8da4ec7c2706a7eee5f0c8dbf52005379a2c",
+    "apps/api/src/assistant-runtime/rev4-recovery-tombstones.service.ts": "0eae7f6a3ad37c77716ad0cf4207971e2a98865b5c7c9c22247d6ebd6fb874a9",
+    "apps/client/src/app/core/chat-api.service.ts": "7ae4521a47dcc7488094bcbe7ed5dee40f591b81c2ef9892833961d927237a88",
+    "apps/client/src/app/pages/profile-settings.page.ts": "b17e7f7bab39efe752862529ae489d417567b03acc00ba57d0add7d6bd91c40e",
+    "packages/contracts/src/rev4-conversations.ts": "012a62659a7030966a047e6ef48d1e74f4665807a4be980572413ef43d7fe47d",
+    "scripts/rev4-recovery-tombstones.test.mjs": "6bdc4c318954e08ce14531d1a1551cac225291573c51461358f23d1b785340c0",
+    "scripts/rev4-p08-http.test.mjs": "5209b2dc136ef4f5f3aa3b8de33ef27ab9414d13792601bb2ccc064ab4bd3bcd",
+    "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743"
+  },
+  "remainingGates": [
+    "W04: Owner generates and sync-verifies a real encrypted archive to the approved separate destination, then performs independent-profile/device restore, rollback, tombstone replay, and actual-source count reconciliation.",
+    "W04: the new Supabase migration needs a disposable local database validation and later an authorized hosted migration gate; neither was run here.",
+    "W05: source-aligned Production deployment, authenticated Owner pairing, live Vercel-to-Supabase-to-PC relay, network/offline/restart cases, and Owner browser first-text measurement.",
+    "W08: after entry gates, real F5 Thai synthesis, encrypted publication/delivery, audible Client playback, stop/re-entry, and visual Live2D lip-sync on browser/physical device."
+  ],
+  "boundary": "E36 proves local source/contract/build/fixture behavior only. Services and destination were checked read-only. It does not prove migration execution, archive creation or sync, independent recovery, production relay/deployment, Owner acceptance, real TTS synthesis, audible playback, or Live2D lip-sync. W04/W05 remain open and W08 remains queued."
+}

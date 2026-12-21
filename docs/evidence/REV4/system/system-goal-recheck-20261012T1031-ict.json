@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T03:31:39.364Z",
+  "rootCi": {
+    "command": "npm run ci",
+    "passed": true,
+    "testsPassed": 376,
+    "testsFailed": 0,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "healthSmoke": "passed"
+  },
+  "system": {
+    "diagnosticsCheckedAtUtc": "2026-10-12T03:28:12.700Z",
+    "servicesCheckedAtUtc": "2026-10-12T03:28:12.705Z",
+    "status": "ok",
+    "storage": "ok",
+    "backups": { "status": "fresh", "count": 4 },
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio is disabled",
+    "availableRamBytes": 6297698304,
+    "freeVramMiB": 13416,
+    "freeDiskBytes": 9599660032,
+    "temporaryR2PlaintextFiles": 0
+  },
+  "aiCore": {
+    "health": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "configuredModels": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fastPlanner": "qwen3.5:4b",
+      "deepPlanner": "qwen3.5:9b"
+    },
+    "loadedOllamaModels": 0,
+    "memory": {
+      "enabled": false,
+      "vectorEnabled": false,
+      "automaticCaptureEnabled": false,
+      "embeddingProfileConfigured": false
+    },
+    "audioEnabled": false,
+    "newInferenceStarted": false,
+    "reason": "5.86 GiB available RAM is below the 8 GiB D05/M01 preflight floor",
+    "latestPriorQualification": {
+      "compositeGateway": "4/4 bounded scenarios",
+      "hybridRouter": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "newRunThisCheck": false,
+      "productionModelSelected": false
+    }
+  },
+  "clientCandidate": {
+    "bundle": "main-WQGRD2FA.js",
+    "bundleBytes": 1957610,
+    "bundleSha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+    "runtimeConfigMatchesCurrentProduction": true,
+    "runtimeConfigBytes": 579,
+    "supabaseKeyClass": "publishable",
+    "publishableKeyEmbeddedInJavaScript": false,
+    "secretShapedCredentialInJavaScript": false,
+    "pwaManifestAndServiceWorkerAssets": true,
+    "published": false
+  },
+  "production": {
+    "checkedAtUtc": "2026-10-12T03:31:39.364Z",
+    "homepageStatus": 200,
+    "servedBundle": "main-A3SKVIVO.js",
+    "manifestAndServiceWorkerRoutes": "SPA HTML fallback",
+    "releaseApproval": "pending"
+  },
+  "android": {
+    "adbTool": "E:/AndroidSDK/platform-tools/adb.exe",
+    "attachedDevices": 0
+  },
+  "r2": {
+    "liveOwnerImportEvidence": "r2-owner-scoped-live-import-20261012T1011-ict.json",
+    "ownerOnlyExportValidationEvidence": "r2-owner-export-validation-20261012T1024-ict.json",
+    "encryptedOwnerArchiveCreated": false,
+    "independentArchiveRestoreAndCustody": "open",
+    "canonicalDatabaseCutover": false
+  },
+  "remainingGates": [
+    "enter a new archive encryption passphrase in the protected local terminal and verify encrypted Owner archive import/restore plus recovery custody",
+    "approve Production release, then re-pair Owner and verify reload/access-token refresh through the relay",
+    "free at least 8 GiB RAM and rerun D05/M01 qualification",
+    "attach a physical Android device for native UI acceptance",
+    "review actual Client audio playback/lip-sync before enabling Audio",
+    "finish Memory privacy/deletion/recovery acceptance before enabling automatic/vector Memory",
+    "implement provider connectors in the final segment, as requested"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "status": "read-only-source-inventory",
+  "project_ref": "urkhlsfhbxuwsdtshpfb",
+  "observed_started_utc": "2026-10-12T00:10:18.0696787+00:00",
+  "observed_completed_utc": "2026-10-12T00:10:24.9551739+00:00",
+  "client": "Supabase CLI 2.109.0 linked Management API",
+  "scope": "Single SELECT statement returning aggregate counts for four business tables; Owner matched internally against auth.users; no row content or identifier returned",
+  "counts": {
+    "events": {
+      "total": 0,
+      "owner": 0
+    },
+    "notes": {
+      "total": 0,
+      "owner": 0
+    },
+    "profiles": {
+      "total": 2,
+      "owner": 1
+    },
+    "tasks": {
+      "total": 0,
+      "owner": 0
+    }
+  },
+  "hosted_data_changed": false,
+  "database_password_used": false,
+  "encrypted_export_or_import_performed": false
+}

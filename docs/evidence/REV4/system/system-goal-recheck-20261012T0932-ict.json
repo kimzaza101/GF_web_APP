@@ -1,0 +1,82 @@
+{
+  "checkedAtUtc": "2026-10-12T02:32:38.449Z",
+  "systemDiagnosticsCheckedAtUtc": "2026-10-12T02:32:20.517Z",
+  "system": {
+    "diagnosticsStatus": "ok",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio is disabled",
+    "storageStatus": "ok",
+    "availableRamBytes": 5898485760,
+    "freeVramMiB": 13344,
+    "freeDiskBytes": 9618051072,
+    "backups": {
+      "status": "fresh",
+      "count": 4,
+      "newestAgeSeconds": 23511,
+      "maximumAgeSeconds": 108000
+    },
+    "backupTask": {
+      "state": "Ready",
+      "actionMatchesWorkspaceRunner": true,
+      "lastRunLocal": "2026-10-12T03:00:01+07:00",
+      "nextRunLocal": "2026-10-13T03:00:00+07:00",
+      "lastTaskResult": 0
+    }
+  },
+  "aiCore": {
+    "standardContextTokens": 8192,
+    "newLiveInferenceStarted": false,
+    "liveHarness": "stopped before setup by RAM preflight",
+    "availableRamGiB": 5.49,
+    "minimumStartRamGiB": 8,
+    "freeVramMiB": 13344,
+    "minimumStartVramMiB": 4096,
+    "qualification": {
+      "compositeGateway": "4/4",
+      "hybridRouter": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "productionModelSelected": false
+    },
+    "memoryEnabled": false,
+    "audioEnabled": false
+  },
+  "client": {
+    "productionBuildStatus": "passed",
+    "bundle": "main-WQGRD2FA.js",
+    "localPwaAssets": {
+      "manifestWebmanifest": true,
+      "ngswJson": true,
+      "ngswWorker": true,
+      "runtimeConfig": true
+    },
+    "deployed": false
+  },
+  "productionLastCheckedAtUtc": "2026-10-12T02:15:54.682Z",
+  "production": {
+    "bundle": "main-A3SKVIVO.js",
+    "pwaAssetRoutes": "SPA HTML fallback",
+    "releaseApproval": "pending"
+  },
+  "android": {
+    "adbDevicePresent": false,
+    "physicalDeviceAcceptance": "not tested"
+  },
+  "latestRootCi": {
+    "command": "npm run ci",
+    "completedAtUtc": "2026-10-12T02:30:59Z",
+    "passed": true,
+    "tests": 372,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "healthSmoke": "passed"
+  },
+  "mutations": {
+    "productionDeployment": false,
+    "canonicalDatabaseCutover": false,
+    "businessDataWrites": false
+  }
+}

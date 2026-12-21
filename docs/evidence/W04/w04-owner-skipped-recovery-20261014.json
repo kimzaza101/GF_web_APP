@@ -1,0 +1,44 @@
+{
+  "evidenceId": "E58",
+  "capturedAtUtc": "2026-10-13T19:17:18.279Z",
+  "decision": "SKIPPED_BY_OWNER",
+  "workPackage": "W04",
+  "ownerInstructions": [
+    "ถ้าแค่การกู้ข้อมูลข้ามไม่ต้องทำ",
+    "ทำอัปเดตไฟล์แล้วทำ w05"
+  ],
+  "scope": "Skip W04 data recovery and its restore/offsite acceptance. Proceed W05; remove recovery prerequisites from downstream required scope.",
+  "remainsRequired": [
+    "SQLCipher canonical PC data",
+    "AUTH-01 paired-only",
+    "encrypted outbound relay",
+    "durable/idempotent business operations",
+    "W05 real events/cancel/reload/pairing",
+    "TTS/playback/Live2D",
+    "Owner/model/device/release scope other than recovery"
+  ],
+  "priorActualRestore": {
+    "runId": "5f5856e1283a434cb91aa72b318db40f",
+    "exitCode": 1,
+    "stderr": "spawnSync powershell.exe ENOENT",
+    "recoveryUsername": "GFRecoveryW04",
+    "canonicalDataAccess": "denied",
+    "originalEnvironmentRead": false,
+    "restoreSucceeded": false,
+    "classified": "Stopped by runtime PATH failure; not successful recovery acceptance"
+  },
+  "priorPackage": {
+    "ownerProvidedPath": "D:\\GF_web_APP\\gf-secretary-recovery-package-20261014-r2.zip",
+    "bytes": 40577761,
+    "sha256": "b916c25986e23bd8e529755e14aa6553ae6b35c297ecfee876857283089b4301",
+    "archiveSha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "localHashesMatch": true,
+    "providerOriginIndependentlyProven": false
+  },
+  "stopActions": [
+    "No further restore/secret prompts, recovery tests or offsite retrieval",
+    "Native profile helper retired with explicit Owner-skip guard",
+    "Existing source/evidence/artifacts retained; no rollback/delete of canonical data or hosted schema"
+  ],
+  "goal": "active; required functional work remains; waiver is explicit user scope amendment, not a passing recovery result"
+}

@@ -52,8 +52,8 @@ class Settings:
     tts_preload_fallback: bool = True
 
     # Cache
-    tts_cache_enabled: bool = True
-    tts_cache_ttl_seconds: int = 86400
+    tts_cache_enabled: bool = False
+    tts_cache_ttl_seconds: int = 900
 
     # Timeouts & Auth
     tts_request_timeout_seconds: float = 15.0
@@ -84,8 +84,8 @@ def load_settings() -> Settings:
         tts_reference_text=os.getenv("TTS_REFERENCE_TEXT", ""),
         tts_preload_f5=_parse_bool(os.getenv("TTS_PRELOAD_F5"), True),
         tts_preload_fallback=_parse_bool(os.getenv("TTS_PRELOAD_FALLBACK"), True),
-        tts_cache_enabled=_parse_bool(os.getenv("TTS_CACHE_ENABLED"), True),
-        tts_cache_ttl_seconds=_parse_int(os.getenv("TTS_CACHE_TTL_SECONDS"), 86400),
+        tts_cache_enabled=_parse_bool(os.getenv("TTS_CACHE_ENABLED"), False),
+        tts_cache_ttl_seconds=_parse_int(os.getenv("TTS_CACHE_TTL_SECONDS"), 900),
         tts_request_timeout_seconds=_parse_float(os.getenv("TTS_REQUEST_TIMEOUT_SECONDS"), 15.0),
         tts_auth_token=os.getenv("TTS_AUTH_TOKEN", ""),
         f5_device=os.getenv("F5_DEVICE", "cuda"),

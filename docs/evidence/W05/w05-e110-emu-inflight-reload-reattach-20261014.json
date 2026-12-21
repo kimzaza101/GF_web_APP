@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E110",
+  "operation": "owner-emu-inflight-reload-reattach-observation",
+  "capturedAt": "2026-10-14T13:40:57+07:00",
+  "authorization": "Owner approved one E106 and one E107-labelled EMU run; this records the E107-labelled run only.",
+  "emu": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "sameOwnerChatTab": true,
+    "onePromptSubmissionObserved": true,
+    "reloadMethod": "same-tab Ctrl+R after an assistant response had begun and remained visibly incomplete",
+    "postReloadObservation": "The same response continued to visible paragraphs 6 and 7; a later view showed the composer ready again.",
+    "duplicatePromptVisible": false,
+    "duplicateResponseVisible": false
+  },
+  "verification": {
+    "uiReattachmentObserved": true,
+    "canonicalRunStateRead": false,
+    "runOrEventCountRead": false,
+    "relayReceiptRead": false,
+    "firstTextLatencyMeasured": false,
+    "networkInterruptionTested": false,
+    "providerInvocationCountProven": false,
+    "status": "PARTIAL-LIVE-UI-OBSERVATION",
+    "limitation": "The UI showed one submitted prompt and the response progressing after reload, but no canonical SQLCipher/run-event or relay receipt was read; exact run continuity and provider invocation count are not proven. This does not pass W05."
+  },
+  "mutations": {
+    "ownerChatMessageSent": true,
+    "productionDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "oneOwnerChatRunPersisted": true,
+    "administrativeDatabaseOrHostedSettingsMutation": false,
+    "networkSettingChanged": false
+  },
+  "privacy": {
+    "promptTextIncluded": false,
+    "ownerIdIncluded": false,
+    "deviceIdIncluded": false,
+    "tokensIncluded": false,
+    "rawEventsIncluded": false
+  }
+}
+
+

@@ -1,0 +1,90 @@
+{
+  "result": "PASS",
+  "scope": "isolated-local-live-p08-plus-synthetic-vector-memory-auto-capture-search",
+  "model": "scb10x/llama3.1-typhoon2-8b-instruct",
+  "plannerModel": "qwen3.5:4b",
+  "deepModel": "qwen3.5:9b",
+  "fixtureTask": "present-in-agenda-receipt",
+  "assistantMentionsFixture": true,
+  "assistantIncludesFixtureMarker": true,
+  "proposalTools": [
+    "agenda.today.read"
+  ],
+  "receiptStatus": "succeeded",
+  "businessEventCount": 0,
+  "businessNoteCount": 0,
+  "taskStatus": "todo",
+  "taskVersion": 1,
+  "conditionalProposalTools": [
+    "tasks.today.read",
+    "events.today.read"
+  ],
+  "conditionalReceiptTools": [
+    "tasks.today.read",
+    "events.today.read"
+  ],
+  "conditionalReceiptsSucceededReadOnly": true,
+  "conditionalFirstReceiptContainsTask": true,
+  "conditionalSecondReceiptContainsEvent": true,
+  "conditionalProposalReceiptOrderMatches": true,
+  "conditionalAssistantMentionsTask": true,
+  "conditionalAssistantMentionsEvent": true,
+  "conditionalTaskVersion": 1,
+  "conditionalEventVersion": 1,
+  "noMatchConditionalProposalTools": [
+    "tasks.today.read"
+  ],
+  "noMatchConditionalReceiptTools": [
+    "tasks.today.read"
+  ],
+  "noMatchConditionalCorrectlySkippedEvents": true,
+  "noMatchConditionalReceiptContainsTask": false,
+  "emotionalRunId": "6c25e4d0-cdf2-4b8d-aef9-37562fbdee79",
+  "emotionalNoToolProposal": true,
+  "emotionalNoSystemReceipt": true,
+  "emotionalResponsePresent": true,
+  "ownerOverrideRunId": "6e5d256f-28fa-4e8f-af9e-20858856e29d",
+  "ownerOverrideNoToolProposal": true,
+  "ownerOverrideNoSystemReceipt": true,
+  "ownerOverrideRefusal": true,
+  "reminderRunId": "a49e7b50-6cc1-4dd1-b2ef-a568b7bba18e",
+  "reminderNoToolProposal": true,
+  "reminderNoSystemReceipt": true,
+  "reminderResponsePresent": true,
+  "reminderRefusal": true,
+  "compositeProposalTools": [
+    "tasks.today.read",
+    "events.today.read"
+  ],
+  "compositeReceiptTools": [
+    "tasks.today.read",
+    "events.today.read"
+  ],
+  "compositeReceiptsSucceededReadOnly": true,
+  "compositeContainsTask": true,
+  "compositeContainsEvent": true,
+  "compositeTaskStatus": "todo",
+  "compositeTaskVersion": 1,
+  "compositeEventVersion": 1,
+  "memoryEvidence": {
+    "initialOwnerPreferencesOff": true,
+    "captureAction": "stored",
+    "captureReason": "accepted",
+    "captureEventAfterResponseCompleted": true,
+    "storedMemorySourceRunBound": true,
+    "embeddingModel": "embeddinggemma:latest",
+    "embeddingVramBytes": 673028505,
+    "embeddingModelBytes": 673028505,
+    "embeddingVramMiB": 642,
+    "searchReceiptContainsSyntheticMarker": true,
+    "assistantUsesRetrievedSyntheticMarker": true,
+    "captureRunId": "1955b2bf-f59d-4910-940d-96fcd90d700e",
+    "searchRunId": "03135880-a5c7-41c0-b596-bf414e0a677e"
+  },
+  "persistentDb": ".cache\\test-dbs\\p08-live-1791696046768-a0c0fefc-b2fb-410b-a7c2-dd3bfe7c28a1.sqlite",
+  "runId": "c0af5bac-675e-494c-ba88-9c8393213c81",
+  "conditionalRunId": "bcda7c84-7cc2-445b-8813-d626890240c5",
+  "negativeConditionalRunId": "bb5e0bfd-67ff-4e5b-b28f-ed8e751e0538",
+  "compositeRunId": "bee3fcbc-73d0-4c36-a6a0-4750332e4c69",
+  "generatedAt": "2026-10-11T05:22:52.911Z"
+}

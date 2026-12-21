@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { ChangeDetectorRef, Component, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import {
@@ -62,6 +62,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   type="email"
                   autocomplete="email"
                   inputmode="email"
+                  [disabled]="busy || pairingBusy"
                   required
                 />
               </ion-item>
@@ -72,6 +73,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   name="password"
                   type="password"
                   autocomplete="current-password"
+                  [disabled]="busy || pairingBusy"
                   required
                 />
               </ion-item>
@@ -120,7 +122,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
               <ion-button
                 expand="block"
                 type="submit"
-                [disabled]="busy || !auth.isConfigured()"
+                [disabled]="busy || pairingBusy || !auth.isConfigured()"
               >
                 {{ busy ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ" }}
               </ion-button>
@@ -156,7 +158,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
               <ion-button
                 expand="block"
                 fill="outline"
-                [disabled]="pairingBusy || !deviceSessions.ready()"
+                [disabled]="busy || pairingBusy || !deviceSessions.ready()"
                 (click)="pairCurrentOwner()"
                 >จับคู่ด้วยบัญชีเจ้าของที่เข้าสู่ระบบ</ion-button
               >
@@ -171,6 +173,7 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   inputmode="numeric"
                   autocomplete="one-time-code"
                   maxlength="6"
+                  [disabled]="busy || pairingBusy"
                   required
                 />
               </ion-item>
@@ -183,7 +186,11 @@ import { RUNTIME_CONFIG } from "../core/runtime-config";
                   {{ pairingError }}
                 </ion-note>
               }
-              <ion-button expand="block" type="submit" [disabled]="pairingBusy">
+              <ion-button
+                expand="block"
+                type="submit"
+                [disabled]="busy || pairingBusy || !deviceSessions.ready()"
+              >
                 {{ pairingBusy ? "กำลังจับคู่…" : "จับคู่และเข้าสู่ระบบ" }}
               </ion-button>
             </form>
@@ -197,6 +204,7 @@ export class LoginPageComponent {
   readonly auth = inject(AuthService);
   readonly deviceSessions = inject(DeviceSessionService);
   readonly config = inject(RUNTIME_CONFIG);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   email = "";
@@ -215,10 +223,12 @@ export class LoginPageComponent {
         cause instanceof Error
           ? cause.message
           : "เปิด secure storage ไม่สำเร็จ";
+      this.changeDetector.markForCheck();
     });
   }
 
   async submit(): Promise<void> {
+    if (this.busy || this.pairingBusy) return;
     this.error = "";
     this.pairingError = "";
     const email = this.email.trim();
@@ -235,12 +245,17 @@ export class LoginPageComponent {
       await this.auth.signIn(email, this.password);
       await this.deviceSessions.initialize();
       if (!this.deviceSessions.paired()) {
+        this.pairingBusy = true;
+        this.changeDetector.markForCheck();
         try {
           await this.deviceSessions.pairCurrentOwner();
         } catch (cause) {
           this.pairingError =
             cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
           return;
+        } finally {
+          this.pairingBusy = false;
+          this.changeDetector.markForCheck();
         }
       }
       const requestedPath = this.route.snapshot.queryParamMap.get("returnUrl");
@@ -254,10 +269,12 @@ export class LoginPageComponent {
         cause instanceof Error ? cause.message : "เข้าสู่ระบบไม่สำเร็จ";
     } finally {
       this.busy = false;
+      this.changeDetector.markForCheck();
     }
   }
 
   async pairDevice(): Promise<void> {
+    if (this.busy || this.pairingBusy) return;
     this.pairingError = "";
     if (!/^\d{6}$/.test(this.pairingCode.trim())) {
       this.pairingError = "กรุณากรอกรหัสจับคู่ 6 หลัก";
@@ -277,10 +294,12 @@ export class LoginPageComponent {
         cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
     } finally {
       this.pairingBusy = false;
+      this.changeDetector.markForCheck();
     }
   }
 
   async pairCurrentOwner(): Promise<void> {
+    if (this.busy || this.pairingBusy) return;
     this.pairingError = "";
     this.pairingBusy = true;
     try {
@@ -296,6 +315,7 @@ export class LoginPageComponent {
         cause instanceof Error ? cause.message : "จับคู่อุปกรณ์ไม่สำเร็จ";
     } finally {
       this.pairingBusy = false;
+      this.changeDetector.markForCheck();
     }
   }
 }

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E107",
+  "operation": "w05-owner-emu-reload-during-response-observation",
+  "capturedAtUtc": "2026-10-14T05:41:11.12Z",
+  "authorization": "Owner explicitly authorized exactly two EMU runs E106 and E107; E107 used once",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app/",
+    "httpStatus": 200,
+    "bundle": "main-MPOWVLPZ.js",
+    "bundleBytes": 1999685,
+    "bundleSha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+    "hashVerifiedAtUtc": "2026-10-14T05:36:11.9405536Z",
+    "noDeploymentOrRestartDuringTest": true
+  },
+  "emu": {
+    "device": "Medium_Phone:5554",
+    "sameOwnerChatTab": true,
+    "sendAttemptAtUtc": "2026-10-14T05:39:49.91Z",
+    "canonicalRunCreatedAtUtc": "2026-10-14T05:39:52.667Z",
+    "firstPartialUiObservedAtUtc": "2026-10-14T05:40:09.012Z",
+    "reloadTapAtUtc": "2026-10-14T05:40:28.811Z",
+    "postReloadUiObservedAtUtc": "2026-10-14T05:40:50.469Z",
+    "postReloadVisibleState": "Completed status, final assistant response restored in the same chat",
+    "authenticationAutomated": false
+  },
+  "canonical": {
+    "preReloadActiveReadOnlyObservation": {
+      "capturedAtUtc": "2026-10-14T05:40:01.289Z",
+      "state": "running",
+      "eventCount": 300,
+      "textDeltaCount": 292,
+      "userRows": 1,
+      "assistantRows": 0
+    },
+    "terminalAtUtc": "2026-10-14T05:40:10.251Z",
+    "reloadAfterCanonicalTerminalMs": 18560,
+    "postReloadSnapshot": ".cache/repo-audit-20261014/w05-e107/canonical-after-reload.json",
+    "postReloadSnapshotSha256": "755bee2bf8c9271d00bf54e5e18d86ac40b1bde20f1b3012d6906e174642cb3b",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "runFingerprintSha256": "788c49736c737e70b4cfabd44ed1095620c01827a68000e6728d27c6fc037729",
+    "state": "completed",
+    "eventCount": 598,
+    "userRows": 1,
+    "assistantRows": 1,
+    "runCountSinceSendAttempt": 1,
+    "singleRunAndSingleMessagePerRoleAfterReload": true
+  },
+  "validation": {
+    "oneApprovedPromptSent": true,
+    "reloadAttemptedDuringUiStreamingIndicator": true,
+    "canonicalRunActiveAtReload": false,
+    "activeRunReattachVerified": false,
+    "reloadRestoredTerminalTextAndStatus": true,
+    "duplicateRunOrMessageObserved": false,
+    "W05AcceptancePassed": false,
+    "audioPlaybackTested": false,
+    "physicalDeviceAcceptanceTested": false,
+    "limitation": "Canonical run completed before reload tap; this is terminal hydration/no-duplicate evidence, not active-run reattachment acceptance."
+  },
+  "privacy": {
+    "promptTextIncluded": false,
+    "ownerIdIncluded": false,
+    "deviceIdIncluded": false,
+    "tokensIncluded": false,
+    "rawEventsIncluded": false
+  }
+}

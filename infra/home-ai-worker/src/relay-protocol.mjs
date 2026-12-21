@@ -1,3 +1,4 @@
+import { isLargeRelayResponseRead } from "../../../apps/client/src/app/core/relay-response-policy.mjs";
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 const ROUTE_PREFIXES = [
@@ -21,8 +22,6 @@ const ROUTE_PREFIXES = [
 const MAX_REQUEST_BYTES = 80 * 1024;
 const MAX_RESPONSE_BYTES = 80 * 1024;
 const MAX_AUDIO_CHUNK_RESPONSE_BYTES = 720 * 1024;
-const AUDIO_CHUNK_PATH =
-  /^\/audio\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/chunks\/(?:0|[1-9]\d{0,1})$/iu;
 
 export class RelayDispatchError extends Error {
   constructor(code, message) {
@@ -162,8 +161,10 @@ export async function dispatchSystemRelayRequest(
   } = {},
 ) {
   const request = validateSystemRelayRequest(input);
-  const isAudioChunkRead =
-    request.method === "GET" && AUDIO_CHUNK_PATH.test(request.path);
+  const isAudioChunkRead = isLargeRelayResponseRead(
+    request.method,
+    request.path,
+  );
   const routeLimit = isAudioChunkRead
     ? MAX_AUDIO_CHUNK_RESPONSE_BYTES
     : MAX_RESPONSE_BYTES;
@@ -226,10 +227,14 @@ export async function dispatchSystemRelayRequest(
 
   const contentType =
     response.headers.get("content-type") ?? "application/octet-stream";
-  if (
-    !/^application\/(?:json|problem\+json)(?:\s*;|$)/iu.test(contentType) &&
-    !/^text\/event-stream(?:\s*;|$)/iu.test(contentType)
-  ) {
+  if (!/^application\/(?:json|problem\+json)(?:\s*;|$)/iu.test(contentType)) {
+    await response.body?.cancel().catch(() => undefined);
+    if (/^text\/event-stream(?:\s*;|$)/iu.test(contentType)) {
+      throw new RelayDispatchError(
+        "worker_rejected",
+        "System event streams must use bounded cursor batches over the relay.",
+      );
+    }
     throw new RelayDispatchError(
       "worker_rejected",
       "System response content type is unsupported.",
@@ -238,7 +243,7 @@ export async function dispatchSystemRelayRequest(
   if (isAudioChunkRead && !/^application\/json(?:\s*;|$)/iu.test(contentType)) {
     throw new RelayDispatchError(
       "worker_rejected",
-      "Audio chunk response must be JSON.",
+      "Binary chunk response must be JSON.",
     );
   }
   const body = await readTextBounded(response, responseLimit, signal);

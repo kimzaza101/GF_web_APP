@@ -1,0 +1,47 @@
+{
+  "checkedAtLocal": "2026-10-12T08:20:45.0878781+07:00",
+  "source": "local production Client build (VERCEL=1), rebuilt after full root CI, using current public Production runtime-config",
+  "liveProductionBundle": "main-A3SKVIVO.js",
+  "candidateBundle": "main-WQGRD2FA.js",
+  "candidateBundleBytes": 1957610,
+  "candidateBundleSha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+  "candidateRuntimeConfigSha256": "b87dbf45c8493c6af4023beeff389be107b6dd40a77ff05734e103fe0ad72696",
+  "javascriptFilesScanned": 30,
+  "configPolicy": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "apiUsesHttps": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": false,
+    "filesEnabled": false,
+    "documentRagEnabled": false,
+    "audioEnabled": false
+  },
+  "exactLiveRuntimeConfigMatch": {
+    "ApiUrl": true,
+    "SupabaseUrl": true,
+    "PublishableKey": true,
+    "WebRedirect": true,
+    "NativeRedirect": true,
+    "Backend": true,
+    "Memory": true,
+    "Files": true,
+    "DocumentRag": true,
+    "Audio": true,
+    "Relay": true,
+    "Signup": true
+  },
+  "sessionRecoveryMarkers": {
+    "SessionStorage": true,
+    "RefreshTokenField": true,
+    "RefreshExpiryField": true,
+    "PairingRequired": true
+  },
+  "privilegedCredentialMarkerScan": {
+    "SupabaseSecretKey": false,
+    "ServiceRoleJwt": false,
+    "PrivateKeyPem": false,
+    "OpenAiSecret": false
+  },
+  "deployed": false
+}

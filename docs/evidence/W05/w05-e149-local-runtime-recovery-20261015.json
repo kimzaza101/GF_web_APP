@@ -1,0 +1,61 @@
+{
+  "evidenceId": "E149",
+  "capturedAtUtc": "2026-10-15T13:18:46.5817677Z",
+  "workPackages": ["W05"],
+  "operation": "restore-local-system-and-relay-worker-runtime-readiness",
+  "before": {
+    "localSystemTask": "Ready",
+    "relayWorkerTask": "Ready",
+    "systemHealthHttp": 0,
+    "systemReadyHttp": 0,
+    "gatewayLiveHttp": 0,
+    "listenPorts": [3001, 3002],
+    "listenerCount": 0,
+    "lastTaskResultHex": "0xc000013a"
+  },
+  "action": {
+    "tasksStarted": ["GFWebAppLocalSystem", "GFWebAppRelayWorker"],
+    "existingScheduledTaskDefinitionsChanged": false,
+    "credentialsPrinted": false,
+    "productionDeployment": false,
+    "apiOrWorkerConfigurationChanged": false
+  },
+  "after": {
+    "localSystemTask": {
+      "state": "Running",
+      "lastRun": "2026-10-15T20:17:15+07:00",
+      "lastTaskResult": 267009,
+      "apiHealthHttp": 200,
+      "apiReadyHttp": 200,
+      "gatewayLiveHttp": 200,
+      "gatewayHealthHttp": 200
+    },
+    "relayWorkerTask": {
+      "state": "Running",
+      "lastRun": "2026-10-15T20:18:05+07:00",
+      "lastTaskResult": 267009
+    },
+    "checkedAtUtc": "2026-10-15T13:18:46.5817677Z"
+  },
+  "deviceAvailability": {
+    "cuaOwnerSurface": false,
+    "adbAttachedDeviceCount": 0,
+    "androidEmulatorProcessCount": 0,
+    "source": "current goal-turn CUA/ADB/process inventory"
+  },
+  "relayQueueBoundary": {
+    "newOwnerChatMessageSent": false,
+    "pairingPerformed": false,
+    "queueContentsOrOutcomesInspected": false,
+    "workerMayPollAndProcessPreviouslyQueuedJobs": true
+  },
+  "acceptanceBoundary": "Restored local process/task readiness only. Health/readiness is not W05 acceptance; no live Owner relay, first-text, outage/reload recovery, provider-once, duplicate, audio, physical-device, or signed-release gate is passed.",
+  "sideEffects": {
+    "localScheduledTasksStarted": true,
+    "normalSystemAndWorkerStartupMayWriteOperationalState": true,
+    "manualDatabaseMigrationOrCutover": false,
+    "productionDeployment": false,
+    "hostedConfigurationChanged": false,
+    "ownerPromptSubmitted": false
+  }
+}

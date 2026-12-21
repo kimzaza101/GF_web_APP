@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-12T16:49:52+07:00",
+  "status": "passed",
+  "command": "scripts/rev4-tts-live-local-smoke.ps1 -ModelReadyTimeoutSeconds 180",
+  "result": {
+    "status": "passed",
+    "engine": "f5_thai",
+    "fallback_used": false,
+    "duration_ms": 2922,
+    "audio_bytes": 140332,
+    "channels": 1,
+    "sample_rate": 24000,
+    "bits_per_sample": 16,
+    "pcm_sample_count": 70144,
+    "non_silent_samples": 65932,
+    "sample_saved": false,
+    "peak_amplitude": 11806,
+    "available_ram_gib_at_synthesis": 7.79,
+    "free_vram_mib_at_synthesis": 13962,
+    "network_mode": "offline; loopback only"
+  },
+  "post_smoke": {
+    "tts_ports_8090_8092_closed": true,
+    "api_ready": true,
+    "gateway_status": "ok",
+    "available_ram_gib": 7.91
+  },
+  "scope": "Live local F5/TTS synthesis and returned WAV validation only; no browser/mobile playback or lip-sync was tested. Production Audio remains disabled."
+}

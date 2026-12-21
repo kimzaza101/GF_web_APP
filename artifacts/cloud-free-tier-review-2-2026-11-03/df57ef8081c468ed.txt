@@ -1,0 +1,52 @@
+nvidia
+Content Localization
+Developer Example
+Localize and translate media and sync multiple speaker’s lips to translated audio.
+lipsync
+•
+active-speaker-detection
+dubbing
+Media
+lipsync
+localization
+news
+nvidia ai for media
+podcast
+speaker detection
+sports
+translation
+View GitHub
+Experience
+Experience
+Developer Example Card
+Developer Example Card
+NIM
+NIM
+Input
+View Examples
+Video Input
+Video Input
+Video File
+A video file to localize
+Source Language
+English (en-US)
+Target Language
+German (de-DE)
+German (de-DE)
+Spanish (es-ES)
+French (fr-FR)
+Using free API
+for development
+Free APIs for development
+Your API requests may be rate limited. Traffic from other users may cause throttling.
+Upgrade
+Coming Soon!
+Get API Key
+Copied
+Copy
+This trial service is governed by the
+NVIDIA API Trial Terms of Service
+.
+Reset
+Run
+Output

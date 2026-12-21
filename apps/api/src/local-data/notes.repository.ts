@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
 import { type Note } from "@secretary/contracts";
 import { LocalDatabase } from "./database.js";
 import {
@@ -12,7 +12,15 @@ import {
 
 @Injectable()
 export class NotesRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db;
+
+  constructor(
+    @Optional()
+    @Inject(LocalDatabase)
+    localDatabase: LocalDatabase = LocalDatabase.getInstance(),
+  ) {
+    this.db = localDatabase.db;
+  }
 
   public list(userId: string, limit: number = 50): Note[] {
     const sql = `
@@ -33,6 +41,17 @@ export class NotesRepository {
       )
       .get(id, userId);
     return row ? this.mapRow(row) : null;
+  }
+
+  public listWriteTargets(userId: string) {
+    return this.db
+      .prepare("SELECT id, title, version FROM notes WHERE user_id = ?")
+      .all(userId)
+      .map((row) => ({
+        id: readRequiredString(row, "id"),
+        title: readOptionalString(row, "title") ?? "",
+        version: readNumber(row, "version"),
+      }));
   }
 
   public create(

@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  CalendarQuerySchema,
+  CalendarRangeDataSchema,
+} from "./calendar-query.js";
+import {
   PersonalMemoryAutoCandidateSchema,
   PersonalMemoryCandidateCreateSchema,
 } from "./personal-memory.js";
@@ -13,6 +17,16 @@ import {
   Rev4MoodleAssignmentsInputSchema,
   Rev4MoodleAssignmentsOutputSchema,
 } from "./rev4-connectors.js";
+import {
+  Rev4EventCreateInputSchema,
+  Rev4EventUpdateInputSchema,
+  Rev4NoteCreateInputSchema,
+  Rev4NoteUpdateInputSchema,
+  Rev4TaskCompleteInputSchema,
+  Rev4TaskCreateInputSchema,
+  Rev4TaskUpdateInputSchema,
+  Rev4WriteConfirmationSummarySchema,
+} from "./rev4-write-tools.js";
 
 const Uuid = z.uuid();
 const UtcTimestamp = z.iso.datetime();
@@ -45,9 +59,17 @@ const MemoryEmbeddingVector = z.union([
 ]);
 
 const ToolKey = z.enum([
+  "calendar.range.read",
   "agenda.today.read",
   "tasks.today.read",
   "events.today.read",
+  "tasks.create",
+  "tasks.update",
+  "tasks.complete",
+  "events.create",
+  "events.update",
+  "notes.create",
+  "notes.update",
   "plugin.google-calendar.read",
   "plugin.gmail.read",
   "plugin.google-drive.read",
@@ -59,9 +81,17 @@ const ToolKey = z.enum([
   "audio.publish",
 ]);
 const ServiceScope = z.enum([
+  "calendar.range.read",
   "agenda.today.read",
   "tasks.today.read",
   "events.today.read",
+  "tasks.create",
+  "tasks.update",
+  "tasks.complete",
+  "events.create",
+  "events.update",
+  "notes.create",
+  "notes.update",
   "plugin.google-calendar.read",
   "plugin.gmail.read",
   "plugin.google-drive.read",
@@ -133,6 +163,13 @@ export const Rev4ToolProposalSchema = z.discriminatedUnion("executorKey", [
   z
     .object({
       ...ToolProposalIdentity,
+      executorKey: z.literal("calendar.range.read"),
+      arguments: CalendarQuerySchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
       executorKey: z.literal("agenda.today.read"),
       arguments: z.object({}).strict(),
     })
@@ -149,6 +186,55 @@ export const Rev4ToolProposalSchema = z.discriminatedUnion("executorKey", [
       ...ToolProposalIdentity,
       executorKey: z.literal("events.today.read"),
       arguments: z.object({}).strict(),
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("tasks.create"),
+      arguments: Rev4TaskCreateInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("tasks.update"),
+      arguments: Rev4TaskUpdateInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("tasks.complete"),
+      arguments: Rev4TaskCompleteInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("events.create"),
+      arguments: Rev4EventCreateInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("events.update"),
+      arguments: Rev4EventUpdateInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("notes.create"),
+      arguments: Rev4NoteCreateInputSchema,
+    })
+    .strict(),
+  z
+    .object({
+      ...ToolProposalIdentity,
+      executorKey: z.literal("notes.update"),
+      arguments: Rev4NoteUpdateInputSchema,
     })
     .strict(),
   z
@@ -350,9 +436,17 @@ export const Rev4ToolReceiptSchema = z
     stepId: Uuid,
     receiptId: Uuid,
     executorKey: z.enum([
+      "calendar.range.read",
       "agenda.today.read",
       "tasks.today.read",
       "events.today.read",
+      "tasks.create",
+      "tasks.update",
+      "tasks.complete",
+      "events.create",
+      "events.update",
+      "notes.create",
+      "notes.update",
       "plugin.google-calendar.read",
       "plugin.gmail.read",
       "plugin.google-drive.read",
@@ -364,9 +458,10 @@ export const Rev4ToolReceiptSchema = z
       "failed",
       "awaiting_confirmation",
     ]),
-    effect: z.literal("read"),
+    effect: z.enum(["read", "write"]),
     data: z
       .union([
+        CalendarRangeDataSchema,
         Rev4AgendaTodayDataSchema,
         Rev4TasksTodayDataSchema,
         Rev4EventsTodayDataSchema,
@@ -376,14 +471,20 @@ export const Rev4ToolReceiptSchema = z
         Rev4MoodleAssignmentsOutputSchema,
       ])
       .optional(),
+    confirmation: Rev4WriteConfirmationSummarySchema.optional(),
     errorCode: ErrorCode.optional(),
   })
   .strict()
   .refine(
     (receipt) =>
       receipt.status === "succeeded"
-        ? receipt.data !== undefined && receipt.errorCode === undefined
-        : receipt.data === undefined && receipt.errorCode !== undefined,
+        ? receipt.data !== undefined &&
+          receipt.errorCode === undefined &&
+          receipt.confirmation === undefined
+        : receipt.data === undefined &&
+          receipt.errorCode !== undefined &&
+          (receipt.status === "awaiting_confirmation" ||
+            receipt.confirmation === undefined),
     {
       message:
         "Succeeded receipts require data only; other statuses require errorCode only.",
@@ -392,6 +493,8 @@ export const Rev4ToolReceiptSchema = z
   .refine(
     (receipt) =>
       receipt.status !== "succeeded" ||
+      (receipt.executorKey === "calendar.range.read" &&
+        CalendarRangeDataSchema.safeParse(receipt.data).success) ||
       (receipt.executorKey === "agenda.today.read" &&
         Rev4AgendaTodayDataSchema.safeParse(receipt.data).success) ||
       (receipt.executorKey === "tasks.today.read" &&
@@ -407,6 +510,23 @@ export const Rev4ToolReceiptSchema = z
       (receipt.executorKey === "plugin.moodle.read" &&
         Rev4MoodleAssignmentsOutputSchema.safeParse(receipt.data).success),
     { message: "Receipt data must match its executorKey." },
+  )
+  .refine(
+    (receipt) => {
+      const isWriteKey = [
+        "tasks.create",
+        "tasks.update",
+        "tasks.complete",
+        "events.create",
+        "events.update",
+        "notes.create",
+        "notes.update",
+      ].includes(receipt.executorKey);
+      return isWriteKey
+        ? receipt.effect === "write"
+        : receipt.effect === "read";
+    },
+    { message: "Receipt effect must match its executorKey." },
   );
 
 export type Rev4ToolProposal = z.infer<typeof Rev4ToolProposalSchema>;

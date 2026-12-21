@@ -1,0 +1,80 @@
+﻿{
+    "schemaVersion":  1,
+    "evidenceId":  "E50",
+    "capturedAtUtc":  "2026-10-13T13:55:53.5301242Z",
+    "capturedAtLocalICT":  "2026-10-13 20:55:53 +07:00",
+    "workPackages":  [
+                         "W04"
+                     ],
+    "status":  "PROCESS_SCOPED_EXECUTION_POLICY_REPAIR_BUILT_AND_OWNER_DPAPI_TESTED_CROSS_PROFILE_PENDING",
+    "triggeringFailure":  {
+                              "runId":  "52b610a9499146e695ce86b74283bcad",
+                              "childAccount":  "GFRecoveryW04",
+                              "childExitCode":  1,
+                              "errorCategory":  "PowerShell rejected -File because script execution was disabled.",
+                              "stderrSha256":  "96f391f812e672739555b076c3645fbddb9705a21948d06c66aca34661c1d36b",
+                              "recoveryEnvelopeCreated":  false
+                          },
+    "processPolicyRepair":  {
+                                "executionPolicyArgument":  "RemoteSigned",
+                                "scope":  "Process (the specific powershell.exe invocation only)",
+                                "persistentWindowsPolicyChanged":  false,
+                                "groupPolicyStillTakesPrecedence":  true,
+                                "microsoftDocumentation":  "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.3\u0026viewFallbackFrom=powershell-6",
+                                "ownerProfilePolicyList":  {
+                                                               "machinePolicy":  "Undefined",
+                                                               "userPolicy":  "Undefined",
+                                                               "process":  "Undefined",
+                                                               "currentUser":  "Undefined",
+                                                               "localMachine":  "RemoteSigned"
+                                                           },
+                                "recoveryProfileCurrentUserPolicyRead":  false
+                            },
+    "falsePositivePrevention":  {
+                                    "currentProfileProtectUnprotectBeforeForeignEnvelopeCheck":  true,
+                                    "executionPolicyErrorTreatedAsCrossProfileRejection":  false,
+                                    "resultMetadataIncludesSameProfileRoundtrip":  true
+                                },
+    "validation":  {
+                       "apiBuildExitCode":  0,
+                       "focusedWindowsDpapiRoundtripTestsPassed":  1,
+                       "focusedWindowsDpapiRoundtripTestsFailed":  0,
+                       "powershellVersion":  "5.1.26100.8875",
+                       "powershellParserErrors":  0,
+                       "nodeSyntaxErrors":  0,
+                       "runasArgumentCaptureMatched":  true
+                   },
+    "alternateProfile":  {
+                             "processScopedRepairRunAsGFRecoveryW04":  false,
+                             "ownerEnvelopeRejected":  false,
+                             "recoveryProfileRoundtrip":  false,
+                             "ownerVerifyCompleted":  false,
+                             "awaitingOwnerRerun":  true
+                         },
+    "sourceSha256":  {
+                         "apps/api/src/local-data/database-key.ts":  "2934e7b8eee643d67b783b90c95ae334918a86e01cbb446bc104c5327e5e08cc",
+                         "apps/api/dist/local-data/database-key.js":  "1c0ee6eb33472f774306ddb383ebb01549eb57b00e9f5c24a9065178547f86d4",
+                         "scripts/protect-local-db-key.ps1":  "f055a177661874c9a8abf4e1ef096560f6f042bb7261e469044fa642f5d9b4ae",
+                         ".cache/repo-audit-20261013/w04-dpapi-profile-isolation.mjs":  "376aadbec1b995def60e52a536cbbc207bcbc6685673a1fc2adfed0d70215497",
+                         ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1":  "94fd9db365941476ac1c36a38b4f6a0753d61210fe2968302800a3d1f67b14b3",
+                         ".cache/repo-audit-20261013/w04-profile-test.cmd":  "ee639a50ab65040839414e2d4b3ace65d2889b15a904d59d358771f0b78d32ee",
+                         ".cache/repo-audit-20261013/w04-validate-runas-argv.ps1":  "b78a8229a6a9404423940b7002ad482c77d8640d5efb6f29724c9b62448895be",
+                         ".cache/repo-audit-20261013/w04-dpapi-profile-isolation-e48.mjs":  "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+                         ".cache/repo-audit-20261013/w04-dpapi-profile-isolation-e49.mjs":  "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+                         ".cache/repo-audit-20261013/w04-database-key-e49.js":  "5a1277eeae24aa2e75e9e98377578188de88089c0ccaff85c27307cd28abf6fb",
+                         ".cache/repo-audit-20261013/w04-run-dpapi-profile-test-e49.ps1":  "786403fe4704e3842f938a9d9a9158e6285415c1e1fb8aac263d4af4f062928c",
+                         "docs/evidence/W04/w04-dpapi-runas-no-result-20261013.json":  "7686f67a1e9fc7058c3350704adfab5a624c85bbad9363bb3264e9d5c799fda2",
+                         "docs/evidence/W04/w04-dpapi-runas-output-capture-20261013.json":  "85d79d8866355a192d500f73f851eabb48a9776a815492145010ab5f10e391af"
+                     },
+    "log":  {
+                "path":  ".cache/repo-audit-20261013/w04-dpapi-execution-policy-repair-20261013.log",
+                "sha256":  "b1114b4310d1daec931b9644380019cdb8c884560c02eb40ec1f62a2e00dc0ab"
+            },
+    "remainingW04Gates":  [
+                              "Owner reruns the repaired wrapper in personal Windows Terminal and returns only its JSON metadata or captured non-secret error.",
+                              "After successful recovery-profile evidence, run owner-verify to confirm the reverse DPAPI rejection and Owner-envelope acceptance.",
+                              "Hosted migrations 20261013095613 and 20261013120000 need separate explicit authorization before apply.",
+                              "Independent archive restore, session revocation/re-pair, rollback, tombstone replay and source reconciliation remain open."
+                          ],
+    "privacyBoundary":  "Only synthetic DPAPI keys and test paths were used; no recovery secret, real archive/database key, service credential, Owner identifier, or row content was logged."
+}

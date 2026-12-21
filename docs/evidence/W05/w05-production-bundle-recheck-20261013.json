@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E29",
+  "capturedAtUtc": "2026-10-13T10:56:13Z",
+  "workPackages": ["W05"],
+  "status": "PRODUCTION_BUNDLE_PRE_E28; SOURCE_LINKAGE_OPEN",
+  "scope": "Unauthenticated read-only fetch of the public production HTML, configured runtime flags, and referenced main Client bundle. No API session, business data, relay request, secret value, deployment, or hosted write was used.",
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "htmlStatus": 200,
+    "mainAsset": "main-O7FQKGJK.js",
+    "mainAssetStatus": 200,
+    "mainAssetSha256": "2723f38bf781f9e984a4e2eeb8a8da1f232a3bf34fe75d9fd9f15d5abd450d4a",
+    "containsActiveRunRoute": false,
+    "containsRecoveryTombstoneRoute": false,
+    "runtimeConfigStatus": 200,
+    "runtimeFlags": {
+      "systemDataBackend": "local",
+      "systemMemoryEnabled": true,
+      "systemFileStorageEnabled": true,
+      "systemDocumentRagEnabled": true,
+      "systemAudioEnabled": false,
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false
+    }
+  },
+  "localCandidate": {
+    "mainAsset": "apps/client/dist/client/browser/main-YNMDZKGT.js",
+    "mainAssetSha256": "3f7a52101d4b7ca5f441d490a41ad902ea35b3b436d1a0b2df4222a7083daab7",
+    "containsActiveRunRoute": true,
+    "containsRecoveryTombstoneRoute": true,
+    "matchesProductionAsset": false
+  },
+  "limitations": [
+    "Static HTML, bundle, and runtime flags do not prove authenticated Owner pairing, relay-to-PC-worker delivery, Client event resumption, cancellation over the network, device/network failure handling, or first-text latency.",
+    "Production still serves the same older Client bundle hash captured by E26 and lacks both local candidate routes. No source-aligned deployment or Supabase migration was performed."
+  ]
+}

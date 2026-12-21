@@ -6,16 +6,16 @@
  */
 // @ts-nocheck
 
-import { CubismMatrix44 } from '@framework/math/cubismmatrix44';
-import { CubismViewMatrix } from '@framework/math/cubismviewmatrix';
+import { CubismMatrix44 } from "@framework/math/cubismmatrix44";
+import { CubismViewMatrix } from "@framework/math/cubismviewmatrix";
 
-import * as LAppDefine from './lappdefine';
-import { LAppDelegate } from './lappdelegate';
-import { LAppPal } from './lapppal';
-import { LAppSprite } from './lappsprite';
-import { TextureInfo } from './lapptexturemanager';
-import { TouchManager } from './touchmanager';
-import { LAppSubdelegate } from './lappsubdelegate';
+import * as LAppDefine from "./lappdefine";
+import { LAppDelegate } from "./lappdelegate";
+import { LAppPal } from "./lapppal";
+import { LAppSprite } from "./lappsprite";
+import { TextureInfo } from "./lapptexturemanager";
+import { TouchManager } from "./touchmanager";
+import { LAppSubdelegate } from "./lappsubdelegate";
 
 /**
  * 描画クラス。
@@ -74,7 +74,7 @@ export class LAppView {
       LAppDefine.ViewLogicalMaxLeft,
       LAppDefine.ViewLogicalMaxRight,
       LAppDefine.ViewLogicalMaxBottom,
-      LAppDefine.ViewLogicalMaxTop
+      LAppDefine.ViewLogicalMaxTop,
     );
   }
 
@@ -131,7 +131,7 @@ export class LAppView {
     const textureManager = this._subdelegate.getTextureManager();
     const resourcesPath = LAppDefine.ResourcesPath;
 
-    let imageName = '';
+    let imageName = "";
 
     // 背景画像初期化
     imageName = LAppDefine.BackImageName;
@@ -152,7 +152,7 @@ export class LAppView {
       textureManager.createTextureFromPngFile(
         resourcesPath + imageName,
         false,
-        initBackGroundTexture
+        initBackGroundTexture,
       );
     }
 
@@ -171,7 +171,7 @@ export class LAppView {
       textureManager.createTextureFromPngFile(
         resourcesPath + imageName,
         false,
-        initGearTexture
+        initGearTexture,
       );
     }
 
@@ -189,8 +189,8 @@ export class LAppView {
    */
   public onTouchesBegan(pointX: number, pointY: number): void {
     this._touchManager.touchesBegan(
-      pointX * window.devicePixelRatio,
-      pointY * window.devicePixelRatio
+      pointX * this.canvasScaleX(),
+      pointY * this.canvasScaleY(),
     );
   }
 
@@ -201,8 +201,8 @@ export class LAppView {
    * @param pointY スクリーンY座標
    */
   public onTouchesMoved(pointX: number, pointY: number): void {
-    const posX = pointX * window.devicePixelRatio;
-    const posY = pointY * window.devicePixelRatio;
+    const posX = pointX * this.canvasScaleX();
+    const posY = pointY * this.canvasScaleY();
 
     const lapplive2dmanager = this._subdelegate.getLive2DManager();
 
@@ -221,8 +221,8 @@ export class LAppView {
    * @param pointY スクリーンY座標
    */
   public onTouchesEnded(pointX: number, pointY: number): void {
-    const posX = pointX * window.devicePixelRatio;
-    const posY = pointY * window.devicePixelRatio;
+    const posX = pointX * this.canvasScaleX();
+    const posY = pointY * this.canvasScaleY();
 
     const lapplive2dmanager = this._subdelegate.getLive2DManager();
 
@@ -249,6 +249,16 @@ export class LAppView {
    *
    * @param deviceX デバイスX座標
    */
+  private canvasScaleX(): number {
+    const canvas = this._subdelegate.getCanvas();
+    return canvas.width / Math.max(1, canvas.clientWidth);
+  }
+
+  private canvasScaleY(): number {
+    const canvas = this._subdelegate.getCanvas();
+    return canvas.height / Math.max(1, canvas.clientHeight);
+  }
+
   public transformViewX(deviceX: number): number {
     const screenX: number = this._deviceToScreen.transformX(deviceX); // 論理座標変換した座標を取得。
     return this._viewMatrix.invertTransformX(screenX); // 拡大、縮小、移動後の値。

@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-10-13T11:20:05+07:00",
+  "scope": "Optional Live2D Character Runtime integration in the authenticated Chat page",
+  "source_files": [
+    "apps/client/src/app/character/character-stage.component.ts",
+    "apps/client/src/app/pages/chat.page.ts"
+  ],
+  "implementation": {
+    "lazy_load": "The user explicitly opens the character stage; it is hidden by default.",
+    "lifecycle": "The model unloads when hidden and when the Ionic Chat page is left or destroyed.",
+    "behavior": "Validated behavior.intent primaryEmotion values are forwarded to the allowlisted CharacterController.",
+    "audio": "The stage follows AudioQueueService playing state and the existing LipSyncService-to-CharacterController subscription. No audio setting was enabled or changed.",
+    "failure": "Load failures show the controller's bounded status and a retry action."
+  },
+  "verification": {
+    "client_typecheck": { "status": "passed", "command": "npm run typecheck:client" },
+    "client_production_build": { "status": "passed", "command": "npm run build:client" },
+    "eslint": { "status": "passed", "files": 2 },
+    "prettier": { "status": "passed", "files": 2 },
+    "live2d_asset_preflight": {
+      "status": "passed_structural_only",
+      "manifest": "model/sparks.model3.json",
+      "textures": 2,
+      "expressions": 12,
+      "motion_files": 9,
+      "lip_sync_parameters": 1
+    },
+    "focused_tests": { "status": "passed", "passed": 55, "failed": 0 },
+    "root_tests": { "status": "passed", "passed": 422, "failed": 0 },
+    "git_diff_check": "passed"
+  },
+  "not_verified": [
+    "Authenticated browser/Android Chat page visual render and actual streamed-audio lip-sync were not exercised in this turn.",
+    "The preflight checks asset references only; it does not establish runtime rendering, licensing, or physical-device acceptance."
+  ],
+  "production_audio_policy": "Unchanged; Audio remains controlled by the existing runtime configuration."
+}

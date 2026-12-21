@@ -1,0 +1,51 @@
+{
+  "operation": "w05-e68-owner-approved-production-cutover",
+  "capturedAtUtc": "2026-10-13T23:42:57.0939698+00:00",
+  "ownerApproval": "Approved E64 Production deployment, API/worker restart, and one Owner EMU first-text measurement",
+  "deployment": {
+    "id": "dpl_Gp8c1iLHoLgvsNE1XKJ6gJRsFVb2",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentHost": "gf-web-app-secretary-rl437mmsa-kimmie.vercel.app",
+    "canonicalHost": "gf-web-app-secretary.vercel.app",
+    "canonicalAliasSet": true,
+    "deploymentTranscript": {
+      "path": "w05-e68-production-deploy-20261014.log",
+      "sha256": "14e70817148d34d66545b3f1f612d5422e2badcbed2dd7daff6d6348c6905ece"
+    }
+  },
+  "candidate": {
+    "manifest": "w05-production-chat-candidate-e64-20261014.json",
+    "manifestSha256": "d6f1302dbdb7246a840f4d4719df1fe8894d6279bb926bb5a5bd002b3925b60d",
+    "sourceFileCount": 15,
+    "sourceFileHashesMatched": true,
+    "sourceHashMismatchCount": 0,
+    "main": "main-ROF7I45Y.js",
+    "mainSha256": "43c40cbc0da256e8dfb9c5c151fae5bcd4fa1d31d9de8aecbd8df7f4608726db",
+    "mainBytes": 1992423,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+  },
+  "publicVerification": {
+    "loginHtmlStatus": 200,
+    "mainPath": "main-QBCXHEFS.js",
+    "mainStatus": 200,
+    "productionMainSha256": "314128f50d670a5269f975d5b2f4f44810371d621df49ed3aa5ac3a59ccbaeb1",
+    "productionMainBytes": 1992362,
+    "runtimeConfigPath": "/assets/runtime-config.json",
+    "runtimeConfigStatus": 200,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesCandidate": true,
+    "exactMainArtifactMatch": false,
+    "productionBuildDifference": {
+      "bytesDelta": -61,
+      "cause": "not determined"
+    }
+  },
+  "remoteBuild": {
+    "succeeded": true,
+    "localVercelBuildUsed": false,
+    "localBuildHarnessFailure": "spawn cmd.exe ENOENT from Vercel Build Utils",
+    "previewAttempt": "failed because Preview environment variables were unavailable; no Production effect"
+  },
+  "credentialValuesOrOwnerContentSaved": false
+}

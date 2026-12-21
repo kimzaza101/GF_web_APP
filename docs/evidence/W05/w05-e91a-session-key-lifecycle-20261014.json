@@ -1,0 +1,85 @@
+{
+  "evidence": "E91a",
+  "recordedAtLocal": "2026-10-14T10:17:01.558+07:00",
+  "node": "v24.18.0",
+  "scope": "W05 paired-session expiry/storage, owner-scoped revocation, queued and active run revocation, grant-key overlap and immediate revocation; isolated fixtures only",
+  "tests": [
+    {
+      "command": "node --test scripts/device-session-storage.test.mjs",
+      "exitCode": 0,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91a\\device-session-storage.test.log",
+      "logSha256": "4024a4065c8587b0f3859b7323bccfa1f5bdd5a2ee08cddf486a4004a3dba6d5"
+    },
+    {
+      "command": "node --test scripts/rev4-device-session-admin.test.mjs",
+      "exitCode": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91a\\rev4-device-session-admin.test.log",
+      "logSha256": "729824fa45591681e6ff43b14635e37d62e64daa4572f685454f3eded6a4a402"
+    },
+    {
+      "command": "node --test scripts/rev4-session-revoke-queued.test.mjs",
+      "exitCode": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91a\\rev4-session-revoke-queued.test.log",
+      "logSha256": "22f40deeba230f70c5c9ae741e9a70bffbc92be998d21168b133e90fff3f052f"
+    },
+    {
+      "command": "node --test scripts/rev4-grant-key-store.test.mjs",
+      "exitCode": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "log": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w05-e91a\\rev4-grant-key-store.test.log",
+      "logSha256": "89668e11f9f6abee4f5442821154223999979c0cd8fadcbf3997a781e1444da9"
+    }
+  ],
+  "totalTests": 14.0,
+  "totalPassed": 14.0,
+  "totalFailed": 0.0,
+  "sourceHashes": [
+    {
+      "path": "scripts/device-session-storage.test.mjs",
+      "sha256": "6f82b0b9c8d0a287138df5722c1856079e29d13b9aff07b739f84ea80a6ff5ff"
+    },
+    {
+      "path": "scripts/rev4-device-session-admin.test.mjs",
+      "sha256": "4e9f1a4970f2959d90fe353bb127b76cb3546dd967d6256a7bb5dbde02a401d7"
+    },
+    {
+      "path": "scripts/rev4-session-revoke-queued.test.mjs",
+      "sha256": "0d12cee99c5e57306afff42e437a92fcc0467ecd3c79eab0ff4cfaddad12568d"
+    },
+    {
+      "path": "scripts/rev4-grant-key-store.test.mjs",
+      "sha256": "e6ed091e524411ea231ba371aa62ea800dc33dd10291944b5e1f7a742d3bf4b3"
+    },
+    {
+      "path": "apps/client/src/app/core/tab-device-session-store.mjs",
+      "sha256": "c269e4c2870576964c3c32148ce235f09c54e6cbbc715f8b46312ec1e2b862d4"
+    },
+    {
+      "path": "scripts/manage-local-device-sessions.mjs",
+      "sha256": "f3bda29ea8bf453528451b24c5c59dd4471b3cdee14ca8287491830d37fa2d24"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-grant-key-store.ts",
+      "sha256": "bdf88a0b51514cb62af1e6b32cc3ec4546f0ac04e93469cb9fcdd1f393dcab98"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-conversation.service.ts",
+      "sha256": "c1e6ebc60cca719c2af4169ce9afe89ffad0fdd20d8591e200913d47c57b29f4"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-runs.service.ts",
+      "sha256": "eeefd3ee498a26d5434cc19f11a78787b39562734cd419163d6413a179d4b249"
+    }
+  ]
+}

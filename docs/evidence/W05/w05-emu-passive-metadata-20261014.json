@@ -1,0 +1,76 @@
+{
+  "operation": "w05-emu-passive-browser-metadata",
+  "capturedAtUtc": "2026-10-13T20:03:52.164Z",
+  "metadata": {
+    "route": "/login",
+    "loginPending": true,
+    "pairingPending": true,
+    "unpairedBanner": true,
+    "resources": [
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/token",
+        "durationMs": 1296,
+        "status": 200
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 141,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/client-keys",
+        "durationMs": 2225,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 1082,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 2070,
+        "status": 202
+      },
+      {
+        "origin": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+        "path": "/auth/v1/user",
+        "durationMs": 79,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/pc-key",
+        "durationMs": 589,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 928,
+        "status": 202
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 903,
+        "status": 200
+      },
+      {
+        "origin": "https://gf-web-app-secretary.vercel.app",
+        "path": "/api/relay/jobs",
+        "durationMs": 847,
+        "status": 200
+      }
+    ]
+  },
+  "passiveNetworkEvents": [],
+  "readOnly": true,
+  "actionsSubmitted": false,
+  "responseBodiesHeadersStorageTokensOrOwnerContentRead": false
+}

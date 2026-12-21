@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_login_page_readiness",
+  "checked_at": "2026-10-13T02:52:00+07:00",
+  "device": {
+    "model": "DNP-NX9",
+    "android_release": "16",
+    "adb_devices": 1,
+    "adb_state": "device"
+  },
+  "application": {
+    "package": "app.gfweb.secretary",
+    "version_name": "1.0",
+    "debug_apk_install_replace": "success",
+    "app_data_cleared": false,
+    "main_activity_resumed": true,
+    "webview_path": "/login",
+    "webview_online": true,
+    "login_fields_present": true,
+    "login_button_present": true,
+    "login_button_enabled": true,
+    "supabase_config_warning_present": false,
+    "login_or_pairing_error_present": false
+  },
+  "privacy_and_scope": {
+    "credential_values_read": false,
+    "credentials_entered": false,
+    "login_submitted": false,
+    "pairing_submitted": false,
+    "owner_content_inspected": false,
+    "mobile_relay_verified": false
+  },
+  "remaining_gates": [
+    "owner enters credentials and confirms sign-in result without sharing secrets",
+    "fresh device pairing and authenticated read-only relay",
+    "physical authenticated UI acceptance",
+    "signed release APK acceptance"
+  ]
+}

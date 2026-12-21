@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-10-13 03:35:15 +07:00",
+  "scope": "Android production-config login repair and isolated live P08 recheck",
+  "android": {
+    "apk": "D:\\GF_web_APP\\.cache\\mobile-check\\app-debug-prod-signed.apk",
+    "runtime_config": {
+      "supabase_host": "urkhlsfhbxuwsdtshpfb.supabase.co",
+      "system_data_backend": "local",
+      "remote_relay_enabled": true,
+      "public_signup_enabled": false,
+      "api_host": "gf-web-app-secretary.vercel.app"
+    },
+    "apk_sha256": "69ab0c8f34679ad5ad61226abd08f229a2a4cda3ba19965e7d4647fa348b0e79",
+    "installed_in_place": true,
+    "package": "app.gfweb.secretary",
+    "relay_read_acceptance": "pending",
+    "adb_after_test": "disconnected",
+    "webview": {
+      "online": true,
+      "protected_route": "/home",
+      "auth_health_probe_http_status": 401,
+      "auth_probe_sent_no_credentials": true,
+      "fresh_password_submission": false,
+      "auth_and_device_session_guards_passed": true
+    }
+  },
+  "login_root_cause": "The previously installed APK pointed Auth to 127.0.0.1:25431 and API to 127.0.0.1:3001 with remote relay disabled. Rebuilt with live Production public runtime config, matched the installed signing certificate, and updated in place without clearing app data.",
+  "ai_core": {
+    "focused_guard_and_supervisor_tests": "26/26 PASS",
+    "router_correct": 80,
+    "router_scenarios": 80,
+    "api_ready": "ready",
+    "synthetic_memory_capture_search": "PASS",
+    "p08_context": 8192,
+    "isolated_ollama_port": "closed",
+    "shared_ollama_loaded_models": 0,
+    "root_test_count": 420,
+    "gateway_health": "ok",
+    "resource_samples": 94,
+    "root_ci": "PASS",
+    "max_loaded_models": 1,
+    "min_free_host_gib": 10.38,
+    "p08": "PASS",
+    "min_free_gpu_mib": 7435
+  },
+  "evidence": {
+    "apk_sha256": "69ab0c8f34679ad5ad61226abd08f229a2a4cda3ba19965e7d4647fa348b0e79",
+    "p08_artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T203244283Z.json",
+    "p08_sha256": "2191546b4b7ac1a60ce761b4fa4e243d71deee4d63b8123fe8a10adb74b273e5"
+  },
+  "remaining": [
+    "Physical mobile read-only relay request after ADB reconnect",
+    "Fresh password login was not resubmitted; preserved Owner session opened guarded /home",
+    "Signed Android release configuration",
+    "Authenticated offline restart and real network switch",
+    "Live Audio playback and lip sync",
+    "Current-source R2 restore, independent key custody and cutover",
+    "Owner-reviewed Memory privacy/deletion",
+    "Exact embedding and production model qualification",
+    "Final C0/P08/G08-G12 acceptance; provider connectors remain deferred per user direction"
+  ]
+}

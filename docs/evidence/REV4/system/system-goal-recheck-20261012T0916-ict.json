@@ -1,0 +1,68 @@
+{
+  "checkedAtUtc": "2026-10-12T02:15:54.682Z",
+  "system": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "storage": "SQLCipher/SQLite healthy",
+    "backups": { "status": "fresh", "count": 4 },
+    "privateOverlay": "online",
+    "tts": "unreachable; previously live-smoke-tested, currently stopped while Audio is disabled",
+    "availableRamBytes": 5007306752,
+    "freeVramMiB": 13327,
+    "freeDiskBytes": 9627332608
+  },
+  "aiCore": {
+    "gatewayHealth": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": { "standard": 8192, "router": 2048, "memoryExtraction": 4096 },
+    "vectorMemoryEnabled": false,
+    "automaticCaptureEnabled": false,
+    "embeddingProfileConfigured": false,
+    "newInferenceStarted": false,
+    "reason": "4.66 GiB available RAM is below the 8 GiB D05/M01 preflight floor",
+    "latestBoundedQualification": "composite Gateway 4/4; hybrid Router 80/80; standalone Qwen3.5 9B 9/11; no production model selected"
+  },
+  "client": {
+    "sessionConnectivityTests": { "passed": 13, "failed": 0, "checkedAtUtc": "2026-10-12T02:09:37.627Z" },
+    "localCandidate": {
+      "bundle": "main-WQGRD2FA.js",
+      "sha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+      "sessionRecoveryAndRefreshMarkers": true,
+      "ngswJsonAndWorkerPresent": true,
+      "webManifestPresent": true,
+      "deployed": false
+    }
+  },
+  "production": {
+    "indexStatus": 200,
+    "bundle": "main-A3SKVIVO.js",
+    "bundleSha256": "9a1961cb88cf49ab9f026441c580bf8bbcabe28040bdb1462f03c166e41f2120",
+    "ngswJson": "SPA HTML fallback",
+    "ngswWorker": "SPA HTML fallback",
+    "webManifest": "SPA HTML fallback",
+    "releaseApproval": "pending"
+  },
+  "android": {
+    "adbCompatibleDevicePresent": false,
+    "spacedeskVirtualAndroidDeviceSeen": true,
+    "physicalDeviceAcceptance": "not tested"
+  },
+  "r2": {
+    "ownerStagingCounts": { "profiles": 1, "tasks": 0, "events": 0, "notes": 0 },
+    "stagingRestore": "passed with integrity and FK checks",
+    "recoveryCustody": "DPAPI current-user only; independent custody pending",
+    "canonicalDatabaseCutover": "not performed"
+  },
+  "latestRootCi": {
+    "checkedAtUtc": "2026-10-12T02:01:25.983Z",
+    "passed": true,
+    "tests": 367,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "healthSmoke": "passed"
+  },
+  "mutations": { "productionDeployment": false, "canonicalDatabaseCutover": false, "businessDataWrites": false }
+}

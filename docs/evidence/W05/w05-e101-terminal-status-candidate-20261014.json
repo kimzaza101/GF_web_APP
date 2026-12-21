@@ -1,0 +1,100 @@
+{
+  "evidenceId": "E101",
+  "workPackage": "W05",
+  "operation": "canonical-terminal-status-reload-and-empty-bootstrap-candidate",
+  "capturedAtUtc": "2026-10-14T04:47:23.669Z",
+  "changes": [
+    "System and Client share the strict existing run-status response schema; paired API returns no-store metadata",
+    "Client restores the latest user run terminal status after reload or exhausted-stream recovery using only the existing GET route",
+    "Delayed status/message replies cannot overwrite a newly active run or selected conversation",
+    "Empty Chat bootstrap performs no create mutation; first submission reserves busy state before delayed conversation creation",
+    "Conversation bootstrap rejects stale replies after a stream starts and normal submission waits for bootstrap to settle"
+  ],
+  "validation": {
+    "focusedTests": 67,
+    "focusedPassed": 67,
+    "bootstrapRaceReproduction": {
+      "passed": 37,
+      "failed": 2,
+      "observedBeforeFix": true,
+      "cases": [
+        "normal submission while bootstrap is pending",
+        "stale bootstrap after an active run starts"
+      ],
+      "bothPassAfterFix": true
+    },
+    "fullCi": {
+      "command": "npm run ci",
+      "exitCode": 0,
+      "rootTests": 454,
+      "gatewayTests": 135,
+      "workerTests": 32,
+      "totalTests": 621,
+      "checks": [
+        "format",
+        "lint",
+        "typecheck",
+        "build",
+        "tests",
+        "health smoke"
+      ]
+    }
+  },
+  "sourceSha256": {
+    "packages/contracts/src/rev4-conversations.ts": "dc8aff56a0f15be9ec80233ce183dc70a504214b040c7757cf9661e9e587dbaa",
+    "packages/contracts/src/index.ts": "134a006351bb0502d69e9010fa407657744b896d1eeb21c8453c0f9391fe367d",
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "1aacc39d98939c4b572cd1a82508e42a1c2cdd1e89e91da4c1603c5bd80cc694",
+    "apps/client/src/app/core/chat-api.service.ts": "81f437f9e843cd7220942fe10faaad3fecc2945c5ba7cd2d1e67229c4b881bae",
+    "apps/client/src/app/pages/chat.page.ts": "659781a8be524e06c03e9f6e04040f75a6281a128fd63959a4d8ea2dd5a43835",
+    "scripts/contracts.test.mjs": "47130cf98cd093f27f024c0f73d8ed160593c16cf38e771b76ab0980418d11ef",
+    "scripts/chat-bootstrap-policy.test.mjs": "3ccdea301e34885e12a79f6e2b4ca83df6069a6067afe0d440791d0b87706614",
+    "scripts/chat-run-state-ui.test.mjs": "5e6b48a094a462b6544a22a72e0c574902af228347adb0d48b51f8df97d796a3",
+    "scripts/rev4-p08-http.test.mjs": "770747c0930ade31e68dc159ad992cde82dd43b30b7584a28024fe69baf3c1b4"
+  },
+  "logs": {
+    ".cache/repo-audit-20261014/w05-e101/focused-tests.log": "7987db7232692dfcfa647bb53bc27e03dc979d698a9a9b222e32cfc3688863a5",
+    ".cache/repo-audit-20261014/w05-e101/bootstrap-race-reproduction.log": "c05af15a7a516a2af7f0206fa50fcb53868023e0d930cb96cfb5599a6ee41eb6",
+    ".cache/repo-audit-20261014/w05-e101/root-ci-final.log": "f4c241ab19c1ea2904a9d73d8cf3ea461417d964fb924c580d771096981d1e95"
+  },
+  "candidate": {
+    "bundle": "main-MPOWVLPZ.js",
+    "bytes": 1999685,
+    "sha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+    "configBytes": 576,
+    "configSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "previousLocalDistConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "systemAudioEnabled": false,
+    "configurationAlignment": "Copied public reviewed Production bytes into ignored dist only; source generated config and hosted flags unchanged."
+  },
+  "sourceStage": {
+    "path": "D:\\GF_web_APP\\.cache\\w05-vercel-source-chat-e101-r2-20261014",
+    "fileCount": 273,
+    "bytes": 16258374,
+    "inventorySha256": "7409b409bc08326a75d78e80733f421ab403a866ff8ad63bfa75574f630d4242",
+    "manifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e101-r2-20261014.json",
+    "manifestSha256": "d17ea5f79a55cdcbe9c99da5b50f6c04e458b1f6e129c2cba5ea3f8d5e77eabe",
+    "allFileHashesVerified": true,
+    "projectName": "gf-web-app-secretary"
+  },
+  "deployment": {
+    "performed": false,
+    "requiresOwnerAuthorization": true,
+    "target": "https://gf-web-app-secretary.vercel.app",
+    "plannedScope": "Client/static Vercel deployment from reviewed source stage; existing Production configuration; no migration or PC API/worker restart",
+    "rollbackTarget": "https://gf-web-app-secretary-fn11u1r8r-kimmie.vercel.app",
+    "rollbackSourceEvidence": "E88"
+  },
+  "limitations": [
+    "This candidate has not been deployed or rechecked in Owner EMU.",
+    "The running PC API uses its existing compatible status response shape; the new source response validation/no-store header is verified only in isolated HTTP tests.",
+    "E99 cancellation, E100 reload and fresh pairing/network/audio/physical acceptance remain separate scopes."
+  ],
+  "scope": {
+    "productionChanged": false,
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "canonicalDataWritten": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

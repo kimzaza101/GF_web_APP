@@ -1,0 +1,39 @@
+{
+  "runAt": "2026-10-12T14:06:06.4909828+07:00",
+  "scope": "gateway-profile-plus-hybrid-router",
+  "status": "passed",
+  "ollamaVersion": "ollama version is 0.40.1",
+  "ollamaEndpoint": "http://127.0.0.1:11435",
+  "modelStore": ".cache/d05-isolated-models",
+  "gpuPlacement": "automatic",
+  "maxLoadedModels": 1,
+  "gatewayContextLimit": 8192,
+  "routerModel": "qwen3:1.7b",
+  "routerContextLimit": 2048,
+  "candidateContextLimit": 8192,
+  "gatewayProfile": {
+    "status": "passed",
+    "exitCode": 0,
+    "artifact": "gateway-qualification-20261012T140514792.json",
+    "sha256": "5844629b7d0ca02fb6211d9bbe871f95e9bfd090c584c5f09e6c6e886b8825d2"
+  },
+  "hybridRouter": {
+    "status": "passed",
+    "exitCode": 0,
+    "artifact": "hybrid-intent-qualification-20261012T070554044Z.json",
+    "sha256": "5985d88baf37c559b3fae72fd20a9790c3b42537f6863f447eef1895b68290f9"
+  },
+  "qwen35_9b": {
+    "status": "not-run-by-request",
+    "exitCode": null,
+    "numCtx": 8192,
+    "numPredict": 1024,
+    "artifact": null,
+    "sha256": null
+  },
+  "cleanup": {
+    "port11435Closed": true,
+    "port3102Closed": true,
+    "errors": []
+  }
+}

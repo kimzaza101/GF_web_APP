@@ -9,9 +9,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
 from app.core.audio_utils import get_wav_duration_ms
-from app.core.cache import AudioCache
+from app.core.cache import AudioCache, AudioObjectStore
 from app.core.config import Settings, get_settings
 from app.core.queue import JobStatus, TTSJob, TTSQueueManager
+from app.core.engine_provider import get_engine_manager
+from app.core.voice_selection import selected_voice
 from app.engines.manager import EngineManager, TTSSynthesisError
 
 router = APIRouter(tags=["TTS"])
@@ -19,7 +21,7 @@ router = APIRouter(tags=["TTS"])
 # Shared in-process instances (or bound in application state)
 _global_cache: Optional[AudioCache] = None
 _global_queue: Optional[TTSQueueManager] = None
-_global_audio_store: dict[str, bytes] = {}
+_global_audio_store = AudioObjectStore()
 
 
 def get_cache(settings: Settings = Depends(get_settings)) -> AudioCache:
@@ -95,6 +97,7 @@ def synthesize_text(
     settings: Settings = Depends(get_settings),
     cache: AudioCache = Depends(get_cache),
     queue: TTSQueueManager = Depends(get_queue),
+    manager: EngineManager = Depends(get_engine_manager),
     _: None = Depends(verify_auth),
 ) -> TTSResponse:
     # 1. Validate Text
@@ -110,15 +113,29 @@ def synthesize_text(
             detail={"code": "TTS_TEXT_TOO_LONG", "message": f"Text exceeds {settings.max_text_length} characters."},
         )
 
+    # Snapshot once so activation during inference cannot mix a voice and cache key.
+    try:
+        voice = selected_voice() if payload.voice_id == "secretary_main" else None
+    except (ValueError, OSError):
+        raise HTTPException(status_code=503, detail={
+            "code": "TTS_VOICE_UNAVAILABLE",
+            "message": "Choose a valid voice in Voice Studio or restore the original voice.",
+        })
+    cache_voice_id = f"secretary_main@{voice['id']}" if voice else payload.voice_id
+    if voice and voice.get("preview_id"):
+        cache_voice_id += f"@{voice['preview_id']}"
+    tuning = voice.get("synthesis", {}) if voice else {}
+    effective_speed = max(0.5, min(2.0, payload.speed * tuning.get("speed", 1.0))) if voice else payload.speed
     req_id = payload.request_id or str(uuid.uuid4())
 
     # 2. Register job in FIFO queue
     job = TTSJob(
         request_id=req_id,
-        text=trimmed_text,
+        # Keep status and ordering metadata, not user content.
+        text="",
         voice_id=payload.voice_id,
         preferred_engine=payload.preferred_engine or settings.tts_default_engine,
-        speed=payload.speed,
+        speed=effective_speed,
         emotion=payload.emotion,
         energy=payload.energy,
         conversation_id=payload.conversation_id,
@@ -131,16 +148,15 @@ def synthesize_text(
     # 3. Cache lookup
     cache_key = cache.compute_key(
         engine=payload.preferred_engine or settings.tts_default_engine,
-        voice_id=payload.voice_id,
+        voice_id=cache_voice_id,
         text=trimmed_text,
-        speed=payload.speed,
+        speed=effective_speed,
         emotion=payload.emotion,
     )
     cached = cache.get(cache_key)
     if cached:
         audio_bytes, duration_ms = cached
-        audio_id = str(uuid.uuid4())
-        _global_audio_store[audio_id] = audio_bytes
+        audio_id = _global_audio_store.put(audio_bytes)
         audio_url = f"/v1/audio/{audio_id}.wav"
         queue.update_status(req_id, JobStatus.READY, audio_url=audio_url, duration_ms=duration_ms)
         return TTSResponse(
@@ -155,31 +171,33 @@ def synthesize_text(
         )
 
     # 4. Synthesize with fallback
-    manager = EngineManager(settings)
     try:
         audio_bytes, engine_used, fallback_used, fallback_reason = manager.synthesize(
             text=trimmed_text,
             voice_id=payload.voice_id,
             preferred_engine=payload.preferred_engine,
-            speed=payload.speed,
+            speed=effective_speed,
             emotion=payload.emotion,
+            reference_audio=voice["reference_audio"] if voice else None,
+            reference_text=voice["reference_text"] if voice else None,
+            sampling_steps=tuning.get("step", 32),
+            cfg_strength=tuning.get("cfg", 2.0),
         )
     except TTSSynthesisError as err:
-        queue.update_status(req_id, JobStatus.ERROR, error_message=str(err))
+        queue.update_status(req_id, JobStatus.ERROR, error_message=err.code)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"code": err.code, "message": str(err)},
         )
-    except Exception as ex:
-        queue.update_status(req_id, JobStatus.ERROR, error_message=str(ex))
+    except Exception:
+        queue.update_status(req_id, JobStatus.ERROR, error_message="TTS_SYNTHESIS_FAILED")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"code": "TTS_SYNTHESIS_FAILED", "message": f"Unexpected synthesis error: {ex}"},
+            detail={"code": "TTS_SYNTHESIS_FAILED", "message": "Speech synthesis failed."},
         )
 
     duration_ms = get_wav_duration_ms(audio_bytes)
-    audio_id = str(uuid.uuid4())
-    _global_audio_store[audio_id] = audio_bytes
+    audio_id = _global_audio_store.put(audio_bytes)
     audio_url = f"/v1/audio/{audio_id}.wav"
 
     # Save into cache
@@ -201,7 +219,7 @@ def synthesize_text(
 
 
 @router.get("/v1/audio/{audio_id}.wav")
-def get_audio(audio_id: str) -> Response:
+def get_audio(audio_id: str, _: None = Depends(verify_auth)) -> Response:
     """Retrieve synthesized WAV audio binary."""
     audio_bytes = _global_audio_store.get(audio_id)
     if not audio_bytes:
@@ -209,7 +227,32 @@ def get_audio(audio_id: str) -> Response:
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"code": "TTS_AUDIO_NOT_FOUND", "message": f"Audio file {audio_id}.wav not found."},
         )
-    return Response(content=audio_bytes, media_type="audio/wav")
+    return Response(
+        content=audio_bytes,
+        media_type="audio/wav",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.delete("/v1/audio/{audio_id}.wav", status_code=status.HTTP_204_NO_CONTENT)
+def delete_audio(audio_id: str, _: None = Depends(verify_auth)) -> Response:
+    """Remove a fetched audio object after the System API has copied it."""
+    try:
+        uuid.UUID(audio_id)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "TTS_AUDIO_NOT_FOUND", "message": "Audio object not found."},
+        ) from error
+    if not _global_audio_store.delete(audio_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "TTS_AUDIO_NOT_FOUND", "message": "Audio object not found."},
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/v1/tts/interrupt")

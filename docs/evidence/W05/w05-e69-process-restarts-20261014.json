@@ -1,0 +1,35 @@
+{
+  "operation": "w05-e69-system-and-relay-worker-restart",
+  "capturedAtUtc": "2026-10-13T23:42:58.5285009+00:00",
+  "supervisor": {
+    "task": "GFWebAppLocalSystem",
+    "restartScriptReportedSuccess": true,
+    "apiState": "ready",
+    "nodeGatewayState": "ready",
+    "healthHttpStatuses": [
+      200,
+      200,
+      200
+    ],
+    "transcript": {
+      "path": "w05-e69-system-restart-20261014.log",
+      "sha256": "fbf56634ce7e6ee7ff2e7ade3c3fffd0ea16bc2c95e3b3e7eb78c96d42c5df45"
+    }
+  },
+  "relayWorker": {
+    "task": "GFWebAppRelayWorker",
+    "taskState": "Running",
+    "lastRunUtc": "2026-10-13T23:33:48.0000000Z",
+    "taskProcessCount": 1,
+    "pids": [
+      23360
+    ],
+    "processStartedUtc": [
+      "2026-10-13T23:33:48.6422549Z"
+    ],
+    "sourcePath": "infra/home-ai-worker/src/relay-worker.mjs",
+    "sourceSha256": "4b6025c139a85dbc914ead36fa6be6ebfb55c7c6823fcd4ca104a4f785ed8cc2"
+  },
+  "processCountExactlyOne": true,
+  "noForceKillUsed": true
+}

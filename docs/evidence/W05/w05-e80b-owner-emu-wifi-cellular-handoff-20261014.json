@@ -1,0 +1,58 @@
+{
+  "operation": "w05-e80b-owner-emu-wifi-to-cellular-handoff-idle",
+  "recordedAtUtc": "2026-10-14T01:30:23.8864973Z",
+  "device": {
+    "kind": "Android emulator",
+    "serial": "emulator-5554",
+    "browser": "Chrome"
+  },
+  "route": "https://gf-web-app-secretary.vercel.app/chat?ngsw-bypass=true",
+  "test": {
+    "startedAtUtc": "2026-10-14T01:30:21.5513433Z",
+    "baseline": {
+      "onLine": true,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "cancelDisabled": true,
+      "fetchStatus": 200,
+      "fetchError": null
+    },
+    "handoffObservedAtUtc": "2026-10-14T01:30:22.8026461Z",
+    "wifiDuringHandoff": "0",
+    "mobileDataDuringHandoff": "1",
+    "handoffProbe": {
+      "onLine": true,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "cancelDisabled": true,
+      "fetchStatus": 200,
+      "fetchError": null
+    },
+    "cellularConnected": true,
+    "cellularValidated": true,
+    "restoredAtUtc": "2026-10-14T01:30:23.7843903Z",
+    "restoredProbe": {
+      "onLine": true,
+      "processingComplete": true,
+      "fallbackVisible": false,
+      "cancelDisabled": true,
+      "fetchStatus": 200,
+      "fetchError": null
+    },
+    "wifiRestored": "1",
+    "mobileDataRestored": "1",
+    "newOwnerMessagesSent": 0,
+    "pageReloaded": false
+  },
+  "result": {
+    "handoffVerified": true,
+    "wifiDisabled": true,
+    "cellularLeftEnabled": true,
+    "browserOnline": true,
+    "routeHttp200": true,
+    "conversationRendered": true,
+    "noFallback": true,
+    "baselineRestored": true,
+    "scope": "idle emulator Wi-Fi-to-cellular handoff only; not a distinct external physical network or active-run relay resume"
+  }
+}

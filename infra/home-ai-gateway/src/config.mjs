@@ -45,6 +45,31 @@ export function loadConfig(env = process.env) {
   const embeddingModelDigest = normalizeOllamaDigest(
     env.EMBEDDING_MODEL_DIGEST?.trim(),
   );
+  const personaKeepAlive = readOllamaKeepAlive(
+    env.OLLAMA_PERSONA_KEEP_ALIVE,
+    "OLLAMA_PERSONA_KEEP_ALIVE",
+    "30m",
+  );
+  const routerKeepAlive = readOllamaKeepAlive(
+    env.OLLAMA_ROUTER_KEEP_ALIVE,
+    "OLLAMA_ROUTER_KEEP_ALIVE",
+    "2m",
+  );
+  const plannerKeepAlive = readOllamaKeepAlive(
+    env.OLLAMA_PLANNER_KEEP_ALIVE,
+    "OLLAMA_PLANNER_KEEP_ALIVE",
+    "2m",
+  );
+  const deepPlannerKeepAlive = readOllamaKeepAlive(
+    env.OLLAMA_DEEP_KEEP_ALIVE,
+    "OLLAMA_DEEP_KEEP_ALIVE",
+    "2m",
+  );
+  const embeddingKeepAlive = readOllamaKeepAlive(
+    env.OLLAMA_EMBEDDING_KEEP_ALIVE,
+    "OLLAMA_EMBEDDING_KEEP_ALIVE",
+    "30m",
+  );
   const vectorMemoryEnabled = env.AI_VECTOR_MEMORY_ENABLED === "true";
   const automaticMemoryEnabled = env.AI_AUTOMATIC_MEMORY_ENABLED === "true";
   if (automaticMemoryEnabled && !vectorMemoryEnabled) {
@@ -156,6 +181,11 @@ export function loadConfig(env = process.env) {
     deepModel,
     embeddingModel,
     embeddingModelDigest,
+    personaKeepAlive,
+    routerKeepAlive,
+    plannerKeepAlive,
+    deepPlannerKeepAlive,
+    embeddingKeepAlive,
     vectorMemoryEnabled,
     automaticMemoryEnabled,
     memoryMinSimilarity,
@@ -171,4 +201,19 @@ export function loadConfig(env = process.env) {
     maxBodyBytes,
     maxConcurrentRequests,
   };
+}
+
+function readOllamaKeepAlive(value, name, fallback) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return fallback;
+  if (raw === "0") return raw;
+  const match = /^(\d{1,8})(ms|s|m|h)$/u.exec(raw);
+  if (!match || Number(match[1]) <= 0) {
+    throw new Error(`${name} must be 0 or a positive Ollama duration.`);
+  }
+  const unitMs = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 }[match[2]];
+  if (Number(match[1]) * unitMs > 24 * 60 * 60 * 1000) {
+    throw new Error(`${name} cannot exceed 24 hours.`);
+  }
+  return raw;
 }

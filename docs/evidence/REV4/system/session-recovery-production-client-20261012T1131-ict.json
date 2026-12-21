@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-10-12T11:31:00+07:00",
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app",
+    "page_status": 200,
+    "asset": "main-A3SKVIVO.js",
+    "asset_sha256": "9A1961CB88CF49AB9F026441C580BF8BBCABE28040BDB1462F03C166E41F2120",
+    "contains_device_session_key": true,
+    "contains_pairing_recovery_copy": true,
+    "contains_web_session_restore_branch": false
+  },
+  "local_candidate": {
+    "output": "apps/client/dist/client/browser/main-7B3KQ2TV.js",
+    "bytes": 1959580,
+    "sha256": "D8D1B8FA4B041B09D8B8A8B342B7596A67C724D0C1C40C698EB57CE0BAA1AAA9",
+    "contains_device_session_key": true,
+    "contains_pairing_recovery_copy": true,
+    "contains_web_session_restore_branch": true,
+    "runtime": {
+      "system_data_backend": "local",
+      "remote_relay_enabled": true,
+      "public_signup_enabled": false,
+      "memory_enabled": false,
+      "file_storage_enabled": false,
+      "document_rag_enabled": false,
+      "audio_enabled": false
+    }
+  },
+  "verification": {
+    "client_production_build": "passed",
+    "focused_session_connectivity_tests": "13/13 previously passed",
+    "latest_root_ci": "386/386 previously passed",
+    "runtime_source_restored_to_local": true,
+    "deployed": false,
+    "corrected_at": "2026-10-12T11:47:19+07:00",
+    "correction_note": "A byte-identical Production bundle was rechecked at 11:47 ICT. The prior generic-string check was interpreted too broadly: both bundles contain the session key and pairing copy. The actual difference is browser session restoration: Production lacks the sessionStorage restore branch; the local candidate contains it."
+  },
+  "production_asset_sha256_recheck": "9A1961CB88CF49AB9F026441C580BF8BBCABE28040BDB1462F03C166E41F2120"
+}

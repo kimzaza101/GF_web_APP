@@ -1,0 +1,73 @@
+{
+  "result": "FAIL",
+  "error": {
+    "name": "Error",
+    "code": null,
+    "message": "Live P08 run f0156bb0-c447-4788-9a33-0fe78cdcd055 ended in state failed (error MODEL_UNAVAILABLE).",
+    "cause": null
+  },
+  "cancellation": null,
+  "persistentDb": ".cache\\test-dbs\\p08-live-1791849787763-2aafe8f4-7783-4cbf-9ba3-9e19cbc2b8b3.sqlite",
+  "resourceSamples": [
+    {
+      "at": "2026-10-13T00:03:10.109Z",
+      "runId": "06e25d7c-fef0-4fbf-8434-274e371d4f3f",
+      "freeHostBytes": 7747674112,
+      "gpuUsedMiB": 6343,
+      "gpuFreeMiB": 9968,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    },
+    {
+      "at": "2026-10-13T00:03:12.213Z",
+      "runId": "06e25d7c-fef0-4fbf-8434-274e371d4f3f",
+      "freeHostBytes": 7780020224,
+      "gpuUsedMiB": 6343,
+      "gpuFreeMiB": 9968,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    },
+    {
+      "at": "2026-10-13T00:03:12.340Z",
+      "runId": "f0156bb0-c447-4788-9a33-0fe78cdcd055",
+      "freeHostBytes": 7771574272,
+      "gpuUsedMiB": 6343,
+      "gpuFreeMiB": 9968,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    },
+    {
+      "at": "2026-10-13T00:03:14.445Z",
+      "runId": "f0156bb0-c447-4788-9a33-0fe78cdcd055",
+      "freeHostBytes": 7778426880,
+      "gpuUsedMiB": 6343,
+      "gpuFreeMiB": 9968,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    }
+  ]
+}

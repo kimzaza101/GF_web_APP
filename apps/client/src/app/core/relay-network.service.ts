@@ -9,6 +9,7 @@ import {
   type RelayEnvelope,
 } from "./relay-crypto.mjs";
 import { AuthService } from "./auth.service";
+import { isLargeRelayResponseRead } from "./relay-response-policy.mjs";
 import {
   getSecureItem,
   initializeNativeSecureStorage,
@@ -17,12 +18,20 @@ import {
   setSecureItem,
 } from "./native-secure-storage";
 import { RUNTIME_CONFIG } from "./runtime-config";
+import {
+  RELAY_FAST_START_WINDOW_MS,
+  relayStatusPollDelayMs,
+} from "./relay-poll-policy.mjs";
 
 const RELAY_REQUEST_TTL_MS = 10 * 60 * 1000;
+const RELAY_HTTP_TIMEOUT_MS = 30_000;
+const RELAY_SYSTEM_REQUEST_TIMEOUT_MS = 30_000;
+// Cold F5 synthesis has a 240s System deadline. Other requests keep their
+// short deadline; audio gets time for synthesis plus encrypted relay delivery.
+const RELAY_SPEECH_REQUEST_TIMEOUT_MS = 300_000;
 const MAX_SYSTEM_REQUEST_BYTES = 80 * 1024;
 const MAX_SYSTEM_RESPONSE_BYTES = 80 * 1024;
 const MAX_AUDIO_CHUNK_RESPONSE_BYTES = 720 * 1024;
-const POLL_DELAYS_MS = [250, 500, 1_000, 2_000, 4_000, 6_000] as const;
 const CLIENT_KEY_STORAGE = "rev4-relay-client-key";
 const DEVICE_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -80,6 +89,9 @@ export class RelayNetworkService {
     if (!DEVICE_ID_PATTERN.test(deviceId)) {
       throw new Error("รหัสอุปกรณ์สำหรับ relay ไม่ถูกต้อง");
     }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      throw new Error("ออฟไลน์ — เชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง");
+    }
     const user = await this.auth.getVerifiedUser();
     if (!user) throw new Error("กรุณาเข้าสู่ระบบอีกครั้ง");
     const relayAccessToken = await this.auth.getAccessToken();
@@ -93,7 +105,9 @@ export class RelayNetworkService {
       deviceId,
       relayAccessToken,
     );
-    const pcKey = await this.loadPcKey(relayAccessToken);
+    if (abortSignal?.aborted) throw abortError();
+    const pcKey = await this.loadPcKey(relayAccessToken, abortSignal);
+    if (abortSignal?.aborted) throw abortError();
     const requestId = crypto.randomUUID();
     const expiresAt = new Date(Date.now() + RELAY_REQUEST_TTL_MS).toISOString();
     const requestContext: RelayContext = {
@@ -107,33 +121,47 @@ export class RelayNetworkService {
     };
     const payload = serializeSystemRequest(path, systemAccessToken, init);
     const method = (init.method ?? "GET").toUpperCase();
+    const requestTimeoutMs =
+      method === "POST" && path === "/audio/synthesize"
+        ? RELAY_SPEECH_REQUEST_TIMEOUT_MS
+        : RELAY_SYSTEM_REQUEST_TIMEOUT_MS;
     const envelope = await sealRelayPayload(
       pcKey.publicKey,
       requestContext,
       JSON.stringify(payload),
     );
-    const queued = await this.sendJson<RelayReceipt>(
-      "/api/relay/jobs",
-      relayAccessToken,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          version: 1,
-          requestId,
-          deviceId,
-          clientKeyId: key.keyId,
-          pcKeyId: pcKey.keyId,
-          expiresAt,
-          envelope,
-        }),
-        signal: abortSignal,
-      },
+    if (abortSignal?.aborted) throw abortError();
+    const requestDeadline = new AbortController();
+    const requestSignal = abortSignal
+      ? AbortSignal.any([abortSignal, requestDeadline.signal])
+      : requestDeadline.signal;
+    const requestTimer = setTimeout(
+      () =>
+        requestDeadline.abort(new RelayTransportTimeoutError(requestTimeoutMs)),
+      requestTimeoutMs,
     );
-    if (queued.requestId !== requestId) {
-      throw new Error("Relay queue returned another request ID");
-    }
-
     try {
+      const queued = await this.sendJson<RelayReceipt>(
+        "/api/relay/jobs",
+        relayAccessToken,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            version: 1,
+            requestId,
+            deviceId,
+            clientKeyId: key.keyId,
+            pcKeyId: pcKey.keyId,
+            expiresAt,
+            envelope,
+          }),
+          signal: requestSignal,
+        },
+      );
+      if (queued.requestId !== requestId) {
+        throw new Error("Relay queue returned another request ID");
+      }
+      if (requestSignal.aborted) throw requestSignal.reason;
       return await this.waitForSystemResponse({
         requestId,
         ownerId: user.id,
@@ -143,14 +171,24 @@ export class RelayNetworkService {
         path,
         relayAccessToken,
         key,
-        signal: abortSignal,
+        signal: requestSignal,
       });
     } catch (error) {
-      if (abortSignal?.aborted) {
+      if (
+        requestSignal.aborted ||
+        error instanceof RelayTransportTimeoutError
+      ) {
         await this.cancel(requestId, relayAccessToken).catch(() => undefined);
+      }
+      if (abortSignal?.aborted) {
         throw abortError();
       }
+      if (requestDeadline.signal.aborted) {
+        throw requestDeadline.signal.reason ?? new RelayTransportTimeoutError();
+      }
       throw error;
+    } finally {
+      clearTimeout(requestTimer);
     }
   }
 
@@ -181,13 +219,18 @@ export class RelayNetworkService {
     signal?: AbortSignal;
   }): Promise<Response> {
     let attempt = 0;
+    let normalAttempt = 0;
+    const pollingStartedAt = Date.now();
     while (Date.now() < Date.parse(args.expiresAt)) {
       if (args.signal?.aborted) throw abortError();
+      const elapsedMs = Date.now() - pollingStartedAt;
+      const inFastStartWindow = elapsedMs < RELAY_FAST_START_WINDOW_MS;
       await delay(
-        POLL_DELAYS_MS[Math.min(attempt, POLL_DELAYS_MS.length - 1)],
+        relayStatusPollDelayMs({ attempt, elapsedMs, normalAttempt }),
         args.signal,
       );
       attempt += 1;
+      if (!inFastStartWindow) normalAttempt += 1;
       const receipt = await this.sendJson<RelayReceipt>(
         `/api/relay/jobs?requestId=${encodeURIComponent(args.requestId)}`,
         args.relayAccessToken,
@@ -216,11 +259,7 @@ export class RelayNetworkService {
         recipient_device_id: args.deviceId,
         recipient_key_id: args.key.keyId,
       };
-      const audioChunkRead =
-        args.method === "GET" &&
-        /^\/audio\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/chunks\/(?:0|[1-9]\d{0,1})$/iu.test(
-          args.path,
-        );
+      const audioChunkRead = isLargeRelayResponseRead(args.method, args.path);
       const maxResponseBytes = audioChunkRead
         ? MAX_AUDIO_CHUNK_RESPONSE_BYTES
         : MAX_SYSTEM_RESPONSE_BYTES;
@@ -299,11 +338,14 @@ export class RelayNetworkService {
     return key;
   }
 
-  private async loadPcKey(accessToken: string): Promise<PcRelayKey> {
+  private async loadPcKey(
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<PcRelayKey> {
     const value = await this.sendJson<unknown>(
       "/api/relay/pc-key",
       accessToken,
-      { method: "GET" },
+      { method: "GET", signal },
     );
     if (
       !isRecord(value) ||
@@ -334,14 +376,41 @@ export class RelayNetworkService {
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${accessToken}`);
     headers.set("Content-Type", "application/json");
-    const response = await fetch(url, { ...init, headers, cache: "no-store" });
-    const value: unknown = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(
-        relayError(value, `Vercel relay request failed (${response.status})`),
-      );
+    const deadline = new AbortController();
+    const timer = setTimeout(
+      () => deadline.abort(new RelayTransportTimeoutError()),
+      RELAY_HTTP_TIMEOUT_MS,
+    );
+    const signal = init.signal
+      ? AbortSignal.any([init.signal, deadline.signal])
+      : deadline.signal;
+    try {
+      signal.throwIfAborted();
+      const operation = (async () => {
+        const response = await fetch(url, {
+          ...init,
+          headers,
+          signal,
+          cache: "no-store",
+        });
+        const value: unknown = await response.json().catch(() => {
+          signal.throwIfAborted();
+          return null;
+        });
+        if (!response.ok) {
+          throw new Error(
+            relayError(
+              value,
+              `Vercel relay request failed (${response.status})`,
+            ),
+          );
+        }
+        return value as T;
+      })();
+      return await waitWithSignal(operation, signal);
+    } finally {
+      clearTimeout(timer);
     }
-    return value as T;
   }
 
   private async readKey(
@@ -402,7 +471,7 @@ export class RelayNetworkService {
     await this.sendJson(
       `/api/relay/jobs?requestId=${encodeURIComponent(requestId)}`,
       accessToken,
-      { method: "DELETE" },
+      { method: "DELETE", signal: AbortSignal.timeout(5_000) },
     );
   }
 }
@@ -507,4 +576,32 @@ function delay(milliseconds: number, signal?: AbortSignal): Promise<void> {
 
 function abortError(): DOMException {
   return new DOMException("Relay request was cancelled", "AbortError");
+}
+
+class RelayTransportTimeoutError extends Error {
+  constructor(timeoutMs = RELAY_HTTP_TIMEOUT_MS) {
+    super(`Relay ติดต่อไม่สำเร็จภายใน ${timeoutMs / 1000} วินาที โปรดลองใหม่`);
+    this.name = "RelayTransportTimeoutError";
+  }
+}
+
+function waitWithSignal<T>(
+  operation: Promise<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const cancel = () => reject(signal.reason);
+    signal.addEventListener("abort", cancel, { once: true });
+    if (signal.aborted) cancel();
+    void operation.then(
+      (value) => {
+        signal.removeEventListener("abort", cancel);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", cancel);
+        reject(error);
+      },
+    );
+  });
 }

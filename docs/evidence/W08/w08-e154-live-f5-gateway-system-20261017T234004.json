@@ -1,0 +1,58 @@
+{
+  "operation": "w08-live-f5-gateway-system-audio",
+  "createdAt": "2026-10-17T16:41:35.249Z",
+  "result": "passed",
+  "modelProvider": "FakeModelProvider; synthetic response text",
+  "ttsProvider": "LiveSpeechProvider to live loopback F5 service",
+  "ttsHealth": "ok",
+  "f5ModelRevision": "af023c707f4208e5fc1fce59c1fd1501cfc3fc22",
+  "f5ModelSha256": "304db1ac0ff1d0a92f3cc14951ee053e52e25ae13abfdb5dc339cdb9b3bebc62",
+  "systemPath": "NestJS HTTP System with isolated test database",
+  "audioChunkCount": 1,
+  "ttsRequests": [
+    {
+      "method": "POST",
+      "path": "/v1/tts",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/audio/4b546eaf-8ec7-43a4-8973-9ad6e4812e4e.wav",
+      "status": 200,
+      "contentType": "audio/wav"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/audio/4b546eaf-8ec7-43a4-8973-9ad6e4812e4e.wav",
+      "status": 204,
+      "contentType": null
+    }
+  ],
+  "speechFailureCode": null,
+  "systemPublishCalls": 1,
+  "systemPublishErrorCode": null,
+  "systemPublishError": null,
+  "audioBytes": 153132,
+  "audioSha256": "3b6144a6ab78f1b161c95df1ab3fde03760c8de76e2eab3108ebc9064b08e59b",
+  "sampleRate": 24000,
+  "durationMs": 3189,
+  "clientFacingChunkApi": "verified through executeRelayJob; byte reconstruction and hashes match",
+  "localWorkerHpkeRoundTrip": {
+    "result": "passed",
+    "jobCount": 1,
+    "systemHttpStatuses": [
+      200
+    ],
+    "responseCiphertextCharacters": [
+      272815
+    ],
+    "ordinaryResponseLimit": "rejected the live audio envelope",
+    "audioResponseLimitCharacters": 1048576
+  },
+  "hostedVercelSupabaseQueue": false,
+  "clientAudioQueuePlayback": false,
+  "ownerListening": false,
+  "physicalDevice": false,
+  "signedRelease": false
+}

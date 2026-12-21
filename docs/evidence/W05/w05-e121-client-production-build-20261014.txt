@@ -1,0 +1,35 @@
+> Building...
+√ Building...
+Initial chunk files   | Names         |  Raw size | Estimated transfer size
+main-LLSUP2SL.js      | main          |   2.00 MB |               364.81 kB
+chunk-BhxAoMEa.js     | -             |  38.03 kB |                13.21 kB
+styles-JOFBVNGP.css   | styles        |  37.36 kB |                 4.76 kB
+polyfills-HCVZEMXE.js | polyfills     |  35.88 kB |                11.64 kB
+chunk-ZzdELAcu.js     | -             |   3.08 kB |                 1.22 kB
+chunk-l5VViNwo.js     | -             | 989 bytes |               989 bytes
+chunk-D9AI81tR.js     | -             | 102 bytes |               102 bytes
+
+                      | Initial total |   2.12 MB |               396.73 kB
+
+Lazy chunk files      | Names         |  Raw size | Estimated transfer size
+chunk-IL16omzb.js     | lappdelegate  | 223.56 kB |                38.12 kB
+chunk-Cn_I36rQ.js     | -             |  26.14 kB |                 7.04 kB
+chunk-BuGymciU.js     | web           |   5.08 kB |                 1.20 kB
+chunk-D2rQmOD1.js     | p-D4NOsSCE    |   4.97 kB |                 1.98 kB
+chunk-yF3Izuzq.js     | -             |   3.45 kB |               935 bytes
+chunk-DZcuOojD.js     | p-C_NQIzjP    |   1.63 kB |               743 bytes
+chunk-CiLi4S_F.js     | web           |   1.49 kB |               535 bytes
+chunk-D_QgKoCk.js     | native        |   1.06 kB |               336 bytes
+chunk-86Z74tQu.js     | web           |   1.05 kB |               383 bytes
+chunk-ytjZ_3lJ.js     | web           |   1.04 kB |               346 bytes
+chunk-1WgjXSTw.js     | p-BmVRXR1y    | 933 bytes |               933 bytes
+chunk-CpVc70pm.js     | p-yjLe0sN2    | 641 bytes |               641 bytes
+chunk-DUBceHzF.js     | p-BUVGbkSc    | 541 bytes |               541 bytes
+chunk-WNq2zf4G.js     | p-q2WJ5Igc    | 253 bytes |               253 bytes
+chunk-CAVlHQ1F.js     | web           | 211 bytes |               211 bytes
+...and 5 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [12.237 seconds] - 2026-10-14T08:38:08.596Z
+
+Output location: D:\GF_web_APP\apps\client\dist\client
+

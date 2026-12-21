@@ -1,0 +1,44 @@
+{
+  "checkedAtLocal": "2026-10-12T10:38:28+07:00",
+  "apkPath": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+  "bytes": 17034395,
+  "sha256": "11a0c4ddf4694597dea1f904b719f74297840090410de6ed122e9931301ded59",
+  "build": {
+    "capacitorSync": "passed",
+    "gradleTask": ":app:assembleDebug --no-daemon",
+    "gradle": "BUILD SUCCESSFUL",
+    "androidSdkPath": "E:/AndroidSDK (read-only)",
+    "gradleAndAndroidUserCaches": "D:/GF_web_APP/.cache"
+  },
+  "package": {
+    "name": "app.gfweb.secretary",
+    "versionName": "1.0",
+    "targetSdk": 36,
+    "signatureVerified": true
+  },
+  "runtimeConfigMatchesCurrentProduction": true,
+  "runtimePolicy": {
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": false,
+    "fileStorageEnabled": false,
+    "documentRagEnabled": false,
+    "audioEnabled": false
+  },
+  "javascriptScan": {
+    "sessionStorageRestoreMarker": true,
+    "refreshTokenMarker": true,
+    "pairingRecoveryMarker": true,
+    "publishableKeyEmbedded": false,
+    "secretShapedCredential": false
+  },
+  "pwaAssetsEmbedded": {
+    "manifest.webmanifest": true,
+    "ngsw.json": true,
+    "ngsw-worker.js": true
+  },
+  "adbDeviceCount": 0,
+  "physicalInstallAndUiAcceptance": false,
+  "published": false
+}

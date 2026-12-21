@@ -1,0 +1,20 @@
+/* ARIA × Sparks — styles for production Ionic/Angular UI */
+:root {
+  --aria-ruby: #B5263A;
+  --aria-red: #E33B3A;
+  --aria-pink: #D98CA7;
+  --aria-paper: #F8F5F3;
+  --aria-text: #1F1B23;
+  --aria-cyan: #66BFD3;
+  --aria-brass: #C8A36A;
+}
+.aria-icon { width:20px; height:20px; display:block; flex:none; }
+.aria-icon--nav { width:24px; height:24px; }
+.aria-icon--status { width:18px; height:18px; }
+.aria-icon-button {
+  min-width:44px; min-height:44px; display:inline-flex;
+  align-items:center; justify-content:center; padding:10px;
+  border:0; border-radius:12px; background:transparent;
+}
+.aria-icon-button:focus-visible { outline:2px solid var(--aria-ruby); outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) { .aria-icon-button { transition:none; } }

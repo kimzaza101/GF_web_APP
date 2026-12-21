@@ -16,12 +16,17 @@ export class AudioQueueService implements OnDestroy {
 
   private audioElement: HTMLAudioElement | null = null;
   private isProcessing = false;
+  private playbackGeneration = 0;
+  private audioListeners: Array<{
+    audio: HTMLAudioElement;
+    type: string;
+    listener: EventListener;
+  }> = [];
 
   constructor() {
     if (typeof window !== "undefined") {
       this.audioElement = new Audio();
       this.audioElement.preload = "auto";
-      this.setupAudioListeners();
     }
   }
 
@@ -37,13 +42,15 @@ export class AudioQueueService implements OnDestroy {
     if (this.isProcessing) return;
 
     if (this.state() === "paused" && this.audioElement && this.currentItem()) {
+      const generation = ++this.playbackGeneration;
+      this.bindAudioListeners(generation);
       this.core.onPlay();
       this.syncState();
       this.lipSync.start();
       try {
         await this.audioElement.play();
       } catch (error) {
-        this.handlePlaybackFailure(error);
+        this.handlePlaybackFailure(error, generation);
       }
       return;
     }
@@ -59,6 +66,8 @@ export class AudioQueueService implements OnDestroy {
 
   pause(): void {
     if (this.audioElement && this.state() === "playing") {
+      this.playbackGeneration += 1;
+      this.removeAudioListeners();
       this.audioElement.pause();
       this.core.onPause();
       this.syncState();
@@ -67,6 +76,8 @@ export class AudioQueueService implements OnDestroy {
   }
 
   stop(): void {
+    this.playbackGeneration += 1;
+    this.removeAudioListeners();
     if (this.audioElement) {
       this.audioElement.pause();
       this.audioElement.currentTime = 0;
@@ -83,10 +94,6 @@ export class AudioQueueService implements OnDestroy {
   }
 
   skip(): void {
-    if (this.audioElement) {
-      this.audioElement.pause();
-      this.audioElement.currentTime = 0;
-    }
     this.advanceNext();
   }
 
@@ -95,6 +102,8 @@ export class AudioQueueService implements OnDestroy {
    * Stop current audio, clear pending queue, Lip Sync = 0 immediately.
    */
   interrupt(): void {
+    this.playbackGeneration += 1;
+    this.removeAudioListeners();
     this.core.interrupt();
     if (this.audioElement) {
       this.audioElement.pause();
@@ -120,30 +129,53 @@ export class AudioQueueService implements OnDestroy {
     }
   }
 
-  private setupAudioListeners(): void {
-    if (!this.audioElement) return;
+  private bindAudioListeners(generation: number): void {
+    const audio = this.audioElement;
+    if (!audio) return;
 
-    this.audioElement.addEventListener("ended", () => {
-      this.advanceNext();
+    this.removeAudioListeners();
+    const isCurrentPlayback = () =>
+      this.playbackGeneration === generation && this.audioElement === audio;
+    const listen = (type: string, listener: EventListener) => {
+      audio.addEventListener(type, listener);
+      this.audioListeners.push({ audio, type, listener });
+    };
+
+    listen("ended", () => {
+      if (isCurrentPlayback()) this.advanceNext();
     });
 
-    this.audioElement.addEventListener("error", () => {
-      // Audio playback failed: advance to avoid hanging speaking state (Resilience Rule 823)
-      this.advanceNext();
+    listen("error", () => {
+      // A retired media element must not advance the replacement playback.
+      if (isCurrentPlayback()) this.advanceNext();
     });
 
-    this.audioElement.addEventListener("playing", () => {
+    listen("playing", () => {
+      if (!isCurrentPlayback()) return;
       this.core.onPlay();
       this.syncState();
       this.lipSync.start();
     });
 
-    this.audioElement.addEventListener("waiting", () => {
-      this.state.set("buffering");
+    listen("waiting", () => {
+      if (isCurrentPlayback()) this.state.set("buffering");
     });
   }
 
+  private removeAudioListeners(): void {
+    for (const { audio, type, listener } of this.audioListeners) {
+      audio.removeEventListener(type, listener);
+    }
+    this.audioListeners = [];
+  }
+
   private advanceNext(): void {
+    const generation = ++this.playbackGeneration;
+    this.removeAudioListeners();
+    const previousAudio = this.audioElement;
+    previousAudio?.pause();
+    if (previousAudio) previousAudio.currentTime = 0;
+
     const nextItem = this.core.advanceNext();
     this.syncState();
 
@@ -153,16 +185,24 @@ export class AudioQueueService implements OnDestroy {
     }
 
     if (this.audioElement) {
-      this.lipSync.attachAudioElement(this.audioElement);
-      this.audioElement.src = nextItem.url;
-      this.audioElement.load();
-      this.audioElement.play().catch((error: unknown) => {
-        this.handlePlaybackFailure(error);
+      // Give each queue item its own media target so late DOM events from an
+      // interrupted item cannot be delivered to listeners for the next item.
+      const audio = new Audio();
+      audio.preload = "auto";
+      this.audioElement = audio;
+      this.bindAudioListeners(generation);
+      this.lipSync.attachAudioElement(audio);
+      audio.src = nextItem.url;
+      audio.load();
+      audio.play().catch((error: unknown) => {
+        this.handlePlaybackFailure(error, generation);
       });
     }
   }
 
-  private handlePlaybackFailure(error: unknown): void {
+  private handlePlaybackFailure(error: unknown, generation: number): void {
+    if (generation !== this.playbackGeneration) return;
+
     if (error instanceof DOMException && error.name === "NotAllowedError") {
       this.core.onPlaybackBlocked();
       this.syncState();

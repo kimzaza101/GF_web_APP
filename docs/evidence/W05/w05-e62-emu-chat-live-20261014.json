@@ -1,0 +1,408 @@
+{
+  "operation": "w05-e62-owner-emu-live-chat",
+  "capturedAtUtc": "2026-10-13T22:13:06.264Z",
+  "environment": "existing authenticated Owner EMU Production tab",
+  "productionTabReused": true,
+  "newTabOpened": false,
+  "serviceWorkerBypassedForReload": true,
+  "loadedMain": "/main-GU2FIE44.js",
+  "route": "/chat",
+  "newBlankConversationUsed": true,
+  "userInputAndAssistantContentSaved": false,
+  "identitiesTokensRequestIdsQueryStringsHeadersAndResponseBodiesSaved": false,
+  "networkCapture": "metadata only: relay path, HTTP method/status, bounded timing; no query strings, IDs, headers or bodies",
+  "relayEvents": [
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 183,
+      "durationMs": 856
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 792,
+      "durationMs": 609
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 1246,
+      "durationMs": 797
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 1443,
+      "durationMs": 880
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 2579,
+      "durationMs": 1449
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 2579,
+      "durationMs": 1450
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 5084,
+      "durationMs": 857
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 4549,
+      "durationMs": 1407
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 7014,
+      "durationMs": 1443
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 7983,
+      "durationMs": 635
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 8088,
+      "durationMs": 609
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 7983,
+      "durationMs": 1387
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 8632,
+      "durationMs": 1102
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 8750,
+      "durationMs": 1446
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 10031,
+      "durationMs": 891
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 10523,
+      "durationMs": 835
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 10435,
+      "durationMs": 875
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 11431,
+      "durationMs": 1519
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 11854,
+      "durationMs": 2072
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 13394,
+      "durationMs": 1607
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 13979,
+      "durationMs": 1035
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 15335,
+      "durationMs": 829
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 14965,
+      "durationMs": 1228
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 16257,
+      "durationMs": 583
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 16845,
+      "durationMs": 837
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 17057,
+      "durationMs": 1396
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 17941,
+      "durationMs": 1408
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 19501,
+      "durationMs": 567
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 20034,
+      "durationMs": 1385
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 21692,
+      "durationMs": 824
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 22950,
+      "durationMs": 535
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 23492,
+      "durationMs": 835
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 24589,
+      "durationMs": 1398
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 26439,
+      "durationMs": 546
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 26986,
+      "durationMs": 838
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 28082,
+      "durationMs": 855
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 29397,
+      "durationMs": 546
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 29948,
+      "durationMs": 1329
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 31545,
+      "durationMs": 1363
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 33361,
+      "durationMs": 540
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 33908,
+      "durationMs": 852
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 35008,
+      "durationMs": 840
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 36301,
+      "durationMs": 545
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 36853,
+      "durationMs": 1360
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 38474,
+      "durationMs": 1397
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 40332,
+      "durationMs": 541
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 40882,
+      "durationMs": 838
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 41979,
+      "durationMs": 928
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 43378,
+      "durationMs": 557
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 43938,
+      "durationMs": 1323
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/jobs",
+      "status": 200,
+      "observedStartMsAfterSubmit": 45520,
+      "durationMs": 1413
+    },
+    {
+      "method": "GET",
+      "path": "/api/relay/pc-key",
+      "status": 200,
+      "observedStartMsAfterSubmit": 47045,
+      "durationMs": 546
+    },
+    {
+      "method": "POST",
+      "path": "/api/relay/jobs",
+      "status": 202,
+      "observedStartMsAfterSubmit": 47602,
+      "durationMs": 834
+    }
+  ],
+  "firstTextProbe": {
+    "installedAtUtc": "2026-10-13T22:12:16.515Z",
+    "firstText": {
+      "durationMs": 46553.60000000149,
+      "capturedAtUtc": "2026-10-13T22:13:04.131Z",
+      "offsetFromProbeMs": 47617
+    },
+    "firstVisibleAssistant": null,
+    "submittedAtUtc": "2026-10-13T22:12:17.085Z"
+  },
+  "terminalUi": {
+    "runState": "ประมวลผลเสร็จแล้ว",
+    "errorPresent": false,
+    "errorClass": "none",
+    "messageRows": 0,
+    "userRows": 0,
+    "assistantRows": 0,
+    "nonemptyAssistantCount": 0,
+    "streamingIndicatorCount": 0
+  },
+  "timedOut": false
+}

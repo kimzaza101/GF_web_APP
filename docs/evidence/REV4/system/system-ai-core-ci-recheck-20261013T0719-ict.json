@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_ai_core_ci_recheck",
+  "captured_at": "2026-10-13T07:19:08+07:00",
+  "command": "npm run ci",
+  "exit_code": 0,
+  "format_check": "passed",
+  "lint": "passed",
+  "typechecks": "passed",
+  "production_client_and_api_builds": "passed",
+  "tests": {
+    "passed": 422,
+    "failed": 0,
+    "skipped": 0
+  },
+  "health_smoke": {
+    "api_health": "passed",
+    "api_ready": "passed",
+    "local_sqlite_readiness": "passed"
+  },
+  "post_ci_local_runtime": {
+    "checked_at": "2026-10-13T00:18:49.009Z",
+    "api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "audio_enabled": false,
+    "tts": "unreachable_while_audio_disabled",
+    "free_ram_gib": 7.8,
+    "free_vram_mib": 12951,
+    "shared_ollama_resident_models": 0,
+    "isolated_p08_ports_listening": []
+  },
+  "ai_core_live_test": {
+    "started": false,
+    "reason": "Current free RAM is below the corrected P08 runner's 11 GiB entry preflight.",
+    "previous_full_p08": "passed at 8K with synthetic System and Memory fixtures at 06:45 ICT",
+    "latest_p08_attempt": "failed MODEL_UNAVAILABLE before completion; see hash-verified failure artifact and follow-up checkpoint"
+  },
+  "production_deployment": false,
+  "owner_credentials_or_business_data_accessed": false
+}

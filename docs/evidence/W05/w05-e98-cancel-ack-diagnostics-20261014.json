@@ -1,0 +1,55 @@
+{
+  "evidenceId": "E98",
+  "workPackage": "W05",
+  "operation": "bounded-cancellation-acknowledgement-diagnostics-and-local-worker-reload",
+  "capturedAtUtc": "2026-10-14T04:24:18.584Z",
+  "sourceSha256": {
+    "infra/home-ai-worker/src/relay-worker.mjs": "17b5e45c0b0c2c696bab8e57deec416aff15ff95040036cedd1aab14c4d23a12",
+    "infra/home-ai-worker/src/relay-outcome-log.mjs": "84920d781e0486da19c60e0a661f3cf7fcf4d40de05aef2765fc68ccb648fcac",
+    "infra/home-ai-worker/test/relay-worker.test.mjs": "ff97396ef0781404b97c1b85815a552e3a7629c7121fa3546ea2a903f694d2ec",
+    "infra/home-ai-worker/test/relay-outcome-log.test.mjs": "ce6bf05f9e5bd8b0cd30a52a96e085389deb3c405282265a4a82877a6670db96"
+  },
+  "validation": {
+    "command": "npm run test:worker:ci",
+    "tests": 32,
+    "passed": 32,
+    "failed": 0,
+    "eslint": "passed",
+    "prettier": "passed",
+    "gitDiffCheck": "passed",
+    "fixtureScope": "HPKE worker and local JSONL sink; no hosted fixture mutation",
+    "cases": [
+      "true/false exact cancellation acknowledgements from JSON 2xx responses including NestJS HTTP 201",
+      "malformed/extra-fields/rejected responses remain unverified",
+      "other routes cannot masquerade as cancellation receipts",
+      "raw run ID and body excluded; hashed run correlation preserved",
+      "encrypted forwarded response remains unchanged"
+    ]
+  },
+  "testLog": {
+    "path": ".cache/repo-audit-20261014/w05-e98/worker-tests.log",
+    "sha256": "ed0b644a2451e59ab0127d4e065b40b615886f2bf16eb50641b74d123dd883a7"
+  },
+  "restart": {
+    "operation": "local-relay-worker-source-reload",
+    "atUtc": "2026-10-14T04:14:06.4478356Z",
+    "oldProcessId": 23360,
+    "newProcessId": 47100,
+    "newProcessStartedAtUtc": "2026-10-14T04:14:06.1827030Z",
+    "taskState": "Running",
+    "systemApiRestarted": false,
+    "hostedChanged": false
+  },
+  "restartEvidence": {
+    "path": ".cache/repo-audit-20261014/w05-e98/worker-restart.json",
+    "sha256": "dc1f2a8c030741b0c1ad1db43aeb2668984d72fc0a4ee6990bff7a601ba544b2"
+  },
+  "scope": {
+    "systemApiRestarted": false,
+    "hostedChanged": false,
+    "productionFlagsChanged": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "priorEvidence": "E97 full CI603/603 remains historical for its source hashes; this changed worker source has focused32/32 validation."
+}

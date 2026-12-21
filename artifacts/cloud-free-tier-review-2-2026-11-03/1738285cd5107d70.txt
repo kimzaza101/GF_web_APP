@@ -1,0 +1,29 @@
+Docs
+Status
+Submit a Support Ticket
+File a Complaint
+Docs
+Status
+Submit a Support Ticket
+File a Complaint
+Does Together AI offer a free trial?
+Last updated 5 months ago
+Together AI does not currently offer free trials.
+Access to the Together platform requires a minimum
+$5 credit purchase
+. Once you've purchased credits, you can use them across Together AI services.
+Billing model
+Together AI uses a
+prepaid credits model
+:
+Purchase credits through your
+billing settings
+Your balance decreases in real time as you use API and other services
+You can set up auto-recharge so credits are purchased automatically when your balance falls below a threshold (requires a credit or debit card as your default payment method)
+There is no negative balance or postpaid spend limit. You must have sufficient credits to cover usage.
+For Sales-contracted customers with active contracts, billing continues under your contract terms.
+Related Articles
+Why did my payment get declined?
+How can I auto recharge credits?
+Can I add multiple payment cards?
+Do prepaid credits expire?

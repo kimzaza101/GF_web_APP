@@ -127,6 +127,18 @@ export class Rev4ConversationRepository {
     }));
   }
 
+  hasConversation(ownerId: string, conversationId: string): boolean {
+    this.assertUuid(ownerId, "ownerId");
+    this.assertUuid(conversationId, "conversationId");
+    return Boolean(
+      this.db
+        .prepare(
+          "SELECT 1 FROM rev4_conversations WHERE id = ? AND owner_id = ?",
+        )
+        .get(conversationId, ownerId),
+    );
+  }
+
   beginDeleteConversation(ownerId: string, conversationId: string): string[] {
     this.assertUuid(ownerId, "ownerId");
     this.assertUuid(conversationId, "conversationId");
@@ -235,6 +247,11 @@ export class Rev4ConversationRepository {
         .run(conversationId, ownerId);
       this.db
         .prepare(
+          "DELETE FROM rev4_write_confirmations WHERE conversation_id = ? AND owner_id = ?",
+        )
+        .run(conversationId, ownerId);
+      this.db
+        .prepare(
           "DELETE FROM rev4_messages WHERE conversation_id = ? AND owner_id = ?",
         )
         .run(conversationId, ownerId);
@@ -282,6 +299,37 @@ export class Rev4ConversationRepository {
       content: row.content,
       createdAt: row.created_at,
     }));
+  }
+
+  getActiveRun(ownerId: string, conversationId: string) {
+    this.assertConversationOwner(ownerId, conversationId);
+    const row = this.db
+      .prepare(
+        `SELECT r.id AS run_id, r.state,
+                COALESCE(MAX(e.seq), 0) AS last_event_sequence
+         FROM rev4_runs r
+         JOIN rev4_conversations c
+           ON c.id = r.conversation_id AND c.owner_id = r.owner_id
+         LEFT JOIN rev4_run_events e ON e.run_id = r.id
+         WHERE r.owner_id = ? AND r.conversation_id = ?
+           AND c.deleted_at IS NULL AND r.state IN ('accepted', 'running')
+         GROUP BY r.id
+         ORDER BY r.created_at DESC, r.id DESC
+         LIMIT 1`,
+      )
+      .get(ownerId, conversationId) as
+      | {
+          run_id: string;
+          state: "accepted" | "running";
+          last_event_sequence: number;
+        }
+      | undefined;
+    if (!row) return null;
+    return {
+      runId: row.run_id,
+      state: row.state,
+      lastEventSequence: row.last_event_sequence,
+    };
   }
 
   getCompletedAssistantMessage(
@@ -429,16 +477,20 @@ export class Rev4ConversationRepository {
     ownerId: string,
     runId: string,
     afterSequence: number,
+    limit = 512,
   ): Array<{ sequence: number; event: Rev4CoreEvent }> {
     this.getRun(ownerId, runId);
+    const boundedLimit = Number.isSafeInteger(limit)
+      ? Math.max(1, Math.min(512, limit))
+      : 512;
     const rows = this.db
       .prepare(
         `SELECT e.seq, e.event_json, e.created_at FROM rev4_run_events e
          JOIN rev4_runs r ON r.id = e.run_id
          WHERE e.run_id = ? AND r.owner_id = ? AND e.seq > ?
-         ORDER BY e.seq LIMIT 512`,
+         ORDER BY e.seq LIMIT ?`,
       )
-      .all(runId, ownerId, afterSequence) as Array<{
+      .all(runId, ownerId, afterSequence, boundedLimit) as Array<{
       seq: number;
       event_json: string;
       created_at: string;
@@ -874,6 +926,32 @@ export class Rev4ConversationRepository {
         // Preserve the original transaction error.
       }
       throw error;
+    }
+  }
+
+  isSessionActive(
+    sessionId: string,
+    ownerId: string,
+    deviceId: string,
+  ): boolean {
+    if (
+      !UUID_REGEX.test(sessionId) ||
+      !UUID_REGEX.test(ownerId) ||
+      !UUID_REGEX.test(deviceId)
+    ) {
+      return false;
+    }
+    try {
+      const row = this.db
+        .prepare(
+          `SELECT 1 FROM rev4_device_sessions
+           WHERE session_id = ? AND owner_id = ? AND device_id = ?
+             AND refresh_expires_at > ? AND revoked_at IS NULL`,
+        )
+        .get(sessionId, ownerId, deviceId, new Date().toISOString());
+      return Boolean(row);
+    } catch {
+      return false;
     }
   }
 

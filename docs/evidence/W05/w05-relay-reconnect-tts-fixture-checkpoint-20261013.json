@@ -1,0 +1,102 @@
+{
+  "evidenceId": "E35",
+  "capturedAtUtc": "2026-10-13T11:50:11Z",
+  "workPackages": ["W05", "W08"],
+  "status": "LOCAL_RELAY_RECOVERY_AND_SAFE_TTS_FIXTURES_VERIFIED_LIVE_ACCEPTANCE_OPEN",
+  "w05ReconnectFixtures": {
+    "command": "node --test scripts/rev4-run-event-batches.test.mjs",
+    "testsPassed": 13,
+    "testsFailed": 0,
+    "transientRelayFailure": {
+      "scenario": "The relay fails after one accepted event page; the Client retries from the last accepted cursor",
+      "requestedCursors": [0, 1, 1, 3],
+      "observedSequences": [1, 2, 3, 4],
+      "acceptedEventsReplayed": false,
+      "terminalEventObserved": true,
+      "maximumEventsPerBatch": 2
+    },
+    "cancellationDuringRetryBackoff": {
+      "relayRequests": 1,
+      "additionalRequestAfterAbort": false,
+      "syntheticErrorCallback": false,
+      "syntheticCompletionCallback": false
+    },
+    "targetedLog": ".cache/repo-audit-20261013/w05-relay-reconnect-targeted.log",
+    "targetedLogSha256": "19853c83dcf662540d6a72edc1694b5283c08702feaee8448f4ad36380bc71e4"
+  },
+  "w08SafeTtsFixtures": {
+    "command": "npm run test:tts",
+    "runner": "scripts/run-tts-tests.mjs",
+    "python": "Python 3.14.6 from infra/tts-service/.venv",
+    "testsPassed": 41,
+    "testsFailed": 0,
+    "selectedFiles": [
+      "infra/tts-service/app/tests/test_api.py",
+      "infra/tts-service/app/tests/test_audio_cache.py",
+      "infra/tts-service/app/tests/test_chunker.py",
+      "infra/tts-service/app/tests/test_engine_fallback.py",
+      "infra/tts-service/app/tests/test_f5_adapter.py",
+      "infra/tts-service/app/tests/test_f5_reference.py",
+      "infra/tts-service/app/tests/test_queue.py"
+    ],
+    "fixtureBoundary": "API/warm-engine requests use test doubles and temporary voice fixtures; STT tests and the Owner dataset are excluded. This suite does not synthesize on the actual F5 service, produce accepted Owner audio, or verify playback/lip-sync.",
+    "log": ".cache/repo-audit-20261013/w08-tts-local-fixtures.log",
+    "logSha256": "6e7df4e819eaeaa7242febc5bc3f780c863e49b6386882503dc687130950cbb7"
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "tests": {
+      "root": { "passed": 354, "failed": 0 },
+      "gateway": { "passed": 130, "failed": 0 },
+      "worker": { "passed": 16, "failed": 0 },
+      "total": { "passed": 500, "failed": 0 }
+    },
+    "includes": [
+      "Prettier format check",
+      "ESLint",
+      "Client and API typecheck",
+      "production Client and API builds",
+      "root, Gateway, and worker CI suites",
+      "local health/readiness smoke"
+    ],
+    "log": ".cache/repo-audit-20261013/w05-relay-reconnect-full-ci.log",
+    "logSha256": "ed4f7cc13c593b79b9969a9ba28dc54932c705c0c75aed59bed1cdcbeeeb6028"
+  },
+  "readOnlyRuntimeChecks": {
+    "services": {
+      "checkedAtUtc": "2026-10-13T11:50:10.229Z",
+      "api": "responding",
+      "nodeGateway": "responding",
+      "tts": "unreachable",
+      "privateOverlay": "no-state"
+    },
+    "ttsLoopbackListener8090": false,
+    "recoveryDestination": {
+      "path": "H:\\My Drive\\AIIIIIIIIIIII",
+      "gfrecArchiveCount": 0,
+      "driveSyncVerified": false
+    }
+  },
+  "sourceSha256": {
+    "scripts/rev4-run-event-batches.test.mjs": "6a695d65f2a8c616b6a4265973a33bf5cebcb8951e9b4a5b142c6b53085c8b67",
+    "apps/client/src/app/core/rev4-event-batch-stream.mjs": "3efe68e1dbc3837def13f68a4f82645a7d74ab66b0e6ed2fb6c466a420b73790",
+    "apps/client/src/app/core/rev4-event-batch-stream.d.mts": "c3a68ef38a73e0f7902308ddae11dd9e7e7636ef32a82e8920a14308a0b96445",
+    "package.json": "37d281da149e5dceea7de862cdee22d3bd8b6056e1de129291d33f56e281bb31",
+    "scripts/run-tts-tests.mjs": "598e2cae43b7cbf29c5f2522aa43acfbb90fb461170cfdfefc96c6301c1dc773",
+    "infra/tts-service/app/tests/test_api.py": "d84d9b67f5057ebb4356013092691e250d4874958651e3adf8e04e22965b33a6",
+    "infra/tts-service/app/tests/test_audio_cache.py": "6d2da7145a186de6f5991124ebc9f271a19e6e492a26d93885906827dfee228e",
+    "infra/tts-service/app/tests/test_chunker.py": "35fdfcfa513dde1b0c3efe4efedd6ad9e01b89784ce956f34584890680a253a1",
+    "infra/tts-service/app/tests/test_engine_fallback.py": "ff096a8dfbf2e8783b0bb9c405a4aeb0a31c5af631101c45655104d7d54ab7c7",
+    "infra/tts-service/app/tests/test_f5_adapter.py": "f95096754d630ddff06c60b2c081e42b84c27e55116bbba56286e73d1d8888df",
+    "infra/tts-service/app/tests/test_f5_reference.py": "fca57fb6e5ba0659af1adefb13faae68a87ec0570ba670a51182e91bf159da67",
+    "infra/tts-service/app/tests/test_queue.py": "c68284fb55b77f6ee341c0ad942c807359cd226fcd1c46e81d055ca7e18419ad",
+    "infra/tts-service/app/core/f5_reference.py": "874cd0f3ef6d557ca6d766eccd2fd79794e4069b86515fa75a23bc40aea01365"
+  },
+  "remainingGates": [
+    "W04: Owner creates and sync-verifies a real encrypted archive, then performs independent-profile/device restore, rollback, tombstone replay, and source-count reconciliation",
+    "W05: source-aligned Production deployment, authenticated Owner pairing, actual Vercel-to-PC relay across network change/offline/restart, and Owner browser first-text measurement",
+    "W08: after dependency gates, start the real loopback F5 service with approved voice data and verify synthesized Thai audio, Core/System publication, encrypted delivery, Client playback, stop/re-entry behavior, and visual Live2D lip-sync on browser/physical device"
+  ],
+  "boundary": "E35 contains local unit/controlled-fixture, CI, and read-only runtime evidence only. No live relay/Owner/device network transition, production deployment, hosted mutation, real F5 synthesis, audible playback/lip-sync acceptance, recovery archive, or offsite sync was performed. W04/W05 remain open; W08 remains queued behind its entry gates."
+}

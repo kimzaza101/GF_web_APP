@@ -1,0 +1,54 @@
+{
+  "capturedAtUtc": "2026-10-14T11:06:29.1301105Z",
+  "ci": {
+    "tests": {
+      "total": 630,
+      "root": 463,
+      "failed": 0,
+      "worker": 32,
+      "gateway": 135
+    },
+    "pipeline": {
+      "healthSmoke": "passed",
+      "typecheck": "passed",
+      "build": "passed",
+      "formatCheck": "passed",
+      "lint": "passed"
+    },
+    "exitCode": 0,
+    "command": "npm run ci",
+    "healthSmokeBoundary": "isolated SQLite readiness database under .cache/test-dbs; canonical SQLCipher database not used"
+  },
+  "evidenceId": "W05-E125",
+  "source": {
+    "formattingCommand": "npm exec prettier -- --end-of-line auto --write apps/client/src/app/pages/chat.page.ts",
+    "changedFile": "apps/client/src/app/pages/chat.page.ts",
+    "sourceSizeBytes": 55634,
+    "precedingFunctionalSourceSha256": "6db902c25dce64b7729f2f67d9b32261bf83ac58e6e01d412438caf6a71a27c5",
+    "sourceSha256": "37d26e4cdf3590bd5dc7e388e67e3b23e2c4f048d61bd1c0253ea766591c9aca"
+  },
+  "log": {
+    "sha256": "99592ef14f41d785c9d45ef1bf99a299e684505bceafaedf97a0eec8b2b16cde",
+    "path": "docs/evidence/W05/w05-e125-full-ci-20261014.txt"
+  },
+  "workPackage": "W05",
+  "boundary": {
+    "productionDeployment": "not performed",
+    "apiOrRelayRestart": "not performed",
+    "databaseOrHostedMutation": "not performed",
+    "goal": "ACTIVE",
+    "classification": "FULL_LOCAL_CI_PASS_NOT_W05_INTEGRATION_ACCEPTANCE",
+    "w05": "OPEN",
+    "liveOwnerEmu": "not tested"
+  },
+  "priorAttempt": {
+    "soleFailure": "Prettier check flagged apps/client/src/app/pages/chat.page.ts",
+    "logPath": "docs/evidence/W05/w05-e124-full-ci-20261014.txt",
+    "exitCode": 1,
+    "logSha256": "87c879b5b90a2e22e6dfead6b9055be73f9ca7df7e5ce24da6d4515e55730b88",
+    "correctiveAction": "Ran the file-scoped Prettier command above, then reran the full CI pipeline",
+    "evidenceId": "W05-E124"
+  },
+  "operation": "full-ci-after-format-normalization",
+  "schemaVersion": 1
+}

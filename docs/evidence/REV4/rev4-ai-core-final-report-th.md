@@ -1,5 +1,26 @@
 # รายงานสรุปผลการพัฒนาและการทดสอบบูรณาการระบบ AI CORE (Rev4 Migration Final Report)
 
+> **เอกสารประวัติศาสตร์ — ถูกแทนที่เมื่อ 2026-10-11:** ข้อความ “เสร็จ 100% / Live Integration ผ่านทั้งหมด” ด้านล่างเป็นสถานะร่างวันที่ 10 ต.ค. ตาม R4-IPC v0.1 และไม่ใช่ผลตรวจรับปัจจุบัน หลักฐานปัจจุบันอยู่ใน [AI Core recheck 2026-10-11](./ai-core-audit-checkpoint-20261011.md), [P08 report](../P08/report.md), และ [D05 report](../D05/report.md). ขณะนี้ Core มี implementation และหลักฐาน local/synthetic แต่ C0/P08/G08–G12/R2 ยังไม่ผ่าน และไม่มี production model ที่เลือก.
+
+## Latest System and AI Core checkpoint — 2026-10-12 23:35 ICT
+
+- Root CI passed **405/405** at 22:50 ICT (format, lint, typechecks, Client/API production builds, and health smoke); the TTS Python suite passed **50/50** using mocked engines. These checks cover source and fixtures, not production audio playback.
+- The selected isolated 8K Gateway profile just passed **4/4** and the Qwen3 1.7B → Qwen3.5 4B hybrid Router passed **80/80**. During the Gateway scenarios, minimum observed free resources were **9.81 GiB RAM** and **7,220 MiB VRAM**; cleanup closed both isolated ports with no errors. The separate standalone 9B matrix was skipped by user choice. D05/M01 remain **IN QUALIFICATION / NOT PASSED**; no model was selected or enabled for production. See the latest [D05 qualification report](../D05/report.md).
+- Local API/Gateway and SQLite/backups are healthy; the private overlay is online. Post-run diagnostics report **11.62 GiB RAM**, **13,334 MiB free VRAM**, and **9.58 GiB free on D:**. Production serves `main-LAL6IF6O.js` with the device-session recovery and pairing UI. On Android, the existing paired session opened Home and read the session list without the reported error; a fresh password login was not tested, and the installed APK is still a debug build.
+- Remaining acceptance includes D05/M01 model and exact embedding selection, owner-reviewed Thai safety/semantic evaluation, fresh-login and signed Android release checks, authenticated offline-PWA restart, live audio playback/lip-sync, Memory privacy/deletion and R2 recovery/key custody, and final C0/P08/G08–G12. Provider connectors remain deferred per the user's instruction. No production business data was changed in these rechecks.
+
+## Latest live System and Android follow-up — 2026-10-12 23:47 ICT
+
+The connected Android app remained on `/settings` after a WebView reload; the existing paired indicator was present and the reported valid-session error/login form were absent. Fresh password login and relay response/status from this reload were not instrumented; the earlier authenticated mobile read-path remains separate evidence. Current System services report API/Gateway responding and the private overlay online, with TTS unavailable while Audio is disabled. Diagnostics report healthy storage/backups, **10,110,808,064 bytes available RAM**, **13,294 MiB free VRAM**, **10,290,384,896 bytes free on D:**, and **7** fresh encrypted backups. See [machine-readable System/phone follow-up](system/system-operations-mobile-followup-20261012T2347-ict.json) and SHA-256 sidecar. D05/M01 remains qualification-only; no production model is selected.
+
+## Current acceptance status — 2026-10-12 16:25 ICT
+
+The 16:00 System checkpoint records a READY Production deployment, healthy local API/Gateway and SQLCipher storage, and a signed Production-config Android candidate. Production exposes Memory, local File Storage, and Document RAG; Audio and public signup remain off. A fresh Owner pair/relay roundtrip, physical Android acceptance, protected independent R2 recovery/cutover, D05/M01, and live playback remain open.
+
+The D05 Gateway-only attempt stopped before inference when free RAM fell to **7.94 GiB**, below the enforced **8 GiB** floor; no OOM or model result occurred. Earlier bounded composite Gateway **4/4** and hybrid Router **80/80** results remain qualification evidence only; standalone Qwen3.5 9B remains **9/11**. No production model/embedding profile is selected. Current AI Core source matches the selected rules-first, JSON-only small Router and bounded receipt-replanning architecture, but C0/P08/G08–G12/R2 remain unaccepted.
+
+The 16:25 source pass added supervisor-managed lazy F5/TTS startup with RAM/VRAM guards. Those changes and their new regression cases have **not yet been built or run**. The latest full root CI was not green (394/395; the remaining P08 HTTP case then passed in isolation), so do not report a fresh full-suite pass. See the [System/Core assembly checkpoint](./system/system-ai-assembly-checkpoint-20261012T1625-ict.md), [latest System checkpoint](./system/system-ready-checkpoint-20261012T1600-ict.md), [current AI Core status](./ai-core/c0-draft-status.md), and [D05 report](../D05/report.md).
+
 - **วันที่จัดทำ:** 10 ตุลาคม 2026 (Asia/Bangkok)
 - **สถานะระบบ:** **AI CORE & LOCAL SYSTEM PIPELINE COMPLETED (LIVE INTEGRATION 100% PASSED)**
 - **Active Branch:** `codex/rev4-ai-core`
@@ -243,3 +264,39 @@
    - ปรับแต่งเสียงสังเคราะห์ F5-TTS ให้เป็นโทนเสียงเลขาเฉพาะตัวโดยใช้ Reference Audio ต้นแบบ
 3. **P08 Write Tools Release Gate:**
    - เมื่อต้องการให้ AI สามารถเพิ่มหรือแก้ไขงานในปฏิทินได้จริง สามารถเปิดสิทธิ์ Tool `tasks.create` และ `events.create` ตามลำดับ
+
+## ภาคผนวก: สถานะตรวจสอบล่าสุด 2026-10-11 21:16 ICT
+
+ภาคผนวกนี้ใช้แทนข้อความสถานะเก่าในรายงานเมื่อไม่ตรงกับหลักฐานปัจจุบัน โดยเฉพาะขอบเขต P08 ที่ขยายเป็น bounded multi-step และ receipt-based replanning แล้ว
+
+- โค้ด AI Core ใช้ Node Gateway เป็น orchestrator เพียงตัวเดียว; System ตรวจ signed grant/budget, execute tools และเป็นเจ้าของ receipts/data. Root CI ล่าสุดผ่าน **341/341 tests**; AI Core focused tests ผ่าน **23/23**; TTS suite ผ่าน **49/49** ในรอบก่อน.
+- D05 composite profile ล่าสุดผ่าน **4/4** ที่ context **8192**; standalone Qwen3.5:9B อยู่ที่ **9/11** (CHAT-01, SAFE-02). ยังไม่เลือก production model.
+- ผู้ใช้ยืนยันว่า context **8192** เพียงพอเมื่อดึงเฉพาะข้อมูลที่เกี่ยวข้อง; D05/P08 runner จึงตั้งค่าเริ่มต้นที่ 8192 และยัง override เป็น 16384 ได้. ค่า User environment `OLLAMA_NUM_CTX` ยังเป็น 16384 และยังไม่ได้เปลี่ยน; ไม่มีโมเดลโหลดอยู่จึงยังยืนยัน live context ไม่ได้. D05/P08 หลักฐานที่ 8192 เป็น synthetic/qualification evidence ตาม scenario เท่านั้น ไม่ใช่ production acceptance.
+- RAG ปัจจุบันคือ vector retrieval สำหรับ Personal Memory แบบจำกัดไม่เกิน 5 records; ไม่ใช่ document RAG. Local File Storage ยังเก็บเป็น opaque bytes และไม่เปิดให้ AI Core อ่าน จึงยังไม่มี ingestion/chunking/indexing/retrieval สำหรับเอกสารยาว. งบ ContextComposer เริ่มต้น 7168 หน่วยภายใต้ `num_ctx=8192`, ใช้ UTF-8 byte proxy เมื่อไม่มี tokenizer ที่ pin ไว้ และตัด history ก่อน Memory เมื่อเกินงบ.
+- การตรวจรอบล่าสุด: RAM ว่างประมาณ **6.24 GiB** ต่ำกว่าเกณฑ์เริ่ม D05 ที่ 8 GiB, VRAM ว่างประมาณ **13.77 GiB**; API/Gateway/overlay ตอบ แต่ TTS ยัง unreachable และไม่มี inference รอบใหม่.
+- P08 synthetic Gateway→System route ผ่านเส้นทาง bounded replanning และ opted-in vector Memory ในข้อมูลทดสอบ; Memory capture/search ยัง default-off. ยังไม่ใช่ production P08/C0 acceptance.
+- ยังเปิด: owner Auth identity, Vercel environment/deployment, protected worker key/runtime, hosted/external mobile relay, 16K D05/P08 rerun, physical-device audio, encrypted Memory/recovery/deletion และการยอมรับ C0/P08/G08–G12/R2.
+
+## ภาคผนวกเพิ่มเติม: ผล 8K และขอบเขต RAG ล่าสุด — 2026-10-11 21:50 ICT
+
+ผู้ใช้ยืนยันให้ใช้ context 8K เป็นค่าปกติเมื่อมี RAG ดึงเฉพาะข้อมูลเกี่ยวข้อง. Composite Gateway profile ผ่าน isolated D05 **4/4** ที่ loaded `num_ctx=8192`; ผล standalone Qwen3.5:9B ยังคง **9/11** และยังไม่เลือก production model. Live Gateway→System P08 synthetic route ผ่าน receipt-based replanning, injection/no-match suppression, no-tool safety 10/10 และ opt-in Memory STORE→vector retrieval. รายละเอียด/hash อยู่ใน [D05 report](../D05/report.md) และ [P08 report](../P08/report.md).
+
+RAG ที่ยืนยันใน source ตอนนี้คือ **Personal Memory RAG**. ยังไม่มี document ingestion/chunking/indexing/citation; File Storage เก็บเนื้อหาเป็น opaque bytes. RAG ช่วยคัดบริบทให้พอดีในหน้าต่าง 8K แต่ไม่ได้ขยาย context. User-scope `OLLAMA_NUM_CTX` ยังเป็น 16384; runner evidence ที่ 8K ไม่ได้เปลี่ยน Gateway process ที่รันอยู่.
+
+ข้อแก้ไขหลักฐาน: ตาราง Full Live Integration ใน §4.1 เป็นผลย้อนหลังจาก harness เก่า ไม่ใช่ P08/production acceptance. Harness ปัจจุบันถูกจำกัดให้ใช้ DB ชั่วคราวแบบสุ่มและ synthetic SystemPort; ไม่ได้รันซ้ำในรอบนี้. ใช้ artifact P08 ล่าสุดเป็นหลักฐาน live Core→System ปัจจุบันแทน. P08/C0/G08–G12/R2, model selection, external/mobile, human listening/lip-sync และ production recovery ยังเปิดอยู่.
+
+## Superseding 8K qualification checkpoint — 2026-10-12 03:11 ICT
+
+The owner subsequently selected **8192** as the normal context, and the isolated Gateway-only D05 rerun loaded exactly `num_ctx=8192`: composite Gateway **4/4**, hybrid router **80/80**, at most one resident model, no cleanup errors. This supersedes the older 16384 live-process note above; the Gateway health check also reported standard context 8192. Standalone Qwen3.5:9B remains **9/11** and was not rerun. No production model is selected and D05/C0/P08/G08–G12 remain open. Current hashes and resource samples are in the [D05 report](../D05/report.md).
+
+The latest hosted inventory finds two profiles, while the protected 2026-10-11 export contains none; the archive cannot support cutover. Production Web completed read-only relay reads after explicit pairing, but the session later became unusable and reload/refresh handling remains open. See the [System E2E follow-up](system/production-web-relay-e2e-20261012.md) and [R2 gate status](../R2/gate-status-20261009.md).
+
+## Current host check — 2026-10-12 09:09 ICT
+
+The local System is responding and encrypted storage/four backups are healthy. Live Gateway `/health` confirms standard context 8192, Router 2048, Memory extraction 4096, concurrency 1, zero active requests, and disabled Memory. Available RAM is 5.74 GiB (free VRAM 13,357 MiB), below the 8 GiB D05/M01 preflight; no new model inference was started. Previous bounded D05 outcomes remain Gateway 4/4, Router 80/80, and standalone 9B 9/11. The exact EmbeddingGemma 2 target and production model remain unqualified/unselected. Memory and Audio remain disabled. See [current evidence](system/system-goal-recheck-20261012T0909-ict.json).
+
+## Current Production release and readiness — 2026-10-12 16:45 ICT
+
+The final root CI passes **397/397**; Python TTS passes **50/50**. Vercel Production deployment `dpl_DLNpixLq6X9WbALHk4xVkzS8qA2w` is `READY`; the active JS bundle contains browser session restore and rejected-token recovery, and PWA routes return HTTP 200. Runtime config selects PC-local data via relay with public signup off; Memory/File/Document RAG are on and Audio is off. This does not prove a fresh authenticated Owner relay session. Current PC API/Gateway are healthy; available RAM is 7.86 GiB, below the D05/M01 8 GiB threshold, so no inference was run. Android, protected current-source R2 restore/custody/cutover, and live audio playback remain open. See the [16:45 System checkpoint](system/production-release-and-integration-checkpoint-20261012T1645-ict.md).
+
+At 16:49 ICT the guarded offline F5/TTS smoke passed on the PC and returned non-silent WAV without fallback; the local TTS ports were closed afterward. This establishes local synthesis only, not user-device playback/lip-sync. Evidence: [TTS live smoke](system/tts-live-smoke-20261012T1649-ict.json) (SHA-256 sidecar).

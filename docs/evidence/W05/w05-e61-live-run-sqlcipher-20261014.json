@@ -1,0 +1,73 @@
+{
+  "operation": "w05-e61-canonical-live-run-observation",
+  "capturedAtUtc": "2026-10-13T21:44:44.517Z",
+  "source": {
+    "canonicalSqlCipher": true,
+    "readonlyConnection": true,
+    "queryOnly": true,
+    "ownerScoped": true,
+    "runIdOwnerIdMessageIdsTokensAndContentEmitted": false
+  },
+  "run": {
+    "state": "completed",
+    "errorCode": null,
+    "createdAtUtc": "2026-10-13T21:42:07.554Z",
+    "events": [
+      {
+        "sequence": 1,
+        "type": "run.state",
+        "state": "accepted",
+        "atUtc": "2026-10-13T21:42:07.582Z"
+      },
+      {
+        "sequence": 2,
+        "type": "run.state",
+        "state": "running",
+        "atUtc": "2026-10-13T21:42:07.582Z"
+      },
+      {
+        "sequence": 3,
+        "type": "text.delta",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.226Z"
+      },
+      {
+        "sequence": 4,
+        "type": "behavior.intent",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.226Z"
+      },
+      {
+        "sequence": 5,
+        "type": "text.final",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.248Z"
+      },
+      {
+        "sequence": 6,
+        "type": "response.completed",
+        "state": null,
+        "atUtc": "2026-10-13T21:42:09.248Z"
+      },
+      {
+        "sequence": 7,
+        "type": "run.state",
+        "state": "completed",
+        "atUtc": "2026-10-13T21:42:09.765Z"
+      }
+    ],
+    "messagesByRole": [
+      {
+        "role": "assistant",
+        "count": 1
+      },
+      {
+        "role": "user",
+        "count": 1
+      }
+    ],
+    "sequenceContiguous": true,
+    "firstTextFromRunCreatedMs": 1672,
+    "terminalFromRunCreatedMs": 2211
+  }
+}

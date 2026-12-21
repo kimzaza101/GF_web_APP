@@ -1,0 +1,32 @@
+{
+  "checkedAtLocal": "2026-10-12T13:45:09+07:00",
+  "branch": "codex/rev4-ai-core",
+  "head": "1cce67b",
+  "command": "node --test scripts/rev4-ai-c0.test.mjs scripts/rev4-p08-gateway-system.e2e.test.mjs scripts/rev4-p08-http.test.mjs infra/home-ai-gateway/test/deep-planner.test.mjs infra/home-ai-gateway/test/pipeline-unit.test.mjs infra/home-ai-gateway/test/vector-memory-retriever.test.mjs",
+  "result": {
+    "tests": 86,
+    "passed": 86,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "coverage": [
+    "bounded Fast ToolPlanner and DeepPlanner",
+    "receipt-based replanning and same-run bounds",
+    "intent JSON-only routing and stream error handling",
+    "embedding digest/profile fail-closed guard",
+    "Memory retrieval fixtures",
+    "C0 safety and conditional-planning routes",
+    "P08 HTTP/SystemPort integration with isolated tests"
+  ],
+  "inference": {
+    "testRunUsesLiveModel": false,
+    "postRunGatewayStatus": "ok",
+    "postRunGatewayActiveInferences": 0,
+    "postRunOllamaResidentModels": 0,
+    "ramFreeGiB": 3.18,
+    "vramFreeMiB": 13844
+  },
+  "scope": "Focused automated evidence only; does not replace live model quality, D05/M01, Memory privacy/recovery, owner paired production relay, physical mobile or G08 acceptance."
+}

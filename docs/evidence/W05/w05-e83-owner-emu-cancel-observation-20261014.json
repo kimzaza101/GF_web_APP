@@ -1,0 +1,42 @@
+{
+  "operation": "w05-e83-owner-emu-cancel-observation",
+  "capturedAtUtc": "2026-10-14T02:07:37Z",
+  "classification": "one action-time-approved Owner EMU cancellation run on the currently served pre-fix Client; public bundle/config rechecked read-only after observation",
+  "ownerPrompt": "E81: อธิบายการต่อสตรีมเดิมเป็น 3 ย่อหน้า พร้อมตัวอย่างสั้น ๆ",
+  "observedEnvironment": {
+    "client": "Android Emulator Chrome Owner Chat",
+    "publicLoginHttpStatus": 200,
+    "publicLoginBytes": 6038,
+    "publicMainAsset": "main-FRW345SK.js",
+    "publicMainHttpStatus": 200,
+    "publicMainBytes": 1993034,
+    "publicMainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "runtimeConfigHttpStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+  },
+  "procedure": {
+    "stopClick": "One Stop click was issued as soon as the first partial assistant text appeared.",
+    "observationWindowSeconds": 30,
+    "screenshotsPersisted": false
+  },
+  "result": {
+    "assistantTextContinuedAfterStop": true,
+    "assistantTextAdvancedAcrossPostStopSnapshots": true,
+    "stillProcessingAtOrAfter30Seconds": true,
+    "visibleStopControlAtFinalSnapshot": true,
+    "terminalStopAcknowledgementObserved": false,
+    "audioAfterStopMeasured": false,
+    "firstTextLatencyMeasured": false,
+    "serverCancelAcknowledgementMeasured": false
+  },
+  "boundaries": {
+    "publicAssetIdentity": "The public root asset matches the known E74 pre-fix bundle; the already-open emulator tab was not reloaded to capture an exact per-run asset request.",
+    "candidate": "E82 local candidate main-4GBAWXPK.js remains undeployed.",
+    "productionDeploymentPerformed": false,
+    "systemApiOrRelayWorkerRestarted": false,
+    "w04": "SKIPPED BY OWNER E58",
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

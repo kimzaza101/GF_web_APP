@@ -1,0 +1,64 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T20:52:23.749Z",
+  "metadata": {
+    "route": "/chat",
+    "loadedMain": "/main-QUOPGLGJ.js",
+    "chatPageVisible": true,
+    "errorPresent": false,
+    "knownError": null,
+    "boundedRunErrorCode": null,
+    "runStatus": null,
+    "connectionUnknown": false,
+    "messageRowCount": 2,
+    "userRowCount": 1,
+    "assistantRowCount": 1,
+    "conversationOptionCount": 2,
+    "newTitleConversationCount": 1,
+    "activeConversationIsNew": true,
+    "newConversationDisabled": true,
+    "loadingIndicator": false,
+    "assistantNonemptyCount": 0,
+    "streamingIndicatorCount": 1,
+    "input": {
+      "x": 131.8095245361328,
+      "y": 719.5238037109375,
+      "width": 239.61904907226562,
+      "height": 44,
+      "visible": true
+    },
+    "send": {
+      "x": 300.1815490722656,
+      "y": 719.5238037109375,
+      "width": 77.125,
+      "height": 36,
+      "visible": true
+    },
+    "stop": {
+      "x": 382.7767868041992,
+      "y": 719.5238037109375,
+      "width": 64.06547546386719,
+      "height": 36,
+      "visible": true
+    },
+    "newConversation": {
+      "x": 229.52083587646484,
+      "y": 28,
+      "width": 116.92262268066406,
+      "height": 36,
+      "visible": true
+    },
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": {
+      "startedAtUtc": "2026-10-13T20:52:07.940Z",
+      "firstText": []
+    }
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "run-a-after-5s"
+}

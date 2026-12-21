@@ -1,0 +1,246 @@
+If you are an LLM or other AI agent, you can read the contents of this page as markdown at
+https://northflank.com/docs/v1/application/domains/use-path-based-routing.md
+, which has been optimised for AI and LLM tools.
+View .md
+Copy .md
+Use path-based routing
+You can configure subdomains to route ingress traffic to different services and ports based on the path. You can route paths on a subdomain to multiple ports on the same service, ports on different services, as well as services in different projects.
+When you add a new subdomain it will have the base path (
+/
+) added by default. You can
+link the subdomain to a service's port
+with no extra configuration required.
+If you add multiple paths for a subdomain you may need to
+set their priority
+to ensure the correct routing is used.
+Click here
+to view your account domains page
+.
+Add a path
+You can configure as many paths for a subdomain as you need.
+Requirements
+You will need the following to get started:
+a
+verified subdomain
+added to your Northflank team
+Navigate to your domains page and select
+add path
+on the entry for the subdomain you want to add path routing to.
+Click
+add path
+in the paths section of your subdomain settings to add a new path.
+Enter the URI as either plain text or regex and select the
+routing mode
+.
+You can
+further configure
+the path by expanding
+advanced options
+. Advanced options can be edited after creating a path, but not the path URI or routing mode.
+Routing modes
+When you add a path you will need to select a routing mode to determine how Northflank should handle requests. You can enter a path as either plain text or as a regular expression. Paths take precedence based on their
+priority
+.
+Exact
+Will route requests only to the given path, and not any subpaths. For example, a path with the URI
+/path
+and the routing mode set to
+exact
+will route requests to
+/path
+to the assigned port, but not
+/path/subpath
+.
+Requests to paths that include
+/path
+as a prefix will be routed to another path that matches, if any exists.
+Prefix
+Will route any paths beginning with the given URI to the assigned port. For example
+/path
+and
+/path/subpath
+will route to the assigned port, but not
+/acme/subpath
+.
+RegEx
+Will route paths that match the regex supplied as the URI. For example,
+/path|/acme
+will route requests to
+/path
+or
+/acme
+to the assigned port, but not
+/path/subpath
+or
+/blog
+.
+You can configure more settings for each path in
+advanced options
+.
+Set path priority
+Paths will be matched based on their priority in descending order. A higher priority means the path will overrule any other matching paths of lower priority. By default, the base path will be added with priority
+0
+and other paths with priority
+1
+.
+For example, in the configuration below, any paths starting with
+/api/v1/
+will be routed according to the rules set for that path. Any requests to the path
+/api
+without the subpath
+/v1
+will be routed according to the configuration for
+/api
+, and all other requests will be routed according to
+/
+.
+If, however, we changed the priority of
+/
+to
+3
+, all requests would be routed according to the rules for
+/
+, including requests to the paths
+/api
+and
+/api/v1
+.
+Path | Mode | Priority
+/ | prefix | 0
+/api | prefix | 1
+/api/v1/ | prefix | 2
+Ignore the URI case
+By default, paths are case-sensitive. This means a request to the route
+/API
+will not match a path added as
+/api
+unless
+ignore URI case
+is selected.
+This is not relevant if you add a path in RegEx mode which matches both cases.
+Set path timeout
+You can configure a custom HTTP request timeout for each path. The timeout can be set in seconds (
+s
+) or milliseconds (
+ms
+), for example
+250ms
+or
+1s
+.
+If the service does not respond before the timeout is reached a
+408 Request Timeout
+will be returned to the request origin.
+Rewrite a path
+You can rewrite paths before the request is forwarded to the assigned port.
+URI rewrite will replace the requested path with the new URI provided in the rewrite setting. For example, the rewrite
+/api
+for the prefix path
+/api/v1
+would rewrite a request to
+/api/v1/health
+as
+/api/health
+.
+Regex rewrite can replace any specific parts of the path which matches the given regex. For example the regex
+^/acme/([^/]+)(/.*)$
+with rewrite
+/api/\1/\2
+would alter the path
+/acme/v1/health
+to
+/api/v1/health
+.
+Modify request headers
+You can set and add HTTP headers for requests and responses to the path. You can also remove headers by key.
+Set will overwrite the headers specified by key with the given values
+Add will append the given values to the headers specified by key
+Remove will delete the specified headers by key
+Configure the CORS policy
+You can configure the
+Cross-Origin Resource Sharing (CORS)
+policy for the path. You can
+enable
+the policy to apply it to any specified origins
+Allow origins
+You can set the allowed origins for CORS requests by selecting the matching mode and specifying the origin. The matching modes are the same as
+routing modes
+for paths.
+You can include apex domains as the origin (for example prefix mode with
+https://example.com
+), wildcards (for example exact mode with
+*
+), or use RegEx to specify allowed domains and paths.
+Allow methods
+You can specify what
+methods
+are allowed in the CORS request. Allowing credentials will allow cookies and credentials to be sent with the request. You cannot send credentials if the origin is a wildcard (
+*
+).
+Allow headers
+You can specify what headers should be forwarded in the CORS request, otherwise only the default headers will be included.
+Max age
+Specify how long the results of a preflight request can be cached.
+Create retry policies
+You can configure retry policies for paths, including whether to allow retries, how many retries to allow, and the time to wait between attempts.
+You can select the specific HTTP or GRPC responses to retry on.
+Assign a path to a port
+After adding a path to a subdomain, you can assign it to a service port.
+In the subdomain settings
+In
+Backends
+, expand the path:
+Select
+Project
+.
+Select
+Service
+.
+Select
+Port
+.
+Click
+Update path
+.
+If the VPC routing confirmation appears, click
+Assign backend
+.
+For a subdomain with only its base path (
+/
+), the form uses
+Update
+. Northflank then configures the route to the selected port.
+If the expected port is missing, click
+beside
+Service
+to open the service. Add or edit its ports under
+Configure
+→
+Networking
+.
+In a service
+Follow the steps to
+link a domain in a deployment
+. In the domain selector, choose the subdomain with the path to route to the port.
+Every port attached to a subdomain must support its
+public or VPC ingress target
+. Paths do not select separate ingress targets. Before changing the target, expose all attached backends on the destination path or reassign incompatible routes.
+Next steps
+Add a domain
+Add your domain name to your Northflank account.
+Link a domain to a port
+How to link and unlink domains and subdomains with specific ports on your deployments.
+Add public ports
+Configure ports to expose your services on the internet.
+Domain registrar guides
+Follow walkthroughs to add and verify domains on Cloudflare, NS1, OVH, and Namecheap.
+©
+2026
+Northflank Ltd. All rights reserved.
+northflank.com
+/
+Terms
+/
+Privacy
+/
+feedback@northflank.com

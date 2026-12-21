@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>ARIA · Voice Studio</title>
+    <link rel="stylesheet" href="/static/studio.css" />
+    <script src="/static/studio.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="ARIA Voice Studio หน้าหลัก"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 21V11m5 15V6m5 23V3m5 21V8m5 12v-8" /></svg
+        ><span>ARIA <span class="brand-light">/ Voice Studio</span></span></a
+      ><span class="local-label">ทำงานบนเครื่องของคุณ</span>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>เสียงใหม่ ที่เป็นคุณ</h1>
+          <p>เริ่มจากเสียงต้นแบบ ลองให้พูด แล้วเลือกเสียงที่อยากให้ ARIA ใช้</p>
+        </div>
+        <div class="engine-status">
+          <span class="status-dot" id="engine-dot"></span>
+          <div>
+            <strong id="engine-label">กำลังตรวจเครื่องสร้างเสียง</strong
+            ><span id="engine-hint">F5-TTS · ประมวลผลบน PC</span>
+          </div>
+          <button
+            class="icon-button"
+            id="refresh-status"
+            type="button"
+            aria-label="ตรวจสถานะอีกครั้ง"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 18 17"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="active-banner">
+        <span
+          >เสียงที่ ARIA ใช้อยู่
+          <strong id="active-name">กำลังตรวจสอบ…</strong></span
+        ><button class="text-button" id="restore-original" type="button">
+          กลับไปใช้เสียงเดิม
+        </button>
+      </div>
+      <div
+        id="notice"
+        class="notice"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+      <div class="workspace">
+        <section class="reference-panel" aria-labelledby="reference-title">
+          <div class="section-heading">
+            <h2 id="reference-title">เสียงต้นแบบ</h2>
+            <span>3–20 วินาที</span>
+          </div>
+          <p class="help">
+            เสียงพูดคนเดียว ชัดเจน ไม่มีเพลงหรือเสียงคนอื่นแทรก
+            ใช้ข้อความที่คุณอ่านได้ตรงทุกคำ
+          </p>
+          <form id="voice-form">
+            <label class="dropzone" id="dropzone" for="audio-file"
+              ><svg viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20 26V8m-7 7 7-7 7 7M8 25v7h24v-7" /></svg
+              ><strong id="file-label">วางไฟล์เสียง หรือเลือกไฟล์</strong
+              ><span>WAV · ไม่เกิน 10 MB</span
+              ><input
+                id="audio-file"
+                type="file"
+                accept=".wav,audio/wav,audio/x-wav"
+            /></label>
+            <div class="record-row">
+              <span>หรือใช้ไมโครโฟนของคุณ</span
+              ><button id="record" class="secondary-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="12" rx="3" />
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" /></svg
+                ><span id="record-label">อัดเสียง</span>
+              </button>
+            </div>
+            <div id="reference-preview" class="reference-preview" hidden>
+              <canvas
+                id="waveform"
+                height="64"
+                aria-label="รูปคลื่นเสียงต้นแบบที่เลือก"
+              ></canvas
+              ><audio id="reference-player" controls preload="metadata"></audio
+              ><span id="reference-info" class="help"></span>
+            </div>
+            <label for="voice-name"
+              >ชื่อเสียง <span class="field-note">ตั้งให้จำง่าย</span></label
+            ><input
+              id="voice-name"
+              maxlength="80"
+              placeholder="เช่น เสียงของฉัน · อบอุ่น"
+              required
+            />
+            <label for="reference-text">ข้อความที่พูดในเสียงต้นแบบ</label
+            ><textarea
+              id="reference-text"
+              rows="3"
+              maxlength="1000"
+              placeholder="พิมพ์ให้ตรงกับเสียงทุกคำ รวมคำขึ้นต้นและคำลงท้าย"
+              required
+            ></textarea>
+            <p class="help">
+              คำถอดเสียงที่ตรงช่วยให้เสียงใหม่ออกมาดีขึ้น
+              ไม่จำเป็นต้องเทรนโมเดลใหม่
+            </p>
+            <label class="check-label"
+              ><input id="consent" type="checkbox" required /><span
+                >นี่คือเสียงของฉัน
+                หรือฉันได้รับอนุญาตจากเจ้าของเสียงให้โคลนและใช้งานแล้ว</span
+              ></label
+            >
+            <button
+              id="save-voice"
+              class="primary-button full-width"
+              type="submit"
+            >
+              บันทึกเสียงต้นแบบ
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          </form>
+        </section>
+        <section class="synthesis-panel" aria-labelledby="synthesis-title">
+          <div class="section-heading">
+            <h2 id="synthesis-title">ลองให้เสียงใหม่พูด</h2>
+            <span>ฟังก่อนเลือกใช้</span>
+          </div>
+          <div class="voice-picker">
+            <label for="voice-select">คลังเสียงของคุณ</label
+            ><select id="voice-select">
+              <option value="">ยังไม่มีเสียง — เริ่มจากด้านซ้าย</option>
+            </select>
+            <p id="selected-description" class="help">
+              เสียงต้นแบบที่บันทึกไว้จะอยู่ในเครื่องนี้
+            </p>
+            <audio
+              id="saved-reference"
+              controls
+              hidden
+              aria-label="ฟังต้นแบบของเสียงที่เลือก"
+            ></audio>
+          </div>
+          <form id="generate-form">
+            <div class="field-heading">
+              <label for="speech-text">ข้อความที่จะให้พูด</label
+              ><button id="sample-text" class="text-button" type="button">
+                ใส่ข้อความทดลอง
+              </button>
+            </div>
+            <textarea
+              id="speech-text"
+              class="speech-text"
+              rows="5"
+              maxlength="500"
+              placeholder="พิมพ์สิ่งที่อยากฟังด้วยเสียงใหม่ของคุณ…"
+              required
+            ></textarea>
+            <div class="speech-options">
+              <label for="speed"
+                >ความเร็ว <output id="speed-value" for="speed">1.00×</output
+                ><input
+                  id="speed"
+                  type="range"
+                  min="0.7"
+                  max="1.3"
+                  step="0.05"
+                  value="1" /></label
+              ><span id="text-count">0 / 500</span>
+            </div>
+            <details class="tuning-panel">
+              <summary>ปรับพารามิเตอร์เสียง</summary>
+              <p class="help">
+                เริ่มจากค่าแนะนำ แล้วเปลี่ยนทีละค่าเพื่อฟังเทียบ
+                ตัวอย่างแต่ละชิ้นจะจำค่าของตัวเอง
+              </p>
+              <label for="sampling-steps"
+                >ความละเอียดการสร้าง (Steps)
+                <output id="steps-value">32</output></label
+              >
+              <input
+                id="sampling-steps"
+                type="range"
+                min="4"
+                max="64"
+                step="4"
+                value="32"
+              />
+              <p class="help">
+                จำนวนขั้นตอนประมวลผล เพิ่มแล้วใช้เวลามากขึ้น แนะนำเริ่มที่ 32
+              </p>
+              <label for="cfg-strength"
+                >น้ำหนักการกำกับ (CFG)
+                <output id="cfg-value">2.0</output></label
+              >
+              <input
+                id="cfg-strength"
+                type="range"
+                min="0"
+                max="5"
+                step="0.1"
+                value="2"
+              />
+              <p class="help">
+                ลองปรับน้ำหนักเสียงต้นแบบและข้อความ ค่าสูงไม่ได้แปลว่าดีกว่าเสมอ
+                แนะนำเริ่มที่ 2.0
+              </p>
+              <button id="reset-tuning" class="text-button" type="button">
+                คืนค่าแนะนำ
+              </button>
+              <p class="help">
+                เมื่อกดใช้เสียงกับ ARIA จะใช้ค่าของตัวอย่างชิ้นที่คุณเลือกด้วย
+              </p>
+            </details>
+            <button
+              id="generate"
+              class="primary-button full-width"
+              type="submit"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 5 11 7-11 7V5Z" /></svg
+              ><span>สร้างตัวอย่างเสียง</span>
+            </button>
+          </form>
+          <div
+            id="generation-progress"
+            class="generation-progress"
+            role="status"
+            hidden
+          >
+            <span class="spinner"></span>
+            <div>
+              <strong>กำลังสร้างเสียงของคุณ</strong>
+              <p>ครั้งแรกอาจใช้เวลาหลายนาทีขณะโหลดโมเดล ไม่ต้องกดซ้ำ</p>
+            </div>
+          </div>
+          <div id="result" class="result" hidden>
+            <div class="section-heading">
+              <h3>ลองฟังเสียงนี้</h3>
+              <a id="download-audio" class="text-button" download
+                >ดาวน์โหลด WAV</a
+              >
+            </div>
+            <p id="result-text"></p>
+            <audio id="result-player" controls preload="metadata"></audio>
+            <div class="result-action">
+              <span id="listen-hint">กดเล่นเพื่อฟังตัวอย่าง ก่อนเลือกใช้</span
+              ><button
+                id="activate"
+                class="primary-button"
+                type="button"
+                disabled
+              >
+                ใช้เสียงนี้กับ ARIA
+              </button>
+            </div>
+          </div>
+          <div id="empty-result" class="empty-result">
+            <svg viewBox="0 0 120 64" aria-hidden="true">
+              <path
+                d="M4 32h16m6-8v16m8-28v40m8-34v28m8-42v56m8-46v36m8-28v20m8-36v52m8-40v28m8-22v16m8-8h16"
+              />
+            </svg>
+            <p>พื้นที่สำหรับเสียงใหม่ของคุณ</p>
+            <span>บันทึกต้นแบบ แล้วสร้างประโยคแรกได้เลย</span>
+          </div>
+        </section>
+      </div>
+      <section class="history" aria-labelledby="history-title">
+        <div class="section-heading">
+          <h2 id="history-title">ตัวอย่างที่สร้างไว้</h2>
+          <span>30 รายการล่าสุด</span>
+        </div>
+        <div id="history-list"><p class="help">ยังไม่มีตัวอย่างเสียง</p></div>
+      </section>
+      <footer>
+        <span>ARIA Voice Studio</span>
+        <p>
+          ต้นแบบและไฟล์เสียงอยู่บน PC นี้
+          การเลือกใช้จะเปลี่ยนเสียงสำหรับคำขอใหม่ของ ARIA
+          เสียงที่สร้างไปแล้วคงเดิม
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

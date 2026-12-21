@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence_type": "m01_embedding_runtime_compatibility_check",
+  "checked_at": "2026-10-12T23:55:52+07:00",
+  "result": "runtime-incompatible-no-inference",
+  "runtime": {
+    "name": "Ollama",
+    "version": "0.40.1",
+    "endpoint": "http://127.0.0.1:11435",
+    "model_store_isolated": true
+  },
+  "model": {
+    "tag": "embeddinggemma-2:270m",
+    "tag_digest": "b1c5cd86ea5c215099d4f3a1564ab8e7ec897c87f1b87cac92c1713254e3f995",
+    "weights_blob_sha256": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+    "architecture": "gemma-embedding2",
+    "declared_embedding_dimension": 512
+  },
+  "attempt": {
+    "runner_started": true,
+    "model_load_succeeded": false,
+    "evaluator_http_status": 500,
+    "error": "unknown model architecture: 'gemma-embedding2'",
+    "inference_started": false,
+    "embedding_returned": false,
+    "synthetic_evaluation_run": false,
+    "evaluation_artifact_created": false
+  },
+  "cleanup": {
+    "isolated_port_11435_listener_after_cleanup": false,
+    "shared_ollama_loaded_models_after_cleanup": 0,
+    "production_model_or_runtime_changed": false,
+    "production_memory_data_touched": false
+  },
+  "logs": {
+    "stderr_sha256": "3a7dadf1ee5759d362eadbbb47a91031ffe9a5b4b74fd6e648dfe6d05a520ad5",
+    "stdout_sha256": "0bba9c5f00f067cb36439e46417a4d30342bc520b20910e0a6ab8a253e47be56",
+    "log_location": ".cache/m01-ollama-20261012T235542555.*.log"
+  },
+  "interpretation": "The isolated runner failed before embedding inference because this installed runtime could not load the model architecture. This is not an OOM result, retrieval score, or evidence against model quality.",
+  "limitations": [
+    "No inference or M01 quality score was produced for EmbeddingGemma 2.",
+    "The model tag/digest was verified by the prior isolated preflight artifact; its temporary model-store manifest has since been removed by runner cleanup.",
+    "D05/M01 remain IN QUALIFICATION / NOT PASSED; no production embedding profile was selected."
+  ],
+  "related_preflight": "m01-embeddinggemma2-preflight-20261012T0714-ict.json"
+}

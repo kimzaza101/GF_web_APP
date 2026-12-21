@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E27",
+  "capturedAtUtc": "2026-10-13T10:37:54Z",
+  "workPackages": ["W04", "W05"],
+  "status": "ARCHIVE_NOT_PRESENT; E26_INTEGRITY_VERIFIED",
+  "scope": "Read-only recheck of the Owner-approved recovery destination and integrity of the E26 production-linkage evidence; no recovery secret, archive contents, business data, hosted writes, or deployment were accessed.",
+  "recoveryDestination": {
+    "path": "H:\\My Drive\\AIIIIIIIIIIII",
+    "folderExists": true,
+    "gfrecArchiveCount": 0,
+    "googleDriveFsProcessRunning": true,
+    "cloudSyncConfirmed": false,
+    "independentProfileRestoreConfirmed": false,
+    "ownerReportedRetryAfterLengthError": false
+  },
+  "tombstoneRetention": {
+    "contentFree": true,
+    "policy": "Keep until the Owner deletes them after rotating all older backups; never expire automatically."
+  },
+  "w05EvidenceIntegrity": {
+    "manifest": "docs/evidence/W05/w05-production-source-linkage-20261013.json",
+    "sourceHashEntriesVerified": 6,
+    "manifestSha256": "6ca95ae60be0c37a413f4a12a08a3a2953691f3bbd0f7abe40504ebcf231f990",
+    "sidecarMatchesManifest": true
+  },
+  "limitations": [
+    "A running Google Drive desktop process does not prove upload completion or offsite availability.",
+    "No .gfrec archive was present at the approved destination during this check; encrypted export, cloud sync, independent-profile restore, rollback, and post-archive tombstone replay remain unproven.",
+    "E26 hash integrity confirms local evidence-file consistency only; it does not establish authenticated Owner relay delivery or current source alignment after this observation."
+  ]
+}

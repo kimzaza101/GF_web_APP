@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from "@angular/core";
+import { Injectable, NgZone, inject, signal } from "@angular/core";
 import type { OnDestroy } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
 
@@ -176,6 +176,7 @@ export class CharacterControllerService
   readonly lipSyncValue = signal(0);
 
   private readonly lipSync = inject(LipSyncService, { optional: true });
+  private readonly zone = inject(NgZone);
   private manualLipSyncActive = false;
   private unsubscribeLipSync: (() => void) | null = null;
 
@@ -206,7 +207,15 @@ export class CharacterControllerService
   }
 
   attachCanvas(canvas: HTMLCanvasElement): void {
+    if (this.canvas && this.canvas !== canvas) {
+      // The debug route and cached Chat must never share a stale canvas owner.
+      void this.unload();
+    }
     this.canvas = canvas;
+  }
+
+  isAttachedTo(canvas: HTMLCanvasElement): boolean {
+    return this.canvas === canvas;
   }
 
   async load(modelUrl: string): Promise<void> {
@@ -384,7 +393,7 @@ export class CharacterControllerService
   }
 
   resume(): void {
-    this.delegate?.resume();
+    this.zone.runOutsideAngular(() => this.delegate?.resume());
   }
 
   async unload(): Promise<void> {
@@ -446,10 +455,13 @@ export class CharacterControllerService
       this.delegateClass = Live2DDelegate;
       const delegate = Live2DDelegate.getInstance();
       this.delegate = delegate;
-      if (!delegate.initialize(this.canvas ?? undefined)) {
+      const initialized = this.zone.runOutsideAngular(() =>
+        delegate.initialize(this.canvas ?? undefined),
+      );
+      if (!initialized) {
         throw new Error("WebGL2 หรือ Cubism Framework เริ่มต้นไม่สำเร็จ");
       }
-      delegate.run();
+      this.zone.runOutsideAngular(() => delegate.run());
       await this.waitForModelReady(generation);
       if (generation === this.generation) {
         await this.setEmotion(this.currentEmotion());

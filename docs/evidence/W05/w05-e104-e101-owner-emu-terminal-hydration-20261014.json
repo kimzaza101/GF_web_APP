@@ -1,0 +1,100 @@
+{
+  "evidenceId": "E104",
+  "workPackage": "W05",
+  "operation": "e101-owner-emu-post-login-latest-terminal-state-observation",
+  "capturedAtUtc": "2026-10-14T05:03:07.888Z",
+  "ownerReported": "Owner logged in directly and reached Chat.",
+  "observedAtUtc": "2026-10-14T04:57:40.086Z",
+  "existingChatReached": true,
+  "observedLatestTerminalLabel": "สถานะล่าสุด: ประมวลผลเสร็จแล้ว",
+  "observedStateMatchesCanonicalLatestRun": true,
+  "canonicalLatestRunState": "completed",
+  "e99CancelledRunIsLatest": false,
+  "e100LatestRunWasE99": true,
+  "canonicalMetadata": {
+    "operation": "e101-owner-emu-reload-canonical-metadata-readonly",
+    "capturedAtUtc": "2026-10-14T05:02:04.050Z",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "runState": "cancelled",
+    "newRunCountInConversationSinceReload": 0,
+    "messageCounts": [
+      {
+        "role": "assistant",
+        "count": 1
+      },
+      {
+        "role": "user",
+        "count": 1
+      }
+    ],
+    "eventCount": 266,
+    "sessionMetadata": {
+      "total": 7,
+      "notRevokedAndRefreshNotExpired": 6,
+      "notRevokedAndAccessNotExpired": 1,
+      "createdAfterReload": 0,
+      "refreshedAfterReload": 1
+    },
+    "includesOwnerIdsTokensOrContent": false,
+    "targetConversationPositionInList": 1,
+    "targetConversationLatestRunIsE99": false,
+    "targetConversationLatestRunState": "completed",
+    "targetConversationLatestAtE100": {
+      "isE99": true,
+      "state": "cancelled",
+      "createdAt": "2026-10-14T04:16:41.919Z",
+      "terminalAt": "2026-10-14T04:17:05.657Z"
+    },
+    "recentRunStateTimes": [
+      {
+        "state": "completed",
+        "created_at": "2026-10-14T04:47:09.917Z",
+        "terminal_at": "2026-10-14T04:47:11.630Z"
+      },
+      {
+        "state": "completed",
+        "created_at": "2026-10-14T04:46:42.940Z",
+        "terminal_at": "2026-10-14T04:46:46.001Z"
+      },
+      {
+        "state": "completed",
+        "created_at": "2026-10-14T04:46:05.187Z",
+        "terminal_at": "2026-10-14T04:46:14.050Z"
+      },
+      {
+        "state": "cancelled",
+        "created_at": "2026-10-14T04:16:41.919Z",
+        "terminal_at": "2026-10-14T04:17:05.657Z"
+      },
+      {
+        "state": "cancelled",
+        "created_at": "2026-10-14T03:46:41.937Z",
+        "terminal_at": "2026-10-14T03:47:02.297Z"
+      }
+    ],
+    "conversationsWithLatestCancelledRun": []
+  },
+  "frozenEvidence": {
+    ".cache/repo-audit-20261014/w05-e102/reload-latest-run-chronology.json": "64f805a08c96c302d6fbac7f6ea79e47ff904c98d4ecf0a131f9bcd3e488698a",
+    ".cache/repo-audit-20261014/w05-e102/reload-after-owner-login.json": "704bd500117a049280ccbf38bd9c0b1fc6dde8c782deae847de5d7eca2078ed7"
+  },
+  "limitations": [
+    "The latest conversation has three completed runs after E99 and before the E101 navigation; their message content was not read by the metadata query.",
+    "This verifies completed terminal label hydration, not the cancelled label after E101.",
+    "E100 remains a valid pre-fix cancelled-label gap: E99 was latest at E100 observation time.",
+    "No exact EMU asset request or provider invocation trace was captured.",
+    "The reason for the transient login-required page is unverified; authentication/pairing source hashes match E85."
+  ],
+  "scope": {
+    "ownerAuthenticationAutomated": false,
+    "ownerPromptSubmittedByAgent": false,
+    "canonicalQueriesReadonly": true,
+    "newRunsInE99ConversationSinceNavigation": 0,
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "goalStatus": "ACTIVE"
+  }
+}

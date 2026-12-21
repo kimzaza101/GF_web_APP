@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E116",
+  "workPackage": "W05",
+  "operation": "owner-reauthentication-existing-device-session-and-chat-availability",
+  "capturedAtUtc": "2026-10-14T08:06:39Z",
+  "authorization": "Owner approved one re-pair attempt if needed and manually handled the EMU sign-in. Settings later showed this EMU as paired; a subsequent read-only owner-session aggregate found one session created at 2026-10-14T08:02:13.031Z, but no device/session identifiers were retained to bind that row exactly to this EMU.",
+  "captureMethod": "Live Android Emulator UI observation via Computer Use; screenshots were inspected but not retained.",
+  "ownerEmu": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "ownerProfileVisible": true,
+    "accountIdentifiersRetained": false,
+    "settingsShowCurrentDevicePaired": true,
+    "deviceIdentifiersRetained": false,
+    "chatTabOpened": true,
+    "existingTranscriptVisible": true,
+    "transcriptTextRetained": false,
+    "newChatMessageSent": false,
+    "pairingAttemptByAssistant": false,
+    "ownerSessionCreatedSinceE115": true,
+    "ownerSessionCreatedAtUtc": "2026-10-14T08:02:13.031Z",
+    "newSessionBoundToThisEmu": false
+  },
+  "correlation": {
+    "e115RunBound": false,
+    "canonicalRunCountsRead": false,
+    "providerInvocationCountRead": false,
+    "relayReceiptCorrelated": false,
+    "duplicateCheck": "UNVERIFIED"
+  },
+  "mutations": {
+    "productionClientDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "databaseMutationByAssistant": false,
+    "ownerSessionCreationObserved": true,
+    "sessionCreationActorOrDeviceBound": false,
+    "hostedSettingsMutation": false
+  },
+  "status": {
+    "classification": "OWNER_REAUTHENTICATED_PAIRED_CHAT_VISIBLE_SESSION_CREATION_OBSERVED",
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "limitations": [
+      "The app initially showed a pairing-required warning after E115 reconnect. After Owner reauthentication, Settings listed this EMU as paired and the existing Chat transcript became visible.",
+      "A later query-only SQLCipher aggregate showed one Owner device session created at 2026-10-14T08:02:13.031Z and no Owner session revoked since E115. The aggregate did not retain device/session identifiers, so its exact association to the displayed EMU and its creation actor/action are unverified.",
+      "The assistant did not click a pairing control or invoke the pairing API. No Chat message was sent.",
+      "UI transcript visibility does not bind the displayed content to E115's canonical run and does not prove provider-once, no-duplicate, relay receipt, or active-stream reattachment."
+    ]
+  }
+}

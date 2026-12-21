@@ -1,0 +1,452 @@
+{
+  "name": "ARIA × Sparks SVG UI Icon Set",
+  "version": "1.0.0",
+  "license": "Custom assets created for this app",
+  "viewBox": "0 0 24 24",
+  "concepts": 52,
+  "files": 60,
+  "navigationStates": "active/inactive",
+  "system": "P0 + P1",
+  "palette": {
+    "ruby": "#B5263A",
+    "bright": "#E33B3A",
+    "pink": "#D98CA7",
+    "paper": "#F8F5F3",
+    "charcoal": "#1F1B23",
+    "lavender": "#7D7B9A",
+    "cyan": "#66BFD3",
+    "brass": "#C8A36A"
+  },
+  "icons": [
+    {
+      "name": "home-inactive",
+      "label": "Home",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "inactive",
+      "path": "src/assets/ui/icons/navigation/home-inactive.svg"
+    },
+    {
+      "name": "home-active",
+      "label": "Home",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "active",
+      "path": "src/assets/ui/icons/navigation/home-active.svg"
+    },
+    {
+      "name": "chat-inactive",
+      "label": "Chat",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "inactive",
+      "path": "src/assets/ui/icons/navigation/chat-inactive.svg"
+    },
+    {
+      "name": "chat-active",
+      "label": "Chat",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "active",
+      "path": "src/assets/ui/icons/navigation/chat-active.svg"
+    },
+    {
+      "name": "tasks-inactive",
+      "label": "Tasks",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "inactive",
+      "path": "src/assets/ui/icons/navigation/tasks-inactive.svg"
+    },
+    {
+      "name": "tasks-active",
+      "label": "Tasks",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "active",
+      "path": "src/assets/ui/icons/navigation/tasks-active.svg"
+    },
+    {
+      "name": "calendar-inactive",
+      "label": "Calendar",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "inactive",
+      "path": "src/assets/ui/icons/navigation/calendar-inactive.svg"
+    },
+    {
+      "name": "calendar-active",
+      "label": "Calendar",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "active",
+      "path": "src/assets/ui/icons/navigation/calendar-active.svg"
+    },
+    {
+      "name": "more-inactive",
+      "label": "More",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "inactive",
+      "path": "src/assets/ui/icons/navigation/more-inactive.svg"
+    },
+    {
+      "name": "more-active",
+      "label": "More",
+      "group": "navigation",
+      "phase": "P0",
+      "state": "active",
+      "path": "src/assets/ui/icons/navigation/more-active.svg"
+    },
+    {
+      "name": "add",
+      "label": "Add",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/add.svg"
+    },
+    {
+      "name": "back",
+      "label": "Back",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/back.svg"
+    },
+    {
+      "name": "close",
+      "label": "Close",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/close.svg"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/search.svg"
+    },
+    {
+      "name": "filter",
+      "label": "Filter",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/filter.svg"
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/check.svg"
+    },
+    {
+      "name": "edit",
+      "label": "Edit",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/edit.svg"
+    },
+    {
+      "name": "delete",
+      "label": "Delete",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/delete.svg"
+    },
+    {
+      "name": "more-options",
+      "label": "More Options",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/more-options.svg"
+    },
+    {
+      "name": "chevron-right",
+      "label": "Chevron Right",
+      "group": "actions",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/actions/chevron-right.svg"
+    },
+    {
+      "name": "send",
+      "label": "Send",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/send.svg"
+    },
+    {
+      "name": "microphone",
+      "label": "Microphone",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/microphone.svg"
+    },
+    {
+      "name": "mic-muted",
+      "label": "Mic Muted",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/mic-muted.svg"
+    },
+    {
+      "name": "attachment",
+      "label": "Attachment",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/attachment.svg"
+    },
+    {
+      "name": "new-chat",
+      "label": "New Chat",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/new-chat.svg"
+    },
+    {
+      "name": "chat-history",
+      "label": "Chat History",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/chat-history.svg"
+    },
+    {
+      "name": "stop-response",
+      "label": "Stop Response",
+      "group": "chat",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/chat/stop-response.svg"
+    },
+    {
+      "name": "clock",
+      "label": "Clock",
+      "group": "calendar-tasks",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/calendar-tasks/clock.svg"
+    },
+    {
+      "name": "priority-flag",
+      "label": "Priority Flag",
+      "group": "calendar-tasks",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/calendar-tasks/priority-flag.svg"
+    },
+    {
+      "name": "repeat",
+      "label": "Repeat",
+      "group": "calendar-tasks",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/calendar-tasks/repeat.svg"
+    },
+    {
+      "name": "location-pin",
+      "label": "Location Pin",
+      "group": "calendar-tasks",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/calendar-tasks/location-pin.svg"
+    },
+    {
+      "name": "sort",
+      "label": "Sort",
+      "group": "calendar-tasks",
+      "phase": "P0",
+      "path": "src/assets/ui/icons/calendar-tasks/sort.svg"
+    },
+    {
+      "name": "online",
+      "label": "Online",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/online.svg"
+    },
+    {
+      "name": "offline",
+      "label": "Offline",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/offline.svg"
+    },
+    {
+      "name": "reconnect",
+      "label": "Reconnect",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/reconnect.svg"
+    },
+    {
+      "name": "paired-device",
+      "label": "Paired Device",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/paired-device.svg"
+    },
+    {
+      "name": "unpair",
+      "label": "Unpair",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/unpair.svg"
+    },
+    {
+      "name": "lock",
+      "label": "Lock",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/lock.svg"
+    },
+    {
+      "name": "permission-required",
+      "label": "Permission Required",
+      "group": "system",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/system/permission-required.svg"
+    },
+    {
+      "name": "proposal-pending",
+      "label": "Proposal Pending",
+      "group": "ai",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/ai/proposal-pending.svg"
+    },
+    {
+      "name": "approve",
+      "label": "Approve",
+      "group": "ai",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/ai/approve.svg"
+    },
+    {
+      "name": "reject",
+      "label": "Reject",
+      "group": "ai",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/ai/reject.svg"
+    },
+    {
+      "name": "executing",
+      "label": "Executing",
+      "group": "ai",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/ai/executing.svg"
+    },
+    {
+      "name": "cancel-execution",
+      "label": "Cancel Execution",
+      "group": "ai",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/ai/cancel-execution.svg"
+    },
+    {
+      "name": "character-show",
+      "label": "Character Show",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/character-show.svg"
+    },
+    {
+      "name": "character-hide",
+      "label": "Character Hide",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/character-hide.svg"
+    },
+    {
+      "name": "mute-audio",
+      "label": "Mute Audio",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/mute-audio.svg"
+    },
+    {
+      "name": "speaker-on",
+      "label": "Speaker On",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/speaker-on.svg"
+    },
+    {
+      "name": "speech-play",
+      "label": "Play Speech",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/speech-play.svg"
+    },
+    {
+      "name": "speech-pause",
+      "label": "Pause Speech",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/speech-pause.svg"
+    },
+    {
+      "name": "emotion",
+      "label": "Emotion",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/emotion.svg"
+    },
+    {
+      "name": "expand-canvas",
+      "label": "Expand Canvas",
+      "group": "media",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/media/expand-canvas.svg"
+    },
+    {
+      "name": "save",
+      "label": "Save",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/save.svg"
+    },
+    {
+      "name": "upload",
+      "label": "Upload",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/upload.svg"
+    },
+    {
+      "name": "download",
+      "label": "Download",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/download.svg"
+    },
+    {
+      "name": "file-preview",
+      "label": "File Preview",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/file-preview.svg"
+    },
+    {
+      "name": "pin-note",
+      "label": "Pin Note",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/pin-note.svg"
+    },
+    {
+      "name": "tag",
+      "label": "Tag",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/tag.svg"
+    },
+    {
+      "name": "remember",
+      "label": "Remember",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/remember.svg"
+    },
+    {
+      "name": "forget",
+      "label": "Forget",
+      "group": "memory",
+      "phase": "P1",
+      "path": "src/assets/ui/icons/memory/forget.svg"
+    }
+  ]
+}

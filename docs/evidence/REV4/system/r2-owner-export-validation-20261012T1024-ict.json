@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T03:24:13Z",
+  "validationMode": "ValidateOnly",
+  "source": {
+    "sourceMode": "owner-filtered-supabase-cli-query-v1",
+    "projectRef": "urkhlsfhbxuwsdtshpfb",
+    "postgresMajor": 17,
+    "ownerAuthMatches": 1,
+    "databasePasswordUsed": false,
+    "hostedDataChanged": false,
+    "beforeAfterSnapshotSha256Match": "5f60cf486db799947d4dd3a054d9489fa4d7dad35603e64dfb8d351c55b58287"
+  },
+  "ownerCounts": {
+    "profiles": 1,
+    "tasks": 0,
+    "events": 0,
+    "notes": 0
+  },
+  "copyValidation": {
+    "allFourReviewedTablesPresent": true,
+    "rowCountsMatchFilteredSnapshot": true,
+    "ownerAndSchemaFormatterChecksPassed": true
+  },
+  "cleanup": {
+    "validationPlaintextRemoved": true,
+    "temporaryPlaintextFilesAfterRun": 0,
+    "emptyTemporaryDirectoriesPreserved": 2,
+    "encryptedArchiveCreated": false
+  },
+  "gate": "The live Owner-only query and COPY generation pass. A separately encrypted archive, archive restore, recovery custody, and canonical cutover remain unverified."
+}

@@ -1,0 +1,68 @@
+{
+  "operation": "w05-e70-one-owner-emu-chat-and-reattach-metadata",
+  "capturedAtUtc": "2026-10-13T23:42:18.7268839+00:00",
+  "ownerAuthorizedSubmissionCount": 1,
+  "submittedInNewEmptyConversation": true,
+  "firstTextLatencyMeasured": false,
+  "firstTextEventObservedDuringStream": false,
+  "streamConnectionUnknownObserved": true,
+  "approximateElapsedLabelsAreNotUsedAsTimingEvidence": true,
+  "afterReload": {
+    "conversationOptionCount": 13,
+    "messageRowCount": 2,
+    "userRowCount": 1,
+    "assistantRowCount": 1,
+    "assistantNonemptyCount": 1,
+    "runStatus": null,
+    "errorPresent": false
+  },
+  "answerContentOrCorrectnessReviewed": false,
+  "duplicateMessageObserved": false,
+  "sourceSnapshots": {
+    "disconnected": {
+      "file": "w05-chat-ui-e70-after-send-35s-20261014.json",
+      "sha256": "89ee8ede4c42350d2218b118e39a14e192169dd97e9908420863768f3f51614f",
+      "capturedAtUtc": "2026-10-13T23:37:07.529Z",
+      "messageRowCount": 2,
+      "userRowCount": 1,
+      "assistantRowCount": 1,
+      "assistantNonemptyCount": 1,
+      "runStatus": "กำลังประมวลผล",
+      "connectionUnknown": true,
+      "firstTextMetricCount": 0,
+      "errorPresent": true
+    },
+    "reattached": {
+      "file": "w05-chat-ui-e71-after-reattach-20261014.json",
+      "sha256": "0d71e93412d5d4d2eb06642fbba0211fc6aadd3fac8ab2056069070a5a667223",
+      "capturedAtUtc": "2026-10-13T23:38:22.074Z",
+      "messageRowCount": 2,
+      "userRowCount": 1,
+      "assistantRowCount": 1,
+      "assistantNonemptyCount": 1,
+      "runStatus": null,
+      "connectionUnknown": false,
+      "firstTextMetricCount": 0,
+      "errorPresent": false
+    },
+    "initial": {
+      "file": "w05-chat-ui-e70-after-send-first-observe-20261014.json",
+      "sha256": "3232bc0f72818c95431471d972e626a0ea90bcacf23b7ba94bbe72b9c2d48bf1",
+      "capturedAtUtc": "2026-10-13T23:35:27.274Z",
+      "messageRowCount": 2,
+      "userRowCount": 1,
+      "assistantRowCount": 1,
+      "assistantNonemptyCount": 0,
+      "runStatus": "กำลังประมวลผล",
+      "connectionUnknown": false,
+      "firstTextMetricCount": 0,
+      "errorPresent": false
+    }
+  },
+  "limitations": [
+    "The live stream did not produce a captured first-text metric before the connection-loss UI state.",
+    "After reattaching the chat route, metadata showed one nonempty assistant row and no active run or UI error.",
+    "This does not establish answer correctness, streaming latency, cancellation/late-event behavior, offline/network recovery, or physical-device acceptance."
+  ],
+  "ownerContentIdsTokensAndCredentialsPersisted": false
+}

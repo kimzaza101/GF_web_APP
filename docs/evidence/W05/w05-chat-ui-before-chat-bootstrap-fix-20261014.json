@@ -1,0 +1,47 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T20:31:19.077Z",
+  "metadata": {
+    "route": "/settings",
+    "loadedMain": "/main-B7FSSVW7.js",
+    "chatPageVisible": false,
+    "errorPresent": true,
+    "knownError": "The request could not be completed.",
+    "boundedRunErrorCode": null,
+    "runStatus": null,
+    "messageRowCount": 0,
+    "assistantNonemptyCount": 0,
+    "streamingIndicatorCount": 0,
+    "input": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "visible": false
+    },
+    "send": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "visible": false
+    },
+    "stop": null,
+    "newConversation": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "visible": false
+    },
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": null
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "before-chat-bootstrap-fix"
+}

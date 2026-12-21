@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "evidence_type": "post_mobile_full_ci_system_readiness",
+  "checked_at": "2026-10-12T22:50:20+07:00",
+  "root_ci": {
+    "command": "npm run ci",
+    "exit_code": 0,
+    "format": "pass",
+    "lint": "pass",
+    "typecheck": "pass",
+    "production_client_build": "pass",
+    "api_build": "pass",
+    "tests_passed": 405,
+    "tests_failed": 0,
+    "health_smoke": "pass"
+  },
+  "post_ci_live": {
+    "api_ready_http": 200,
+    "gateway_health": "ok",
+    "active_inferences": 0,
+    "local_services_responding": true,
+    "private_overlay": "online",
+    "tts": "unreachable",
+    "audio_enabled": false
+  },
+  "acl": {
+    "local_data_objects_verified": 43,
+    "secret_files_verified": 3
+  },
+  "resources": {
+    "disk_free_bytes": 10291769344,
+    "disk_floor_bytes": 5368709120,
+    "disk_status": "ok",
+    "ram_available_bytes": 8789020672,
+    "vram_free_mib": 13345,
+    "encrypted_backup_count": 7,
+    "backup_status": "fresh"
+  },
+  "mobile": {
+    "adb_connected_at_checkpoint": false,
+    "last_live_test": "docs/evidence/REV4/system/android-mobile-relay-live-20261012T2224-ict.json",
+    "last_live_result": "authenticated phone-to-PC relay read path passed; prior APK was debug build",
+    "fresh_login_tested": false
+  },
+  "ai_core": {
+    "last_live_p08": "docs/evidence/P08/ai-core-live-memory-route-20261012T150922414Z.json",
+    "router_cases": 80,
+    "router_passed": 80,
+    "memory_fixture": "synthetic",
+    "minimum_free_host_bytes_during_run": 5167616000,
+    "minimum_free_ram_gib": 4.81,
+    "d05": "not passed",
+    "standalone_qwen3_5_9b": "9/11",
+    "production_model_selected": false
+  },
+  "limitations": [
+    "Root CI and local health do not prove production owner-data restore/cutover or independent recovery custody.",
+    "The latest P08 live run is synthetic and sampled minimum free RAM below the 8 GiB D05/M01 floor.",
+    "Mobile relay passed using the existing Owner login; fresh login and a signed release APK remain unverified.",
+    "Audio playback and lip-sync were not tested because Audio is disabled."
+  ]
+}

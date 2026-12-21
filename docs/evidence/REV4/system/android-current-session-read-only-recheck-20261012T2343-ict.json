@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_session_reload_read_only_recheck",
+  "checked_at": "2026-10-12T23:45:46+07:00",
+  "device": {
+    "adb_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "serial_redacted": true
+  },
+  "client": {
+    "package_id": "app.gfweb.secretary",
+    "build_variant": "debug",
+    "apk_sha256": "3de6b89341e380ea496ccae207634676b31a1ff91cf50036f706d12e79071a52",
+    "foreground_activity": "app.gfweb.secretary/.MainActivity",
+    "webview_route": "/settings",
+    "document_title": "AI Personal Secretary"
+  },
+  "observed_ui": {
+    "paired_indicator_visible_after_reload": true,
+    "valid_device_session_error_visible": false,
+    "login_form_visible": false,
+    "session_list_heading_matched": false,
+    "method": "local WebView CDP evaluation returning only route/title and booleans",
+    "settings_page_reload_returned_to_same_route": true
+  },
+  "actions": {
+    "credentials_read_or_entered": false,
+    "logout_or_unpair_performed": false,
+    "settings_page_reload_performed": true,
+    "business_mutations": 0,
+    "page_text_or_tokens_collected": false,
+    "temporary_adb_forward_removed": true
+  },
+  "result": "existing paired session remained usable on Settings after WebView reload with no valid-session error; fresh password login and relay traffic/status were not instrumented",
+  "limitations": [
+    "The session-list heading probe did not match the current localized DOM; the 23:25 read-only triage separately observed the active-session list.",
+    "The app is a debug APK, not a signed Android release.",
+    "This recheck did not exercise fresh password authentication or offline restart; the page reload may perform read requests, but relay traffic/status was not instrumented."
+  ]
+}

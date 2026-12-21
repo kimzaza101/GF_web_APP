@@ -1,0 +1,143 @@
+Typhoon Documentation & Developer Guide
+👋 Welcome to Typhoon Documentation
+Explore Typhoon — Thai-first, multilingual large language models optimized for practical deployment and developer accessibility. Whether you’re prototyping in a notebook, scaling an AI product, or just getting started with automation, you’ll find everything you need here.
+🗺️ Overview: Where & How to Access Typhoon Models
+Section titled “🗺️ Overview: Where & How to Access Typhoon Models”
+Typhoon is available across multiple platforms. Choose what fits your workflow and infrastructure:
+0. Web Playground 🌐
+Section titled “0. Web Playground 🌐”
+Best for:
+Fast experimentation and prompt design
+No setup required — just start typing. Our playgrounds support both text and multimodal input.
+🔗
+Typhoon 2.5 & 2.1 Playground
+🔗
+Typhoon OCR
+🔗
+Typhoon ASR
+🔗
+Typhoon T1 (Thai reasoning) – Research Preview
+1. API-based Access 🔌
+Section titled “1. API-based Access 🔌”
+Best for:
+Web apps, agents, automation workflows, and scalable integrations
+Includes everything where you send a request and get a response over HTTP — regardless of where the model is hosted. This would include:
+Typhoon API (hosted by Typhoon team)
+Together.ai (official partner)
+OpenRouter (community router)
+Cloud Marketplaces (e.g. AWS, Azure)
+1.1 Official APIs
+Section titled “1.1 Official APIs”
+Typhoon API ✅ (Free Tier)
+Section titled “Typhoon API ✅ (Free Tier)”
+Key Features
+OpenAI-Compatible API
+: Drop-in replacement for existing OpenAI-based apps
+Streaming Support
+: Token-by-token real-time responses
+Zero cost for light usage
+— ideal for startups and prototyping
+Hosted and maintained by Typhoon
+Available Text Models
+Model ID | Size | Description | Context Window | Rate Limits | Release Date
+typhoon-v2.5-30b-a3b-instruct | 30B | Best model for instruction-following, tool use, and Thai NLP | 128K tokens | 5 req/s, 200 req/m | 2025-10-20
+typhoon-v2.1-12b-instruct | 12B | Powerful model for general purpose with reasoning mode toggle | 56K tokens | 5 req/s, 200 req/m | 2025-05-05
+We also have APIs for
+OCR and ASR
+models.
+See
+OCR API Documentation
+See
+ASR API Documentation
+🧪 Get Started with Typhoon API
+Section titled “🧪 Get Started with Typhoon API”
+Jump in and start building with Thai-first LLMs in just a few steps:
+🔑
+Create your API key
+— Sign up on the Typhoon Playground to generate your free API key.
+📘
+Follow the Quickstart Guide
+— Learn how to make your first API call with step-by-step instructions.
+💡
+Explore real-world use cases + source codes!
+— See you can use Typhoon in business, automation, and research.
+💻
+Browse example code and templates
+— Speed up your integration with ready-to-use API calls and workflows.
+Typhoon API Pro via Together.ai
+Section titled “Typhoon API Pro via Together.ai”
+If you’re looking to scale Typhoon in your business or product with guaranteed availability, high throughput, and simple billing, Together.ai is our official cloud partner.
+✅
+Why Together.ai?
+Production-ready infrastructure — optimized for low latency and stability
+Almost no rate limits — deploy large-scale agents or multi-user apps
+Simple pay-as-you-go billing — scale from startup to enterprise
+🔧
+Available Typhoon Models on Together.ai
+Model | Size | Description | Endpoint | Note
+Typhoon 2.1 Gemma | 12B | Lightweight and powerful for most common use cases | 🔗 Endpoint | .
+📘 Read our
+quickstart guide
+1.2 Third-party Routers and Marketplaces
+Section titled “1.2 Third-party Routers and Marketplaces”
+OpenRouter 🔁
+Section titled “OpenRouter 🔁”
+OpenRouter
+is a rising favorite among developers for its flexibility and ease of use. Typhoon models are now available on OpenRouter, making it easy to:
+🔄 Compare Typhoon with other top open-source models
+⚙️ Plug directly into automation tools like
+n8n
+,
+Zapier
+, and
+Make.com
+🧩 Use Typhoon in custom chatbot frameworks and no-code/low-code agents. This is ideal for Thai startups building agents, lead-generation bots, or content automation flows.
+📘
+View Typhoon on OpenRouter
+Cloud Marketplace Access ☁️
+Section titled “Cloud Marketplace Access ☁️”
+Deploy Typhoon in your existing cloud environment.
+AWS Marketplace
+: Coming soon
+Please refer to respective platforms for deployment and billing setup.
+2. Run Locally 💻
+Section titled “2. Run Locally 💻”
+These tools support local use:
+Use Typhoon entirely offline — great for R&D, privacy-sensitive use, or enterprise IT environments.
+🤗 Hugging Face
+Section titled “🤗 Hugging Face”
+Fine-tune and run Typhoon models with the
+transformers
+library
+Use in offline, on-premise settings
+Access models in GGUF, Safetensors, and standard formats
+🔗
+Explore Typhoon on Hugging Face
+LM Studio & Ollama
+Section titled “LM Studio & Ollama”
+Use Typhoon on your laptop with local tools.
+No GPU? No problem — use quantized models with CPU inference.
+LM Studio
+: GUI app for offline use (GGUF format)
+Ollama
+: Run with one CLI command
+🔗
+Typhoon on Ollama
+📘
+Ollama Quickstart Guide
+📘
+LM Studio Quickstart Guide
+🧑‍🤝‍🧑 Support and Community
+Section titled “🧑‍🤝‍🧑 Support and Community”
+📧 Email:
+contact@opentyphoon.ai
+💬 Discord:
+Join the Typhoon Community
+📄 Papers:
+Typhoon
+|
+Typhoon 2
+|
+Typhoon T1
+|
+Typhoon R1

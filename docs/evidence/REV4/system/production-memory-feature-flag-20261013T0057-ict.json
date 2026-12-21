@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_type": "production_client_memory_feature_flag",
+  "checked_at": "2026-10-13T00:57:10+07:00",
+  "scope": "Read-only GET of the public Production runtime-config endpoint; no secrets or owner preference values requested.",
+  "url": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+  "http_status": 200,
+  "flags": {
+    "system_memory_enabled": true,
+    "system_audio_enabled": false,
+    "remote_relay_enabled": true,
+    "system_data_backend": "local",
+    "public_signup_enabled": false
+  },
+  "interpretation": "The Production Client enables the Memory settings page. Per-owner search/automatic-capture preferences remain separate settings and were not read or changed."
+}

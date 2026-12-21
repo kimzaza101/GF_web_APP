@@ -1,0 +1,52 @@
+{
+  "recorded_at": "2026-10-12T19:56:12+07:00",
+  "status": "runtime-threshold-matched-to-higher-recall-synthetic-profile",
+  "scope": "reconcile local Gateway Memory threshold with the current 512D M01 evidence",
+  "runtime_configuration": {
+    "setting": "AI_MEMORY_MIN_SIMILARITY",
+    "value": 0.35,
+    "env_file_last_write": "2026-10-12T15:29:42.8778465+07:00",
+    "api_process_started": "2026-10-12T19:20:46.9455857+07:00",
+    "gateway_process_started": "2026-10-12T19:20:50.5640647+07:00",
+    "configuration_path": "Supervisor task loads apps/api/.env and passes the parent environment to its owned Gateway child"
+  },
+  "embedding_profile": {
+    "key": "eg-ollama-rqd-v2-d512",
+    "model": "embeddinggemma:latest",
+    "digest": "82f094e4c0e19bc4208c692996d4f1ec14e82a8dee579ee1d2ca1175260058e",
+    "dimensions": 512
+  },
+  "threshold_0_35_evidence": {
+    "path": "memory-m01-current-v2-th035-20261012T065228+0700.json",
+    "sha256": "594ecf5a2914387d11198c244639f703dbd3d714e0cf27b7983dbfac02fd6e61",
+    "status": "measured-not-accepted",
+    "positive_recall_at_5": "19/19",
+    "positive_top1_accuracy": "17/17",
+    "wrong_memory_queries": 0,
+    "negative_empty_cases": "4/4",
+    "owner_leaks": 0,
+    "stale_or_expired_results": 0,
+    "p95_query_ms": 0.8666,
+    "llm_injection_behavior_tested": false
+  },
+  "threshold_0_42_sensitivity_evidence": {
+    "path": "memory-m01-current-v2-th042-20261012T065451+0700.json",
+    "sha256": "3df955b79279d232fb2837a8c06047adf11cf66833cb44cea06c7571a30734db",
+    "status": "measured-not-accepted",
+    "positive_recall_at_5": "14/19",
+    "positive_top1_accuracy": "13/17",
+    "wrong_memory_queries": 0,
+    "negative_empty_cases": "4/4",
+    "owner_leaks": 0,
+    "stale_or_expired_results": 0,
+    "p95_query_ms": 0.5704,
+    "llm_injection_behavior_tested": false
+  },
+  "decision": "Keep the current 0.35 threshold; the 0.42 artifact is a sensitivity run and must not be reported as the active setting.",
+  "limits": [
+    "Both benchmark runs use 21 synthetic Thai query cases and a separate synthetic SQLCipher database.",
+    "No production Owner Memory content was read or written.",
+    "No LLM behavior against retrieved prompt-injection text was evaluated.",
+    "The current profile remains measured, not accepted for D19; this does not qualify EmbeddingGemma 2 or close final C0/P08/G08 gates."
+  ]
+}

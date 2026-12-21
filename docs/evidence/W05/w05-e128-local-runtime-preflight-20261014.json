@@ -1,0 +1,61 @@
+{
+  "capturedAtUtc": "2026-10-14T11:13:50.7503653Z",
+  "operation": "read-only-live-local-runtime-preflight",
+  "relayWorker": {
+    "state": "Running",
+    "lastTaskResult": 267009,
+    "scheduledTask": "GFWebAppRelayWorker",
+    "lastRunUtc": "2026-10-14T04:14:06.0000000Z"
+  },
+  "workPackage": "W05",
+  "schemaVersion": 1,
+  "evidenceId": "W05-E128",
+  "ownerEmuAccess": {
+    "emulatorRelatedProcessCount": 0,
+    "adbDeviceCount": 0,
+    "currentComputerUseObservation": "list_apps/list_windows returned no Owner EMU or Secretary window this turn"
+  },
+  "sideEffects": {
+    "pairingPerformed": false,
+    "productionChanged": false,
+    "networkChanged": false,
+    "chatMessageSent": false,
+    "databaseOrHostedSettingsChanged": false,
+    "reloadPerformed": false,
+    "systemApiOrWorkerRestarted": false
+  },
+  "systemApi": {
+    "baseUrl": "http://127.0.0.1:3001",
+    "health": {
+      "httpStatus": 200,
+      "status": "ok",
+      "service": "api"
+    },
+    "ready": {
+      "localDatabase": "ok",
+      "httpStatus": 200,
+      "status": "ready",
+      "service": "api"
+    }
+  },
+  "w05": "OPEN",
+  "acceptanceBoundary": "System/Gateway/worker local readiness only; no Owner paired-device relay transaction, provider invocation, first-text timing, stream recovery, or duplicate proof",
+  "goal": "ACTIVE",
+  "aiGateway": {
+    "baseUrl": "http://127.0.0.1:3002",
+    "dependencyHealth": {
+      "audioEnabled": false,
+      "activeInferences": 0,
+      "modelInventoryChecked": false,
+      "status": "ok",
+      "ollamaReachable": true,
+      "uptimeSeconds": 36821,
+      "httpStatus": 200
+    },
+    "live": {
+      "uptimeSeconds": 36821,
+      "httpStatus": 200,
+      "status": "ok"
+    }
+  }
+}

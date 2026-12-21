@@ -83,6 +83,10 @@ export class LiveSpeechProvider extends SpeechProvider {
     }
 
     let audioId = null;
+    // A run's cancellation signal must not replace the synthesis deadline.
+    const synthesisSignal = signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(240_000)])
+      : AbortSignal.timeout(240_000);
     try {
       const response = await fetch(`${baseUrl}/v1/tts`, {
         method: "POST",
@@ -97,7 +101,7 @@ export class LiveSpeechProvider extends SpeechProvider {
           preferred_engine: this.preferredEngine,
           chunk_index: index,
         }),
-        signal: signal || AbortSignal.timeout(240_000),
+        signal: synthesisSignal,
       });
       if (
         !response.ok ||
@@ -135,7 +139,9 @@ export class LiveSpeechProvider extends SpeechProvider {
           Authorization: `Bearer ${this.authToken}`,
           Accept: "audio/wav",
         },
-        signal: signal || AbortSignal.timeout(30_000),
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(30_000)])
+          : AbortSignal.timeout(30_000),
       });
       if (
         !audioResponse.ok ||

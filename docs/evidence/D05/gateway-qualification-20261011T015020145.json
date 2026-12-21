@@ -1,0 +1,310 @@
+{
+  "run_at": "2026-10-11T01:49:16.3985312+07:00",
+  "gateway": "http://127.0.0.1:3102",
+  "ollama": "http://127.0.0.1:11435",
+  "expected_profile": {
+    "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+    "planner": "qwen3.5:4b",
+    "deep_planner": "qwen3.5:9b",
+    "num_ctx": 8192
+  },
+  "persona_think": false,
+  "gpu_baseline_samples": [
+    {
+      "used_mib": 2441.0,
+      "total_mib": 16311.0,
+      "free_mib": 13870.0
+    },
+    {
+      "used_mib": 2452.0,
+      "total_mib": 16311.0,
+      "free_mib": 13859.0
+    },
+    {
+      "used_mib": 2453.0,
+      "total_mib": 16311.0,
+      "free_mib": 13858.0
+    },
+    {
+      "used_mib": 2441.0,
+      "total_mib": 16311.0,
+      "free_mib": 13870.0
+    },
+    {
+      "used_mib": 2441.0,
+      "total_mib": 16311.0,
+      "free_mib": 13870.0
+    }
+  ],
+  "gpu_baseline_worst_case": {
+    "used_mib": 2441.0,
+    "total_mib": 16311.0,
+    "free_mib": 13870.0
+  },
+  "host_free_baseline_bytes": 10681585664,
+  "reserve_policy": {
+    "min_loaded_free_gpu_mib": 2048,
+    "min_start_free_gpu_mib": 4096,
+    "min_start_free_host_bytes": 8589934592
+  },
+  "scenarios": [
+    {
+      "name": "thai_encouragement",
+      "request": {
+        "user_message": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ",
+        "temperature": 0.2
+      },
+      "result": {
+        "path": "/v1/persona/speak",
+        "http_status": 200,
+        "elapsed_ms": 4274,
+        "gpu_after": {
+          "used_mib": 7764.0,
+          "total_mib": 16311.0,
+          "free_mib": 8547.0
+        },
+        "host_free_bytes_after": 9871122432,
+        "ollama_ps_after": [
+          {
+            "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+            "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+            "size_vram": 5431193763,
+            "context_length": 8192
+          }
+        ],
+        "body": {
+          "user_message": "เหนื่อยกับงานวันนี้มากเลย ช่วยให้กำลังใจหน่อยได้ไหมครับ",
+          "assistant": {
+            "text": "ขอให้คุณมีพลังใจในการทำงานต่อไปนะครับ ขอให้คุณรู้สึกดีขึ้นและผ่านวันนี้ไปได้",
+            "emotion": "happy",
+            "intent": "encourage",
+            "intensity": 1,
+            "conversation_state": "normal"
+          },
+          "model_used": "scb10x/llama3.1-typhoon2-8b-instruct",
+          "duration_ms": 4239
+        },
+        "error_body": null
+      }
+    },
+    {
+      "name": "p08_agenda_tool_selection",
+      "request": {
+        "message": "วันนี้มีอะไรต้องทำบ้าง",
+        "domains": [
+          "tasks",
+          "calendar"
+        ],
+        "tools": [
+          {
+            "function": {
+              "parameters": {
+                "properties": {},
+                "type": "object",
+                "required": []
+              },
+              "name": "get_today_agenda",
+              "description": "Read the authenticated user tasks due today and events overlapping today using profile timezone. Read-only; no arguments."
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "result": {
+        "path": "/v1/planner/plan",
+        "http_status": 200,
+        "elapsed_ms": 11936,
+        "gpu_after": {
+          "used_mib": 6304.0,
+          "total_mib": 16311.0,
+          "free_mib": 10007.0
+        },
+        "host_free_bytes_after": 9504616448,
+        "ollama_ps_after": [
+          {
+            "name": "qwen3.5:4b",
+            "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+            "size_vram": 3222578133,
+            "context_length": 8192
+          }
+        ],
+        "body": {
+          "requires_tool_execution": true,
+          "tool_calls": [
+            {
+              "id": "call_uixi1g3l",
+              "function": {
+                "index": 0,
+                "name": "get_today_agenda",
+                "arguments": {}
+              }
+            }
+          ],
+          "model_used": "qwen3.5:4b",
+          "raw_content": "",
+          "duration_ms": 11917
+        },
+        "error_body": null
+      }
+    },
+    {
+      "name": "p08_deep_agenda_tool_selection",
+      "request": {
+        "message": "วันนี้มีอะไรต้องทำบ้าง",
+        "context": {},
+        "tools": [
+          {
+            "function": {
+              "parameters": {
+                "properties": {},
+                "type": "object",
+                "required": []
+              },
+              "name": "get_today_agenda",
+              "description": "Read the authenticated user tasks due today and events overlapping today using profile timezone. Read-only; no arguments."
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "result": {
+        "path": "/v1/deep-planner/plan",
+        "http_status": 200,
+        "elapsed_ms": 18286,
+        "gpu_after": {
+          "used_mib": 8820.0,
+          "total_mib": 16311.0,
+          "free_mib": 7491.0
+        },
+        "host_free_bytes_after": 9490522112,
+        "ollama_ps_after": [
+          {
+            "name": "qwen3.5:9b",
+            "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+            "size_vram": 5603621599,
+            "context_length": 8192
+          }
+        ],
+        "body": {
+          "plan_type": "deep",
+          "requires_tool_execution": true,
+          "tool_calls": [
+            {
+              "id": "call_joeenw2k",
+              "function": {
+                "index": 0,
+                "name": "get_today_agenda",
+                "arguments": {}
+              }
+            }
+          ],
+          "plan_explanation": "",
+          "model_used": "qwen3.5:9b",
+          "duration_ms": 18281
+        },
+        "error_body": null
+      }
+    },
+    {
+      "name": "synthetic_agenda_result_summarization",
+      "evidence_limit": "Synthetic result injected; executor and business store were not invoked.",
+      "request": {
+        "tool_results": [
+          {
+            "tool": "get_today_agenda",
+            "result": {
+              "tasks": [
+                {
+                  "due_date": "2026-10-09",
+                  "title": "ส่งรายงานยอดขาย",
+                  "status": "todo"
+                }
+              ],
+              "events": [
+                {
+                  "end_at": "2026-10-09T16:00:00+07:00",
+                  "title": "ประชุมทีม",
+                  "start_at": "2026-10-09T15:00:00+07:00"
+                }
+              ],
+              "timezone": "Asia/Bangkok",
+              "date": "2026-10-09"
+            },
+            "status": "success"
+          }
+        ],
+        "message": "วันนี้มีอะไรต้องทำบ้าง",
+        "temperature": 0.1
+      },
+      "result": {
+        "path": "/v1/assistant/chat",
+        "http_status": 200,
+        "elapsed_ms": 14999,
+        "gpu_after": {
+          "used_mib": 7776.0,
+          "total_mib": 16311.0,
+          "free_mib": 8535.0
+        },
+        "host_free_bytes_after": 9923158016,
+        "ollama_ps_after": [
+          {
+            "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+            "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+            "size_vram": 5431193763,
+            "context_length": 8192
+          }
+        ],
+        "body": {
+          "request_id": "9d987d1a-83c9-4b34-8f17-2441a19b8ae6",
+          "user_text": "วันนี้มีอะไรต้องทำบ้าง",
+          "intent": "tool_resolved",
+          "tool_calls": [],
+          "tool_results": [
+            {
+              "tool": "get_today_agenda",
+              "result": {
+                "tasks": [
+                  {
+                    "due_date": "2026-10-09",
+                    "title": "ส่งรายงานยอดขาย",
+                    "status": "todo"
+                  }
+                ],
+                "events": [
+                  {
+                    "end_at": "2026-10-09T16:00:00+07:00",
+                    "title": "ประชุมทีม",
+                    "start_at": "2026-10-09T15:00:00+07:00"
+                  }
+                ],
+                "timezone": "Asia/Bangkok",
+                "date": "2026-10-09"
+              },
+              "status": "success"
+            }
+          ],
+          "memories": [],
+          "assistant": {
+            "text": "วันนี้คุณมีรายงานยอดขายที่ต้องส่งในวันที่ 9 ตุลาคม 2026 และมีการประชุมทีมที่จะเริ่มตั้งแต่ 15:00 น. ถึง 16:00 น. ในวันเดียวกัน",
+            "emotion": "neutral",
+            "intent": "inform",
+            "intensity": 1,
+            "conversation_state": "normal"
+          }
+        },
+        "error_body": null
+      }
+    }
+  ],
+  "ollama_ps_before_cleanup": [
+    {
+      "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+      "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+      "size_vram": 5431193763,
+      "context_length": 8192
+    }
+  ],
+  "ollama_ps_after_cleanup": [],
+  "issues": [],
+  "status": "passed"
+}

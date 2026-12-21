@@ -1,0 +1,36 @@
+{
+  "acceptanceBoundary": {
+    "goal": "ACTIVE",
+    "w05": "OPEN",
+    "status": "action unavailable; exact run remains approved"
+  },
+  "capturedAtUtc": "2026-10-14T11:07:03.7381349Z",
+  "evidenceId": "W05-E127",
+  "operation": "owner-emu-action-availability-recheck",
+  "approvedRun": {
+    "exactPrompt": "E119: อธิบายการต่อสตรีมเดิมอย่างละเอียด 100 ย่อหน้า ย่อหน้าละ 3 ประโยค พร้อมตัวอย่าง",
+    "reason": "No targetable Owner EMU window and adb reports no connected device.",
+    "name": "E119 outage and same-tab offline reload",
+    "actionPerformed": false
+  },
+  "workPackage": "W05",
+  "observation": {
+    "ownerEmuOrSecretaryWindows": 0,
+    "androidAdbDeviceCount": 0,
+    "computerUse": "node_repl @oai/sky list_apps and list_windows",
+    "targetableWindowCount": 13,
+    "emulatorRelatedProcessCount": 0,
+    "unrelatedBrowserWindows": 1,
+    "adbSdk": "E:\\AndroidSDK\\platform-tools\\adb.exe"
+  },
+  "sideEffects": {
+    "pairingPerformed": false,
+    "databaseOrHostedSettingsChanged": false,
+    "systemApiOrRelayRestarted": false,
+    "ownerChatMessageSent": false,
+    "deploymentPerformed": false,
+    "reloadPerformed": false,
+    "networkChanged": false
+  },
+  "schemaVersion": 1
+}

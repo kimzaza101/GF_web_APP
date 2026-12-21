@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-12T12:50:32+07:00",
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app/",
+    "status": 200,
+    "bundle": {
+      "status": 200,
+      "bundle": "main-A3SKVIVO.js",
+      "sha256": "9a1961cb88cf49ab9f026441c580bf8bbcabe28040bdb1462f03c166e41f2120",
+      "containsTabSessionRestoreBranch": false
+    },
+    "pwaRoutes": {
+      "/manifest.webmanifest": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/ngsw-worker.js": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "/ngsw.json": {
+        "status": 200,
+        "contentType": "text/html; charset=utf-8"
+      }
+    }
+  },
+  "candidate": {
+    "bundle": "main-SBUIMRKM.js",
+    "sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+    "bytes": 1960273,
+    "containsTabSessionRestoreBranch": true,
+    "rejectedTokenRecovery": "refresh once and replay once for the exact guard response; clear local pairing only if refresh is rejected or the retried request receives the same guard rejection; retain pairing on refresh transport failure",
+    "runtime": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "fileStorageEnabled": false,
+      "documentRagEnabled": false,
+      "audioEnabled": false
+    },
+    "pwa": {
+      "ngswHashEntries": 52,
+      "ngswHashesVerified": 52,
+      "allNgswHashesVerified": true,
+      "ngswMismatches": [],
+      "iconEntries": 8,
+      "iconsFound": 8,
+      "missingIcons": []
+    }
+  },
+  "sourceRuntimeConfig": {
+    "restoredToLocal": true,
+    "settings": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": false,
+      "publicSignupEnabled": false,
+      "memoryEnabled": false,
+      "fileStorageEnabled": false,
+      "documentRagEnabled": false,
+      "audioEnabled": false
+    }
+  },
+  "validation": {
+    "focusedSessionTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "fullCi": {
+      "passed": 389,
+      "failed": 0,
+      "formatLintTypecheckBuildAndHealthSmoke": "passed"
+    }
+  },
+  "release": {
+    "published": false,
+    "ownerPairingRetested": false,
+    "businessDataAccessed": false,
+    "requiresPublishAndFreshPairingForLiveVerification": true
+  },
+  "methodNote": "Minified restore branch is detected by resolving the minified identifier assigned to rev4-device-session and checking for getItem(identifier). Generic sessionStorage/refreshExpiresAt strings are not used as the detector."
+}

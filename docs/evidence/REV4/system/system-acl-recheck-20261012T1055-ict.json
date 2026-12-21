@@ -1,0 +1,23 @@
+{
+  "checkedAtLocal": "2026-10-12T10:55:46+07:00",
+  "dataAcl": {
+    "verified": true,
+    "mode": "verify",
+    "objectCount": 34,
+    "allowedPrincipals": [
+      "current Windows user",
+      "SYSTEM",
+      "local Administrators"
+    ]
+  },
+  "secretsAcl": {
+    "verified": true,
+    "mode": "verify",
+    "secretFileCount": 3,
+    "allowedPrincipals": [
+      "current Windows user",
+      "SYSTEM",
+      "local Administrators"
+    ]
+  }
+}

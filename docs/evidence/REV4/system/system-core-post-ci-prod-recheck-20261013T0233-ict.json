@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "evidence_type": "system_ai_core_post_ci_production_recheck",
+  "checked_at": "2026-10-13T02:33:05+07:00",
+  "automated_tests": {
+    "root_ci": {
+      "result": "passed",
+      "tests_passed": 408,
+      "tests_failed": 0,
+      "health_smoke": "passed"
+    }
+  },
+  "live_host": {
+    "api": "responding",
+    "node_gateway": "responding",
+    "storage": "ok",
+    "fresh_backup_count": 7,
+    "private_tailnet": "online",
+    "tts": "unreachable_while_audio_disabled",
+    "ollama_resident_models": 0,
+    "available_ram_bytes": 6883823616,
+    "free_vram_mib": 13235,
+    "d_drive_free_bytes": 9960153088,
+    "adb_devices": 0,
+    "physical_android_mtp_device_present": false
+  },
+  "production": {
+    "bundle": "main-LAL6IF6O.js",
+    "bundle_sha256": "d08cc0213a8085eeef2dc371e76617d8c311b09ddaf4b5d38ea449b3bdaca6bb",
+    "bundle_matches_current_local_build": true,
+    "deployed_bundle_contains_device_session_recovery": true,
+    "runtime_config": {
+      "system_data_backend": "local",
+      "remote_relay_enabled": true,
+      "public_signup_enabled": false,
+      "system_memory_enabled": true,
+      "system_file_storage_enabled": true,
+      "system_document_rag_enabled": true,
+      "system_audio_enabled": false
+    },
+    "pwa_and_application_routes_http_200": 8
+  },
+  "ai_core_qualification": {
+    "hybrid_router": "80/80_synthetic",
+    "composite_gateway": "4/4_synthetic",
+    "standalone_qwen35_9b": "9/11",
+    "m01_embeddinggemma2": {
+      "recall_at_5": "17/19",
+      "positive_top1": "15/17",
+      "wrong_memory_queries": 5,
+      "empty_negatives": "1/4",
+      "accepted": false
+    },
+    "live_inference_started_this_pass": false,
+    "production_model_selected": false,
+    "c0_p08_g08_g12_accepted": false
+  },
+  "scope_notes": {
+    "hosted_config_changed": false,
+    "production_business_data_changed": false,
+    "owner_memory_preferences_or_content_read_or_changed": false,
+    "provider_connectors_enabled": false
+  },
+  "remaining_gates": [
+    "free at least 10 GiB host RAM before live model/P08 qualification",
+    "select an accepted production model and embedding profile",
+    "physical Android fresh-login, pairing, relay, and native UI acceptance",
+    "owner-approved release signing and signed distribution verification",
+    "authenticated offline PWA restart and real network-switch verification",
+    "authenticated Client audio playback, interruption, and lip-sync acceptance",
+    "owner-reviewed Memory privacy, deletion, and recovery",
+    "current-source R2 restore, rollback, and independent recovery-key custody",
+    "final C0/P08/G08-G12 acceptance",
+    "real provider connectors deferred to the final implementation segment"
+  ]
+}

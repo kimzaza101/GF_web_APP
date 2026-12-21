@@ -1,47 +1,63 @@
-"""F5-TTS-THAI Preferred Engine Adapter."""
+"""F5-TTS-THAI adapter for the loopback warm GPU service."""
 
 from __future__ import annotations
 
-import logging
+import os
+import time
 from typing import Optional
+from urllib.parse import urlsplit
+
+import httpx
 
 from app.core.audio_utils import generate_wav_bytes
 from app.engines.base import TTSEngine
 
-logger = logging.getLogger(__name__)
-
-
-# Section 17: Emotion -> Voice Style / Speed Mapping
-EMOTION_SPEED_MAP: dict[str, float] = {
-    "neutral": 1.00,
-    "happy": 1.03,
-    "excited": 1.08,
-    "shy": 0.94,
-    "sad": 0.90,
-    "sleepy": 0.88,
-    "worried": 0.97,
-}
-
 
 class CudaOOMError(RuntimeError):
-    """Exception raised when CUDA runs out of memory during F5 synthesis."""
-    pass
+    """Raised when the warm F5 service reports a GPU allocation failure."""
+
+
+def _warm_service_base_url() -> str | None:
+    raw = os.getenv("F5_WARM_URL", "http://127.0.0.1:8092").strip()
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError:
+        return None
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname != "127.0.0.1"
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        return None
+    return f"http://127.0.0.1:{port or 8092}"
 
 
 class F5ThaiEngine(TTSEngine):
-    """F5-TTS-THAI Primary Engine.
+    """Calls the local GPU service and accepts only bounded WAV responses.
 
-    Targets GPU (CUDA). Supports reference voice audio/text provided by user.
-    Handles CUDA OOM and inference exceptions by throwing errors that trigger fallback.
+    The simulation flags are test hooks; production never falls back to a tone.
     """
 
-    def __init__(self, device: str = "cuda") -> None:
+    MAX_AUDIO_BYTES = 8 * 1024 * 1024
+
+    def __init__(
+        self,
+        device: str = "cuda",
+        transport: Optional[httpx.BaseTransport] = None,
+    ) -> None:
         self._device = device
+        self._transport = transport
         self._available = True
-        # Test simulation hooks
+        self._model_loaded = False
         self.simulate_oom = False
         self.simulate_failure = False
         self.simulate_timeout = False
+        self.simulate_success = False
 
     @property
     def name(self) -> str:
@@ -52,7 +68,42 @@ class F5ThaiEngine(TTSEngine):
         return self._device
 
     def health(self) -> bool:
-        return self._available
+        if any(
+            (
+                self.simulate_oom,
+                self.simulate_failure,
+                self.simulate_timeout,
+                self.simulate_success,
+            )
+        ):
+            return self._available
+
+        base_url = _warm_service_base_url()
+        if not base_url:
+            return False
+        try:
+            with httpx.Client(
+                timeout=1.0,
+                follow_redirects=False,
+                transport=self._transport,
+            ) as client:
+                response = client.get(f"{base_url}/health")
+            if response.status_code != 200:
+                return False
+            payload = response.json()
+            healthy = (
+                isinstance(payload, dict)
+                and payload.get("status") == "ready"
+                and payload.get("device") == "cuda"
+                and isinstance(payload.get("model_loaded"), bool)
+                and isinstance(payload.get("gpu"), str)
+                and payload["gpu"].lower() != "cpu"
+            )
+            if healthy:
+                self._model_loaded = payload["model_loaded"]
+            return healthy
+        except (httpx.HTTPError, ValueError, TypeError):
+            return False
 
     def set_available(self, available: bool) -> None:
         self._available = available
@@ -65,39 +116,102 @@ class F5ThaiEngine(TTSEngine):
         emotion: Optional[str] = None,
         reference_audio: Optional[str] = None,
         reference_text: Optional[str] = None,
+        sampling_steps: int = 32,
+        cfg_strength: float = 2.0,
     ) -> bytes:
-        if not self._available:
-            raise RuntimeError("F5-TTS-THAI is currently unavailable.")
-
-        # Test simulation handles
+        del voice_id, emotion
         if self.simulate_oom:
             self._available = False
-            logger.error("F5-TTS-THAI encountered CUDA out of memory.")
-            raise CudaOOMError("CUDA out of memory in F5-TTS inference.")
-
+            raise CudaOOMError("F5 warm service reported GPU memory exhaustion.")
         if self.simulate_failure:
-            raise RuntimeError("F5-TTS-THAI model inference failure.")
-
+            raise RuntimeError("F5 warm service synthesis failed.")
         if self.simulate_timeout:
-            import time
             time.sleep(2.0)
-            raise TimeoutError("F5-TTS-THAI synthesis timed out.")
+            raise TimeoutError("F5 warm service synthesis timed out.")
+        if self.simulate_success:
+            duration_ms = max(400, min(10_000, int((max(1, len(text)) * 90) / max(0.5, speed))))
+            return generate_wav_bytes(
+                duration_ms=duration_ms,
+                sample_rate=24000,
+                frequency=520.0,
+                volume=0.6,
+            )
 
-        # Section 17: Emotion speed modulation
-        effective_speed = speed
-        if emotion and emotion in EMOTION_SPEED_MAP:
-            effective_speed = speed * EMOTION_SPEED_MAP[emotion]
-        # Unknown emotions are ignored safely per blueprint rule 800
-
-        # Estimate duration from text length modulated by speed
-        char_count = max(1, len(text))
-        base_duration_ms = int((char_count * 90) / max(0.5, effective_speed))
-        duration_ms = max(400, min(10000, base_duration_ms))
-
-        # Generate audio (F5 produces 24kHz audio)
-        return generate_wav_bytes(
-            duration_ms=duration_ms,
-            sample_rate=24000,
-            frequency=520.0,
-            volume=0.6,
-        )
+        base_url = _warm_service_base_url()
+        if not base_url:
+            raise RuntimeError("F5 warm service must use the local loopback URL.")
+        headers = {"Accept": "audio/wav"}
+        warm_token = os.getenv("F5_WARM_TOKEN", "").strip()
+        if warm_token:
+            headers["Authorization"] = f"Bearer {warm_token}"
+        payload = {
+            "gen_text": text,
+            "speed": speed,
+            "step": sampling_steps,
+            "cfg": cfg_strength,
+            "ref_audio": reference_audio,
+            "ref_text": reference_text,
+        }
+        try:
+            timeout_seconds = 30.0 if self._model_loaded else 240.0
+            with httpx.Client(
+                timeout=timeout_seconds,
+                follow_redirects=False,
+                transport=self._transport,
+            ) as client:
+                with client.stream(
+                    "POST",
+                    f"{base_url}/synthesize",
+                    json=payload,
+                    headers=headers,
+                ) as response:
+                    if response.status_code >= 500:
+                        error_body = next(response.iter_bytes(chunk_size=4096), b"")
+                        if b"out of memory" in error_body.lower():
+                            raise CudaOOMError(
+                                "F5 warm service reported GPU memory exhaustion."
+                            )
+                        raise RuntimeError("F5 warm service synthesis failed.")
+                    if response.status_code != 200:
+                        raise RuntimeError(
+                            "F5 warm service rejected the synthesis request."
+                        )
+                    content_type = (
+                        response.headers.get("content-type", "")
+                        .split(";", 1)[0]
+                        .strip()
+                        .lower()
+                    )
+                    if content_type not in ("audio/wav", "audio/x-wav"):
+                        raise RuntimeError(
+                            "F5 warm service returned an unsupported audio type."
+                        )
+                    declared_size = response.headers.get("content-length")
+                    if declared_size and int(declared_size) > self.MAX_AUDIO_BYTES:
+                        raise RuntimeError(
+                            "F5 warm service audio exceeded the size limit."
+                        )
+                    audio_chunks: list[bytes] = []
+                    total_bytes = 0
+                    for chunk in response.iter_bytes(chunk_size=64 * 1024):
+                        total_bytes += len(chunk)
+                        if total_bytes > self.MAX_AUDIO_BYTES:
+                            raise RuntimeError(
+                                "F5 warm service audio exceeded the size limit."
+                            )
+                        audio_chunks.append(chunk)
+                    audio_bytes = b"".join(audio_chunks)
+        except httpx.TimeoutException as error:
+            raise TimeoutError("F5 warm service request timed out.") from error
+        except httpx.HTTPError as error:
+            raise RuntimeError("F5 warm service is unavailable.") from error
+        if len(audio_bytes) > self.MAX_AUDIO_BYTES:
+            raise RuntimeError("F5 warm service audio exceeded the size limit.")
+        if (
+            len(audio_bytes) < 44
+            or audio_bytes[:4] != b"RIFF"
+            or audio_bytes[8:12] != b"WAVE"
+        ):
+            raise RuntimeError("F5 warm service returned an invalid WAV file.")
+        self._model_loaded = True
+        return audio_bytes

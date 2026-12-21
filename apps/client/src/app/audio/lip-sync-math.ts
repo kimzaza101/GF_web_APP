@@ -9,7 +9,9 @@
 
 export const DEFAULT_LIP_SYNC_SMOOTHING = 0.65;
 export const DEFAULT_LIP_SYNC_DEAD_ZONE = 0.03;
-export const DEFAULT_LIP_SYNC_SENSITIVITY = 2.5;
+// The controlled Thai output is commonly around 6–12% RMS. Keep silence gated,
+// but use enough of Sparks' mouth range for speech to be visible at Chat size.
+export const DEFAULT_LIP_SYNC_SENSITIVITY = 8;
 
 /**
  * Calculate Root Mean Square (RMS) volume from time-domain PCM samples.

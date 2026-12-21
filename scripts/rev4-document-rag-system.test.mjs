@@ -37,6 +37,8 @@ test("System document search requires a signed owner-scoped grant and ledger ste
     await import("../apps/api/dist/local-data/local-document-indexer.js");
   const { LocalFileRepository } =
     await import("../apps/api/dist/local-data/local-file.repository.js");
+  const { LocalDatabase } =
+    await import("../apps/api/dist/local-data/database.js");
   const { LocalSessionService } =
     await import("../apps/api/dist/local-auth/local-session.service.js");
   const { Rev4ConversationRepository } =
@@ -102,7 +104,7 @@ test("System document search requires a signed owner-scoped grant and ledger ste
       epoch: run.epoch,
       tools: ["documents.search"],
       serviceScopes: ["documents.search"],
-      toolBudget: 1,
+      toolBudget: 3,
       issuedAt,
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       jti: crypto.randomUUID(),
@@ -137,6 +139,50 @@ test("System document search requires a signed owner-scoped grant and ledger ste
     });
     assert.equal(replay.status, 201);
     assert.deepEqual(await replay.json(), receipt);
+
+    const noMatch = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        ...body,
+        stepId: crypto.randomUUID(),
+        query: "unmatched phrase 918273",
+      }),
+    });
+    assert.equal(noMatch.status, 201);
+    assert.deepEqual((await noMatch.json()).items, []);
+
+    assert.equal(files.delete(ownerId, file.id), true);
+    assert.equal(await indexer.index(ownerId, file.id), null);
+    const localDb = LocalDatabase.getInstance().db;
+    assert.equal(
+      localDb
+        .prepare(
+          "SELECT count(*) AS count FROM local_document_chunks WHERE file_id = ?",
+        )
+        .get(file.id).count,
+      0,
+      "deleting a source file must remove its persisted chunks",
+    );
+    assert.equal(
+      localDb
+        .prepare(
+          "SELECT count(*) AS count FROM local_document_chunks_fts WHERE file_id = ?",
+        )
+        .get(file.id).count,
+      0,
+      "deleting a source file must remove its searchable FTS rows",
+    );
+    const deletedSourceSearch = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        ...body,
+        stepId: crypto.randomUUID(),
+      }),
+    });
+    assert.equal(deletedSourceSearch.status, 201);
+    assert.deepEqual((await deletedSourceSearch.json()).items, []);
 
     const otherOwnerGrant = signRev4RunGrant({
       contractVersion: "r4-ipc/0.2",

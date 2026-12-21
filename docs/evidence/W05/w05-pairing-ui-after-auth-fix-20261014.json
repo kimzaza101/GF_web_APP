@@ -1,0 +1,17 @@
+{
+  "operation": "w05-generic-pairing-ui-state",
+  "capturedAtUtc": "2026-10-13T20:23:50.274Z",
+  "metadata": {
+    "route": "/chat",
+    "loadedMain": "/main-B7FSSVW7.js",
+    "knownPairingError": null,
+    "pairedTextPresent": true,
+    "unpairButtonPresent": true,
+    "ownerPairButtonPresent": false,
+    "successNotePresent": true
+  },
+  "ownerRowsDeviceIdsTokensOrInputValuesRead": false,
+  "uiMutation": false,
+  "label": "after-auth-fix",
+  "ionicCachedPageNote": "Pairing state is present in cached Settings DOM; current browser route is Chat. No claim that cached card is visually displayed."
+}

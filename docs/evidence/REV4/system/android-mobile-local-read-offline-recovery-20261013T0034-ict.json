@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_mobile_local_read_and_offline_recovery",
+  "checked_at": "2026-10-13T00:34:51+07:00",
+  "device": {
+    "adb_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "serial_redacted": true,
+    "wakefulness_after_user_action": "Awake"
+  },
+  "client": {
+    "package_id": "app.gfweb.secretary",
+    "version": "1.0",
+    "build_variant": "debug",
+    "route_at_end": "/home",
+    "runtime_config": {
+      "system_data_backend": "local",
+      "remote_relay_enabled": true,
+      "supabase_host": "urkhlsfhbxuwsdtshpfb.supabase.co"
+    }
+  },
+  "offline_detection": {
+    "webview_offline_emulation": true,
+    "offline_banner_observed_when_navigator_offline": true,
+    "failure_while_device_dozing": {
+      "generic_home_auth_errors": 2,
+      "webview_auth_refresh_error": "net::ERR_NAME_NOT_RESOLVED",
+      "android_shell_dns_and_ping_to_supabase_and_vercel": "successful"
+    },
+    "recovery_after_wake_and_online_check": {
+      "auth_user_get_status": 200,
+      "relay_pc_key_get_status": 200,
+      "relay_job_enqueue_status": 202,
+      "relay_job_poll_get_status": 200,
+      "connectivity_banner_visible": false,
+      "home_errors": 0
+    },
+    "awake_offline_online_emulation_roundtrip": {
+      "starting_online": true,
+      "offline_navigator_state": false,
+      "offline_banner_visible": true,
+      "restored_navigator_state": true,
+      "manual_online_event_dispatched": false,
+      "final_connectivity_banner_visible": false,
+      "final_home_errors": 0,
+      "relay_pc_key_get_status": 200,
+      "relay_job_enqueue_status": 202,
+      "relay_job_poll_get_status": 200
+    },
+    "scope": "Offline and recovery signals were exercised by WebView CDP network emulation while the device was awake. A real Wi-Fi/cellular/VPN network transition was not performed."
+  },
+  "read_only_routes": {
+    "home": {
+      "mounted": true,
+      "summary_cards": 2,
+      "loading_indicators": 0,
+      "errors": 0,
+      "empty_states": 2
+    },
+    "calendar": {
+      "mounted": true,
+      "loading_indicators": 0,
+      "errors": 0,
+      "empty_agenda_states": 1,
+      "rendered_event_items": 0
+    },
+    "tasks": {
+      "mounted": true,
+      "loading": false,
+      "errors": 0,
+      "empty_state": false,
+      "rendered_task_rows": 1
+    }
+  },
+  "transport_trace": {
+    "auth_user_get_200_observed": true,
+    "relay_pc_key_get_200_observed": true,
+    "tasks_window_relay_job_post_202_count": 1,
+    "tasks_window_relay_job_get_200_count": 3,
+    "response_bodies_or_business_content_inspected": false,
+    "authorization_headers_or_tokens_inspected": false
+  },
+  "actions": {
+    "existing_owner_and_device_sessions_preserved": true,
+    "password_entered": false,
+    "logout_or_unpair": false,
+    "business_mutations": 0,
+    "app_restarted_without_clearing_data": true,
+    "test_adb_forward_removed": true,
+    "temporary_debug_screenshot_removed": false,
+    "temporary_debug_screenshot_note": "A 20,535-byte black-screen screenshot remains at .cache/mobile-inspect.png because the deletion command was rejected by automatic policy review."
+  },
+  "result": "Scoped physical Android read-only path passed with the existing authenticated device: Owner auth and relay key requests returned HTTP 200; encrypted jobs were accepted with HTTP 202 and successful HTTP 200 poll responses were observed. Home, Calendar, and Tasks had no loading or error state, and Tasks rendered one row. Under awake WebView offline/online emulation the app showed the offline banner, then cleared it automatically after network restoration without a manually dispatched online event; a relay health request succeeded.",
+  "limitations": [
+    "This used the existing Owner/device session and a debug APK; it does not prove fresh password login or signed-release acceptance.",
+    "The test did not inspect relay bodies, task content, event/note content, or local SQLite rows; route/UI state and HTTP metadata are the evidence boundary.",
+    "Only read-only routes were exercised. Write confirmation, idempotency, offline queue/replay, a real network-switch recovery, and full PWA offline continuity remain unverified.",
+    "The brief WebView DNS failure during the earlier CDP offline-emulation and device-Doze window was not reproduced after wake; no application source change was made."
+  ]
+}

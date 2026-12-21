@@ -1,0 +1,56 @@
+{
+  "evidenceId": "E132",
+  "capturedAtUtc": "2026-10-14T11:52:15Z",
+  "workPackages": ["W05"],
+  "operation": "physical-android-installed-client-launch",
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "DNP-NX9",
+    "androidVersion": "16",
+    "apiLevel": 36,
+    "primaryAbi": "arm64-v8a",
+    "serialRecorded": false
+  },
+  "installedPackage": {
+    "applicationId": "app.gfweb.secretary",
+    "versionName": "1.0",
+    "versionCode": 1,
+    "targetSdk": 36,
+    "firstInstallTime": "2026-10-07 16:24:10",
+    "lastUpdateTime": "2026-10-13 03:23:52",
+    "candidateBundleLinkage": "not verified; installed package predates the currently reviewed E126 candidate"
+  },
+  "launch": {
+    "activity": "app.gfweb.secretary/.MainActivity",
+    "launchState": "COLD",
+    "totalTimeMs": 781,
+    "status": "ok",
+    "resumedActivityConfirmed": true,
+    "visibleScreenReportedByOwner": "login"
+  },
+  "mutations": {
+    "appDataCleared": false,
+    "packageReplacedOrUpdated": false,
+    "pairingPerformed": false,
+    "chatOpenedByAgent": false,
+    "chatPromptSent": false,
+    "networkSettingsChanged": false,
+    "apiOrWorkerRestarted": false,
+    "databaseOrHostedSettingsChanged": false
+  },
+  "result": "Physical Android 16 cold launch reaches the login surface. This is device-launch/UI availability evidence only.",
+  "acceptance": {
+    "physicalLaunch": true,
+    "ownerAuthentication": false,
+    "pairing": false,
+    "streamOrOutage": false,
+    "firstTextLatency": false,
+    "actualAudioPlayback": false,
+    "signedRelease": false
+  },
+  "limitations": [
+    "The installed v1.0 package is not hash-linked to the current Production bundle or the E126 candidate.",
+    "No authenticated Owner flow, pairing, relay, Chat run, outage/reconnect, audio playback or release acceptance was performed.",
+    "The already-approved E119 run is specifically an Owner EMU test and remains unperformed."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E43",
+  "capturedAtUtc": "2026-10-13T13:04:19.8834891Z",
+  "capturedAtLocalICT": "2026-10-13 20:04:19 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "LOCAL_ARCHIVE_DECRYPTED_AND_SOURCE_COUNTS_RECONCILED_RECOVERY_OPEN",
+  "userProvidedVerifierResult": {
+    "operation": "portable-recovery-archive-readonly-verification",
+    "encryptedArchive": true,
+    "archiveBytes": 406358,
+    "archiveSha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "snapshotSha256": "37278fbd6eeef0c0cfca678950842d31004739bac1fc06fb5fe3ae9b378a9d06",
+    "schemaVersion": 7,
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "ownerBindingCount": 1,
+    "ownerScopedTableCount": 19,
+    "tableCount": 25,
+    "sourceEvidenceSha256": "8b9bbbf9f33d67a72b63f2c479951291113761762ab5954f82b03f5f005b2daa",
+    "sourceCountMatch": true,
+    "changedTableCounts": [],
+    "comparedToE39": "all table names and counts",
+    "remoteTombstonesFetched": false,
+    "restorePublished": false,
+    "outputContainsOwnerIdsOrRows": false
+  },
+  "localRecheck": {
+    "archiveExists": true,
+    "archiveBytes": 406358,
+    "archiveSha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "archiveMatchesE41": true,
+    "sourceEvidencePath": "docs/evidence/W04/w04-actual-source-counts-readonly-20261013.json",
+    "sourceEvidenceSha256": "8b9bbbf9f33d67a72b63f2c479951291113761762ab5954f82b03f5f005b2daa",
+    "sourceMatchesE39": true,
+    "sourceSchemaVersion": 7,
+    "sourceTableCount": 25,
+    "remainingVerifierStageDirectoryCount": 0,
+    "remainingVerifierStageFileCount": 0
+  },
+  "limitations": [
+    "Verification command output was supplied by Owner from a personal Windows Terminal; the recovery secret was not sent to chat or captured.",
+    "The archive opened from H: in the current Windows profile; this does not prove a different profile/device restore or remote cloud byte/hash equality.",
+    "No restore was published, remote tombstones were not fetched, and no hosted mutation, rollback, or production change occurred."
+  ],
+  "remainingW04Gates": [
+    "independent new-profile/device restore with session revocation and mobile re-pair",
+    "restore rollback proof",
+    "deletion/expiry tombstone replay and hosted migration evidence"
+  ],
+  "privacyBoundary": "Counts and integrity metadata only. No recovery secret, archive plaintext, Owner identifier, or database rows were captured. Verifier staging directory/file inventory is empty after completion.",
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-portable-recovery-reconciliation.log",
+    "sha256": "36106a1fd42d812e5d7c6dc7b9863df715dbd08d645dcdee7cf70f980334e586"
+  }
+}

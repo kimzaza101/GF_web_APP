@@ -1,0 +1,57 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T21:40:33.866Z",
+  "metadata": {
+    "route": "/chat",
+    "loadedMain": "/main-QUOPGLGJ.js",
+    "chatPageVisible": true,
+    "errorPresent": false,
+    "errorClass": "none",
+    "boundedErrorCode": null,
+    "knownError": null,
+    "boundedRunErrorCode": null,
+    "runStatus": "ประมวลผลเสร็จแล้ว",
+    "connectionUnknown": false,
+    "messageRowCount": 6,
+    "userRowCount": 4,
+    "assistantRowCount": 2,
+    "conversationOptionCount": 6,
+    "newTitleConversationCount": 2,
+    "activeConversationIsNew": false,
+    "newConversationDisabled": false,
+    "loadingIndicator": false,
+    "assistantNonemptyCount": 2,
+    "streamingIndicatorCount": 0,
+    "input": {
+      "x": 175.77084350585938,
+      "y": 746.5714721679688,
+      "width": 327.54168701171875,
+      "height": 44,
+      "visible": true
+    },
+    "send": {
+      "x": 373.48513984680176,
+      "y": 746.5714721679688,
+      "width": 47.886905670166016,
+      "height": 36,
+      "visible": true
+    },
+    "stop": null,
+    "newConversation": {
+      "x": 284.5178680419922,
+      "y": 33,
+      "width": 80.36904907226562,
+      "height": 58,
+      "visible": true
+    },
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": null
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "e61-live-run-after-reply"
+}

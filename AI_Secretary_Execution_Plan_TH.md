@@ -1,5 +1,8 @@
 # แผนดำเนินงาน AI Personal Secretary สำหรับส่งต่อ Coding Agent
 
+> **Current authority — 2 พฤศจิกายน 2026:** อ่าน [Master plan Revision 2.83](AI_Secretary_Master_Plan_Latest_TH.md) ก่อนใช้เอกสารนี้ ข้อความด้านล่างเป็น design/แผน/คำสั่งส่งต่องานตามวันที่เดิม ไม่ใช่สถานะปัจจุบันหรือการมอบหมายให้เริ่ม P00/P01 ใหม่ เส้นทาง app ปัจจุบันคือ Vercel HTTPS → encrypted Supabase relay → outbound PC worker → NestJS/SQLCipher schema 10; Node Gateway เป็น Core เดียว E160 personal-use round ปิดแล้ว; W04 recovery, STT และบัญชี provider จริงไม่ใช่ required scope งาน resilience/timing ที่ deferred คงเดิม ผลเก่าไม่ยืนยัน runtime วันนี้ ซึ่ง default local API/Gateway/TTS probes ได้ ECONNREFUSED ดู [ภาพรวมปัจจุบัน](docs/project-overview.md) และ [บันทึกตรวจเอกสาร](docs/audits/documentation-refresh-2026-11-02-th.md)
+
+
 ฉบับร่างพร้อมนำไปมอบหมายงาน • 7 ตุลาคม 2026 • Workspace: `D:\GF_web_APP`
 
 > **Network amendment (2026-10-10):** ผู้ใช้แก้ D03/D04 ให้ Rev4 ใช้ private-overlay ingress ไปยัง NestJS System API บน PC (ADR-0009). นี่เป็นการรับทิศทางเท่านั้น; provider, TLS/routing/firewall, app session/device authorization และ remote evidence ยังเปิดอยู่. G07 queue เป็นหลักฐาน historical เท่านั้น; ไม่มี public listener/Funnel หรือ direct model/Core/Gateway/DB access. P08 ยัง ON HOLD และ R2 ยังคงเป็น gate บังคับก่อน P08.

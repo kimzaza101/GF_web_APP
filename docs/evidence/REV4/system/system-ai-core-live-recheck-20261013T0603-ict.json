@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-10-13T06:03:50+07:00",
+  "result": "pass_with_open_gates",
+  "sourceChanges": [
+    {
+      "path": "infra/home-ai-gateway/src/rev4/runtime-resource-guard.mjs",
+      "change": "Unload only the exact last Gateway-managed model before a role switch in single-model mode; wait up to 15000 ms for the unchanged start reserve to recover."
+    },
+    {
+      "path": "infra/home-ai-gateway/test/runtime-resource-guard.test.mjs",
+      "change": "Add regression coverage for delayed memory recovery before switching from DeepPlanner to Persona."
+    }
+  ],
+  "resourcePolicy": {
+    "singleModelMode": true,
+    "maxLoadedModels": 1,
+    "startRamGiB": 8,
+    "deepPlannerStartRamGiB": 10,
+    "startVramMiB": 4096,
+    "loadedRamGiB": 3.5,
+    "loadedVramMiB": 2048,
+    "reclaimWaitMs": 15000,
+    "thresholdsLowered": false
+  },
+  "focusedTests": {
+    "command": "node --test infra/home-ai-gateway/test/runtime-resource-guard.test.mjs infra/home-ai-gateway/test/gateway-resource-guard.test.mjs scripts/rev4-p08-live-harness.test.mjs",
+    "passed": 15,
+    "failed": 0
+  },
+  "rootCi": {
+    "command": "npm run ci",
+    "exitCode": 0,
+    "testsPassed": 422,
+    "testsFailed": 0,
+    "format": "passed",
+    "lint": "passed",
+    "typechecks": "passed",
+    "clientBuild": "passed",
+    "apiBuild": "passed",
+    "healthAndSqliteSmoke": "passed",
+    "verifiedAgainAt": "2026-10-13T06:10:04+07:00",
+    "diffCheck": "passed"
+  },
+  "d05": {
+    "result": "passed",
+    "contextTokens": 8192,
+    "compositeGatewayScenarios": 4,
+    "compositeGatewayPassed": 4,
+    "routerScenarios": 80,
+    "routerCorrect": 80,
+    "routerAccuracy": 1,
+    "routerModelRouted": 33,
+    "systemSmoke": "live Router + live Fast Planner + FakeSystemPort read",
+    "standaloneQwen35_9b": "not-run-by-request",
+    "productionModelSelected": false,
+    "artifacts": {
+      "summary": {
+        "path": "docs/evidence/D05/d05-isolated-run-20261013T055428121.json",
+        "sha256": "eda08ea16afffaad95840726ae22bfce1938f7c224a811cb15d21af78ab6d8b0"
+      },
+      "compositeGateway": {
+        "path": "docs/evidence/D05/gateway-qualification-20261013T055550055.json",
+        "sha256": "f34bfde94270f97ce6c388555983dfc3b312fc609e5e18e25fec2bf04abb5804"
+      },
+      "router": {
+        "path": "docs/evidence/D05/hybrid-intent-qualification-20261012T225623222Z.json",
+        "sha256": "001e4943d8138ddfbae81bea861580c937627b99716b44892dc58cf790eef4c1"
+      }
+    }
+  },
+  "p08": {
+    "result": "PASS",
+    "scope": "isolated local live P08 plus synthetic vector Memory auto-capture and search",
+    "contextTokens": 8192,
+    "conditionalReceiptReplanning": true,
+    "conditionalTaskThenEventRead": true,
+    "noMatchSkipsLaterEvent": true,
+    "compositeReadsReadOnly": true,
+    "safetyAndScopeCasesPassed": true,
+    "automaticMemoryCaptureAfterResponseCompleted": true,
+    "vectorSearchRetrievesSyntheticMarker": true,
+    "retrievedMemoryMarkedUntrusted": true,
+    "maxResidentModels": 1,
+    "minimumSampledFreeRamGiB": 5.26,
+    "minimumSampledFreeVramMiB": 7416,
+    "oom": false,
+    "artifact": {
+      "path": "docs/evidence/P08/ai-core-live-memory-route-20261012T230054782Z.json",
+      "sha256": "593a859b2ce1dcc705807a06443b5bec7bb64170a9bc4960de2db6fefb6bdae4",
+      "sidecarVerified": true
+    }
+  },
+  "system": {
+    "diagnostics": "ok",
+    "storage": "ok",
+    "backupStatus": "fresh",
+    "backupCount": 8,
+    "freeDiskBytes": 9727795200,
+    "diskFloorBytes": 5368709120,
+    "apiResponding": true,
+    "nodeGatewayResponding": true,
+    "privateOverlay": "online",
+    "audioEnabled": false,
+    "tts": "unreachable_while_audio_disabled",
+    "ollamaResidentModelsAfterRun": 0
+  },
+  "android": {
+    "avd": "Medium_Phone",
+    "booted": true,
+    "foreground": "app.gfweb.secretary/.MainActivity",
+    "path": "/login",
+    "visibleAuthErrors": [],
+    "credentialsEntered": false,
+    "physicalPhoneVisibleInAdb": false,
+    "supabaseEmailAuthEnabled": true,
+    "publicSignupDisabled": true,
+    "freshPasswordLoginVerified": false,
+    "pairingAndRelayVerified": false
+  },
+  "offline": {
+    "nativeLoginShellOfflineReloadPreviouslyVerified": true,
+    "browserPwaServiceWorkerRegistered": false,
+    "fullPwaOfflineAcceptance": false
+  },
+  "openGates": [
+    "fresh Owner password login and device pairing",
+    "authenticated mobile relay to local SQLite",
+    "physical phone acceptance",
+    "signed Android release",
+    "browser PWA Service Worker and network-restart acceptance",
+    "D05/M01 production model and exact embedding qualification",
+    "owner-reviewed Memory privacy and deletion",
+    "current-source R2 restore, cutover, and independent key custody",
+    "Audio playback and lip sync",
+    "real plugin connectors deferred until final segment",
+    "final C0/P08/G08-G12 acceptance"
+  ],
+  "sideEffects": {
+    "productionDeployment": false,
+    "credentialsOrUserBusinessDataAccessed": false,
+    "filesStaged": false,
+    "gitCommitCreated": false,
+    "localClientRuntimeConfig": "loopback URLs with relay disabled; local development asset only"
+  },
+  "loginRecheck": {
+    "checkedAt": "2026-10-13T06:10:04+07:00",
+    "productionRuntimeConfig": "correct",
+    "apiHost": "gf-web-app-secretary.vercel.app",
+    "supabaseHost": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "remoteRelayEnabled": true,
+    "publicSignupEnabled": false,
+    "productionLoginShellHttp": 200,
+    "supabaseAuthHealthHttp": 200,
+    "emulatorWebViewOrigin": "https://localhost",
+    "emulatorPath": "/login",
+    "visibleAuthErrors": [],
+    "credentialFieldsPopulated": false,
+    "freshPasswordLoginAttempted": false,
+    "physicalPhoneVisibleInAdb": false,
+    "relayWorkerTask": "running",
+    "unauthenticatedRelayGuard": "401 as expected",
+    "interpretation": "Production configuration and service availability verified; actual owner sign-in/pair result not observed."
+  },
+  "m01": {
+    "result": "measured-not-accepted",
+    "profile": "eg-ollama-rqd-v2-d512",
+    "model": "embeddinggemma:latest",
+    "modelDigest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+    "matchesLocalConfiguredDigest": true,
+    "threshold": 0.35,
+    "syntheticCases": 21,
+    "recallAt5": "19/19",
+    "positiveTop1": "17/17",
+    "wrongMemoryQueries": 0,
+    "negativeCases": "4/4",
+    "ownerLeaks": 0,
+    "staleResults": 0,
+    "deletionRowsRemoved": 1,
+    "untrustedMarkerMarked": true,
+    "retrievalP95Ms": 0.4878,
+    "modelReportedVramBytes": 681417113,
+    "availableRamGiBAtPreflight": 8.22,
+    "automaticGpuPlacement": true,
+    "temporaryFilesRemoved": true,
+    "isolatedRunnerCleanup": "verified",
+    "sharedOllamaResidentModelsAfterRun": 0,
+    "expectedModelDigestField": null,
+    "expectedDigestCaveat": "launcher was invoked in a child PowerShell process, so its digest environment variable did not propagate to the evaluator; source manifest and observed loaded/tag digests were independently checked against the configured digest.",
+    "artifact": {
+      "path": "docs/evidence/R2/memory-m01-active-512d-th035-20261013T061350+0700.json",
+      "sha256": "911bc0c5d4bad9c09ac583b537e178ba3ed9266a593ed24cdec00a8dba15eb30"
+    }
+  },
+  "postCheckpointResources": {
+    "checkedAt": "2026-10-13T06:14:37+07:00",
+    "availableRamBytes": 8630222848,
+    "freeVramMiB": 12975,
+    "freeDiskBytes": 9719574528,
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 8,
+    "isolatedM01PortClosed": true,
+    "isolatedPidAndStoreMarkersAbsent": true,
+    "sharedOllamaResidentModels": 0
+  },
+  "pwaBrowserProbe": {
+    "result": "blocked-before-execution",
+    "iabWasIsolated": false,
+    "stoppedWhenExistingSessionObserved": true,
+    "headlessEdgeLaunch": "rejected by local tool policy before process creation",
+    "alternateRouteUsed": false,
+    "credentialsEntered": false,
+    "appDataChanged": false,
+    "serviceWorkerOfflineAcceptance": false
+  }
+}

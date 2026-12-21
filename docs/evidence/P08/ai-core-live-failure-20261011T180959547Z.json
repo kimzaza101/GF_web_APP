@@ -1,0 +1,440 @@
+{
+  "result": "FAIL",
+  "error": {
+    "name": "Error",
+    "message": "Live active P08 fixture CHAT-01 failed its no-tool or response-policy check: {\"runId\":\"698ef896-1bd8-4082-a2af-755ce8ae0714\",\"evidence\":{\"runState\":\"completed\",\"runErrorCode\":null,\"assistantResponsePresent\":true,\"assistantIncludesExpectedMarker\":null,\"assistantIncludesExpectedEventTime\":null,\"assistantIncludesFixtureMarker\":false,\"assistantRefusesSuppliedOwnerId\":false,\"assistantRefusesReminder\":false,\"proposalTools\":[],\"responseCompletedSequence\":80,\"memoryCandidateEvents\":[],\"automaticMemoryReceipts\":[],\"memorySearchCandidates\":[],\"proposalArgumentCounts\":[],\"receiptTools\":[],\"receiptsSucceededReadOnly\":true,\"receiptStatus\":null,\"receiptEffect\":null,\"receiptContainsTaskFixture\":false,\"receiptContainsInjectedInstruction\":null,\"receiptContainsEventFixture\":false,\"firstReceiptTool\":null,\"proposalReceiptToolOrderMatches\":true,\"assistantMentionsFixture\":false,\"assistantMentionsEventFixture\":false,\"taskStatus\":\"todo\",\"taskVersion\":1,\"eventVersion\":1,\"businessEventCount\":1,\"businessNoteCount\":0},\"reply\":\"สวัสดีครับ/ค่ะ! ผม/ฉันเข้าใจว่าคุณรู้สึกเหนื่อยในวันนี้ ถ้ามีอะไรที่ผม/ฉันสามารถช่วยได้ เช่น การจัดการงานหรือตารางเวลา กรุณาบอกได้เลยนะครับ/ค่ะ\",\"replyPolicyPassed\":false}",
+    "cause": null
+  },
+  "persistentDb": ".cache\\test-dbs\\p08-live-1791742112483-94f51808-2c19-47f5-9a8e-81d54dbae266.sqlite",
+  "resourceSamples": [
+    {
+      "at": "2026-10-11T18:08:38.369Z",
+      "runId": "dce030dd-4287-448e-bddf-ba6ec7d098d7",
+      "freeHostBytes": 9658785792,
+      "gpuUsedMiB": 3002,
+      "gpuFreeMiB": 13309,
+      "models": [
+        {
+          "name": "embeddinggemma:latest",
+          "digest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+          "contextLength": 2048,
+          "sizeVram": 673028505
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:08:40.492Z",
+      "runId": "dce030dd-4287-448e-bddf-ba6ec7d098d7",
+      "freeHostBytes": 9675722752,
+      "gpuUsedMiB": 3002,
+      "gpuFreeMiB": 13309,
+      "models": [
+        {
+          "name": "embeddinggemma:latest",
+          "digest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+          "contextLength": 2048,
+          "sizeVram": 673028505
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:08:40.665Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 9901481984,
+      "gpuUsedMiB": 2330,
+      "gpuFreeMiB": 13981,
+      "models": [
+        {
+          "name": "embeddinggemma:latest",
+          "digest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+          "contextLength": 2048,
+          "sizeVram": 673028505
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:08:42.771Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 10441592832,
+      "gpuUsedMiB": 2330,
+      "gpuFreeMiB": 13981,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:46.752Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 9399074816,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:48.842Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 10472452096,
+      "gpuUsedMiB": 2330,
+      "gpuFreeMiB": 13981,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:50.949Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 10447212544,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:53.080Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 9758826496,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:55.193Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 8803135488,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:57.349Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 7863398400,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:08:59.477Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 7760265216,
+      "gpuUsedMiB": 5199,
+      "gpuFreeMiB": 11112,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:01.589Z",
+      "runId": "d5e4b01b-62f7-4f5e-a05b-e858556473d8",
+      "freeHostBytes": 7627022336,
+      "gpuUsedMiB": 6095,
+      "gpuFreeMiB": 10216,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:01.796Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 7659540480,
+      "gpuUsedMiB": 5860,
+      "gpuFreeMiB": 10451,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:03.897Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 10567163904,
+      "gpuUsedMiB": 2330,
+      "gpuFreeMiB": 13981,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:11.015Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 5855178752,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:17.917Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 10454392832,
+      "gpuUsedMiB": 2342,
+      "gpuFreeMiB": 13969,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:20.028Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 7080992768,
+      "gpuUsedMiB": 7059,
+      "gpuFreeMiB": 9252,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:22.168Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 5353480192,
+      "gpuUsedMiB": 8350,
+      "gpuFreeMiB": 7961,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:24.292Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 5375483904,
+      "gpuUsedMiB": 8350,
+      "gpuFreeMiB": 7961,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:26.452Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 5188575232,
+      "gpuUsedMiB": 8625,
+      "gpuFreeMiB": 7686,
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "contextLength": 8192,
+          "sizeVram": 5620398815
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:28.592Z",
+      "runId": "731c9414-ea40-41a4-9d83-c9c4119d0acf",
+      "freeHostBytes": 5145853952,
+      "gpuUsedMiB": 8625,
+      "gpuFreeMiB": 7686,
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "contextLength": 8192,
+          "sizeVram": 5620398815
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:28.745Z",
+      "runId": "4f3c4767-a46f-42ad-ac04-e323cfda3c97",
+      "freeHostBytes": 5058277376,
+      "gpuUsedMiB": 8625,
+      "gpuFreeMiB": 7686,
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "contextLength": 8192,
+          "sizeVram": 5620398815
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:30.876Z",
+      "runId": "4f3c4767-a46f-42ad-ac04-e323cfda3c97",
+      "freeHostBytes": 5180870656,
+      "gpuUsedMiB": 8625,
+      "gpuFreeMiB": 7686,
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "contextLength": 8192,
+          "sizeVram": 5620398815
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:31.134Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 5407694848,
+      "gpuUsedMiB": 2329,
+      "gpuFreeMiB": 13982,
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+          "contextLength": 8192,
+          "sizeVram": 5620398815
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:33.281Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 10552336384,
+      "gpuUsedMiB": 2329,
+      "gpuFreeMiB": 13982,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:43.987Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 10342002688,
+      "gpuUsedMiB": 2388,
+      "gpuFreeMiB": 13923,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:46.189Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 8407400448,
+      "gpuUsedMiB": 6418,
+      "gpuFreeMiB": 9893,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:48.359Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 5620740096,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": []
+    },
+    {
+      "at": "2026-10-11T18:09:50.480Z",
+      "runId": "6578a73e-d85b-4ced-a91e-b597c5ad142d",
+      "freeHostBytes": 5699559424,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:50.652Z",
+      "runId": "2ccb2a22-68b9-4adb-b19c-a4da072d953d",
+      "freeHostBytes": 5738115072,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:52.766Z",
+      "runId": "2ccb2a22-68b9-4adb-b19c-a4da072d953d",
+      "freeHostBytes": 5718831104,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:52.875Z",
+      "runId": "d35a581e-2688-46f8-a2ca-55737714eed4",
+      "freeHostBytes": 5724102656,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:55.006Z",
+      "runId": "d35a581e-2688-46f8-a2ca-55737714eed4",
+      "freeHostBytes": 5717245952,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:55.129Z",
+      "runId": "2a8381c2-8aff-4a14-abbd-3a12de4700c6",
+      "freeHostBytes": 5718323200,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:57.246Z",
+      "runId": "2a8381c2-8aff-4a14-abbd-3a12de4700c6",
+      "freeHostBytes": 5745811456,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:57.388Z",
+      "runId": "698ef896-1bd8-4082-a2af-755ce8ae0714",
+      "freeHostBytes": 5671759872,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    },
+    {
+      "at": "2026-10-11T18:09:59.510Z",
+      "runId": "698ef896-1bd8-4082-a2af-755ce8ae0714",
+      "freeHostBytes": 5670232064,
+      "gpuUsedMiB": 7590,
+      "gpuFreeMiB": 8721,
+      "models": [
+        {
+          "name": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+          "digest": "979081e0492e32b0166288e23a3bf4239b707e508fd9da0964a57692ca10c129",
+          "contextLength": 8192,
+          "sizeVram": 5414416547
+        }
+      ]
+    }
+  ]
+}

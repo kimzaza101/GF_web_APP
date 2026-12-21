@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E28",
+  "capturedAtUtc": "2026-10-13T10:50:49Z",
+  "workPackages": ["W05"],
+  "status": "LOCAL_ACTIVE_RUN_REATTACHMENT_IMPLEMENTED; CI_PASS; LIVE_OWNER_FLOW_OPEN",
+  "scope": "Paired System active-run discovery and bounded Client catch-up/resume for a same-tab reload. No production deployment, hosted migration, real Owner session, external provider request, or Owner business data was used.",
+  "implementation": {
+    "systemResponse": "Owner-scoped active run metadata only: run ID, accepted/running state, and last persisted event sequence. The query excludes terminal runs and content.",
+    "clientRecovery": "On conversation load, Client queries the paired System active-run route, replays event pages only through the returned cursor without buffering the entire run or replaying historical audio, then resumes event delivery after that cursor.",
+    "providerBehavior": "Recovery uses GET requests for run metadata/events and does not submit a new provider run.",
+    "sharedContract": "Strict shared response schema rejects extra fields and limits state to accepted/running."
+  },
+  "verification": {
+    "targetedCommand": "node --test scripts/rev4-run-event-batches.test.mjs scripts/rev4-p08-http.test.mjs",
+    "repositoryFixture": "Actual LocalDatabase/Rev4ConversationRepository implementation using a disposable test database; fixture encryption was disabled for the test process.",
+    "targetedTests": 12,
+    "targetedPassed": 12,
+    "targetedFailed": 0,
+    "targetedLog": ".cache/repo-audit-20261013/w05-active-run-targeted.log",
+    "targetedLogSha256": "aa52981a8279a6f021c27bc93af7f3f2ddc850113a3a170f39446b8cc66dd8e0",
+    "fullCiCommand": "npm run ci",
+    "fullCiExitCode": 0,
+    "fullCiTests": {
+      "root": { "passed": 342, "failed": 0 },
+      "gateway": { "passed": 130, "failed": 0 },
+      "worker": { "passed": 16, "failed": 0 },
+      "total": { "passed": 488, "failed": 0 }
+    },
+    "fullCiIncludes": [
+      "Prettier format check",
+      "ESLint",
+      "Client and API typecheck",
+      "production Client and API builds",
+      "all root, Gateway, and worker CI suites",
+      "local health/readiness smoke"
+    ],
+    "fullCiLog": ".cache/repo-audit-20261013/w05-active-run-full-ci.log",
+    "fullCiLogSha256": "81c1d90a15568b8d2f02a599cfdd4a375d148c0add2cf888bf5c66090e961a73"
+  },
+  "localBuildArtifact": {
+    "path": "apps/client/dist/client/browser/main-YNMDZKGT.js",
+    "sha256": "3f7a52101d4b7ca5f441d490a41ad902ea35b3b436d1a0b2df4222a7083daab7",
+    "containsActiveRunRoute": true,
+    "deployed": false
+  },
+  "sourceSha256": {
+    "packages/contracts/src/rev4-conversations.ts": "e06f5cc0367d9e71029ecaf9d8af61d7fabbde3d75a60496598795f94a307194",
+    "packages/contracts/src/index.ts": "4c369bd813637e31e0d00f2e28b986566cbe4a018b92ab1de1c0e6a54e53fb41",
+    "apps/api/src/assistant-runtime/rev4-conversation.repository.ts": "95eb553a59fc984650eca94ab5657340975798407a634dd42703438cc9bf5bc8",
+    "apps/api/src/assistant-runtime/rev4-conversation.service.ts": "2c2acb9282a4449b229dcfb715e591e757e9fa9f305cfadc68771829203fd73c",
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "1b072b958161c8f70e57b11797c5d90144bc7a1def3bc99b446e11261ad3b5fd",
+    "apps/client/src/app/core/chat-api.service.ts": "b725034e301164ea3afcc3c26478cad1fda1b2155cc8cec179b4ab536fe0b50a",
+    "apps/client/src/app/core/rev4-event-batch-replay.mjs": "cc9becf298ca1194b29ac6ac220d2c083ed951a214f127c6266ec2f2ed861215",
+    "apps/client/src/app/core/rev4-event-batch-replay.d.mts": "2d85508ede70abbf9ac047f5d9c23f9fedf550f8dfa0fe0a6cce001483c466ce",
+    "apps/client/src/app/pages/chat.page.ts": "43d1edbd3f39bac03e1914ea24fb164a1b7eade912f8e94fa99a7ca5a36ac20d",
+    "scripts/rev4-run-event-batches.test.mjs": "a336394d5657b7743286eecdaf1664a185d75c7927c7dbb2876fe999e5acf468",
+    "scripts/rev4-p08-http.test.mjs": "00509dafe3d1ca2844bdacf1c2fdaca51c744c97693e3c7cc571914327611689",
+    "package.json": "79d7ff4095ca6eeb54a1fef8413b89c67d6d835bbebe51148a8df1d83cfc911d"
+  },
+  "limitations": [
+    "Production still needs a source-aligned deployment and hosted migration validation; this local bundle was not deployed.",
+    "No authenticated Owner browser reload, relay-to-PC-worker roundtrip, physical device, network-switch/offline/restart case, or first-text latency measurement was performed.",
+    "Local fixtures verify owner scoping, no-store response, metadata contract, persisted cursor, bounded text-history replay, cancellation, and resume cursor; they are not live relay acceptance.",
+    "W04 still has no verified .gfrec archive, cloud-sync proof, independent-profile restore, rollback, or remote tombstone replay."
+  ]
+}

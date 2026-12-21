@@ -21,6 +21,8 @@ import { WriteToolExecutor } from "./local-data/write-tool-executor.js";
 import { RemindersRepository } from "./local-data/reminders.repository.js";
 import { RemindersController } from "./local-data/reminders.controller.js";
 import { SystemDataController } from "./local-data/system-data.controller.js";
+import { DeviceCalendarController } from "./local-data/device-calendar.controller.js";
+import { PhoneCalendarController } from "./local-data/phone-calendar.controller.js";
 import { PersonalMemoryController } from "./local-data/personal-memory.controller.js";
 import { PersonalMemoryRepository } from "./local-data/personal-memory.repository.js";
 import { PersonalMemoryPreferencesRepository } from "./local-data/personal-memory-preferences.repository.js";
@@ -40,8 +42,14 @@ import {
 } from "./assistant-runtime/rev4-conversation.controller.js";
 import { Rev4ConversationService } from "./assistant-runtime/rev4-conversation.service.js";
 import { Rev4ConversationRepository } from "./assistant-runtime/rev4-conversation.repository.js";
+import {
+  createRecoveryTombstoneRpcClient,
+  REV4_RECOVERY_TOMBSTONE_RPC,
+  Rev4RecoveryTombstonesService,
+} from "./assistant-runtime/rev4-recovery-tombstones.service.js";
 import { Rev4RunsService } from "./assistant-runtime/rev4-runs.service.js";
 import { Rev4RetentionService } from "./assistant-runtime/rev4-retention.service.js";
+import { Rev4WriteConfirmationService } from "./assistant-runtime/rev4-write-confirmation.service.js";
 import { LocalSessionController } from "./local-auth/local-session.controller.js";
 import { LocalSessionGuard } from "./local-auth/local-session.guard.js";
 import {
@@ -70,6 +78,8 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
     AudioController,
     Rev4RunController,
     RemindersController,
+    DeviceCalendarController,
+    PhoneCalendarController,
     SystemDataController,
     PersonalMemoryController,
     LocalFilesController,
@@ -78,7 +88,10 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
   providers: [
     SupabaseAuthGuard,
     SupabaseRequestAuthenticator,
-    LocalDatabase,
+    {
+      provide: LocalDatabase,
+      useFactory: () => LocalDatabase.getInstance(),
+    },
     TasksRepository,
     EventsRepository,
     NotesRepository,
@@ -97,6 +110,12 @@ import { AudioCacheService } from "./assistant-runtime/audio-cache.service.js";
     Rev4GrantExecutionRepository,
     Rev4ConversationRepository,
     Rev4ConversationService,
+    Rev4WriteConfirmationService,
+    Rev4RecoveryTombstonesService,
+    {
+      provide: REV4_RECOVERY_TOMBSTONE_RPC,
+      useFactory: createRecoveryTombstoneRpcClient,
+    },
     Rev4RunsService,
     Rev4RetentionService,
     AudioCacheService,

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E114",
+  "workPackage": "W05",
+  "operation": "offline-paired-route-guard-local-candidate",
+  "capturedAtUtc": "2026-10-14T07:27:55.405Z",
+  "finding": "E112 showed the Owner page at login after an emulator-only outage. requireAuthGuard had no paired-local fallback when access-token refresh failed, although requireDeviceSessionGuard already retained a locally paired route during transport failure.",
+  "change": "requireAuthGuard and publicOnlyGuard now return an existing locally paired client to the protected app shell when getAccessToken fails transiently. DeviceSessionService clears paired state for local refresh expiry or an authoritative refresh HTTP 401; System still verifies access tokens on every protected request.",
+  "sourceSha256": {
+    "apps/client/src/app/core/auth.guard.ts": "7e7bf3e8175dbbc0e91e9fcd709bd432d2c28644d584e41ef3f1bac4de8af414",
+    "scripts/client-auth-guard.test.mjs": "37d240109b80c1a2bdfc9a93d408cd1c25c747dacaaac4b02fd5a071de103fb4"
+  },
+  "validation": {
+    "focusedTests": {
+      "command": "node --test scripts/client-auth-guard.test.mjs scripts/device-session-storage.test.mjs",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "log": ".cache/repo-audit-20261014/w05-e114-behavior-focused.log",
+      "logSha256": "2652d3c0ffb75a37a1f8c72df8afec55efb4cd461ae88d5e1ffc2852ce1af4bb",
+      "note": "The test transpiles and executes the actual auth.guard.ts with injected auth/session/router doubles; no Angular TestBed or Owner runtime was instantiated."
+    },
+    "fullCi": {
+      "command": "npm run ci",
+      "exitCode": 0,
+      "rootTests": 461,
+      "gatewayTests": 135,
+      "workerTests": 32,
+      "totalTests": 628,
+      "log": ".cache/repo-audit-20261014/w05-e114-behavior-ci.log",
+      "logSha256": "5c338a667fcbf2dfa3fddf4731b7ddfb4a1e38e582718c53f03a80d5e607151f",
+      "includes": [
+        "format:check",
+        "lint",
+        "typecheck",
+        "production builds",
+        "root/Gateway/worker tests",
+        "health smoke"
+      ]
+    }
+  },
+  "candidate": {
+    "bundle": "main-W5W7KRXY.js",
+    "bytes": 2001092,
+    "sha256": "cc4672ba47781f9bbfbab20d6a11e3b4e9d2858731e291035b9a0e4d8ff8ce47",
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "systemAudioEnabled": false,
+    "configCopiedToIgnoredDistOnly": true
+  },
+  "productionBaseline": {
+    "origin": "https://gf-web-app-secretary.vercel.app/",
+    "indexStatus": 200,
+    "main": "main-MPOWVLPZ.js",
+    "mainStatus": 200,
+    "mainBytes": 1999685,
+    "mainSha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+    "configStatus": 200,
+    "configBytes": 576,
+    "configSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "checkedAtUtc": "2026-10-14T07:27:00.086Z"
+  },
+  "sourceStage": {
+    "manifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e114-20261014.json",
+    "manifestSha256": "4a7edb2b6bac399e92a40ca902a76c5a74dc935945ea11c43fdbdf8ca099e114",
+    "path": "D:\\GF_web_APP\\.cache\\w05-vercel-source-chat-e114-20261014",
+    "fileCount": 273,
+    "bytes": 16261348,
+    "inventorySha256": "641c2a5526ea1649181e927c75584e566a686a2a1547c51cafff73315c60860b",
+    "allFileHashesVerified": true,
+    "changedGuardMatchesStage": true,
+    "excludesEnvKeysDatabasesRecoveryArchivesAndCaches": true
+  },
+  "deployment": {
+    "performed": false,
+    "requiresFreshOwnerAuthorization": true,
+    "target": "https://gf-web-app-secretary.vercel.app/",
+    "scope": "Client Vercel Production only; keep current Production runtime config; no System API/worker restart, database or hosted setting change",
+    "rollbackTarget": "https://gf-web-app-secretary-fn11u1r8r-kimmie.vercel.app",
+    "rollbackSourceEvidence": "E88"
+  },
+  "limitations": [
+    "Production still serves E101 and does not contain this guard fix.",
+    "E112 is not bound to a specific canonical run and cannot prove that this change fixes its Owner UI outcome.",
+    "The focused suite transpiles and executes the actual guard TypeScript with injected Router/Auth/DeviceSession doubles; it is not Angular TestBed or a live Owner session.",
+    "No Owner EMU retest, user-data read, System API/relay restart, Production deployment, or database/hosted mutation was performed."
+  ],
+  "status": {
+    "w05": "OPEN",
+    "goal": "ACTIVE"
+  }
+}

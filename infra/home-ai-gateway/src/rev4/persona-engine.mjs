@@ -46,6 +46,7 @@ export class PersonaEngine {
     signal = null,
     onSentence = null,
     sanitizeSentence = null,
+    safeStreamingPrefixLength = null,
   }) {
     // Regex for sentence boundaries (punctuation or polite particles + space/newline)
     const sentenceSplitRegex = /([.!?\n]|(?:ค่ะ|ครับ|นะคะ|นะครับ)(?=\s))/u;
@@ -55,6 +56,7 @@ export class PersonaEngine {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       let fullText = "";
       let sentenceBuffer = "";
+      let emittedTextLength = 0;
       let bufferedTokens = [];
       let holdingPossibleEcho = Boolean(normalizedUserMessage);
 
@@ -63,7 +65,9 @@ export class PersonaEngine {
           typeof sanitizeSentence === "function"
             ? sanitizeSentence(segment)
             : segment;
-        if (publishedSegment.length > 0) yield publishedSegment;
+        const remainingText = publishedSegment.slice(emittedTextLength);
+        emittedTextLength = 0;
+        if (remainingText.length > 0) yield remainingText;
         const sentence = publishedSegment.trim();
         if (sentence.length > 0 && onSentence) onSentence(sentence);
       }
@@ -78,6 +82,26 @@ export class PersonaEngine {
           yield* publishSentence(segment);
           match = sentenceBuffer.match(sentenceSplitRegex);
         }
+
+        const safeLength =
+          typeof safeStreamingPrefixLength === "function"
+            ? Math.max(
+                0,
+                Math.min(
+                  sentenceBuffer.length,
+                  safeStreamingPrefixLength(sentenceBuffer),
+                ),
+              )
+            : typeof sanitizeSentence === "function"
+              ? 0
+              : sentenceBuffer.length;
+        const nextLength = Math.max(emittedTextLength, safeLength);
+        const availableText = sentenceBuffer.slice(
+          emittedTextLength,
+          nextLength,
+        );
+        emittedTextLength = nextLength;
+        if (availableText.length > 0) yield availableText;
       }
 
       for await (const token of this.modelProvider.streamText({

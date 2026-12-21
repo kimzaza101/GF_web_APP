@@ -1,0 +1,19 @@
+{
+  "id": "dpl_C4KtCxu5S5z4MBYkzfznMMq7JESH",
+  "url": "https://gf-web-app-secretary-hgjwmcv6n-kimmie.vercel.app",
+  "productionUrl": "https://gf-web-app-secretary.vercel.app",
+  "inspectorUrl": "https://vercel.com/kimmie/gf-web-app-secretary/C4KtCxu5S5z4MBYkzfznMMq7JESH",
+  "readyState": "READY",
+  "target": "production",
+  "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_C4KtCxu5S5z4MBYkzfznMMq7JESH",
+  "buildMachine": {
+    "cores": 2,
+    "memory": 8192,
+    "machine": "basic",
+    "selectionType": "fixed",
+    "selectionSource": "plan-default"
+  },
+  "deploymentProtection": [
+    "vercel_authentication"
+  ]
+}

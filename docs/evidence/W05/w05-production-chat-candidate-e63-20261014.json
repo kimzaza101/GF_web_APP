@@ -1,0 +1,536 @@
+{
+  "operation": "w05-production-candidate-build",
+  "capturedAtUtc": "2026-10-13T22:21:43.682Z",
+  "sourceCommit": "aaa94ab685e2fed64a87a67d37165c9ecb81d773",
+  "workingTreeChangesIncluded": true,
+  "production": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "main": "main-GU2FIE44.js",
+    "bytes": 1991866,
+    "sha256": "579b34895553ecc093e797cae088020b662f0abf84105aa09ed2857957aa8a65",
+    "activeRunString": true,
+    "eventBatchString": true
+  },
+  "candidate": {
+    "browserPath": "D:\\GF_web_APP\\.cache\\w05-production-chat-candidate-e63-20261014\\browser",
+    "main": "main-JHHVODBZ.js",
+    "mainSha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+    "mainBytes": 1992058,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "exactProductionRuntimeConfigMatch": true,
+    "activeRunString": true,
+    "eventBatchString": true,
+    "firstTextEventString": true,
+    "fileCount": 99,
+    "artifactManifestSha256": "b62ef57079bcd89a75f07d429dd1cfc7b20c603ac4cafcc8646cbeff0f03d64f"
+  },
+  "runtimeFlags": {
+    "apiBaseUrl": "https://gf-web-app-secretary.vercel.app",
+    "supabaseUrl": "https://urkhlsfhbxuwsdtshpfb.supabase.co",
+    "systemDataBackend": "local",
+    "remoteRelayEnabled": true,
+    "systemAudioEnabled": false,
+    "publicSignupEnabled": false
+  },
+  "deploymentPerformed": false,
+  "processRestartPerformed": false,
+  "ownerFlowTested": false,
+  "sourceRuntimeConfigRestoredByteForByte": true,
+  "files": [
+    {
+      "path": "assets/live2d/core/live2dcubismcore.min.js",
+      "bytes": 228042,
+      "sha256": "8741f739779b5d5210872bd3d7d99f0f1e56e6c87409e7d26d6bb4b80aa1ef47"
+    },
+    {
+      "path": "assets/live2d/model/sparks/dedicated_vbridger.vbridger",
+      "bytes": 26567,
+      "sha256": "5c6b64a841919e4ef7ee496c7a3c10405d19a31ba122f241a273425e6159174e"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/01_dark_face.exp3.json",
+      "bytes": 161,
+      "sha256": "556710d9f995b86e2357a0d84a402162185040b552568efe44cc618d5262a813"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/02_blush_hearts.exp3.json",
+      "bytes": 561,
+      "sha256": "379948733174655da94ddfadce51a22cb5f7351f1438177c30520ec9f37c0c7c"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/03_angry.exp3.json",
+      "bytes": 361,
+      "sha256": "444ec74ccc80349c172dc10d645475a7665d7e4289bdaac4fa1fbfe97a9b6977"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/04_dizzy.exp3.json",
+      "bytes": 561,
+      "sha256": "d3c3619ada41289d11063a67fb3fa2b7be88fd597cb8028da188785f46787054"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/05_wince.exp3.json",
+      "bytes": 361,
+      "sha256": "34cdcb5c2337b1ea70ee908ed53803b5cb3f4677585fb5ce02fa1257289dc84b"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/06_blank_stare.exp3.json",
+      "bytes": 361,
+      "sha256": "4f9172e689a638b04bba6aab6ffcee0c1e907fe83e1c060cb564fe850028df07"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/07_star_eyes.exp3.json",
+      "bytes": 461,
+      "sha256": "06bead788e8f6a15ecc52f981ebbe519ae35acea05e9899606efd2582cd94a9e"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/08_tears.exp3.json",
+      "bytes": 461,
+      "sha256": "a0aee9be066f1b3237806c3e5ad3f77c33ed52b375cd995c519e4a2b16938287"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/10_hold_heart.exp3.json",
+      "bytes": 263,
+      "sha256": "7b51049dbb2f56b3d4a1219d809f0d90dda5ee1f39107ffde5e288b9520dfe94"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/11_begging.exp3.json",
+      "bytes": 263,
+      "sha256": "8c63e137f4631160e4c713e1fe2228b463db7fddf06dadc3aca219b3c91976bf"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/monthly_card.exp3.json",
+      "bytes": 161,
+      "sha256": "ebdf6ca46ab0f5328e7c32b52683d60cd38a18fd5f422d99946e63e4f3552021"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Expressions/watermark.exp3.json",
+      "bytes": 574,
+      "sha256": "8a7e7308f3852f0b9cbe21ecbd7f4057c264c9991417e445cfcb4397acd24970"
+    },
+    {
+      "path": "assets/live2d/model/sparks/hotkey_settings_guide.png",
+      "bytes": 46927,
+      "sha256": "cdf8be852aa067501d55f80b9e95991823576cf4c1363bae8ec4b673a32b737a"
+    },
+    {
+      "path": "assets/live2d/model/sparks/icon.png",
+      "bytes": 274051,
+      "sha256": "b7dda2fa4232ba7eb2d4d271336ddeb93beda966a717f95cfc59973103db8213"
+    },
+    {
+      "path": "assets/live2d/model/sparks/items_pinned_to_model.json",
+      "bytes": 453,
+      "sha256": "b104d5e1058355bb74c784f8eb3753bd6939c2794f72debaf219e9746fa8bee9"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/happy_bounce.motion3.json",
+      "bytes": 4300,
+      "sha256": "d5eed6f0c42465b42e8c71db0f14a025753f2226ef5d2264fe81f4c84e84a424"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/idle_loop.motion3.json",
+      "bytes": 3124,
+      "sha256": "d4887eabeda5109fbfa404cfd4c32bb4146bd231b42b4a76598f8a10ffcfd035"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/look_away.motion3.json",
+      "bytes": 4185,
+      "sha256": "856b16e0f61c047c0d11322288e872dc9bc115171165c8e0900c5aa986952367"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/nod.motion3.json",
+      "bytes": 3126,
+      "sha256": "a25080e2b148d578697f2b92f41b465fc61b7d55cc90636ef03a87249c07fab7"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/sleep_animation.motion3.json",
+      "bytes": 2989,
+      "sha256": "be119b7aebd9927ee4ec6fb0b1a03dc8834abddaf77ea332684f41ea5325b0a4"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/surprised.motion3.json",
+      "bytes": 3154,
+      "sha256": "0dbdd6134a8be0536cdab7153abf154c1d44ce836cb981b5755ac1754c437689"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/talk_soft.motion3.json",
+      "bytes": 3125,
+      "sha256": "2f76c71a4487c053a63c927c1ad09a031dafba046f318ac31f5f4294c8b50303"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/thinking_chin.motion3.json",
+      "bytes": 3929,
+      "sha256": "10b965922ef0bb64ab9423797d76c1c83b5152a660bbc90ee2a1ce04ed445f01"
+    },
+    {
+      "path": "assets/live2d/model/sparks/Motions/thinking.motion3.json",
+      "bytes": 3927,
+      "sha256": "7a1c4b0b6ecfe095fa2449cf0b87d2f38f352e85b2f0384a34fb30314679c34a"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.4096/texture_00.png",
+      "bytes": 4749647,
+      "sha256": "83d3d8347313ff3b476242e73235a024982332ac25cecc190833d8251234359e"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.4096/texture_01.png",
+      "bytes": 4168914,
+      "sha256": "6a19dbee246b4088a0e44ebb479e9646454748ed4827cfa40be064fe21881c0b"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.4096/texture_02.png",
+      "bytes": 165239,
+      "sha256": "67580d5215d66dcd3a18734fcebdb8299ecec2693268587f85e85fec73342b03"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.cdi3.json",
+      "bytes": 38731,
+      "sha256": "b3dcd82192c0aab033c000493a1c4d1056d64058d6c01e297ae8e344c4a4a3a6"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.moc3",
+      "bytes": 3626368,
+      "sha256": "46bc2ea62bdb6665ae8be3872cee1c2af186dd46398eac6f296748ba1283b0b4"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.model3.json",
+      "bytes": 2252,
+      "sha256": "8d32be397f8376b15670babb6b751f3c661b44d07d02851c9e9dff67342a7944"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.physics3.json",
+      "bytes": 170551,
+      "sha256": "79bf1eb88024d693935b64862f19c252877a8fc4289aa573575b4d04c33f693b"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.vtube.json",
+      "bytes": 72450,
+      "sha256": "d7303616ce123f393d35acc1fec5be45c28276d1da5c2c7449a1baa97b35ecc6"
+    },
+    {
+      "path": "assets/live2d/model/sparks/sparks.xyplugin.json",
+      "bytes": 91,
+      "sha256": "d9e56d0bd21215df54a964dbdc43f4c08d81d5374edcfd4d45a49bd93ff47679"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcalphablend.frag",
+      "bytes": 2189,
+      "sha256": "855b247f02042a808a41e282ee4d7de7cc4533abeb5032b4ab8fe84f7dec107f"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrccolorblend.frag",
+      "bytes": 7525,
+      "sha256": "01d4bf6a14b4a738976e9a538767a21da0defa8816f3845a7df08a7713327538"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrccopy.frag",
+      "bytes": 429,
+      "sha256": "15c67a4ec3adda4c849aff2a8319a3f6aceef8a84d5e5e1f3fb7fd9cd681193c"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcmaskinvertedpremultipliedalpha.frag",
+      "bytes": 1051,
+      "sha256": "1005cff8113de587cf1c0e295288d04d85f0f4ebc223684c8340e017fd8fc788"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcmaskpremultipliedalpha.frag",
+      "bytes": 1043,
+      "sha256": "f84ff615393d26ea6ab7c28747803db6472524c92567c0ad01e8225fbab36a3b"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcpremultipliedalpha.frag",
+      "bytes": 747,
+      "sha256": "c93abe215357cc782a25fc4ef20f5fe1f34e2cc193ee23d763b56b81fae5fce1"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcpremultipliedalphablend.frag",
+      "bytes": 2038,
+      "sha256": "2155076275199a2946959838391dfb856e9d1db91b6ca3abd19ed70d4ff27e15"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/fragshadersrcsetupmask.frag",
+      "bytes": 736,
+      "sha256": "3cccc0b68a56cfbf4bd4841b0a759431dd159812c38dc280981ba633fa0afe7a"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/vertshadersrc.vert",
+      "bytes": 465,
+      "sha256": "291ed3f35f71f1e71e6df33fb055f009a8a9b36ee664f74f24f6cefef0c4029b"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/vertshadersrcblend.vert",
+      "bytes": 738,
+      "sha256": "2589837bd7a6a550a1c3af41b4fa776011e6e71f2531320fa39afcb83b209bf4"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/vertshadersrccopy.vert",
+      "bytes": 392,
+      "sha256": "b7bc4ba7517f405af4812ac47d99bc2b633c99f463c1224029556b00e8dff3cf"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/vertshadersrcmasked.vert",
+      "bytes": 559,
+      "sha256": "6704a9df2e6d3ee5176c72fca4ba59358ba4827a07054b1e0a72a3c574e281fd"
+    },
+    {
+      "path": "assets/live2d/shaders/WebGL/vertshadersrcsetupmask.vert",
+      "bytes": 536,
+      "sha256": "649aad2f6c0af55a7a4adcf33dbf78937ef9d77ed6ba917fd716176adce25afe"
+    },
+    {
+      "path": "assets/runtime-config.json",
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+    },
+    {
+      "path": "chunk--MQTU42c.js",
+      "bytes": 253,
+      "sha256": "643ff74a292b6253a2fc30e958cf73f62bac16a417816bc38a4eb09f1575f934"
+    },
+    {
+      "path": "chunk-1WgjXSTw.js",
+      "bytes": 933,
+      "sha256": "896c45a16ea1dc9445f8a33c4f2447b1b0511f91e6b40400152ed181e9a2ce9f"
+    },
+    {
+      "path": "chunk-9FJ99wpW.js",
+      "bytes": 4975,
+      "sha256": "b231c1f920835c2f946060926f6d7cec40a840353b956ba6d286d110cf39a3b9"
+    },
+    {
+      "path": "chunk-B3LczvBQ.js",
+      "bytes": 97,
+      "sha256": "7e131ad91a5876782eac95629f63dfef2087a8682855ffb2c41cf7c03368c6ea"
+    },
+    {
+      "path": "chunk-B7Z7Ixcz.js",
+      "bytes": 1050,
+      "sha256": "f8b3e898c9d2890d2afaf158df4fb2f6f510030d0bb0a16d6c0d34c5b6e86596"
+    },
+    {
+      "path": "chunk-BhxAoMEa.js",
+      "bytes": 38027,
+      "sha256": "553c0b04464da969e925c46e6d70432084864401c0fabb8f6f3c72e3ff07935c"
+    },
+    {
+      "path": "chunk-BPYZIqlS.js",
+      "bytes": 541,
+      "sha256": "ebd7d33426cde37bf34c51df48056314b555977f51f58ad0c1c0e4daa3886e1f"
+    },
+    {
+      "path": "chunk-C-4BvLTh.js",
+      "bytes": 1059,
+      "sha256": "a05805fe0b722db0bed12ed4d950a5a578632bdf1c93bb398e8bdf0f9f02a340"
+    },
+    {
+      "path": "chunk-CBRdmTkc.js",
+      "bytes": 1486,
+      "sha256": "79d79c679025156d5e2edc29036898d24d905a742309d9f08fbbe2fa3b157d27"
+    },
+    {
+      "path": "chunk-ChuLuKsH.js",
+      "bytes": 1040,
+      "sha256": "17ca8753e4640d8ebdb8fb64540e1de8049389f915dba8ea6661a34e2587845c"
+    },
+    {
+      "path": "chunk-Ci_pX6j9.js",
+      "bytes": 641,
+      "sha256": "e6df90724d79730bcad1a1109c5a30866133180ab9abef6350ea32be674866b0"
+    },
+    {
+      "path": "chunk-Cn_I36rQ.js",
+      "bytes": 26139,
+      "sha256": "cfc5b35b1dd68f93daa7f8c847127e522dc41d176bc930aca2b805711415e00b"
+    },
+    {
+      "path": "chunk-CthL6Uhm.js",
+      "bytes": 99,
+      "sha256": "8a7180bdbcb373b2137ed9dcf62cf462ec67f8511129a77667c4d2bb114f02cb"
+    },
+    {
+      "path": "chunk-CV9egVql.js",
+      "bytes": 211,
+      "sha256": "3d3d5d251f12c910825b6d84001c38597d72a489b0f9a89e07cb29aec2150926"
+    },
+    {
+      "path": "chunk-CZcJkvyz.js",
+      "bytes": 5079,
+      "sha256": "2e563140053db641486aaac433466cf636cadd4c0a02b3642e3e7118cc9af491"
+    },
+    {
+      "path": "chunk-D9AI81tR.js",
+      "bytes": 102,
+      "sha256": "86842d3002e4716102b15532580ae8156e9faca0f6f1ade25fbe8fb7b7e36f72"
+    },
+    {
+      "path": "chunk-Dc5fsXQ8.js",
+      "bytes": 165,
+      "sha256": "5b31dcbc9dc2e9796ea0f8f3586c8a2c8fc94431afc82c997763c9a4f9a6ad5a"
+    },
+    {
+      "path": "chunk-DZcuOojD.js",
+      "bytes": 1625,
+      "sha256": "0dc254efab6010d8f98339da25b96b7dd01274708033b39b2c20451fccc499e2"
+    },
+    {
+      "path": "chunk-h1rRYE_w.js",
+      "bytes": 3446,
+      "sha256": "3ef4aeef99c6abf532ade1e0ac59b19172f5ca355b1b495bc90253fdd7d31463"
+    },
+    {
+      "path": "chunk-IL16omzb.js",
+      "bytes": 223561,
+      "sha256": "ca04b1bf1cb759460f141b26ec5314b81643e72c42506c5e691d3c9c7334e3b6"
+    },
+    {
+      "path": "chunk-l5VViNwo.js",
+      "bytes": 989,
+      "sha256": "d0778126b260f3dbb9d25f2431cec74479d57cc0b2b6e64aca6824782fb06a68"
+    },
+    {
+      "path": "chunk-RUH16RM8.js",
+      "bytes": 122,
+      "sha256": "77a591114f41469eaaa455d10e76f239094226d063e65f5e16275a9da38809a1"
+    },
+    {
+      "path": "chunk-wJkmVsFB.js",
+      "bytes": 135,
+      "sha256": "b98f6a68db6be36e09c3e71df572209d87e1cab06e9d6d44413765e0b872966b"
+    },
+    {
+      "path": "chunk-ZzdELAcu.js",
+      "bytes": 3081,
+      "sha256": "061805b5d75d65c5c218aab625b1d3d17718595f65097ec72a90ab0897e24284"
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "bytes": 38621,
+      "sha256": "fca3a1c43536bf6e4b151f0b2e4cc7f3a0f8947493bb67d54943d10a4a55de29"
+    },
+    {
+      "path": "icons/icon-128x128.png",
+      "bytes": 2875,
+      "sha256": "2f17085589c393dd593fbb1dada76c83bc5421cadb0efbfd2999020127b57d7e"
+    },
+    {
+      "path": "icons/icon-144x144.png",
+      "bytes": 3077,
+      "sha256": "d09450d82d89a6abe872d5a3dffe0c59e25d7ad4e293506da6591eb490539653"
+    },
+    {
+      "path": "icons/icon-152x152.png",
+      "bytes": 3293,
+      "sha256": "e36832c8b62acf6612fae9aba0f6ca13d06c43faad219919c2ebaa3a4005b1cd"
+    },
+    {
+      "path": "icons/icon-192x192.png",
+      "bytes": 4306,
+      "sha256": "8cea7177bd110420d3b495f9e13567a7f068d4eead1bb99babfd2984a2f4e0b8"
+    },
+    {
+      "path": "icons/icon-384x384.png",
+      "bytes": 11028,
+      "sha256": "f31a48335d3a82fab7b6f3baa50c08a03639b209afdb46af76831da4c49063e4"
+    },
+    {
+      "path": "icons/icon-512x512.png",
+      "bytes": 16332,
+      "sha256": "7faee466b0bcb0dadb14ae0ba4c6c71ef335facdea3b099c2afe546885764571"
+    },
+    {
+      "path": "icons/icon-72x72.png",
+      "bytes": 1995,
+      "sha256": "eaf1af0ed115345d558609b32d44b42e77c8380711667d1a7d013f09253abaf0"
+    },
+    {
+      "path": "icons/icon-96x96.png",
+      "bytes": 2404,
+      "sha256": "69df10ee4742febf5a66c1639cd411a18c00b9516bf6261d95d55fcc7e22c16f"
+    },
+    {
+      "path": "icons/secretary-128.png",
+      "bytes": 22573,
+      "sha256": "379748c5aedcd14960a4d7e2be7820f62f73145d77ba6975172f38e094844a20"
+    },
+    {
+      "path": "icons/secretary-144.png",
+      "bytes": 27433,
+      "sha256": "d4aeecf4463d9b3c1c6298a0697a791c20622fed8636a2beafd8f0086f97d179"
+    },
+    {
+      "path": "icons/secretary-152.png",
+      "bytes": 29850,
+      "sha256": "c23f076f7bff1ac799c1ae99669bc12ad1880b6017dfe4c9528abd0139c94661"
+    },
+    {
+      "path": "icons/secretary-192.png",
+      "bytes": 42998,
+      "sha256": "330c6a0fd09d16161b23dc781f2c56fdfb2dec7669a5ae8e1b02389f49f2f5e6"
+    },
+    {
+      "path": "icons/secretary-384.png",
+      "bytes": 127392,
+      "sha256": "c508a0df2cf4b1e7496d7b548281ec3ba30e7521bc98b60caf3f4cd1c3ac78ab"
+    },
+    {
+      "path": "icons/secretary-512.png",
+      "bytes": 201519,
+      "sha256": "f00de62483c1bda39fcf793940cf5b8e972759cfe13493d0697c9aba60919e3a"
+    },
+    {
+      "path": "icons/secretary-72.png",
+      "bytes": 8486,
+      "sha256": "795cbddecc798d8750d87717146432f123fede57bf017b587206f66bc501fd16"
+    },
+    {
+      "path": "icons/secretary-96.png",
+      "bytes": 13869,
+      "sha256": "8da560407f9f0db28c7dbde62cf84463b778d38c88d49e3185121b20d70bd5cd"
+    },
+    {
+      "path": "index.html",
+      "bytes": 6038,
+      "sha256": "be7546137aa308210577ada409ea1600faaa9d55c966995aebab201ee310a36c"
+    },
+    {
+      "path": "main-JHHVODBZ.js",
+      "bytes": 1992058,
+      "sha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 1387,
+      "sha256": "1ef32623fa32d9018b377dd57b377ca087146a5e4ba381617634ebf40c8a60cc"
+    },
+    {
+      "path": "ngsw-worker.js",
+      "bytes": 84643,
+      "sha256": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559"
+    },
+    {
+      "path": "ngsw.json",
+      "bytes": 6674,
+      "sha256": "0749d5dee03c516716e47cc222b11aa8cd36607a8a76a374724602600d3f4617"
+    },
+    {
+      "path": "polyfills-HCVZEMXE.js",
+      "bytes": 35876,
+      "sha256": "f1b35a3b4db37b73ca0281d6b6247701465ff9e56a7a7b3aff9784518dc2c30a"
+    },
+    {
+      "path": "safety-worker.js",
+      "bytes": 785,
+      "sha256": "2df8905dc1736290ab3687df537c491ca59058cd0a1b903f93fb1fb596209cc3"
+    },
+    {
+      "path": "styles-JOFBVNGP.css",
+      "bytes": 37359,
+      "sha256": "caa7788486617c3d67ea61148f0deb63413e1ef938305fbb6232ba83e2e54350"
+    },
+    {
+      "path": "worker-basic.min.js",
+      "bytes": 785,
+      "sha256": "2df8905dc1736290ab3687df537c491ca59058cd0a1b903f93fb1fb596209cc3"
+    }
+  ]
+}

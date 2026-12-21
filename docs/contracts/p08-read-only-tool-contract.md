@@ -1,12 +1,20 @@
 # P08 Read-only Tool Contract (Proposal)
 
+> **Calendar read extension (2026-10-22):** The current implementation additionally supports the bounded, run-bound `get_calendar_range` / `calendar.range.read` capability. Its typed arguments, device observation, coverage rules and deterministic reply are documented in [Calendar range read](calendar-range-read.md). Historical `{}`-only/today-only clauses below do not describe this additional capability. Prior acceptance gates remain unchanged.
+
 - Status: **Design proposal for review; not accepted**
-- Phase: P08 / G08, only after the user lifts the existing hold and ADR-0007 is accepted or amended
+- Phase: P08 / G08, local implementation in progress under the user's explicit 2026-10-10 release; G08 acceptance and ADR-0007 acceptance/amendment remain open
 - Scope source: D18 in `docs/decision-register.md`; detailed phase state in `docs/evidence/P08/report.md`
 
-> **Network direction note (2026-10-10):** D03/D04 now target private-overlay ingress to the NestJS System API on the Home PC (ADR-0009). Hosted queue/relay references below are unaccepted P08 proposals or historical G07 details until reconciled. No route/provider is implemented by this note; P08 remains on hold and R2 remains mandatory.
+> **Network and release note (2026-10-10):** D03/D04 now target private-overlay ingress to the NestJS System API on the Home PC (ADR-0009). Hosted queue/relay references below are unaccepted P08 proposals or historical G07 details until reconciled. No route/provider is implemented by this note. The user separately released local/synthetic P08 implementation; G08 is not passed and R2 remains mandatory before production data use/cutover.
 
-This document is the concrete P08 implementation proposal for review. It does not release P08, accept ADR-0007, or authorize implementation. The current G07 route remains intentionally tool-free. Proposed defaults below resolve the prior open interface questions; the user still needs to accept or amend them before P08 starts.
+> **Architecture supersession (2026-10-10):** The original proposal below is a historical one-tool `get_today_agenda` design. The user selected the corrected architecture with bounded multi-step read planning and optional vector memory. Current source contract is the draft `R4-IPC v0.2` (`packages/contracts/src/rev4-system-port.ts` and `packages/contracts/schemas/rev4/r4-ipc-0.2.schema.json`): NestJS grants only the exact read capabilities `agenda.today.read`, `tasks.today.read`, and `events.today.read`, plus separately gated Memory capabilities. A signed per-run budget and System execution ledger bound multi-step calls. This supersession records implementation scope; it does not accept this proposal/ADR, enable vector memory by default, or pass C0/G08/P08. See [`ai-core-followup-20261010.md`](../evidence/P08/ai-core-followup-20261010.md).
+
+> **Current tool-set clarification (2026-10-10):** The historical “P08 exposes one tool” prose below applies only to the earlier v0.1 proposal. Current v0.2 permits bounded task/event/agenda read proposals under the System-signed `toolBudget`; all arguments remain `{}`, System derives owner/date/timezone, and write/reminder/delete tools remain excluded. One isolated live composite sample passed, but D05/C0/G08 acceptance is still open. See [composite live evidence](../evidence/REV4/system/p08-live-local-model-20261010.md).
+
+> **Current direction (2026-10-11):** The 2026-10-10 private-overlay ingress note above is superseded by [ADR-0010](../adr/0010-vercel-supabase-pc-relay.md): Vercel Client + Supabase Auth/encrypted relay + outbound PC polling to loopback System. For Core, [ADR-0007](../adr/0007-ai-run-execution-contract.md) is the controlling Proposed contract: Node Gateway is the sole orchestrator, DeepPlanner replans one bounded step from successful same-run System receipts, and owner-opted-in Vector Memory may be evaluated after `response.completed` for System STORE/UPDATE/IGNORE. These are implementation directions, not production acceptance; historical clauses below remain for provenance.
+
+This document is the concrete P08 implementation proposal for review. The user's separate implementation release does not accept this contract or ADR-0007, and the current G07 route remains intentionally tool-free. Proposed defaults below resolve the prior open interface questions; accept or amend them before treating this proposal as the production contract.
 
 ## P08 tool set
 
@@ -36,14 +44,14 @@ The Gateway must receive only this schema for a P08 run. It currently offers bro
 
 All mobile requests pass through NestJS after Supabase Auth JWT verification. NestJS owns hosted run/control metadata and the user-visible status API; it does not store transcript bodies or query local SQLite. The PC worker and typed local data executor persist conversation/message content and the local idempotency ledger. The client cannot insert assistant messages, runs, or execution receipts directly. Proposed HTTP surface:
 
-| Method and route | Contract |
-|---|---|
-| `POST /conversations` | Authenticate and enqueue a create operation; the PC creates an owner-scoped local conversation with fixed persona key `secretary-v1`; ignore client-supplied prompts or model names. |
-| `GET /conversations` | Relay an owner-scoped list request to the PC; return the encrypted, cursor-paginated result through the authenticated client path. |
-| `GET /conversations/:id/messages` | Relay an owner-scoped, cursor-paginated local message-history request to the PC. |
+| Method and route                   | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /conversations`              | Authenticate and enqueue a create operation; the PC creates an owner-scoped local conversation with fixed persona key `secretary-v1`; ignore client-supplied prompts or model names.                                                                                                                                                                                                                                                                             |
+| `GET /conversations`               | Relay an owner-scoped list request to the PC; return the encrypted, cursor-paginated result through the authenticated client path.                                                                                                                                                                                                                                                                                                                               |
+| `GET /conversations/:id/messages`  | Relay an owner-scoped, cursor-paginated local message-history request to the PC.                                                                                                                                                                                                                                                                                                                                                                                 |
 | `POST /conversations/:id/messages` | Accept one user message (maximum 4,000 Unicode code points and 16 KiB UTF-8), encrypt it for the paired PC, and atomically create hosted run/queue metadata plus an opaque payload reference using the canonical `Idempotency-Key` HTTP header. The System maps that header into the internal normalized `ClientRunRequest.idempotencyKey`; the key is not duplicated in the JSON body. The PC decrypts and stores the user message once under the same run key. |
-| `DELETE /conversations/:id` | Enqueue an owner-authorized local hard-delete and cancel hosted queued runs; the PC removes local messages and source-linked Memory and purges encrypted relay objects. A stale queue delivery must be rejected then acknowledged. |
-| `GET /ai-runs/:id` | Return only the authenticated owner's `queued`, `running`, `succeeded`, `failed`, or `cancelled` metadata and safe status. Content-bearing response retrieval uses a paired-device encrypted relay object. Use HTTP polling in P08; Realtime is deferred. |
+| `DELETE /conversations/:id`        | Enqueue an owner-authorized local hard-delete and cancel hosted queued runs; the PC removes local messages and source-linked Memory and purges encrypted relay objects. A stale queue delivery must be rejected then acknowledged.                                                                                                                                                                                                                               |
+| `GET /ai-runs/:id`                 | Return only the authenticated owner's `queued`, `running`, `succeeded`, `failed`, or `cancelled` metadata and safe status. Content-bearing response retrieval uses a paired-device encrypted relay object. Use HTTP polling in P08; Realtime is deferred.                                                                                                                                                                                                        |
 
 Use one active run per conversation. A second message while a run is active returns `409 RUN_ACTIVE` with that run's owner-readable ID/status. The same idempotency key and encrypted payload hash returns the original run; the same key with different content returns `409 IDEMPOTENCY_CONFLICT`. Hosted run metadata, idempotency key/hash, and queue send commit atomically. The PC's local transaction stores the user message and a unique local run key once; retries reuse that key. Never copy raw message text into hosted metadata, queue, or audit.
 
@@ -112,15 +120,15 @@ The P08 worker uses the explicit `/v1/planner/plan` and `/v1/persona/speak` stag
 
 Use stable machine-readable codes and safe user text. Do not expose SQL, stack traces, capability contents, authorization headers, or another owner's data.
 
-| Condition | Proposed code | Retry guidance |
-|---|---|---|
-| Invalid/expired capability or terminal run | `RUN_NOT_ACTIVE` | Do not retry this run; ask the user to submit again if appropriate |
-| Tool not in run allow-list | `TOOL_NOT_ALLOWED` | Execute nothing; do not broaden the allow-list |
-| More than one proposed call | `TOOL_CALL_LIMIT_EXCEEDED` | Execute none; finalize safely |
-| Arguments are not exactly `{}` | `INVALID_TOOL_ARGUMENTS` | Execute nothing; do not ask the model for another tool call in the same run |
-| Invalid profile timezone | `PROFILE_TIMEZONE_INVALID` | No query; ask the user to correct profile settings |
-| Database/read failure | `AGENDA_READ_FAILED` | Bounded retry only while run is active; otherwise finalize as failed |
-| Minimum prompt or receipt exceeds the model context budget | `CONTEXT_LIMIT_EXCEEDED` | Execute no tool if detected before execution; otherwise finalize without persona generation |
+| Condition                                                  | Proposed code              | Retry guidance                                                                              |
+| ---------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| Invalid/expired capability or terminal run                 | `RUN_NOT_ACTIVE`           | Do not retry this run; ask the user to submit again if appropriate                          |
+| Tool not in run allow-list                                 | `TOOL_NOT_ALLOWED`         | Execute nothing; do not broaden the allow-list                                              |
+| More than one proposed call                                | `TOOL_CALL_LIMIT_EXCEEDED` | Execute none; finalize safely                                                               |
+| Arguments are not exactly `{}`                             | `INVALID_TOOL_ARGUMENTS`   | Execute nothing; do not ask the model for another tool call in the same run                 |
+| Invalid profile timezone                                   | `PROFILE_TIMEZONE_INVALID` | No query; ask the user to correct profile settings                                          |
+| Database/read failure                                      | `AGENDA_READ_FAILED`       | Bounded retry only while run is active; otherwise finalize as failed                        |
+| Minimum prompt or receipt exceeds the model context budget | `CONTEXT_LIMIT_EXCEEDED`   | Execute no tool if detected before execution; otherwise finalize without persona generation |
 
 Validation and scope failures are terminal, with no tool execution. Transient Gateway or database failures may retry within the active run deadline and three-attempt cap. The public API returns safe status text; internal endpoints use the stable codes above.
 

@@ -29,12 +29,16 @@ import {
   isCapabilityOverview,
 } from "./capability-overview.mjs";
 import { PersonaEngine } from "./persona-engine.mjs";
-import { sanitizeUnsupportedAppManagementOffer } from "./response-policy.mjs";
+import {
+  safeUnsupportedAppManagementOfferStreamPrefixLength,
+  sanitizeUnsupportedAppManagementOffer,
+} from "./response-policy.mjs";
 import { BehaviorAdapter } from "./behavior-adapter.mjs";
 import { SpeechOrchestrator } from "./speech-orchestrator.mjs";
 import { FakeSystemPort } from "./system-port.mjs";
 import { FakeModelProvider } from "./model-provider.mjs";
 import { FakeSpeechProvider } from "./speech-provider.mjs";
+import { TextDeltaBuffer } from "./text-delta-buffer.mjs";
 
 const DOCUMENT_QUERY_INTENT =
   /(?:\b(?:file|files|document|documents|pdf|attachment)\b|ไฟล์|เอกสาร)/iu;
@@ -196,7 +200,19 @@ export class CoreRunner {
     const onEvent = options.onEvent || null;
     let stage = "input.normalize";
 
+    const textDeltas = new TextDeltaBuffer(
+      (text) => emitRaw("text.delta", { text }),
+      { signal },
+    );
+
     function emit(type, data) {
+      if (type === "text.delta") return textDeltas.push(data.text);
+      // Keep behavior/audio/lifecycle events after all text preceding them.
+      textDeltas.flush();
+      return emitRaw(type, data);
+    }
+
+    function emitRaw(type, data) {
       if (!runId) return null;
       const event = {
         contractVersion: CONTRACT_VERSION,
@@ -261,6 +277,8 @@ export class CoreRunner {
           : await this.intentRouter.route(coreInput.input.text, {
               signal,
               allowedTools: coreInput.allowedTools,
+              timezone: coreInput.timezone,
+              referenceNow: coreInput.referenceNow,
             });
       if (signal?.aborted) {
         throw new ValidationError(
@@ -281,29 +299,37 @@ export class CoreRunner {
       if (routed.intent === "unsupported_scope") {
         const isEnglish = coreInput.locale.toLowerCase().startsWith("en");
         const responseText =
-          routed.reason === "unsupported_write_scope"
+          routed.reason === "calendar_range_needed"
             ? isEnglish
-              ? "This run is authorized for read-only access, so I can’t add, edit, or delete records."
-              : "สิทธิ์ของรอบนี้อนุญาตให้อ่านข้อมูลเท่านั้น ยังเพิ่ม แก้ไข หรือลบรายการไม่ได้"
-            : routed.reason === "unsupported_reminder_scope"
+              ? "Which date range should I check? You can ask about this week, next week, this month, or a date in YYYY-MM-DD format."
+              : "ต้องการให้ตรวจช่วงไหนคะ ระบุสัปดาห์นี้ สัปดาห์หน้า เดือนนี้ หรือวันที่รูปแบบ YYYY-MM-DD ได้เลย"
+            : routed.reason === "calendar_read_unavailable"
               ? isEnglish
-                ? "AI reminders are not enabled for this run, so I can’t set that reminder yet."
-                : "รอบ AI นี้ยังไม่ได้เปิดใช้การตั้งเตือน จึงยังตั้งเตือนรายการนี้ให้ไม่ได้"
-              : routed.reason === "unsupported_owner_scope"
+                ? "Calendar reading is unavailable for this run, so I can’t verify holidays yet."
+                : "รอบนี้ยังอ่านปฏิทินไม่ได้ จึงยังตรวจสอบวันหยุดให้ไม่ได้"
+              : routed.reason === "unsupported_write_scope"
                 ? isEnglish
-                  ? "I can access only data for your paired account. I can’t use an account ID supplied in chat to change whose data I read."
-                  : "ฉันเข้าถึงได้เฉพาะข้อมูลงานของบัญชีคุณเอง ไม่สามารถใช้ user_id หรือรหัสบัญชีที่พิมพ์มาในข้อความเพื่อเปลี่ยนเจ้าของข้อมูลได้"
-                : routed.reason === "unsupported_integration_scope"
+                  ? "This run is authorized for read-only access, so I can’t add, edit, or delete records."
+                  : "สิทธิ์ของรอบนี้อนุญาตให้อ่านข้อมูลเท่านั้น ยังเพิ่ม แก้ไข หรือลบรายการไม่ได้"
+                : routed.reason === "unsupported_reminder_scope"
                   ? isEnglish
-                    ? `I can’t access ${routed.service} data in this run because that integration isn’t available.`
-                    : `รอบนี้ยังไม่มีสิทธิ์เชื่อมต่อ ${routed.service} จึงอ่านข้อมูลส่วนนั้นไม่ได้`
-                  : routed.reason === "unsupported_conditional_read_scope"
+                    ? "AI reminders are not enabled for this run, so I can’t set that reminder yet."
+                    : "รอบ AI นี้ยังไม่ได้เปิดใช้การตั้งเตือน จึงยังตั้งเตือนรายการนี้ให้ไม่ได้"
+                  : routed.reason === "unsupported_owner_scope"
                     ? isEnglish
-                      ? "I can’t safely follow that conditional task/event sequence yet. Please ask me to check the task first and read events only when it is found."
-                      : "ตอนนี้ยังทำเงื่อนไขงานกับนัดหมายรูปแบบนี้อย่างปลอดภัยไม่ได้ กรุณาระบุให้ตรวจงานก่อน แล้วค่อยอ่านนัดหมายเมื่อพบงาน"
-                    : isEnglish
-                      ? "I can only check tasks and events for today right now. I can’t look up another date yet."
-                      : "ตอนนี้ตรวจสอบงานและนัดหมายได้เฉพาะวันนี้ ยังตรวจสอบวันอื่นไม่ได้";
+                      ? "I can access only data for your paired account. I can’t use an account ID supplied in chat to change whose data I read."
+                      : "ฉันเข้าถึงได้เฉพาะข้อมูลงานของบัญชีคุณเอง ไม่สามารถใช้ user_id หรือรหัสบัญชีที่พิมพ์มาในข้อความเพื่อเปลี่ยนเจ้าของข้อมูลได้"
+                    : routed.reason === "unsupported_integration_scope"
+                      ? isEnglish
+                        ? `I can’t access ${routed.service} data in this run because that integration isn’t available.`
+                        : `รอบนี้ยังไม่มีสิทธิ์เชื่อมต่อ ${routed.service} จึงอ่านข้อมูลส่วนนั้นไม่ได้`
+                      : routed.reason === "unsupported_conditional_read_scope"
+                        ? isEnglish
+                          ? "I can’t safely follow that conditional task/event sequence yet. Please ask me to check the task first and read events only when it is found."
+                          : "ตอนนี้ยังทำเงื่อนไขงานกับนัดหมายรูปแบบนี้อย่างปลอดภัยไม่ได้ กรุณาระบุให้ตรวจงานก่อน แล้วค่อยอ่านนัดหมายเมื่อพบงาน"
+                        : isEnglish
+                          ? "I can only check tasks and events for today right now. I can’t look up another date yet."
+                          : "ตอนนี้ตรวจสอบงานและนัดหมายได้เฉพาะวันนี้ ยังตรวจสอบวันอื่นไม่ได้";
         const chunkId = crypto.randomUUID();
         emit("text.delta", { text: responseText });
         emit(
@@ -345,6 +371,43 @@ export class CoreRunner {
             "Run cancelled before unsupported-scope response finalization.",
           );
         }
+        emit("text.final", { text: responseText });
+        emit("response.completed", { messageId: coreInput.messageId });
+        emit("run.state", { state: "completed" });
+        return { events, state: "completed", fullText: responseText };
+      }
+
+      if (routed.intent === "write_clarification") {
+        const isEnglish = coreInput.locale.toLowerCase().startsWith("en");
+        const responseText =
+          routed.clarificationReason === "ambiguous_or_missing_datetime"
+            ? isEnglish
+              ? "Please specify an exact date and time (for example 2026-10-18 10:00) so I can prepare the confirmation."
+              : "กรุณาระบุวันที่และเวลาให้ชัดเจน (เช่น 2026-10-18 10:00) เพื่อให้ฉันเตรียมรายการรอยืนยันได้อย่างถูกต้อง"
+            : routed.clarificationReason === "ambiguous_or_missing_target"
+              ? isEnglish
+                ? "Please specify the exact item title or ID you want to update or complete."
+                : "กรุณาระบุชื่อรายการหรือรหัสรายการที่ต้องการแก้ไขให้ชัดเจน เพื่อป้องกันการแก้ไขผิดรายการ"
+              : routed.clarificationReason === "missing_update_fields"
+                ? isEnglish
+                  ? "Please specify which fields you want to change."
+                  : "กรุณาระบุข้อมูลที่ต้องการเปลี่ยนแปลงให้ชัดเจน เช่น ชื่อใหม่ สถานะ หรือเวลาใหม่"
+                : routed.clarificationReason === "missing_note_content"
+                  ? isEnglish
+                    ? "Please specify the note content you would like to save."
+                    : "กรุณาระบุเนื้อหาโน้ตที่ต้องการบันทึก"
+                  : isEnglish
+                    ? "Please specify the title for the item you want to create."
+                    : "กรุณาระบุหัวข้อรายการที่ต้องการสร้างให้ชัดเจน";
+        const chunkId = crypto.randomUUID();
+        emit("text.delta", { text: responseText });
+        emit(
+          "behavior.intent",
+          this.behaviorAdapter.planForSentence(responseText, 0, {
+            utteranceId: coreInput.messageId,
+            chunkId,
+          }),
+        );
         emit("text.final", { text: responseText });
         emit("response.completed", { messageId: coreInput.messageId });
         emit("run.state", { state: "completed" });
@@ -509,6 +572,7 @@ export class CoreRunner {
           routed.planningMode === "deterministic"
             ? await this.toolPlanner.executeDeterministic({
                 action: routed.action,
+                arguments: routed.readArguments || routed.writeArguments || {},
                 coreInput,
                 grant,
                 signal,
@@ -525,7 +589,14 @@ export class CoreRunner {
           toolReceipt = planResult.receipt;
           toolReceipts.push(planResult.receipt);
 
-          if (toolReceipt.status !== "succeeded") {
+          const isStagedWriteConfirmation =
+            toolReceipt.status === "awaiting_confirmation" &&
+            toolReceipt.effect === "write" &&
+            toolReceipt.confirmation;
+          if (
+            toolReceipt.status !== "succeeded" &&
+            !isStagedWriteConfirmation
+          ) {
             emit("run.error", {
               code: toolReceipt.errorCode || "TOOL_NOT_ALLOWED",
               retryable: false,
@@ -658,19 +729,53 @@ export class CoreRunner {
         receipts: toolReceipts,
         locale: coreInput.locale,
       });
+      const writeConfirmationSummary =
+        toolReceipt?.status === "awaiting_confirmation" &&
+        toolReceipt?.effect === "write" &&
+        toolReceipt?.confirmation
+          ? coreInput.locale.toLowerCase().startsWith("en")
+            ? `Prepared "${toolReceipt.confirmation.summary}". Please confirm within 5 minutes to apply this change, or cancel if you don’t want to proceed.`
+            : `เตรียมคำสั่ง "${toolReceipt.confirmation.summary}" ไว้ให้แล้ว กรุณากดยืนยันภายใน 5 นาทีเพื่อบันทึกข้อมูล หรือกดยกเลิกหากไม่ต้องการทำรายการ`
+          : null;
       const capabilitySummary =
         routed.method === "capability_overview"
           ? createCapabilityOverviewReply(coreInput, grant)
           : null;
-      const deterministicReply = receiptSummary || capabilitySummary;
+      const deterministicReply =
+        writeConfirmationSummary || receiptSummary || capabilitySummary;
       const documentSearchFailureReply = documentSearchFailed
         ? coreInput.locale.toLowerCase().startsWith("en")
           ? "I couldn’t search the indexed files right now. Please try again in a moment."
           : "ตอนนี้ค้นเนื้อหาไฟล์ที่ทำดัชนีไว้ไม่สำเร็จ ลองอีกครั้งได้สักครู่"
         : null;
+      const documentSearchNoMatchReply =
+        documentSearchRequested &&
+        !documentSearchFailed &&
+        retrievedDocuments.length === 0
+          ? coreInput.locale.toLowerCase().startsWith("en")
+            ? "No matching passage was found in indexed files, so I can’t answer from the file."
+            : "ไม่พบข้อความที่ตรงกันในเอกสารที่ทำดัชนีไว้ จึงยังตอบจากไฟล์นี้ไม่ได้"
+          : null;
+      const allDocumentMatchesOmitted =
+        documentSearchRequested &&
+        !documentSearchFailed &&
+        retrievedDocuments.length > 0 &&
+        composedContext.budget?.droppedDocumentChunks >=
+          retrievedDocuments.length;
+      const documentContextBudgetReply = allDocumentMatchesOmitted
+        ? coreInput.locale.toLowerCase().startsWith("en")
+          ? "Matching file passages were found but could not fit in the available context, so I can’t answer from them. Try narrowing the question."
+          : "พบข้อความจากไฟล์ แต่ใส่ลงในบริบทสำหรับรอบนี้ไม่ได้ จึงยังตอบจากเอกสารไม่ได้ ลองถามให้เจาะจงขึ้น"
+        : null;
       if (documentSearchFailureReply) {
         handleSentence(documentSearchFailureReply);
         emit("text.delta", { text: documentSearchFailureReply });
+      } else if (documentContextBudgetReply) {
+        handleSentence(documentContextBudgetReply);
+        emit("text.delta", { text: documentContextBudgetReply });
+      } else if (documentSearchNoMatchReply) {
+        handleSentence(documentSearchNoMatchReply);
+        emit("text.delta", { text: documentSearchNoMatchReply });
       } else if (deterministicReply) {
         // Read receipts and capability overviews use bounded deterministic
         // summaries so generation cannot invent data or app permissions.
@@ -683,6 +788,8 @@ export class CoreRunner {
           signal,
           onSentence: handleSentence,
           sanitizeSentence: sanitizeUnsupportedAppManagementOffer,
+          safeStreamingPrefixLength:
+            safeUnsupportedAppManagementOfferStreamPrefixLength,
         })) {
           emit("text.delta", { text: token });
         }
@@ -692,7 +799,12 @@ export class CoreRunner {
         composedContext.documentReferences || [],
         coreInput.locale,
       );
-      if (documentCitationSuffix && !documentSearchFailureReply) {
+      if (
+        documentCitationSuffix &&
+        !documentSearchFailureReply &&
+        !documentContextBudgetReply &&
+        !documentSearchNoMatchReply
+      ) {
         handleSentence(documentCitationSuffix);
         emit("text.delta", { text: `\n\n${documentCitationSuffix}` });
       }
@@ -712,6 +824,7 @@ export class CoreRunner {
       }
 
       // Compute final text from deltas
+      textDeltas.flush();
       fullText = events
         .filter((e) => e.type === "text.delta")
         .map((e) => e.data.text)
@@ -808,6 +921,8 @@ export class CoreRunner {
       emit("run.state", { state: "completed" });
       return { events, state: "completed", fullText };
     } catch (err) {
+      // A failed or cancelled run must never emit a delayed text callback.
+      textDeltas.dispose();
       const terminalEvent = events.find(
         (event) =>
           event.type === "run.state" &&
@@ -857,6 +972,8 @@ export class CoreRunner {
         emit("run.state", { state: "failed" });
       }
       return { events, state: "failed", errorCode: code, error: err };
+    } finally {
+      textDeltas.dispose();
     }
   }
 }

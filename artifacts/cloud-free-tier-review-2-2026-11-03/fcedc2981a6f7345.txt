@@ -1,0 +1,116 @@
+Copy page
+Copy page
+Vercel Hobby Plan
+Copy page
+Copy page
+The Hobby plan is
+free
+and aimed at developers with personal projects, and small-scale applications. It offers a generous set of features for individual users on a
+per month
+basis:
+All prices shown are in USD and exclude value-added tax (VAT), goods and services tax (GST), and other applicable taxes. Taxes are calculated based on your billing address and added to your invoice where required by law.
+Learn more about taxes
+.
+Resource | Hobby Included Usage
+Global Config Reads | First 100,000
+Global Config Writes | First 100
+Fast Data Transfer | First 100 GB
+Fast Origin Transfer | First 10 GB
+CDN Requests | First 1,000,000
+Active CPU | 4 CPU-hrs
+Provisioned Memory | 360 GB-hrs
+Function Invocations | First 1,000,000
+Image Transformations | First 5,000
+Image Cache Reads | First 300,000
+Image Cache Writes | First 100,000
+Speed Insights Events | 10,000 events over the last 30 days, shared across the team
+Web Analytics Events | 50,000 events / month included
+Workflow Events | 50,000 events / month included
+Workflow Data Written | 1 GB
+Connect Token Requests | First 500
+Connect Triggers | First 1,000
+Hobby billing cycle
+As the Hobby plan is a free tier there are no billing cycles. In most cases, if you exceed your usage limits on the Hobby plan, you will have to wait until 30 days have passed before you can use the feature again.
+Some usage limits have shorter pause periods:
+Web Analytics
+: collection pauses
+after the grace period and can resume after 7 days
+As stated in the
+fair use guidelines
+, the Hobby plan restricts users to non-commercial, personal use only.
+When your personal account gets converted to a Hobby team, your usage and activity log will be reset. To learn more about this change, read the
+changelog
+.
+Comparing Hobby and Pro plans
+The Pro plan offers more resources and advanced features compared to the Hobby plan. The following table provides a side-by-side comparison of the two plans:
+Feature | Hobby | Pro
+Projects | 200 | Unlimited
+Vercel Function maximum duration | 300s (5 minutes) | 300s (default) - configurable up to 800s ; extended max duration up to 1800s (30 minutes, beta)
+Build vCPUs | 2 | 4, up to 30
+Build memory (GB) | 8 | 8GB, up to 60GB
+Build disk size | 32 GB | 32 GB, up to 64 GB
+Team collaboration features | - | Yes
+Domains per project | 50 | Unlimited
+Deployments per day | 100 | 6,000
+Analytics | 50,000 included Events 1 month of data | On-demand events Web Analytics Plus add-on
+Email support | - | Yes
+RBAC available | N/A | Owner , Member , Billing , Viewer Pro
+Comments | Available | Available for team collaboration
+Drains | - | Configurable (not on a trial)
+Spend Management | N/A | Configurable
+Vercel Toolbar | Available for certain features | Available
+Storage | Blob | Blob
+Activity Logs | Available | Available
+Runtime Logs | 1 hour of logs | 1 day of logs
+DDoS Mitigation | On by default. Optional Attack Mode . | On by default. Optional Attack Mode .
+Vercel WAF IP Blocking | Up to 10 | Up to 40
+Vercel WAF Custom Rules | Up to 3 | Up to 40
+Deployment Protection | Vercel Authentication for preview and production deployments, Deployment Protection Exceptions , and Shareable Links | The Hobby features, plus Password Protection for $ 20 per month per protected project
+Connect Token Requests | 500 included | Unlimited (on-demand)
+Connect Triggers | 1,000 included | Unlimited (on-demand)
+Upgrading to Pro
+You can take advantage of Vercel's Pro trial to explore
+Pro features
+for free during the trial period, with some
+limitations
+.
+The
+free first-year domain offer
+is not available during the Pro trial. It applies to paid Pro teams: a team becomes eligible once it is on a paid Pro plan.
+Experience Vercel Pro for free
+Unlock the full potential of Vercel Pro during your 14-day trial with $20 in credits. Benefit from Pro features like team collaboration and enhanced analytics.
+Start your free Pro trial
+To upgrade from a Hobby plan:
+Go to your
+dashboard
+. If you're upgrading a team, make sure to select the team you want to upgrade
+Open
+Settings
+in the sidebar and select
+Billing
+Under
+Plan
+, if your team is eligible for an upgrade, you can click the
+Upgrade
+button. Or, you may need to create or select a team to upgrade. In that case, you can click
+Create a Team
+or
+Upgrade a Team
+Optionally, add team members. Developer seats cost
+$20 per user / month
+, while Viewer seats are free
+Enter your card details
+Click
+Confirm and Upgrade
+If you would like to end your paid plan, you can
+downgrade to Hobby
+.
+Last updated
+September 14, 2026
+Previous
+Plans
+Next
+Pro Plan
+Was this helpful?
+supported.
+Send

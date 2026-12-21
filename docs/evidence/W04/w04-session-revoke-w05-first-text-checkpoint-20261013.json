@@ -1,0 +1,97 @@
+{
+  "evidenceId": "E33",
+  "capturedAtUtc": "2026-10-13T11:29:28Z",
+  "workPackages": ["W04", "W05"],
+  "status": "LOCAL_RESTORE_SESSION_POLICY_AND_FIRST_TEXT_INSTRUMENTATION_FIXTURES_VERIFIED_EXTERNAL_GATES_OPEN",
+  "ownerDecisions": {
+    "restoreToNewProfileOrDevice": "Revoke every previously active device session and require mobile re-pairing",
+    "failureModel": "D drive and PC lost; restore on a new Windows profile or device",
+    "recoverySecretCustody": "Owner password manager plus a separate offline copy",
+    "recoveryDestination": "H:\\My Drive\\AIIIIIIIIIIII",
+    "tombstoneRetention": "Retain content-free tombstones until Owner deletes them after rotating all older backups"
+  },
+  "implementation": {
+    "restoreSessionPolicy": {
+      "source": "replayRecoveryPolicies",
+      "whenApplied": "After Owner-binding and every remote tombstone are validated, before the recovered database is published",
+      "databaseEffect": "Set revoked_at for all unrevoked rev4_device_sessions belonging to the bound Owner; retain rows for audit and foreign-key history",
+      "resultField": "revokedDeviceSessions",
+      "runtimeEnforcement": "LocalSessionService rejects the prior access token and refuses refresh-token rotation after revocation"
+    },
+    "firstTextLatency": {
+      "clock": "Monotonic performance.now from immediately before API run submission to the first non-empty text.delta or text.final event",
+      "browserEvent": "gf:chat-first-text-latency",
+      "eventDetail": ["runId", "durationMs"],
+      "dataBoundary": "Window-local event only; no conversation text, storage, or network request",
+      "resumeBehavior": "A reattached run without an in-memory submission timestamp emits no measurement",
+      "cleanup": "Forget tracking on cancellation, stream error, terminal close, and component destruction"
+    }
+  },
+  "verification": {
+    "targetedCommand": "node --test scripts/rev4-portable-recovery.test.mjs scripts/first-text-latency.test.mjs",
+    "targetedTests": {
+      "recoveryPolicyAndExistingRecoverySuite": 18,
+      "firstTextLatency": 4,
+      "totalPassed": 22,
+      "failed": 0
+    },
+    "targetedLog": ".cache/repo-audit-20261013/w04-session-revoke-w05-first-text-targeted.log",
+    "targetedLogSha256": "f6fa7ec37eb4bf556d58a34da795d17ab307b3b6702b60e32c607b66e28cf66f",
+    "fullCiCommand": "npm run ci",
+    "fullCiExitCode": 0,
+    "fullCiTests": {
+      "root": { "passed": 347, "failed": 0 },
+      "gateway": { "passed": 130, "failed": 0 },
+      "worker": { "passed": 16, "failed": 0 },
+      "total": { "passed": 493, "failed": 0 }
+    },
+    "fullCiIncludes": [
+      "Prettier format check",
+      "ESLint",
+      "Client and API typecheck",
+      "production Client and API builds",
+      "root, Gateway, and worker CI suites",
+      "local health/readiness smoke"
+    ],
+    "fullCiLog": ".cache/repo-audit-20261013/w04-session-revoke-w05-first-text-full-ci.log",
+    "fullCiLogSha256": "5192b511e9b134a6607dd8607fa3edce00b3af580961f3fb0b41efd71ca3b71c",
+    "serviceReadOnlyCheck": {
+      "checkedAtUtc": "2026-10-13T11:28:16.516Z",
+      "api": "responding",
+      "nodeGateway": "responding",
+      "tts": "unreachable",
+      "privateOverlay": "no-state"
+    },
+    "recoveryDestinationReadOnlyCheck": {
+      "path": "H:\\My Drive\\AIIIIIIIIIIII",
+      "directoryExists": true,
+      "driveType": 3,
+      "googleDriveFsProcessRunning": true,
+      "gfrecArchiveCount": 0,
+      "driveSyncVerified": false
+    },
+    "localClientBuild": {
+      "path": "apps/client/dist/client/browser/main-LLPZLQWO.js",
+      "sha256": "942af1ee06a900aac9ae5166d55c38fba22766dc99ee62121015ee2d8c3c3644",
+      "containsFirstTextEvent": true,
+      "deployed": false
+    }
+  },
+  "sourceSha256": {
+    "scripts/local-portable-recovery.mjs": "56d8e6f5395902cbb8a0517e2367eba238c3990fa51a483e8c8f60abdf0b8012",
+    "scripts/rev4-portable-recovery.test.mjs": "3f972cd31ed463e1b115e920b29022aaf457671f6cbea9192295ef583e59d006",
+    "apps/client/src/app/core/first-text-latency.mjs": "643772e9936798498648b1dff19794e030b6a8e908f91040976f04507a906c93",
+    "apps/client/src/app/core/first-text-latency.d.mts": "aa3e2e111e0b1233a5c10f1693f8835aab623bcb5c402da881c54386249a8e01",
+    "apps/client/src/app/pages/chat.page.ts": "e740ae5dfcdbbbfb91fa48d07d2213692c2546bc43a75b65ecc43a61a783b6f5",
+    "scripts/first-text-latency.test.mjs": "51d903a14d1363b6196401d77cd29bd2d2f5c1098f25de2a2536d2d62431d2fb",
+    "package.json": "37d281da149e5dceea7de862cdee22d3bd8b6056e1de129291d33f56e281bb31"
+  },
+  "remainingGates": [
+    "Owner reruns the hidden-prompt archive command using an accepted 20-1024 UTF-8 byte secret, then archive metadata/hash are verified without exposing the secret",
+    "Verify offsite sync completion at the Owner-approved destination",
+    "Restore on a different Windows profile/device and verify DPAPI rewrap, session revocation/re-pair, integrity, foreign keys, source-count reconciliation, rollback, and remote tombstone replay",
+    "Deploy source-aligned W05 Client/System/worker only through its approved release gate; complete authenticated Owner pairing, live PC relay roundtrip, browser first-text event capture, and physical network/restart/cancellation acceptance",
+    "TTS was unreachable during the read-only service check; required TTS/playback/Live2D acceptance remains open"
+  ],
+  "boundary": "Local source, isolated SQLCipher LocalDatabase fixture, production build, automated CI, and read-only loopback/destination checks only. No recovery archive was created, no Owner secret was read, Google Drive sync was not verified, no new-profile restore was performed, no authenticated relay session was used, and no deployment or hosted mutation occurred. W04 and W05 remain open."
+}

@@ -13,7 +13,10 @@
 import crypto from "node:crypto";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
-import { REV4_READONLY_CONNECTOR_TOOLS } from "@secretary/contracts";
+import {
+  REV4_READONLY_CONNECTOR_TOOLS,
+  REV4_WRITE_TOOLS,
+} from "@secretary/contracts";
 import {
   validateToolProposal,
   validateToolReceipt,
@@ -21,6 +24,7 @@ import {
 } from "./contracts.mjs";
 
 const READ_TOOL_EXECUTORS = new Map([
+  ["get_calendar_range", "calendar.range.read"],
   ["get_today_agenda", "agenda.today.read"],
   ["get_today_tasks", "tasks.today.read"],
   ["get_today_events", "events.today.read"],
@@ -30,17 +34,30 @@ const READ_TOOL_EXECUTORS = new Map([
   ]),
 ]);
 
-function getAuthorizedReadTools(coreInput, grant) {
-  return (coreInput.allowedTools || []).filter(
-    (tool) =>
+const WRITE_TOOL_EXECUTORS = new Map(
+  REV4_WRITE_TOOLS.map(({ publicName, executorKey }) => [
+    publicName,
+    executorKey,
+  ]),
+);
+
+function getAuthorizedTools(coreInput, grant) {
+  return (coreInput.allowedTools || []).filter((tool) => {
+    const isRead =
       READ_TOOL_EXECUTORS.get(tool.publicName) === tool.executorKey &&
+      tool.effect === "read";
+    const isWrite =
+      WRITE_TOOL_EXECUTORS.get(tool.publicName) === tool.executorKey &&
+      tool.effect === "write";
+    return (
+      (isRead || isWrite) &&
       tool.schemaVersion === "1" &&
-      tool.effect === "read" &&
       tool.argumentsSchema?.type === "object" &&
       tool.argumentsSchema.additionalProperties === false &&
       grant.tools?.includes(tool.executorKey) &&
-      grant.serviceScopes?.includes(tool.executorKey),
-  );
+      grant.serviceScopes?.includes(tool.executorKey)
+    );
+  });
 }
 
 export class ToolPlanner {
@@ -56,7 +73,7 @@ export class ToolPlanner {
       throw new ValidationError("RUN_CANCELLED", "Tool planning cancelled.");
     }
 
-    const allowed = getAuthorizedReadTools(coreInput, grant);
+    const allowed = getAuthorizedTools(coreInput, grant);
     if (allowed.length === 0) {
       return null;
     }
@@ -115,6 +132,7 @@ export class ToolPlanner {
 
   async executeDeterministic({
     action,
+    arguments: deterministicArguments = {},
     coreInput,
     grant,
     signal = null,
@@ -130,7 +148,7 @@ export class ToolPlanner {
       );
     }
 
-    const definition = getAuthorizedReadTools(coreInput, grant).find(
+    const definition = getAuthorizedTools(coreInput, grant).find(
       (tool) => tool.executorKey === action,
     );
     if (!definition) {
@@ -140,8 +158,11 @@ export class ToolPlanner {
       );
     }
 
+    this.validateArguments(definition, deterministicArguments);
+
     return this.proposeAndExecute({
       definition,
+      arguments: deterministicArguments,
       coreInput,
       grant,
       signal,

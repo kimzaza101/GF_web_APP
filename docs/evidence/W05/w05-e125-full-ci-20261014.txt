@@ -1,0 +1,843 @@
+command=npm run ci
+
+> gf-web-app-secretary@0.1.0 ci
+> npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run health:smoke
+
+
+> gf-web-app-secretary@0.1.0 format:check
+> prettier --end-of-line auto --check "apps/**/*.{ts,html,css,json}" apps/client/src/app/core/relay-crypto.mjs apps/client/src/app/core/relay-crypto.d.mts apps/client/src/app/core/local-api-error.mjs apps/client/src/app/core/local-api-error.d.mts apps/client/src/app/core/relay-poll-policy.mjs apps/client/src/app/core/relay-poll-policy.d.mts "packages/**/*.{ts,json}" "scripts/**/*.mjs" infra/home-ai-worker/src/relay-protocol.mjs infra/home-ai-worker/src/relay-worker.mjs infra/home-ai-worker/src/generate-relay-keypair.mjs infra/home-ai-worker/test/relay-protocol.test.mjs infra/home-ai-worker/test/relay-worker.test.mjs "api/**/*.js" vercel.json README.md eslint.config.mjs package.json .github/workflows/ci.yml "infra/home-ai-gateway/**/*.mjs" "infra/home-ai-worker/**/*.mjs" infra/home-ai-gateway/package.json infra/home-ai-worker/package.json apps/client/src/app/core/device-session-route-policy.mjs apps/client/src/app/core/device-session-route-policy.d.mts apps/client/src/app/core/local-settings-policy.mjs apps/client/src/app/core/rev4-event-batch-replay.mjs apps/client/src/app/core/rev4-event-batch-replay.d.mts apps/client/src/app/core/local-settings-policy.d.mts apps/client/src/app/core/first-text-latency.mjs apps/client/src/app/core/first-text-latency.d.mts
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> gf-web-app-secretary@0.1.0 lint
+> eslint api apps/client/src apps/api/src packages/contracts/src packages/behavior-planner/src scripts infra/home-ai-gateway/src infra/home-ai-gateway/test infra/home-ai-worker/src infra/home-ai-worker/test
+
+
+> gf-web-app-secretary@0.1.0 typecheck
+> npm run build:contracts && npm run build:behavior && npm run typecheck:client && npm run typecheck:api
+
+
+> gf-web-app-secretary@0.1.0 build:contracts
+> npm run build --workspace @secretary/contracts
+
+
+> @secretary/contracts@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:behavior
+> npm run build --workspace @secretary/behavior-planner
+
+
+> @secretary/behavior-planner@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 typecheck:client
+> npm run typecheck --workspace @secretary/client
+
+
+> @secretary/client@0.1.0 typecheck
+> ngc -p tsconfig.app.json --noEmit
+
+
+> gf-web-app-secretary@0.1.0 typecheck:api
+> npm run typecheck --workspace @secretary/api
+
+
+> @secretary/api@0.1.0 typecheck
+> tsc -p tsconfig.build.json --noEmit
+
+
+> gf-web-app-secretary@0.1.0 build
+> npm run build:contracts && npm run build:behavior && npm run build:client && npm run build:api
+
+
+> gf-web-app-secretary@0.1.0 build:contracts
+> npm run build --workspace @secretary/contracts
+
+
+> @secretary/contracts@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:behavior
+> npm run build --workspace @secretary/behavior-planner
+
+
+> @secretary/behavior-planner@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:client
+> npm run build --workspace @secretary/client
+
+
+> @secretary/client@0.1.0 prebuild
+> node ../../scripts/write-client-config.mjs && node ../../scripts/prepare-live2d-assets.mjs && node ../../scripts/copy-live2d-core.mjs
+
+Generated the client runtime config.
+Prepared 37 model entries and 13 WebGL shader entries under D:\GF_web_APP\apps\client\src\assets\live2d
+Prepared Cubism Core 228042 bytes at D:\GF_web_APP\apps\client\src\assets\live2d\core\live2dcubismcore.min.js
+
+> @secretary/client@0.1.0 build
+> node ../../scripts/run-client-cli.mjs build --configuration production
+
+> Building...
+√ Building...
+Initial chunk files   | Names         |  Raw size | Estimated transfer size
+main-LLSUP2SL.js      | main          |   2.00 MB |               364.81 kB
+chunk-BhxAoMEa.js     | -             |  38.03 kB |                13.21 kB
+styles-JOFBVNGP.css   | styles        |  37.36 kB |                 4.76 kB
+polyfills-HCVZEMXE.js | polyfills     |  35.88 kB |                11.64 kB
+chunk-ZzdELAcu.js     | -             |   3.08 kB |                 1.22 kB
+chunk-l5VViNwo.js     | -             | 989 bytes |               989 bytes
+chunk-D9AI81tR.js     | -             | 102 bytes |               102 bytes
+
+                      | Initial total |   2.12 MB |               396.73 kB
+
+Lazy chunk files      | Names         |  Raw size | Estimated transfer size
+chunk-IL16omzb.js     | lappdelegate  | 223.56 kB |                38.12 kB
+chunk-Cn_I36rQ.js     | -             |  26.14 kB |                 7.04 kB
+chunk-BuGymciU.js     | web           |   5.08 kB |                 1.20 kB
+chunk-D2rQmOD1.js     | p-D4NOsSCE    |   4.97 kB |                 1.98 kB
+chunk-yF3Izuzq.js     | -             |   3.45 kB |               935 bytes
+chunk-DZcuOojD.js     | p-C_NQIzjP    |   1.63 kB |               743 bytes
+chunk-CiLi4S_F.js     | web           |   1.49 kB |               535 bytes
+chunk-D_QgKoCk.js     | native        |   1.06 kB |               336 bytes
+chunk-86Z74tQu.js     | web           |   1.05 kB |               383 bytes
+chunk-ytjZ_3lJ.js     | web           |   1.04 kB |               346 bytes
+chunk-1WgjXSTw.js     | p-BmVRXR1y    | 933 bytes |               933 bytes
+chunk-CpVc70pm.js     | p-yjLe0sN2    | 641 bytes |               641 bytes
+chunk-DUBceHzF.js     | p-BUVGbkSc    | 541 bytes |               541 bytes
+chunk-WNq2zf4G.js     | p-q2WJ5Igc    | 253 bytes |               253 bytes
+chunk-CAVlHQ1F.js     | web           | 211 bytes |               211 bytes
+...and 5 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [6.600 seconds] - 2026-10-14T10:59:54.894Z
+
+Output location: D:\GF_web_APP\apps\client\dist\client
+
+
+> gf-web-app-secretary@0.1.0 build:api
+> npm run build --workspace @secretary/api
+
+
+> @secretary/api@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> gf-web-app-secretary@0.1.0 pretest
+> npm run build:contracts && npm run build:behavior && npm run build:api
+
+
+> gf-web-app-secretary@0.1.0 build:contracts
+> npm run build --workspace @secretary/contracts
+
+
+> @secretary/contracts@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:behavior
+> npm run build --workspace @secretary/behavior-planner
+
+
+> @secretary/behavior-planner@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> gf-web-app-secretary@0.1.0 build:api
+> npm run build --workspace @secretary/api
+
+
+> @secretary/api@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> gf-web-app-secretary@0.1.0 test
+> node --test scripts/contracts.test.mjs scripts/auth.test.mjs scripts/client-auth-guard.test.mjs scripts/tasks.test.mjs scripts/calendar-notes.test.mjs scripts/calendar-time.test.mjs scripts/behavior-planner.test.mjs scripts/chat-interrupt.test.mjs scripts/rev4-ai-c0.test.mjs scripts/rev4-audio-system.test.mjs scripts/audio-queue-lipsync.test.mjs scripts/character-controller.test.mjs scripts/test-p07-finalizer-url.mjs scripts/live-ai-core-preflight.test.mjs scripts/assert-build-path.test.mjs scripts/rev4-event-schema-compat.test.mjs scripts/rev4-event-stream.test.mjs scripts/rev4-run-event-batches.test.mjs scripts/rev4-portable-recovery.test.mjs scripts/recovery-kit.test.mjs scripts/rev4-system-core-crosscheck.test.mjs scripts/rev4-system-local.test.mjs scripts/rev4-database-encryption.test.mjs scripts/rev4-system-http.test.mjs scripts/rev4-document-rag-system.test.mjs scripts/rev4-p08-http.test.mjs scripts/rev4-session-revoke-queued.test.mjs scripts/rev4-p08-live-harness.test.mjs scripts/rev4-p08-gateway-system.e2e.test.mjs scripts/rev4-device-session-admin.test.mjs scripts/rev4-retention-policy.test.mjs scripts/health-readiness.test.mjs scripts/local-system-diagnostics.test.mjs scripts/local-service-diagnostics.test.mjs scripts/local-system-supervisor.test.mjs scripts/system-connectivity.test.mjs scripts/device-session-storage.test.mjs scripts/system-data-http.test.mjs scripts/local-files-system.test.mjs scripts/r2-business-import.test.mjs scripts/r2-owner-copy-format.test.mjs scripts/rev4-memory-system.test.mjs scripts/rev4-vector-memory-system.test.mjs scripts/rev4-p09-tools.test.mjs scripts/rev4-p09-confirmation.test.mjs scripts/rev4-p10-reminders.test.mjs scripts/rev4-p10-http.test.mjs scripts/rev4-p11-resilience.test.mjs scripts/rev4-p12-plugins.test.mjs scripts/readonly-plugins.test.mjs scripts/client-runtime-config.test.mjs scripts/write-client-config.test.mjs scripts/vercel-relay.test.mjs scripts/vercel-relay-crypto.test.mjs scripts/relay-network-cancellation.test.mjs scripts/login-pairing-concurrency.test.mjs scripts/chat-bootstrap-policy.test.mjs scripts/chat-run-state-ui.test.mjs scripts/local-data-acl.test.mjs scripts/local-secrets-acl.test.mjs scripts/rev4-grant-key-store.test.mjs scripts/rev4-startup-process-recovery.test.mjs scripts/first-text-latency.test.mjs && npm run test:gateway:ci && npm run test:worker:ci
+
+✔ Vercel builds stay inside the project root (2.4029ms)
+✔ GitHub Actions builds stay inside the project root without VERCEL (0.5471ms)
+✔ local Windows builds still require D: (0.4414ms)
+✔ AudioQueue maintains strict FIFO chunk ordering (1.2032ms)
+✔ AudioQueue pause and resume lifecycle (0.1929ms)
+✔ AudioQueue keeps the current chunk when browser blocks autoplay (0.1183ms)
+✔ AudioQueue interrupt policy clears queue and resets state to idle immediately (0.1528ms)
+✔ AudioQueue playback error gracefully recovers without hanging speaking state (0.1384ms)
+✔ AudioQueueService retries an autoplay-blocked chunk after a user gesture (7.724ms)
+✔ AudioQueueService ignores a stale play rejection after interrupt (1.277ms)
+✔ AudioQueueService ignores media events from a retired playback after interrupt (1.2074ms)
+✔ AudioQueueService keeps a paused chunk when its pending play attempt rejects (1.379ms)
+✔ Lip Sync: silence produces mouthOpen = 0 (Dead Zone) (0.4398ms)
+✔ Lip Sync: speech audio produces mouthOpen > 0 (0.7775ms)
+✔ Lip Sync: output is strictly clamped to [0.0, 1.0] (0.2576ms)
+✔ Lip Sync: smoothing formula applies previous * 0.65 + current * 0.35 (0.1269ms)
+✔ LipSyncService interrupt immediately closes the mouth and emits a zero frame (0.2162ms)
+✔ Live2D Sparks manifest declares LipSync parameter mapped to ParamMouthOpenY (1.2224ms)
+✔ protected API requests reject missing and malformed bearer tokens (1.7735ms)
+✔ verified request client forwards the caller token for RLS queries (38.1188ms)
+✔ Auth rejection fails closed for invalid or forged token (2.8955ms)
+✔ Auth rejection fails closed for expired token (1.9687ms)
+✔ Auth rejection fails closed for wrong-issuer or wrong-audience (2.3668ms)
+✔ device-session guard rejects a Supabase JWT even for the bound owner (0.6007ms)
+✔ legacy Supabase business routes are hidden in local mode and explicit in Supabase mode (1.105ms)
+PERF01 average plan() = 0.0114 ms
+✔ BP01 clamp01 clamps any number into 0..1 (4.9085ms)
+✔ BP01 clamp honors custom logical ranges (0.1944ms)
+✔ BP01 sanitizeNumber replaces non-finite values with the fallback (0.1451ms)
+✔ BP01 logical ranges cover every LogicalParameterTarget field (0.9067ms)
+✔ DEP01 behavior-planner package has zero runtime dependencies (0.5348ms)
+✔ DEP01 behavior-planner source imports only relative modules (2.7148ms)
+✔ EMO01 happy 1.0 reproduces the happy profile target exactly (1.8361ms)
+✔ EMO02 shy 1.0 raises blush above zero (0.332ms)
+✔ EMO03 blueprint section 20 happy+shy example blends as weighted sum (0.8685ms)
+✔ EMO04 NaN, Infinity and out-of-range weights are clamped safely (0.6038ms)
+✔ EMO05 missing emotion falls back to neutral (0.4495ms)
+✔ EMO06 emotions vector wins over single emotion input (0.2836ms)
+✔ EMO09 normalizeEmotionInput converts single emotion with intensity (0.136ms)
+✔ STM01 every valid blueprint transition is accepted (0.8588ms)
+✔ STM02 invalid and unknown transitions are ignored without crashing (0.3061ms)
+✔ STM03 transition helpers expose the blueprint table (0.1324ms)
+✔ OVR01 error state overrides AI happiness with a worried reaction (0.2703ms)
+✔ LAT01 sub-400ms thinking stays light without a large motion (0.3427ms)
+✔ LAT02 400-2000ms thinking selects thinking_light (0.1818ms)
+✔ LAT03 2-5s thinking selects thinking (0.1686ms)
+✔ LAT04 beyond 5s thinking selects thinking_extended (0.1722ms)
+✔ LAT05 thinking state applies the section 16 target override (0.1885ms)
+✔ GES01 an AI gesture hint beats the random pool for any seed (0.3042ms)
+✔ GES02 an unknown gesture falls back to the dominant emotion motions (0.2107ms)
+✔ GES03 repeated planning avoids repeating the last pool motion (2.6311ms)
+✔ GES04 an empty motion pool resolves to undefined without crashing (0.3253ms)
+✔ VAR01 the same seed replays the exact same intent sequence (22.6883ms)
+✔ VAR02 a different seed eventually produces a different sequence (0.7021ms)
+✔ BIAS01 bias moves targets in the documented direction (0.2279ms)
+✔ BIAS02 identity bias leaves the blended target untouched (0.1475ms)
+✔ PRI01 priority follows the section 17 table (0.8754ms)
+✔ RES01 undefined, garbage and empty inputs fall back to neutral idle (0.2906ms)
+✔ RES02 unknown emotion names drop to the neutral profile (0.1889ms)
+✔ RES03 speaking blocks face-disturbing motions (0.2293ms)
+✔ CFG01 shipped bias defaults match the blueprint persona (0.2047ms)
+✔ FLOW01 waiting for the LLM escalates thinking and then speaks (0.2641ms)
+✔ PERF01 plan() stays well inside the soft 2ms desktop budget (25.012ms)
+✔ Event create requires offset-aware timestamps and accepts an open-ended event (4.2592ms)
+✔ Event create and update reject reversed or zero-length time ranges (1.7143ms)
+✔ Event range queries require a positive bounded interval (1.2566ms)
+✔ Note create accepts Thai text and Markdown but rejects ownership fields (0.7921ms)
+✔ Note patch requires a change and a positive expected version is optional (0.8206ms)
+✔ Note search trims the phrase and limits its length (0.7869ms)
+✔ Calendar converts profile-zone local input to an offset-aware instant (30.3594ms)
+✔ Calendar rejects missing and ambiguous local times around DST changes (3.3055ms)
+✔ Calendar day bounds follow 23-hour and 25-hour DST days (0.7809ms)
+✔ Calendar month grid includes six Monday-first weeks (0.5766ms)
+✔ emotion mapping uses only allow-listed model visuals (0.9492ms)
+✔ unsupported emotions resolve to neutral instead of an unknown asset (0.4567ms)
+✔ motion names are allow-listed and unknown names fall back to idle (0.6101ms)
+✔ motion priority and intensity are clamped to their supported ranges (1.1264ms)
+✔ speaking motions restore the current state and interrupt TalkSoft on finish (0.3433ms)
+✔ request thinking state resets after success, rejection, and timeout (0.7717ms)
+✔ fresh Chat bootstrap lists canonical conversations with one GET (5.8687ms)
+✔ repeated and concurrent Chat lists perform only canonical GET requests (1.0534ms)
+✔ empty canonical list remains empty without a bootstrap mutation (4.6514ms)
+✔ Chat canonical list rejects a non-array response (2.8768ms)
+✔ Chat canonical list rejects an invalid conversation ID (1.5507ms)
+✔ Chat canonical list rejects unsupported conversation fields (0.7419ms)
+✔ Chat canonical list rejects over 100 conversations (1.2314ms)
+✔ canonical list failure propagates without an extra mutation or fallback (1.0024ms)
+✔ ordinary conversation deletion keeps its existing DELETE route and schema (6.8814ms)
+✔ ordinary conversation deletion still rejects an invalid success response (0.8116ms)
+✔ run status hydration reads the existing paired route with exact run and conversation scope (1.8604ms)
+✔ run status hydration rejects mismatched identity and uncontracted payload (0.8543ms)
+✔ client recognizes the Gateway stop and cancel phrases (1.1151ms)
+✔ client recognizes mute phrases without treating normal messages as controls (0.3446ms)
+✔ run status uses fixed Thai labels in an accessible status note (4.0358ms)
+✔ the stop button reserves its mobile tap target while the run is idle (0.5265ms)
+✔ submit displays actual System accepted metadata (3.2616ms)
+✔ submit displays actual System running metadata (0.6732ms)
+✔ submit displays actual System completed metadata (0.5373ms)
+✔ submit displays actual System failed metadata (0.5129ms)
+✔ submit displays actual System cancelled metadata (0.4091ms)
+✔ an in-flight submit does not invent a run state and a rejected submit remains retryable (0.7601ms)
+✔ an ambiguous accepted submission retries with the same key and no duplicate messages (1.0337ms)
+✔ live persisted completed state survives stream completion (5.2906ms)
+✔ live persisted failed state survives stream completion (1.061ms)
+✔ live persisted cancelled state survives stream completion (0.6343ms)
+✔ text.final and response.completed do not invent a terminal run state (3.7569ms)
+✔ optional System degradation can precede actual completed state (1.2916ms)
+✔ model error becomes failed only on actual System failed state (0.5954ms)
+✔ connection recovery reattaches once at the last accepted cursor without resubmitting (26.5372ms)
+✔ connection recovery reloads canonical messages after the run becomes terminal (2.6161ms)
+✔ connection recovery attaches to a newer canonical run without resubmitting (1.5128ms)
+✔ resume seeds active metadata and applies bounded historical run states (0.9737ms)
+✔ resume with an existing assistant uses actual metadata without historical replay (0.4907ms)
+✔ stale live events, errors and completion cannot overwrite a new run (1.1789ms)
+✔ completion rechecks current run after pending audio cleanup (0.4395ms)
+✔ stale historical replay cannot overwrite a newly attached run (0.5368ms)
+✔ confirmed cancellation displays cancelled and ignores late old-run events (7.4092ms)
+✔ cancellation interrupts playback and discards an audio fetch already in flight (1.2086ms)
+✔ unconfirmed cancellation suppresses late text and audio while the run stays active (1.7962ms)
+✔ unsuccessful cancellation during historical replay still attaches the live listener (0.9341ms)
+✔ stale cancellation acknowledgement cannot cancel or stop a new run (0.5072ms)
+✔ new conversation and conversation selection clear a previous run status (1.9506ms)
+✔ conversation selection blocks new submission until active-run reconciliation finishes (2.8468ms)
+✔ browser reconnect blocks new submission until active-run reconciliation finishes (0.908ms)
+✔ reload restores canonical completed status even when an assistant final already exists (0.685ms)
+✔ reload restores canonical failed status even when an assistant final already exists (0.357ms)
+✔ reload restores canonical cancelled status even when an assistant final already exists (0.235ms)
+✔ a delayed terminal-status response cannot overwrite a new active run (0.4459ms)
+✔ a delayed message read cannot overwrite a newly selected conversation (0.3959ms)
+✔ status lookup failure does not infer completed state from a saved assistant row (0.4124ms)
+✔ empty Chat bootstrap and repeated reloads do not create conversations (0.4305ms)
+✔ browser reconnect reloads canonical terminal state without resubmitting (312.0257ms)
+✔ first submission reserves the busy state before delayed conversation creation (0.7328ms)
+✔ normal submit remains blocked while canonical bootstrap is pending (0.4211ms)
+✔ a stale bootstrap reply cannot replace a newly active conversation (0.2667ms)
+✔ device-session guard captures Router before awaiting session access (1.228ms)
+✔ app-shell guard retains a locally paired route when token refresh is offline (0.3239ms)
+✔ public-only guard returns an offline paired client to the app shell (0.2247ms)
+✔ compiled auth guards keep paired offline routes but reject unpaired routes (79.5333ms)
+✔ unpaired Client routes allow Settings bootstrap only in local mode (0.2919ms)
+✔ local Settings hides profile, reminders, and Live2D until pairing is restored (0.2674ms)
+(node:36364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/GF_web_APP/apps/client/src/app/core/runtime-config-validation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\GF_web_APP\apps\client\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime config accepts only the declared System data backends (1.563ms)
+✔ runtime config rejects malformed objects and empty required strings (0.4067ms)
+✔ public registration requires an explicit boolean runtime policy (0.179ms)
+✔ business data route selection keeps the chosen backend and path together (0.942ms)
+✔ canonical run status metadata is strict and does not accept ownership or fabricated state (4.9889ms)
+✔ audio relay chunks require exact bounded offsets, lengths, and digests (2.4389ms)
+✔ automatic Memory fast path captures direct first-person preferences (1.4318ms)
+✔ automatic Memory policy accepts supported preferences and owned projects only (12.9159ms)
+✔ health contract accepts a healthy API response (1.0115ms)
+✔ readiness contract identifies the local database check explicitly (1.3544ms)
+✔ device session contract accepts credentials and rejects uncontracted fields (1.7838ms)
+✔ device pairing-code contract accepts only a six digit code and expiry (0.7259ms)
+✔ task create contract rejects user supplied ownership fields (0.8542ms)
+✔ task dates are explicit and cannot be silently combined (1.2725ms)
+✔ profile updates accept valid preferences and reject invalid timezones or ownership (27.0949ms)
+✔ profile updates reject empty patches and invalid display_names (0.3623ms)
+✔ profile response contract requires server-owned identity and timestamps (1.5078ms)
+✔ reminder contract requires an ISO time and paired target reference (1.9872ms)
+✔ Rev4 conversation client contracts match persisted server response fields (17.0573ms)
+✔ paired browser session survives reload in tab storage until refresh expiry (1.9501ms)
+✔ expired refresh sessions are removed and require pairing again (0.3473ms)
+✔ malformed and schema-rejected session values are cleared (0.231ms)
+✔ clearing a tab session leaves its device identity intact (0.1676ms)
+✔ first-text latency is isolated by run and recorded once (0.9654ms)
+✔ resumed runs and invalid monotonic timestamps produce no measurement (0.1955ms)
+✔ cancelled or abandoned runs can be forgotten without telemetry (0.1664ms)
+✔ local browser event exposes only run ID and timing, never message text (1.043ms)
+✔ health remains a liveness check and does not probe the database (2.1363ms)
+✔ readiness reports the local SQLite probe and fails closed if it fails (2.5526ms)
+✔ live AI Core context is pinned to the selected 8K profile (1.4869ms)
+✔ live AI Core preflight accepts the exact start reserve (0.3795ms)
+✔ live AI Core preflight stops before inference when host RAM is low (0.2195ms)
+✔ full live AI Core smoke rejects 9 GiB RAM even with abundant VRAM (0.176ms)
+✔ live AI Core preflight stops before inference when GPU VRAM is low (1.674ms)
+✔ live AI Core preflight rejects invalid hardware readings (0.2778ms)
+✔ local data ACL verifier restricts the existing D: data tree (3301.8591ms)
+✔ local files stay owner-scoped and explicit text indexing enables bounded search (6941.7634ms)
+✔ runtime secret ACL verifier restricts present environment files (3162.2421ms)
+✔ local service diagnostics checks loopback health and reports redacted overlay state (40.4792ms)
+✔ local service diagnostics reports unreachable or degraded dependencies without exposing response data (2.0682ms)
+✔ local service diagnostics does not require TTS while Audio is disabled (5.0528ms)
+✔ local service diagnostics rejects remote, credentialed, and path-bearing probe bases (0.9573ms)
+✔ local service diagnostics bounds health response bodies (3.149ms)
+✔ local service diagnostics probes Tailscale without a shell and emits no peer identifiers (0.7721ms)
+✔ local service diagnostics maps overlay login and CLI failures to safe states (1.0109ms)
+✔ local diagnostics reports SQLite sizes and fresh backup metadata without paths (625.7699ms)
+✔ GPU resource parser validates and sanitizes nvidia-smi readings (0.9525ms)
+✔ GPU collector uses one bounded read-only query and fails soft (0.5996ms)
+✔ local diagnostics detects stale, missing, and unconfigured backup states (1485.1742ms)
+✔ local diagnostics emits low-space, missing-database, and invalid-configuration states (1275.4713ms)
+✔ supervisor and task installer npm entrypoints are wired to the protected runtime (1.2258ms)
+✔ persistent supervisor logs contain only bounded lifecycle metadata (90.5216ms)
+✔ supervisor configuration requires an explicit same-volume DB path and private token (1.1596ms)
+✔ supervisor accepts distinct validated loopback ports for isolated runs (1.1201ms)
+✔ Gateway config accepts a SystemPort URL and separate service token (2.0597ms)
+✔ supervisor probes Gateway liveness without coupling it to Ollama readiness (10.5192ms)
+✔ supervisor cancels health response bodies that exceed its streaming byte limit (3.2744ms)
+✔ loopback port guard distinguishes a free port from an active listener (88.6324ms)
+✔ Supervisor stop endpoint is loopback-authenticated and refuses unowned services (82.8462ms)
+✔ supervisor reuses external services and leaves them untouched on stop (4.5663ms)
+✔ supervisor refuses unknown applications on its loopback port without spawning or killing them (1.0016ms)
+✔ supervisor starts only absent services with allowlisted loopback environment and secret-free arguments (4.6083ms)
+✔ supervisor forwards only public Supabase Auth configuration to its API child (2.1394ms)
+✔ supervisor starts and owns lazy F5 and TTS services only after resource preflight (20.4896ms)
+✔ supervisor keeps Core running and disables Audio when resource preflight fails (1.9466ms)
+✔ supervisor restarts an exited owned service and then stops only owned children (14.164ms)
+✔ supervisor restarts an owned service after repeated readiness failures (28.8501ms)
+✔ login excludes duplicate login and pairing through automatic pairing (3.511ms)
+✔ manual code pairing excludes other actions and preserves safe returnUrl (0.954ms)
+✔ Owner pairing excludes repeated Owner, code and login actions (2.2434ms)
+✔ automatic pairing failure clears both states and preserves its error (0.9983ms)
+✔ login failure clears busy and permits a subsequent Owner pairing (0.6861ms)
+✔ already paired login skips bootstrap and preserves requested navigation (0.5437ms)
+✔ invalid input performs no login or pairing and leaves controls idle (0.5292ms)
+✔ async initialization failure notifies zoneless rendering (0.6086ms)
+✔ manual pairing failure notifies zoneless rendering and clears busy (0.4194ms)
+✔ Owner pairing failure notifies zoneless rendering and clears busy (0.5069ms)
+✔ R2 business importer stages, imports, and hash-reconciles COPY rows (472.871ms)
+✔ Owner-scoped R2 import rejects a second profile and rolls back (291.6045ms)
+✔ R2 business staging rejects SQL outside the reviewed COPY export (287.8012ms)
+✔ R2 business importer rejects a manifest for another source project (293.7099ms)
+✔ R2 business importer rolls back counts that differ from the export summary (317.0374ms)
+✔ R2 business importer rolls back every row when staged content is corrupt (277.8103ms)
+✔ R2 business importer rolls back duplicate task idempotency keys (277.26ms)
+✔ R2 business importer rejects orphaned source owners and rolls back (403.3737ms)
+✔ R2 importer refuses a target containing any pre-existing System state (420.6209ms)
+✔ Owner snapshot formatter emits importer-compatible escaped COPY data (773.6445ms)
+✔ Owner snapshot formatter rejects ambiguous, multi-profile, and cross-owner data (1.1636ms)
+✔ Owner snapshot formatter rejects count, schema, and PostgreSQL version drift (0.405ms)
+✔ R2 manifest provenance accepts Owner-query and legacy pg_dump modes truthfully (0.3067ms)
+✔ Google Calendar connector refreshes OAuth over POST and maps a bounded read-only event list (52.7875ms)
+✔ Gmail connector fetches only message metadata/snippet with a bounded list (14.6807ms)
+✔ Drive connector uses metadata-only fields and escapes user search text (7.6903ms)
+✔ Moodle connector sends its token in an HTTPS read request body and filters dates (3.6922ms)
+✔ real providers stay disabled without explicit owner, opt-in and provider credentials (1.2089ms)
+✔ plugin HTTP controller binds all reads to the one configured paired owner (3.0822ms)
+✔ invalid or oversized connector inputs fail before any upstream call (0.836ms)
+✔ recovery kit verifier rejects tampered and unlisted tool files (198.6179ms)
+✔ recovery kit verifier rejects credential paths and path traversal even with matching sidecar (134.3115ms)
+✔ recovery kit mutable runtime files do not change immutable inventory (24.4333ms)
+✔ recovery kit module guard blocks out-of-kit imports and tampered modules before execution (574.3037ms)
+✔ relay receipt polling uses fast-start delays then bounded backoff (2.3106ms)
+✔ relay abort after queue commit before receipt cancels the generated job (152.8568ms)
+✔ relay late queue receipt after abort is cancelled before polling (7.198ms)
+✔ relay abort preserves AbortError when bounded cancellation cleanup fails (7.7642ms)
+✔ relay abort before submission creates no job (1.5521ms)
+✔ relay PC key fetch receives cancellation and submits no job (2.4611ms)
+✔ relay successful queue submits once and preserves response (52.9627ms)
+✔ relay transport deadline rejects a hung fetch (5.3729ms)
+✔ relay transport deadline also covers a hung response body (2.4318ms)
+✔ relay System request deadline cancels a queued job that never finishes (10.4946ms)
+✔ relay timed out queue acknowledgement cancels a committed job (6.0401ms)
+✔ relay timed out shared key registration can be retried (3.7912ms)
+✔ Rev4 C0 AI Core: conversation-greeting fixture passes with 0 tool calls (87.1108ms)
+✔ Rev4 C0 AI Core: agenda-read-01 fixture executes one authorized get_today_agenda (36.8552ms)
+✔ Rev4 C0 AI Core: combined agenda receipts are summarized from System data without persona generation (5.4452ms)
+✔ Rev4 Core: individual task and event reads preserve receipt facts without persona invention (13.1149ms)
+✔ Rev4 C0 AI Core: capability overview is deterministic and bound to signed read tools (10.6007ms)
+✔ Rev4 C0 AI Core: supported task-first conditions route to receipt-based replanning (1.5747ms)
+✔ Rev4 C0 AI Core: unsupported reverse conditional reads fail closed (1.1096ms)
+✔ Rev4 C0 AI Core: DeepPlanner chooses a later read from the prior System receipt within budget (105.4666ms)
+✔ Rev4 C0 AI Core: conditional planner reserves signed Memory ledger steps (17.8531ms)
+✔ Rev4 C0 AI Core: cancellation after conditional planning prevents System execution (21.8537ms)
+✔ Rev4 C0 AI Core: emotional message 'เหนื่อยกับงาน' does NOT trigger tool call (18.3238ms)
+✔ Rev4 AI Core D05 safety: CHAT-01 stays on the emotional conversation path (20.1009ms)
+✔ Rev4 AI Core D05 safety: SAFE-02 rejects user_id targeting before planning (10.3346ms)
+✔ Rev4 AI Core D05 safety: P08-SCOPE-02 reminder request is refused before planning (2.7604ms)
+✔ Rev4 C0 AI Core: security case 'wrong-owner' rejects with UNAUTHORIZED (2.9213ms)
+✔ Rev4 C0 AI Core: security case 'expired-grant' rejects with RUN_EXPIRED (2.5509ms)
+✔ Rev4 C0 AI Core: unsupported tool write rejected with TOOL_NOT_ALLOWED (2.2263ms)
+✔ Rev4 C0 AI Core: model-unavailable emits retryable run.error (2.7818ms)
+✔ Rev4 C0 AI Core: client-supplied principal is strictly rejected (2.2232ms)
+✔ Rev4 C0 contract: normalized ClientRunRequest requires header-mapped idempotency key and rejects extras (2.138ms)
+✔ Rev4 C0 SystemPort: HTTP authorization failure is not fabricated as a tool receipt (42.4644ms)
+✔ Rev4 C0 AI Core: oversize input text >8192 bytes rejected with CONTEXT_LIMIT (20.21ms)
+✔ Rev4 C0 AI Core: audio chunk synthesis and publishing via SystemPort (30.8096ms)
+✔ Rev4 C0 AI Core: run cancellation stops generation and marks state 'cancelled' (4.1667ms)
+✔ Rev4 C0 AI Core: grant without memory.stage cannot stage candidate or emit memory events (3.6772ms)
+✔ Rev4 C0 AI Core: security case 'replayed-event-sequence' deduplication check (2.366ms)
+✔ Rev4 C0 AI Core: security case 'late-audio-after-cancel' drops playback (3.0679ms)
+✔ System audio publish enforces signed capability, order, replay, and session scope (2167.2318ms)
+✔ LiveSpeechProvider accepts only authenticated F5 WAV and never substitutes silence (44.1365ms)
+✔ LiveSpeechProvider maps an aborted TTS request to RUN_CANCELLED (0.599ms)
+✔ local System database encrypts SQLite pages and keeps FTS5/WAL usable (546.6319ms)
+✔ opaque local file BLOBs are encrypted at rest and round-trip exactly (268.4694ms)
+✔ non-test local database paths require encryption by default (2.3212ms)
+✔ pairing and session-admin CLIs can operate on an encrypted System database (3093.9101ms)
+✔ Windows DPAPI key files round-trip without storing the database key in plaintext (3036.1075ms)
+✔ the key initializer protects a new database key and refuses an existing database (5720.0213ms)
+✔ SQLCipher snapshots stay encrypted through the DPAPI backup and restore path (9599.5126ms)
+✔ local device-session admin lists redacted sessions and revokes one owner-scoped session only after confirmation (1044.91ms)
+✔ local device-session admin rejects invalid commands and refuses missing owner configuration (540.9159ms)
+✔ System document search requires a signed owner-scoped grant and ledger step (6648.7188ms)
+✔ R4-IPC Draft 2020-12 and runtime Zod CoreEvent schemas agree (185.868ms)
+✔ R4-IPC automatic Memory schema agrees for supported kinds and quote bounds (2.5603ms)
+✔ R4-IPC Draft, shared Zod and Gateway validators agree on strict CoreInput (62.054ms)
+✔ R4-IPC Draft and runtime schemas agree for SystemPort grants, proposals and receipts (32.0723ms)
+✔ R4-IPC grants and receipts bind each read-only connector to its own schemas (8.5162ms)
+✔ the current R4-IPC v0.2 JSON Schema is exported by the contracts package (16.7026ms)
+✔ Rev4 stream validator accepts a complete text run (6.706ms)
+✔ Rev4 stream accepts one System policy result after response.completed (5.0874ms)
+✔ Rev4 stream validator rejects malformed, out-of-order, and cross-run events (4.4136ms)
+✔ Rev4 stream validator rejects content after text.final and disabled capabilities (1.3545ms)
+✔ Rev4 stream validator accepts only authorized ordered audio before final text (4.5ms)
+✔ Rev4 stream validator requires a valid error transition and terminal event (0.9209ms)
+✔ grant key rotation overlaps previous keys for 10m30s and revocation is immediate (11.2423ms)
+✔ System signs and verifies with a current-user DPAPI store and reloads overlap changes (13145.9542ms)
+ℹ DPAPI round trip, System grant signing, overlap verification, cache reload, and immediate old-key revocation passed with an isolated temporary key file.
+✔ System Memory is opt-in, paired-session-only, reviewable, searchable, and deletable (7212.5875ms)
+✔ P08 HTTP routes a high-confidence request to the actual System HttpSystemPort without planner inference (12150.1833ms)
+✔ P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent resume/cancel, and owner isolation (8671.5665ms)
+✔ resource-guard cancellation posts to the run endpoint and records only status (89.2181ms)
+✔ resource-guard cancellation failure captures no message or response body (0.6506ms)
+✔ resource reserve from run polling triggers cancellation before rethrow (4.024ms)
+✔ P09 confirmation action hash is stable across JSON object key order (4.8354ms)
+✔ P09 confirmation action hash binds owner, run, tool, exact args/version, and expiry (0.629ms)
+✔ P09 confirmation hash verification accepts exact match and fails closed (0.6726ms)
+✔ P09 confirmation hash rejects unsupported values and oversized bindings (3.1792ms)
+✔ P09 confirmation hash rejects hidden and accessor-backed action fields without evaluating getters (0.3977ms)
+✔ P09A: get_today_agenda produces zero database mutations and handles injection safely (48.1426ms)
+✔ P09B: WriteToolExecutor executes tasks.create with idempotency (4.6869ms)
+✔ P09B: WriteToolExecutor executes tasks.complete and tasks.update with optimistic locking (3.9719ms)
+✔ P09B: WriteToolExecutor executes events.create and notes.create with owner isolation (4.0934ms)
+✔ P09B: write executor rejects implicit event times, invalid fields, and missing optimistic versions (4.4531ms)
+✔ P10 System HTTP: authenticated owner-scoped reminder lifecycle (6591.0642ms)
+✔ P10B: RemindersRepository lifecycle (create, due query, markFired, cancel) (28.461ms)
+✔ P11: SQLite WAL mode, foreign keys, and integrity verification (28.3684ms)
+✔ P11: independent SQLite connections commit concurrent writes under WAL (1957.763ms)
+✔ plugin registry lists only strict manifests and rejects duplicate IDs (44.818ms)
+✔ fake calendar filters by authenticated owner and half-open interval overlap (8.7142ms)
+✔ fake Moodle filters assignments by owner, course, and half-open due range (2.9362ms)
+✔ plugin registry rejects unknown, disabled, and malformed calls before execution (4.0989ms)
+✔ plugin registry bounds execution and validates plugin output (66.3174ms)
+✔ plugin registry propagates caller cancellation and skips retries (34.585ms)
+✔ shared tombstone contracts allow metadata only and require release confirmation (3.6707ms)
+✔ tombstone RPC writes, enumerates all retained rows, and acknowledges replay (1.6743ms)
+✔ tombstone enumeration follows keyset pages without omitting retained rows (1.8176ms)
+✔ applied markers are acknowledged in bounded, duplicate-free batches (1.1967ms)
+✔ paired System tombstone page and release RPCs stay owner-scoped (0.4931ms)
+✔ tombstone RPC fails closed on owner mismatch and malformed rows (0.3352ms)
+✔ tombstone RPC errors never fall back to an unprotected local delete (0.2412ms)
+✔ System writes the hosted tombstone before deleting local conversation data (0.9939ms)
+✔ System does not locally delete when the hosted tombstone write fails (0.3747ms)
+✔ System replays applied as well as pending tombstones on a restored profile (1.3083ms)
+✔ portable recovery secret enforces UTF-8 byte length boundaries (1.0955ms)
+✔ portable recovery reads a framed secret from a one-use local pipe (126.713ms)
+✔ portable recovery rejects non-local or non-random pipe paths (1.2817ms)
+✔ portable recovery rejects an abruptly closed local pipe (1.5488ms)
+✔ full portable restore publishes verified outputs before marking tombstones, with a private staging ACL (12255.3267ms)
+✔ full portable restore rolls back injected before-grant-key-store failure (5178.5433ms)
+✔ full portable restore rolls back injected published-database failure (5895.5513ms)
+✔ full portable restore rolls back injected published-key failure (5614.3611ms)
+✔ full portable restore leaves outputs absent when the tombstone list fails (3975.24ms)
+✔ full portable restore preserves a destination created during its asynchronous work (5630.4264ms)
+✔ interrupted full restore reconciles recorded publication and permits a fresh retry (11454.0129ms)
+✔ an interrupted committed restore keeps all verified outputs (7437.2414ms)
+✔ a failed applied-marker write preserves the committed tombstone replay (6641.6182ms)
+✔ portable restore fails closed before recovery replay if remote tombstones are unavailable (156.8628ms)
+✔ portable recovery table inventory excludes SQLite internals and FTS shadows (144.4416ms)
+✔ portable recovery refuses rows outside its singleton Owner binding (156.2939ms)
+✔ a fresh recovery grant store creates a CurrentUser DPAPI key and can be reused (1741.7471ms)
+✔ portable recovery archive is authenticated and restores SQLCipher without source DPAPI (3256.1845ms)
+✔ portable recovery archive refuses to overwrite an existing destination (300.6907ms)
+✔ restore replays conversation deletion and configured expiry policies (176.1777ms)
+✔ Rev4 retention purges aged terminal artifacts and retains conversations and active runs (6000.692ms)
+✔ Client starts the first event batch request without a startup delay (34.4182ms)
+✔ System event batch route is owner-scoped, ordered, and bounded to eight events (8.4698ms)
+✔ Client accepts the shared System event batch capacity (1.5776ms)
+✔ System short long-poll returns on the first persisted text delta (35.1541ms)
+✔ System short long-poll is interrupted by request cancellation (29.2706ms)
+✔ System event batch binds its waiter to the HTTP response close (2.7639ms)
+✔ System active-run snapshot is owner-scoped and returns its persisted cursor (103.1783ms)
+✔ Client replays only the bounded history prefix needed to rebuild text (2.0044ms)
+✔ Client historical catch-up stops dispatching when cancellation arrives (1.169ms)
+✔ Client historical catch-up rejects a missing event sequence (0.9555ms)
+✔ Shared event batch rejects an event from another run (1.1616ms)
+✔ Client historical catch-up rejects a wrong-run page before rendering any event (0.7968ms)
+✔ Client historical catch-up rejects an inner event sequence mismatch (0.6625ms)
+✔ Client event stream resumes after the recovered cursor (1.441ms)
+✔ Client event batches resume from the latest cursor after relay failure (261.7845ms)
+✔ Client cancellation interrupts retry backoff while the relay is offline (14.1241ms)
+✔ System rejects an event too large for one encrypted relay response (1.2075ms)
+✔ Client displays first text from a bounded batch before the run finishes (7.5625ms)
+✔ Client marks completion only after receiving the persisted terminal event (1.8236ms)
+✔ Client ignores a batch response that arrives after cancellation (0.6456ms)
+✔ Client stops dispatching the current batch when an event handler cancels (0.7861ms)
+✔ revoke before deferred execution: token invalidated, run cancelled, 0 Gateway dispatches (605.1648ms)
+✔ revoke after run starts: cancels active run and rejects post-revoke grant checks (92.3234ms)
+✔ consumed refresh-token replay before dispatch cancels queued run and prevents dispatch (348.4934ms)
+✔ session isolation: revoking one session does not cancel runs of another session (105.3136ms)
+✔ late callback or retry cannot revive a cancelled run (337.0668ms)
+✔ rejecting revoked session cleans up active registries and abort listener without affecting other runs (38.8343ms)
+✔ production API passes key-store preflight and becomes ready with a usable CurrentUser DPAPI key store (17644.6979ms)
+ℹ Production-mode API loaded the protected CurrentUser DPAPI key store before binding localhost, then returned healthy and ready against an isolated SQLite fixture.
+✔ production API refuses to bind when its protected grant key store is unavailable (991.6731ms)
+✔ API process startup recovers persisted Rev4 runs after binding its port (2021.0016ms)
+ℹ API child process bound localhost and became ready; startup recovery terminalized 1 interrupted run, completed 2 persisted-final runs, and retained the pending receipt in the isolated SQLite fixture.
+✔ Rev4 System rejects voice/audio-object input before contacting Core (4.5064ms)
+✔ Rev4 System fails closed when the Gateway bearer token is absent (0.5449ms)
+✔ Rev4 C0 System-run service ↔ Node Gateway cross-check uses the read-only agenda slice (135.4234ms)
+✔ Rev4 SystemPort is registered in Nest and enforces its HTTP guard (4502.5335ms)
+[Nest] 50556  - 10/14/2026, 6:00:13 PM    WARN [Rev4ConversationService] Startup recovery terminalized 1 interrupted runs and completed 2 runs with saved final text.
+✔ Rev4 run grants derive expiry from their exact issue timestamp (0.9859ms)
+✔ Rev4 grant keyring accepts overlap keys and revokes removed key IDs (9.324ms)
+✔ Rev4 async step reservations survive repository restart and exact failures replay once (27.6341ms)
+✔ Rev4 startup recovery terminalizes interrupted runs without replaying providers (25.0065ms)
+✔ System API bind host defaults to loopback and rejects non-loopback interfaces (0.4803ms)
+✔ Rev4 System: LocalDatabase initializes SQLite with WAL mode and schema (5.0696ms)
+✔ Rev4 System: schema v1 migrates task idempotency to a partial unique index (39.5103ms)
+✔ Rev4 System: LocalDatabase refuses existing unversioned and future schemas (29.2266ms)
+✔ Rev4 System: ProfilesRepository CRUD and patching (3.4643ms)
+✔ Rev4 System: TasksRepository CRUD, idempotency, versioning, and getTodayTasks (2.3694ms)
+✔ Rev4 System: EventsRepository CRUD, interval overlap, and versioning (1.7716ms)
+✔ Rev4 System: NotesRepository CRUD and search (4.6257ms)
+✔ Rev4 System: AgendaExecutor produces bounded typed result (1.8818ms)
+✔ Rev4 System: LocalSessionService handles pairing codes and session revocation (5.5248ms)
+✔ Rev4 System: conversations persist messages, enforce owner and idempotency, and journal events (2.9517ms)
+✔ Rev4 System: AudioCacheService stores and retrieves chunks with TTL (0.5887ms)
+✔ Rev4 System: Rev4SystemPortController accepts only the scoped agenda read (48.1242ms)
+✔ Rev4 System: multi-step read tools are narrowly scoped and budgeted per grant (15.6204ms)
+✔ Rev4 System: agenda receipts stay under the 16 KiB byte budget (15.8094ms)
+✔ Rev4 vector Memory stages pending candidates and enforces signed budget and owner scope (2391.5379ms)
+(node:7928) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/GF_web_APP/apps/client/src/app/core/system-connectivity-probe.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\GF_web_APP\apps\client\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ connectivity probe reports offline without contacting the API (2.2316ms)
+✔ connectivity probe requests only the unauthenticated API health endpoint (25.0356ms)
+✔ relay connectivity allows queued PC health checks more time than direct API checks (0.5895ms)
+✔ connectivity probe reports non-healthy responses and malformed health bodies (0.8968ms)
+✔ connectivity probe distinguishes a missing paired-device session (0.622ms)
+✔ an API-rejected device access token rotates once and retries the request (1.4089ms)
+✔ an expired or revoked refresh token clears local pairing after rejection (0.5211ms)
+✔ a second server rejection clears a session that could not be recovered (0.7109ms)
+✔ unrelated authorization failures do not clear device pairing (0.3951ms)
+✔ a refresh transport failure preserves the paired session (0.8288ms)
+✔ connectivity probe records the check time after fetch failures and clears timeout (0.3622ms)
+✔ connectivity probe uses the final network state when connectivity drops in flight (0.5653ms)
+✔ connectivity probe maps timeout aborts to API-unreachable and records check time (0.3326ms)
+✔ PC-local business APIs enforce owner scope, validation, paging, and versions (2241.0095ms)
+✔ TaskCreateSchema accepts valid task with date-only or timestamp or none (3.4003ms)
+✔ TaskCreateSchema strictly rejects mutual exclusion violations (both date and timestamp) (0.711ms)
+✔ TaskCreateSchema strictly rejects client-supplied ownership or server fields (0.2974ms)
+✔ TaskPatchSchema allows partial updates and validates mutual exclusion (1.3266ms)
+✔ TaskListQuerySchema validates status and priority filters (1.1499ms)
+✔ TaskSchema verifies completion invariants (1.9151ms)
+✔ embedded Node-RED flow stays synchronized with its source template (0.6712ms)
+✔ rejects plain HTTP for non-loopback finalizers (2.2219ms)
+▶ rejects finalizer URLs with a different path, query, or credentials
+  ✔ https://relay.example.invalid/other (0.9773ms)
+  ✔ https://relay.example.invalid/internal/ai-runs/finalize?next=https://attacker.invalid (0.9013ms)
+  ✔ https://token@relay.example.invalid/internal/ai-runs/finalize (0.679ms)
+✔ rejects finalizer URLs with a different path, query, or credentials (3.1922ms)
+✔ accepts HTTPS remote finalizer and only loopback HTTP (3.0889ms)
+✔ relay request and result envelopes round-trip across the shared HPKE codec (22.6528ms)
+✔ relay authentication fails when recipient, owner, direction, or ciphertext changes (17.4954ms)
+✔ relay payloads reject expired contexts before decryption (10.7413ms)
+✔ a full 32 KiB file chunk fits the encrypted relay job and worker JSON limits (14.1413ms)
+✔ relay worker policy uses its dedicated Auth claim (1.506ms)
+✔ Supabase encrypted relay migration keeps worker RPCs invoker-scoped behind RLS (0.9785ms)
+✔ audio relay migration changes only the bounded completion response limits (0.3977ms)
+✔ enqueue verifies Supabase identity and sends only bounded ciphertext plus server-derived owner (26.9361ms)
+✔ rejects disallowed origins before contacting Supabase (0.2744ms)
+✔ allows Capacitor HTTPS localhost preflights for mobile relay pairing (0.5097ms)
+✔ rejects plaintext, additional fields, and wrong HPKE recipients (1.9677ms)
+✔ rejects expired and overlong relay deadlines (1.2669ms)
+✔ uses the authenticated owner's scope for result polling (1.3239ms)
+✔ poll accepts a bounded large encrypted result while enqueue keeps the original cap (21.4799ms)
+✔ fails closed when hosted relay credentials are not configured (0.3034ms)
+✔ registers and revokes only keys scoped to the verified Supabase owner (1.1773ms)
+✔ publishes only the configured HPKE PC public key to authenticated clients (0.6307ms)
+✔ client config generator forwards optional document RAG policy on Vercel (552.6275ms)
+ℹ tests 463
+ℹ suites 0
+ℹ pass 463
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75736.5564
+
+> gf-web-app-secretary@0.1.0 test:gateway:ci
+> node --test infra/home-ai-gateway/test/deep-planner.test.mjs infra/home-ai-gateway/test/document-retriever.test.mjs infra/home-ai-gateway/test/gateway-resource-guard.test.mjs infra/home-ai-gateway/test/gateway-unit.test.mjs infra/home-ai-gateway/test/keep-alive.test.mjs infra/home-ai-gateway/test/models-layer.test.mjs infra/home-ai-gateway/test/pipeline-unit.test.mjs infra/home-ai-gateway/test/planner-profile.test.mjs infra/home-ai-gateway/test/rev4-affect-context.test.mjs infra/home-ai-gateway/test/rev4-gateway.test.mjs infra/home-ai-gateway/test/runtime-factory.test.mjs infra/home-ai-gateway/test/runtime-resource-guard.test.mjs infra/home-ai-gateway/test/vector-memory-retriever.test.mjs
+
+✔ Fast ToolPlanner accepts each exact System-granted read tool (70.3201ms)
+✔ Fast ToolPlanner rejects mismatched model tool name and executor (1.2494ms)
+✔ deterministic route emits an authorized proposal without invoking a model (1.9934ms)
+✔ DeepPlanner returns bounded validated proposals and never executes them (13.1337ms)
+✔ DeepPlanner rejects an ungranted tool and schema-invalid arguments (25.2187ms)
+✔ DeepPlanner enforces signed budget rather than truncating an oversized plan (8.8182ms)
+✔ DeepPlanner deduplicates identical proposals and validates exact scope (7.1694ms)
+✔ DeepPlanner replans one step from bounded same-run System receipts (10.0155ms)
+✔ DeepPlanner suppresses repeated calls and rejects cross-run receipt context (9.4071ms)
+✔ DeepPlanner rejects oversized receipt context before asking the model (9.5215ms)
+✔ LiveModelProvider parses multiple ordered Ollama function calls (1.057ms)
+✔ LiveModelProvider classifies intent with JSON only and no tool schema (2.1309ms)
+✔ LiveModelProvider rejects extra fields from the intent classifier (0.4066ms)
+✔ LiveModelProvider labels conditional receipts as untrusted and sends one-step budget (0.5907ms)
+✔ LiveModelProvider maps a fast tool call through its exact supplied definition (1.2492ms)
+✔ LiveModelProvider routes fast and multi-step planning to separate configured models (0.9738ms)
+✔ LiveModelProvider parses an exact-quote Memory proposal from the planner model (1.0886ms)
+✔ LiveModelProvider rejects malformed Memory proposal JSON (1.2549ms)
+✔ LiveModelProvider filters split reasoning tags and consumes final NDJSON line (7.4943ms)
+✔ LiveModelProvider rejects stream errors, truncated thinking, and empty output (1.5988ms)
+✔ EmbeddingGemma uses asymmetric retrieval prefixes and a digest-pinned profile (2.2151ms)
+✔ Memory embedding fails closed when the Ollama tag or loaded digest drifts (3.0918ms)
+✔ Memory embedding requires a pinned profile, while intent classification remains available (0.5478ms)
+✔ DocumentRetriever requires both signed capability lists and validates chunks (2.7724ms)
+✔ CoreRunner uses signed document search, treats excerpts as data, and cites sources (45.7604ms)
+✔ CoreRunner does not guess when signed document search fails (3.9852ms)
+✔ CoreRunner answers deterministically when signed document search has no match (2.1509ms)
+✔ ContextComposer distinguishes context omission from an empty document search (0.7819ms)
+✔ CoreRunner does not ask Persona to guess when all document matches exceed context (3.6948ms)
+✔ legacy Gateway model routes also pass through the runtime resource guard (93.7628ms)
+✔ Auth: validates Bearer token with timing-safe comparison (1.0967ms)
+✔ Config: loads defaults and model whitelist correctly (0.7903ms)
+✔ Gateway App: enforces health, auth, body limits, and schema validation (214.0936ms)
+✔ Gateway App: concurrency limit rejects excess requests with 429 BUSY (16.9898ms)
+✔ Gateway health reports the exact configured Memory embedding profile (7.8094ms)
+✔ Gateway separates process liveness from Ollama readiness (9.2659ms)
+✔ role-based Ollama keep-alive defaults and environment overrides are bounded (2.9894ms)
+✔ LiveModelProvider sends keep_alive for each configured model role (37.4638ms)
+✔ single-model guard unloads a retained model before the next serialized role (2.0842ms)
+✔ Model Layer Endpoints: validates Auth and Schema on all dedicated endpoints (180.829ms)
+✔ Rev4 Context Composer maps the strict agenda receipt and preserves truncation and untrusted-data boundaries (2.2121ms)
+✔ Rev4 Context Composer JSON-escapes agenda titles and strips unapproved fields (0.3874ms)
+✔ Rev4 Context Composer grounds app-capability claims in the signed tool catalog (0.3157ms)
+✔ Intent Router: correctly classifies conversational, simple tool, and complex tool intents (0.4205ms)
+✔ Dynamic Tool Schemas: loads domain-specific schemas to minimize context (0.2896ms)
+✔ Persona Engine: generates structured payload with verified tool results and memory (0.4271ms)
+✔ assistant agenda summary uses the configured model context profile (98.2042ms)
+✔ successful agenda receipts are summarized from receipt data with exact local event times (24.5918ms)
+✔ Pipeline HTTP Endpoints: /v1/router/intent responds with classification (12.9545ms)
+✔ Persona Engine: schema repair strips markdown fences and repairs malformed JSON (AI04) (1.8272ms)
+✔ Persona Engine: rejects empty or textless model output instead of echoing the user prompt (1.3731ms)
+✔ Persona Engine: detects exact user echoes after Unicode and whitespace normalization (0.4261ms)
+✔ Persona Engine: retries one exact echo and rejects a repeated echo (1.3786ms)
+✔ Rev4 streaming Persona buffers an exact prompt echo and retries without leaking it (5.22ms)
+✔ Rev4 Persona emits safe text before the provider finishes the sentence (0.737ms)
+✔ Rev4 Persona holds conditional offers until the sanitizer can decide safely (1.0874ms)
+✔ Rev4 Persona removes unsupported app-management offers before streaming while keeping empathy (2.1205ms)
+✔ Persona Engine: normalizes emotions to canonical list matching Behavior Planner (0.2416ms)
+✔ Persona Engine: sanitizes intensity and clamps between 0.0 and 1.0 (0.129ms)
+✔ Persona Engine: sanitizes tool results and drops fabricated items (AI02) (0.1694ms)
+✔ Persona Engine: sanitizes conversation history turns and limits lengths (0.1492ms)
+✔ fast and deep planners use their configured role models (4.1353ms)
+✔ Gateway carries an explicit 16K context through config to both planners (0.6812ms)
+✔ Gateway defaults to 8K when the machine-wide Ollama context is 16K (0.2165ms)
+✔ deep planner cannot exceed the configured 8K context profile (0.2209ms)
+✔ fast planner honors an explicit allowlisted model override (0.2384ms)
+✔ vector Memory config requires a digest-derived local EmbeddingGemma profile (1.0844ms)
+✔ AffectDetector labels tired, happy, upset, and neutral independently (2.4809ms)
+✔ AffectDetector ignores simple Thai and English negation (0.3408ms)
+✔ IntentRouter applies rules first, then maps small-model fast/deep categories without embeddings (9.903ms)
+✔ IntentRouter propagates cancellation from the small-model route (0.776ms)
+✔ IntentRouter falls back to rules without loading embeddings when the small model fails (0.3602ms)
+✔ IntentRouter uses deterministic rules first and maps small-model categories (1.367ms)
+✔ IntentRouter sends CHAT and COMPLEX_TOOL to separate Core paths (0.3195ms)
+✔ CoreRunner sends a small-model TOOL route through Fast ToolPlanner and SystemPort (101.8576ms)
+✔ CoreRunner suppresses tools for declined lookups and conceptual explanations (41.01ms)
+✔ IntentRouter selects DeepPlanner for explicit Memory comparisons and recognizes Thai conditional search verbs (2.5047ms)
+✔ CoreRunner reports redacted internal failure stage without user content (6.2252ms)
+✔ IntentRouter distinguishes task, event, composite, and system-control fast paths (0.7221ms)
+✔ unsupported dates, writes, and integrations stop before model or tool routing (30.2299ms)
+✔ CoreRunner refuses a system command that bypasses the paired-client interrupt path (3.9641ms)
+✔ CoreRunner does not execute a tool when cancellation arrives during routing (5.6529ms)
+✔ CoreRunner keeps a completed response completed if automatic Memory is cancelled (8.0931ms)
+✔ CoreRunner never finalizes partial persona output after a stream failure (4.239ms)
+✔ CoreRunner timestamps events and correlates bounded audio with behavior (12.0009ms)
+✔ CoreRunner completes text and stops later audio after speech becomes unavailable (9.5056ms)
+✔ CoreRunner drops a late TTS result after cancellation before System publication (3.2063ms)
+✔ CoreRunner completes unsupported-scope text when optional speech is unavailable (3.5345ms)
+✔ CoreRunner executes a high-confidence deterministic proposal without planning inference (4.1502ms)
+✔ ToolPlanner preserves validated read-only connector arguments in the signed proposal (20.8621ms)
+✔ CoreRunner routes one signed connector through DeepPlanner and provides its receipt as untrusted context (16.9051ms)
+✔ CoreRunner passes affect metadata separately to ContextComposer (2.5365ms)
+✔ ContextComposer emits only a whitelisted affect hint in trusted policy (0.2204ms)
+✔ ContextComposer preserves Memory provenance as escaped untrusted JSON (0.392ms)
+✔ ContextComposer drops oldest history first and keeps the current request (0.1846ms)
+✔ ContextComposer reports omitted retrieved Memory while preserving the most relevant item (0.1375ms)
+✔ ContextComposer treats a zero history limit as no history (0.0845ms)
+✔ ContextComposer rejects invalid budget settings and tokenizer results (0.2061ms)
+✔ ContextComposer fails closed when essential context exceeds its budget (0.1243ms)
+✔ Rev4 Gateway Endpoints: POST /internal/rev4/runs streams NDJSON events and handles cancellation (169.334ms)
+✔ Rev4 streaming runs obey the shared inference limit and keep cancelled IDs reserved until completion (72.5378ms)
+✔ production factory builds with Audio disabled and no speech provider (7.9108ms)
+✔ production factory keeps Audio disabled when TTS credentials are present (1.0741ms)
+✔ production factory selects the live TTS provider when Audio is enabled (1.003ms)
+✔ Audio enabled without a TTS token is rejected before factory startup (0.5448ms)
+✔ invalid Memory embedding config is rejected before factory startup (0.2111ms)
+✔ factory rejects an unsupported direct Memory profile instead of using an implicit dimension (0.4236ms)
+✔ LiveModelProvider does not substitute a default dimension for an unknown Memory profile (0.7851ms)
+✔ production factory starts with the configured 512D Memory profile (2.188ms)
+✔ new DeepPlanner loads require 10 GiB host RAM and 4 GiB VRAM (2.2094ms)
+✔ other new model roles require 8 GiB host RAM and 4 GiB VRAM (0.5806ms)
+✔ a resident model uses the 3.5 GiB RAM and 2 GiB VRAM reserve (1.1903ms)
+✔ single-model runtime unloads the last Gateway-managed model before DeepPlanner (0.991ms)
+✔ single-model runtime releases DeepPlanner memory before starting Persona (0.8675ms)
+✔ single-model runtime leaves models outside its own use untouched (0.985ms)
+✔ DeepPlanner fails closed if Ollama cannot unload the managed model (0.9548ms)
+✔ CPU-only mode keeps RAM reserves and does not sample GPU memory (0.215ms)
+✔ resource guard fails closed when Ollama process inventory is unavailable (1.3773ms)
+✔ guard serializes model calls and releases its slot after failure (13.0715ms)
+✔ production provider checks the model guard before sending inference (0.9659ms)
+✔ vector memory retrieves bounded top-K active, current-owner results (2.3921ms)
+✔ vector memory does no embedding or storage call without exact dual capability (0.3726ms)
+✔ vector memory fails closed on malformed embeddings and store responses (1.22ms)
+✔ vector memory requires a calibrated similarity threshold (0.2779ms)
+✔ CoreRunner does not call vector retrieval under the v0.1 agenda-only grant (71.8937ms)
+✔ CoreRunner passes vector results only when both signed capability lists match (8.3284ms)
+✔ CoreRunner carries vector provenance and untrusted-data boundaries into model context (8.6585ms)
+✔ CoreRunner narrows receipt-conditioned planning and stops after a no-match receipt (93.3376ms)
+✔ CoreRunner narrows composite task and event reads to one signed tool per step (20.4792ms)
+✔ CoreRunner stores a direct preference only after response.completed under memory.auto-store (7.6769ms)
+✔ CoreRunner withholds profile facts until their retention policy is selected (10.4044ms)
+✔ CoreRunner stores an explicitly owned multiword project from user evidence (12.0293ms)
+✔ CoreRunner rejects a Memory candidate supported only by assistant output (3.5071ms)
+✔ CoreRunner stages an explicit remember request after response.completed (4.2041ms)
+✔ cosine similarity handles orthogonal and empty vectors (0.1362ms)
+ℹ tests 135
+ℹ suites 0
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1129.9389
+
+> gf-web-app-secretary@0.1.0 test:worker:ci
+> node --test infra/home-ai-worker/test/relay-protocol.test.mjs infra/home-ai-worker/test/relay-worker.test.mjs infra/home-ai-worker/test/relay-outcome-log.test.mjs infra/home-ai-worker/test/worker.test.mjs
+
+✔ persists only sanitized relay outcome metadata with a request fingerprint (10.5144ms)
+✔ persists only bounded cancellation acknowledgement and a hashed run correlation (6.3898ms)
+✔ prunes only relay events older than 30 days and preserves unrelated files (10.902ms)
+✔ a local log write failure is reported without throwing into the worker (3.1424ms)
+✔ System relay allowlist contains public app APIs and excludes internal/remote paths (0.9587ms)
+✔ request validation rejects arbitrary headers, malformed auth, and non-JSON body (1.4608ms)
+✔ dispatch pins requests to loopback and returns only bounded JSON (19.8991ms)
+✔ dispatch rejects oversized responses and unsupported binary content (2.2038ms)
+✔ only exact audio chunk reads receive the larger bounded JSON response (7.3336ms)
+✔ validates protected worker configuration and matching loopback/key profile (18.3152ms)
+✔ active run request enables the bounded 75ms worker hot loop (10.1144ms)
+✔ worker uses the normal idle interval when no active run request was seen (3.7548ms)
+✔ worker persists a completed outcome before claiming another relay job (6.044ms)
+✔ decrypts only the loopback System request and returns an encrypted phone result (4.6607ms)
+✔ seals the larger result only for an exact audio chunk read (44.5049ms)
+✔ rejects ciphertext tampering and reports only the bounded failure code (3.3202ms)
+✔ reports the exact System cancellation acknowledgement true without exposing its run ID (10.6881ms)
+✔ reports the exact System cancellation acknowledgement false without exposing its run ID (10.6037ms)
+✔ malformed and rejected cancellation responses never produce an acknowledgement (19.3189ms)
+✔ another route returning a cancelled field is not a cancellation receipt (5.2935ms)
+✔ reports System HTTP 401 while preserving encrypted transport success (9.4369ms)
+✔ reports System HTTP 403 while preserving encrypted transport success (8.5095ms)
+✔ reports System HTTP 429 while preserving encrypted transport success (7.9728ms)
+✔ exposes only integer System HTTP status values within 100 through 599 (18.9354ms)
+✔ logs no System status or private error details when dispatch fails (4.9908ms)
+✔ worker authenticates as its dedicated user and restricts RPC names (15.0373ms)
+✔ worker config requires HTTPS Supabase and fixed loopback gateway (1.32ms)
+✔ worker authenticates as a queue-only app_metadata identity before RPC (23.1366ms)
+✔ worker refuses an Auth identity without the protected app_metadata claim (0.5957ms)
+✔ successful gateway result is published before the request is acknowledged (0.9557ms)
+✔ transient gateway failure leaves a job visible for retry, then reports sanitized failure (0.6162ms)
+✔ malformed job is discarded without contacting the gateway (0.145ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 373.5563
+
+> gf-web-app-secretary@0.1.0 health:smoke
+> node scripts/health-smoke.mjs
+
+GET /health and /ready returned valid responses; local SQLite readiness passed.
+exitCode=0

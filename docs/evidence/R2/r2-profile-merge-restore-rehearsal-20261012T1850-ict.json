@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2026-10-12T18:48:13.5179079+07:00",
+  "status": "restore-rehearsal-passed",
+  "scope": "DPAPI SQLCipher rollback restore rehearsal",
+  "backup_path": "D:\\GF_web_APP\\.local-data\\pc-system\\backups\\r2-profile-merge-rollback-20261012-1835.dpapi",
+  "backup_sha256": "6669f9292732e904d57ee2c717b6aa7215fbbf4bdc63a742418b21e51deb76a3",
+  "backup_bytes": 407198,
+  "backup_dpapi_scope": "current-user",
+  "restored_database": "D:\\GF_web_APP\\.local-data\\pc-system\\recovery-rehearsal-r2-profile-merge-20261012-1850.db",
+  "restored_database_sha256": "21965941360856487acd9de9360d2aa0303f05acd33d9081f91188ebfd779e42",
+  "restored_database_bytes": 405504,
+  "restored_schema_version": 7,
+  "restored_counts": {
+    "profiles": 0,
+    "messages": 0,
+    "tasks": 0,
+    "events": 0,
+    "conversations": 1,
+    "device_sessions": 3,
+    "notes": 0
+  },
+  "integrity_check": "ok",
+  "foreign_key_errors": 0,
+  "matches_pre_merge_system_rows": true,
+  "canonical_database_modified_during_restore_check": false,
+  "rehearsal_copy_cleanup": "retained",
+  "cleanup_review": "Automatic approval review blocked deleting the exact rehearsal restore file from .local-data; no alternate deletion was attempted."
+}

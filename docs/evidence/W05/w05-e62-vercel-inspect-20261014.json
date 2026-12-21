@@ -1,0 +1,168 @@
+Fetching deployment "gf-web-app-secretary-h0tnds4d0-kimmie.vercel.app" in kimmie
+{
+  "id": "dpl_2iFWjW5bQoG67A1SHFY5Zftp8pnh",
+  "name": "gf-web-app-secretary",
+  "url": "gf-web-app-secretary-h0tnds4d0-kimmie.vercel.app",
+  "target": "production",
+  "readyState": "READY",
+  "createdAt": 1791928653610,
+  "duration": {
+    "startTime": 1791928657346,
+    "timeToReady": 54823
+  },
+  "buildMachine": {
+    "cores": 2,
+    "memory": 8192,
+    "machine": "basic",
+    "selectionType": "fixed",
+    "selectionSource": "plan-default"
+  },
+  "aliases": [
+    "gf-web-app-secretary.vercel.app",
+    "gf-web-app-secretary-kimmie.vercel.app"
+  ],
+  "builds": [
+    {
+      "id": "bld_ebqwsl2zw",
+      "deploymentId": "dpl_2iFWjW5bQoG67A1SHFY5Zftp8pnh",
+      "entrypoint": ".",
+      "readyState": "READY",
+      "readyStateAt": 1791928653308,
+      "createdAt": 1791928653308,
+      "createdIn": "sfo1",
+      "use": "@vercel/vc-build",
+      "config": {
+        "framework": "angular",
+        "installCommand": "npm ci",
+        "buildCommand": "npm run build:contracts && npm run build:behavior && npm run build:client",
+        "outputDirectory": "apps/client/dist/client/browser",
+        "nodeVersion": "24.x",
+        "projectCreatedAt": 1791708977813,
+        "vercelConfig": {
+          "$schema": "https://openapi.vercel.sh/vercel.json",
+          "framework": "angular",
+          "installCommand": "npm ci",
+          "buildCommand": "npm run build:contracts && npm run build:behavior && npm run build:client",
+          "outputDirectory": "apps/client/dist/client/browser",
+          "rewrites": [
+            {
+              "source": "/:path((?!api/).*)",
+              "destination": "/index.html"
+            }
+          ],
+          "headers": [
+            {
+              "source": "/assets/runtime-config.json",
+              "headers": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store, max-age=0, must-revalidate"
+                }
+              ]
+            },
+            {
+              "source": "/api/(.*)",
+              "headers": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store, max-age=0"
+                }
+              ]
+            },
+            {
+              "source": "/(.*)",
+              "headers": [
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Permissions-Policy",
+                  "value": "camera=(), geolocation=(), microphone=()"
+                }
+              ]
+            }
+          ],
+          "name": "gf-web-app-secretary",
+          "version": 2
+        }
+      },
+      "middleware": [],
+      "output": [
+        {
+          "prerender": null,
+          "type": "lambda",
+          "path": "api/relay/client-keys",
+          "digest": "prj_SD8UClXdO5FXoHwafxapjOzWDGbu/be3010b3b89c797d7804879f578b3791f446ec4ef2383fb04544d5963e197151",
+          "mode": 49590,
+          "size": 9609,
+          "lambda": {
+            "functionName": "team_I5oiFEqW6xwk7kZRwRhppVq3-bcaced8b8d34d6b7392b269fbe49e793bd",
+            "deployedTo": [
+              "iad1"
+            ],
+            "runtime": "nodejs24.x",
+            "memorySize": 2048,
+            "timeout": 300,
+            "layers": [
+              "arn:aws:lambda:AWS_REGION_PLACEHOLDER:977805900156:layer:vercel-rusty-runtime-nodejs-1_51_9-production-69df3f2b67-AWS_ARCH_PLACEHOLDER:1"
+            ]
+          },
+          "edge": null
+        },
+        {
+          "prerender": null,
+          "type": "lambda",
+          "path": "api/relay/jobs",
+          "digest": "prj_SD8UClXdO5FXoHwafxapjOzWDGbu/8c263e1a0c9a3098a659c4943b6c4bb3fedfff3f7f77a6665ab383622f7ab85f",
+          "mode": 49590,
+          "size": 9590,
+          "lambda": {
+            "functionName": "team_I5oiFEqW6xwk7kZRwRhppVq3-b668cf19cc6a08279cea2c6c6d9be6f75c",
+            "deployedTo": [
+              "iad1"
+            ],
+            "runtime": "nodejs24.x",
+            "memorySize": 2048,
+            "timeout": 300,
+            "layers": [
+              "arn:aws:lambda:AWS_REGION_PLACEHOLDER:977805900156:layer:vercel-rusty-runtime-nodejs-1_51_9-production-69df3f2b67-AWS_ARCH_PLACEHOLDER:1"
+            ]
+          },
+          "edge": null
+        },
+        {
+          "prerender": null,
+          "type": "lambda",
+          "path": "api/relay/pc-key",
+          "digest": "prj_SD8UClXdO5FXoHwafxapjOzWDGbu/318f615e1ce2e8d4eb36332897798387330b12510c3918b442b12b7d1f2482ce",
+          "mode": 49590,
+          "size": 9596,
+          "lambda": {
+            "functionName": "team_I5oiFEqW6xwk7kZRwRhppVq3-616afd0f5ff04a16d8190e26d74a26208f",
+            "deployedTo": [
+              "iad1"
+            ],
+            "runtime": "nodejs24.x",
+            "memorySize": 2048,
+            "timeout": 300,
+            "layers": [
+              "arn:aws:lambda:AWS_REGION_PLACEHOLDER:977805900156:layer:vercel-rusty-runtime-nodejs-1_51_9-production-69df3f2b67-AWS_ARCH_PLACEHOLDER:1"
+            ]
+          },
+          "edge": null
+        }
+      ],
+      "fingerprint": null
+    }
+  ],
+  "contextName": "kimmie"
+}

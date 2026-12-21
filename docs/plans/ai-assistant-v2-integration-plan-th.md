@@ -1,10 +1,11 @@
 # แผนปรับ AI Assistant Architecture V2 เข้ากับ GF_web_APP
 
-> **Network amendment (2026-10-10):** ผู้ใช้ amend D03/D04 ให้ Rev4 ใช้ client → private overlay → NestJS System API บน PC (ADR-0009). สิ่งนี้ supersedes ข้อความเดิมในแผนนี้ที่กำหนด cloud relay/Home outbound-pull/no-inbound เป็น target. Provider, TLS/routing/firewall, app session/device authorization, relay/key lifecycle และ acceptance ยังเปิดอยู่; ไม่มี deployment proof. G07 queue remains historical, P08 remains held, and R2 remains mandatory.
+> **Network amendment (2026-10-10):** ผู้ใช้ amend D03/D04 ให้ Rev4 ใช้ client → private overlay → NestJS System API บน PC (ADR-0009). สิ่งนี้ supersedes ข้อความเดิมในแผนนี้ที่กำหนด cloud relay/Home outbound-pull/no-inbound เป็น target. Provider, TLS/routing/firewall, app session/device authorization, relay/key lifecycle และ acceptance ยังเปิดอยู่; ไม่มี deployment proof. G07 queue remains historical. Network amendment itself did not release P08; see the separate release below.
 > **Core runtime amendment (2026-10-10):** ผู้ใช้เลือก Node ESM Gateway เป็น Core orchestrator เพียงตัวเดียว (D21), superseding FastAPI/Core orchestration wording below. FastAPI TTS/STT remain draft components and are not approved for production. The fake System `Rev4RunsService` ↔ Node Gateway stream cross-check passed 1/1; real SystemPort controller/executor/auth/DB integration and C0 remain open.
+> **P08 release update (2026-10-10):** ผู้ใช้แยกกันอนุญาต implementation ตั้งแต่ P08 ถึง P12 แล้ว; สถานะปัจจุบันคือ P08 **IN PROGRESS**, G08 **NOT PASSED**. R2 ยังคงเป็น gate ก่อนใช้ข้อมูลจริง/cutover ไม่ใช่ข้อห้ามทำ local/synthetic implementation.
 
 - วันที่: 2026-10-09 (Asia/Bangkok)
-- สถานะ: **งานเตรียมก่อน P08 อยู่ระหว่าง review — Codex ทำ PC-first architecture/ADR readiness; agent ส่ง D05 hardware run แล้วแต่ environment qualification ยัง conditional; P08 implementation ยังไม่เริ่ม**
+- สถานะ: แผนฐาน ณ 2026-10-09; หลัง P08 release update ข้างต้น System implementation อยู่ระหว่างดำเนินการและ G08 ยังไม่ผ่าน ส่วน architecture, D05 qualification, R2 และ deployment evidence ยังเปิดอยู่
 - เอกสารตั้งต้น: `AI_Assistant_Architecture_V2_Oct2026.md` ที่ผู้ใช้แนบ
 - เป้าหมาย: ผู้ช่วยส่วนตัวเจ้าของคนเดียว เข้าถึงจากมือถือผ่านอินเทอร์เน็ต โดยเก็บ model inference ไว้บนเครื่องส่วนตัว และพัฒนาความสามารถทั้งหมดเป็นช่วงที่ตรวจรับได้
 
@@ -70,14 +71,14 @@ NestJS System owns app identity/authorization, allowed-tool policy, and status. 
 ### 3.2 ข้อเสนอ R0 ที่ตัดสินขอบเขตแล้ว; รอผู้ใช้รับ/แก้ ADR ก่อน P08
 
 - **Business-data source of truth:** ก่อน R2, Supabase เป็น canonical เพียงแห่งเดียว. R2 ย้าย application profile/preferences/timezone, Tasks, Events และ Notes ทั้งหมดพร้อม stable IDs/owner mapping ไป SQLite บน D:. หลัง cutover PC เป็น writer/source of truth เดียว. Supabase business rows เป็น read-only rollback snapshot 30 วันตามข้อเสนอ; purge เมื่อหมดช่วงได้ต่อเมื่อผู้ใช้รับหลักฐาน cutover. ไม่มี dual-write.
-- **Assistant data:** conversation/messages/summaries, durable Memory, local tool/idempotency ledger, search indexes/embeddings และเนื้อหา voice ในอนาคตอยู่ local D:. ไม่ย้าย transcript เก่าจาก hosted เพราะ P08 ยังไม่เริ่ม. Supabase เก็บ Auth/queue/run/control ได้ตามขอบเขตที่ยังต้อง reconcile; G07 queue เป็น historical, และ encrypted TTL relay ยังไม่อนุมัติภายใต้ D20 หลัง private-overlay amendment.
+- **Assistant data:** conversation/messages/summaries, durable Memory, local tool/idempotency ledger, search indexes/embeddings และเนื้อหา voice ในอนาคตอยู่ local D:. P08 implementation is now in progress; existing hosted transcripts are not migrated by this implementation slice. Supabase เก็บ Auth/queue/run/control ได้ตามขอบเขตที่ยังต้อง reconcile; G07 queue เป็น historical, และ encrypted TTL relay ยังไม่อนุมัติภายใต้ D20 หลัง private-overlay amendment.
 - **ลำดับ:** R0 document reconciliation -> R1 model/VRAM evidence -> R2 encrypted export/import, restore/reconciliation/rollback, authenticated mobile CRUD roundtrip through the private-overlay PC System, and cutover -> P08 local transcript + local read-only agenda. R2 ต้องผ่านก่อน P08 เพื่อไม่เริ่มกับ source of truth ชั่วคราว.
 - **Node Gateway/NestJS boundary:** Rev4 NestJS System บน PC รับเฉพาะ private-overlay client routes, ตรวจ auth/session/device/owner, จำกัด rate, ออก run capability และส่ง status; Node Gateway loopback เป็น Core orchestrator ตาม D21; typed PC executor ตรวจ capability/tool schema แล้วแตะ SQLite. FastAPI TTS/STT ยังเป็น draft แยกและไม่ใช่ Core สำรอง. Overlay ไม่แทน app authorization; ไม่มี public listener และห้าม client เข้าถึง Core/DB/executor โดยตรง. G07 outbound worker เป็น historical until separately retired.
 - **Remote privacy:** D03/D04 amendment เปลี่ยน target เป็น private-overlay client access ไปยัง NestJS System บน PC. Hosted E2E encrypted TTL payload, queue และ key lifecycle เป็นข้อเสนอเดิมที่ต้อง reconcile ภายใต้ D20; ยังไม่เลือก transport สำหรับ prompt/result/audio หรืออนุมัติ plaintext fallback. Device auth/session, retention/deletion, recovery และ revocation ต้องมีหลักฐานก่อน remote chat.
 - **Owner identity:** NestJS verify Supabase JWT แล้ว derive `sub`; ตรวจเทียบ allow-list `AI_SINGLE_OWNER_USER_ID` จาก server config. ห้าม hardcode owner, ห้ามส่ง user JWT ใน queue และห้ามให้ worker/Gateway เป็นผู้กำหนด owner.
 - **Network/runtime:** Vercel was an earlier hosted API candidate and is not the Rev4 mobile ingress target. ADR-0009 accepts private-overlay ingress direction only; no provider/runtime host/route has been selected or provisioned.
 - **Memory:** V1 บน SQLite D: ใช้ structured fields + FTS5, explicit remember หรือ review ก่อน durable save, provenance + temporal validity, edit/supersede/delete และลบ derivative เมื่อ source conversation ถูกลบ. เปิด embeddings/graph หลัง Thai retrieval benchmark เท่านั้น.
-- **ADR/state:** ทิศทาง PC-first ของ D12 ผู้ใช้รับแล้ว; รายละเอียด R0 scope/ลำดับ/relay ใน D12, ADR-0007/0008 และ D13/D19/D20 ยัง Proposed จนผู้ใช้ตรวจ/รับรอง. การรับรองข้อเสนอไม่ใช่ explicit P08 release.
+- **ADR/state:** ทิศทาง PC-first ของ D12 ผู้ใช้รับแล้ว; รายละเอียด R0 scope/ลำดับ/relay ใน D12, ADR-0007/0008 และ D13/D19/D20 ยัง Proposed จนผู้ใช้ตรวจ/รับรอง. ผู้ใช้แยกกัน release P08 implementation เมื่อ 2026-10-10; การ release ไม่รับรอง ADR เหล่านี้.
 - **Backup/encryption:** synthetic SQLite DPAPI/WAL rehearsal ผ่านแต่ไม่ใช่ production DB/restore. ก่อน cutover ต้องยืนยัน at-rest protection/ACL ของ D:, ทำ encrypted export/hash, production-schema restore/reconciliation และ rollback rehearsal; เครื่องมือปัจจุบันเป็น local recovery copy ไม่แทน external disaster-recovery backup.
 
 เอกสารทางการที่ใช้ประกอบ host candidate: [Vercel NestJS deployment](https://vercel.com/docs/frameworks/backend/nestjs), [Vercel Function limits](https://vercel.com/docs/functions/limitations), และ [Vercel Hobby plan](https://vercel.com/docs/plans/hobby). ตรวจ eligibility, quota, และ entry-point adaptation อีกครั้งก่อน deploy.
@@ -176,7 +177,7 @@ NestJS System owns app identity/authorization, allowed-tool policy, and status. 
 
 ### รายละเอียด gate ที่ห้ามข้าม
 
-- **P08 hold:** ยังคง ON HOLD / NOT STARTED; R0 reconciliation อยู่ใน working treeและรอผู้ใช้ review/accept ADR-0007/0008, D12/D13/D19/D20; P08 code ต้องรอ explicit release
+- **P08:** implementation **IN PROGRESS** after the user's 2026-10-10 release; G08 remains **NOT PASSED**. R0 reconciliation, ADR-0007/0008 and D12/D13/D19/D20 remain proposed pending review/acceptance.
 - **Before P08:** R1 model/runtime qualification และ R2 local-data migration/cutover ต้องผ่าน. P08 agenda reads local SQLite; ห้ามเริ่มด้วย Supabase business queries แล้วเปลี่ยน source ภายหลัง
 - **External mobile:** เป้าหมาย Rev4 ใช้ private overlay เข้า NestJS System บน PC ตาม ADR-0009; provider, owner/auth/session/device policy, TLS/firewall และ WAN acceptance ยังไม่ผ่าน. G07 queue/worker และ Railway เป็นหลักฐาน/ข้อเสนอเดิม ไม่ใช่ Rev4 target path. Home Ollama/FastAPI/Core/DB ไม่เปิดให้ client เข้าถึงโดยตรง
 - **Queue/relay:** ใช้ worker-pull ที่มีหลักฐาน G07; ห้ามส่ง user JWT, refresh token, raw prompt/history/audio/result หรือ secret ใน queue/logs; ส่งเฉพาะ IDs/deadline/allow-list/run capability/opaque ref; content ผ่าน E2E encrypted TTL objects เท่านั้น
@@ -189,7 +190,7 @@ NestJS System owns app identity/authorization, allowed-tool policy, and status. 
 
 ### Codex — architecture lead / Memory owner
 
-1. รักษา P08 hold และ gate-first workflow จนผู้ใช้รับ/แก้ ADR และสั่งเริ่มชัดเจน
+1. รักษา gate-first workflow สำหรับ production จนผู้ใช้รับ/แก้ ADR และ evidence ที่เกี่ยวข้องผ่าน; ผู้ใช้ได้ release P08 implementation แล้ว แต่ G08 ยังไม่ผ่าน
 2. ทำ interface/data ownership plan ให้ Node Gateway (D21)/SQLite อยู่ร่วมกับ NestJS/Supabase โดยไม่ทำ duplicate source of truth; FastAPI TTS/STT ยังคงเป็น draft แยก
 3. ออกแบบ Memory schema, consent/review/delete, provenance, retention, retrieval evaluation และ failure behavior
 4. เป็น integration owner ของ verified identity, queue capability, typed PC executor/finalizer boundary, remote mobile HTTPS และ user-visible status
@@ -256,10 +257,10 @@ Codex D05 delegate จบแล้ว และ agent ส่ง hardware/co-resi
 
 ## 10. สถานะ readiness ขณะนี้ (2026-10-09)
 
-- P08: **ON HOLD / NOT STARTED**
+- P08 implementation: **IN PROGRESS**; G08: **NOT PASSED**. This reflects the user's explicit 2026-10-10 implementation release, not acceptance of the production gates.
 - G08: **NOT PASSED**
-- Architecture: **ข้อเสนอ R0 กำหนด Supabase canonical ก่อน R2; หลัง pre-P08 cutover PC บน D: ถือ profile/preferences, Tasks/Events/Notes, conversation, Memory และ local ledger; Supabase Auth/control/queue scope กับ D20 relay ต้อง reconcile หลัง private-overlay amendment; ยังไม่รับรอง relay**
-- ADR-0007/0008 และ D13/D19/D20: **reconciled ใน working tree; Proposed**; D12 **รับทิศทาง PC-first แล้ว แต่ R0 scope ยัง Proposed**. P08 release แยกต่างหาก.
+- Architecture: **ข้อเสนอ R0 กำหนด Supabase canonical ก่อน R2; หลัง production cutover PC บน D: ถือ profile/preferences, Tasks/Events/Notes, conversation, Memory และ local ledger; Supabase Auth/control/queue scope กับ D20 relay ต้อง reconcile หลัง private-overlay amendment; ยังไม่รับรอง relay**
+- ADR-0007/0008 และ D13/D19/D20: **reconciled ใน working tree; Proposed**; D12 **รับทิศทาง PC-first แล้ว แต่ R0 scope ยัง Proposed**. ผู้ใช้ release P08 implementation แล้ว; G08/production acceptance ยังไม่ผ่าน.
 - Migration: **scope, sequencing (R2 ก่อน P08), backup/import/reconciliation/rollback gates ถูกระบุ; ยังไม่ได้ทำ migration หรือ cutover**
 - Model: **ยังไม่เลือก**; post-`think:false` isolated Qwen3.5-9B rescore ได้ 9/11 structural checks และเรียก tool ผิดใน CHAT-01 กับ P08-SCOPE-04; typed READ-01 executor, owner/date filtering และ intended-runtime alignment ยังเปิด
 - VRAM co-residency: **มี hardware run แล้ว**; raw artifact บันทึก 4.839 GiB free ตอน 4B+9B resident พร้อม alternating/concurrent/unload-reload. ถือเป็น observed-run result แบบ conditional จนกว่า transient ~3.6 GiB spike และ baseline stability gap จะปิด; ดู timestamped D05 report/raw JSON

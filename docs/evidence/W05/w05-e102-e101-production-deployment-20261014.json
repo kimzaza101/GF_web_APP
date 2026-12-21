@@ -1,0 +1,64 @@
+{
+  "evidenceId": "E102",
+  "workPackage": "W05",
+  "operation": "authorized-e101-client-production-deployment-and-public-hash-verification",
+  "capturedAtUtc": "2026-10-14T04:53:32.575Z",
+  "ownerAuthorization": "Owner approved deploy E101 and reload existing EMU; Client only, existing config, no API/worker restart or DB changes.",
+  "sourceEvidence": "E101",
+  "sourceManifestSha256": "6f32be12eb485524d1210ca83b9434f4e5bbc8cb875ee9750b08923a5c65bac0",
+  "deployment": {
+    "provider": "Vercel",
+    "projectName": "gf-web-app-secretary",
+    "deploymentId": "dpl_8wZDt7hKC5zkopgY3ktoffrM1MVY",
+    "deploymentUrl": "https://gf-web-app-secretary-7vlzwfrxr-kimmie.vercel.app",
+    "productionAlias": "https://gf-web-app-secretary.vercel.app",
+    "cliVersion": "64.0.2",
+    "cliExitCode": 0,
+    "ready": true,
+    "sourceStage": {
+      "path": "D:\\GF_web_APP\\.cache\\w05-vercel-source-chat-e101-r2-20261014",
+      "fileCount": 273,
+      "bytes": 16258374,
+      "inventorySha256": "7409b409bc08326a75d78e80733f421ab403a866ff8ad63bfa75574f630d4242",
+      "manifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e101-r2-20261014.json",
+      "manifestSha256": "d17ea5f79a55cdcbe9c99da5b50f6c04e458b1f6e129c2cba5ea3f8d5e77eabe",
+      "allFileHashesVerified": true,
+      "projectName": "gf-web-app-secretary"
+    },
+    "command": "node <D:-resident Vercel 64.0.2 CLI> deploy --prod --yes --global-config <D:-resident authenticated config>",
+    "runtimeConfigGeneratedFrom": "Existing Vercel Production environment"
+  },
+  "publicVerification": {
+    "indexHttpStatus": 200,
+    "mainAsset": "main-MPOWVLPZ.js",
+    "mainHttpStatus": 200,
+    "mainBytes": 1999685,
+    "mainSha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+    "mainMatchesReviewedCandidate": true,
+    "runtimeConfigHttpStatus": 200,
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "runtimeConfigMatchesReviewedProductionConfig": true,
+    "systemAudioEnabled": false
+  },
+  "rollback": {
+    "target": "https://gf-web-app-secretary-fn11u1r8r-kimmie.vercel.app",
+    "sourceEvidence": "E88"
+  },
+  "frozenEvidence": {
+    ".cache/repo-audit-20261014/w05-e102/vercel-deploy.log": "67545fb3a12bc5a906f525061a19359dd41a54038e6d0dc820289053197e31c5"
+  },
+  "limitations": [
+    "Public artifact verification does not establish the exact assets fetched by the Owner EMU tab.",
+    "Post-deployment Owner EMU reload acceptance is recorded separately.",
+    "W05 active inference cancellation/pairing/network and W08 audio acceptance remain open."
+  ],
+  "scope": {
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "databaseChanged": false,
+    "ownerPromptSubmitted": false,
+    "w05Status": "OPEN",
+    "goalStatus": "ACTIVE"
+  }
+}

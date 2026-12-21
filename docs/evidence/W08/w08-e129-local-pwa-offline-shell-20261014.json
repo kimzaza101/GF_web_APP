@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W08-E129",
+  "title": "Local PWA app shell remains renderable after same-tab offline reload",
+  "capturedAt": "2026-10-14T18:24:47+07:00",
+  "workPackage": "W08",
+  "sanitizedLog": "docs/evidence/W08/w08-e129-local-pwa-offline-shell-20261014.txt",
+  "result": "PASS_LIMITED",
+  "candidate": {
+    "sourceEvidence": "W05-E126",
+    "mainBundle": "main-LLSUP2SL.js",
+    "mainBundleBytes": 2001727,
+    "mainBundleSha256": "ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8",
+    "runtimeConfigBytes": 576,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "indexBytes": 6038,
+    "indexSha256": "81d4796cc6846e6632d0ba62ad78aa2df2e56a16b8825bb96f81774e11618206",
+    "ngswWorkerBytes": 84643,
+    "ngswWorkerSha256": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559",
+    "ngswJsonBytes": 6674,
+    "ngswJsonSha256": "3b8c91c726922a1f6e22e55a6b45218bfcd00e69a899fdb9386ac1ccc063a2d3"
+  },
+  "httpHarness": {
+    "serverScript": "docs/evidence/W08/w08-e129-spa-fallback-server-20261014.py",
+    "serverScriptSha256": "4f9315d36b3e51150b54ccd8519d254967270129d401bad23c216b652ba86ca6",
+    "origin": "http://127.0.0.1:4177",
+    "bindScope": "loopback only",
+    "spaFallback": true,
+    "probes": [
+      { "path": "/", "httpStatus": 200, "bytes": 6038 },
+      { "path": "/login?returnUrl=%2Fhome", "httpStatus": 200, "bytes": 6038 },
+      { "path": "/ngsw-worker.js", "httpStatus": 200, "bytes": 84643 },
+      { "path": "/ngsw.json", "httpStatus": 200, "bytes": 6674 },
+      { "path": "/assets/runtime-config.json", "httpStatus": 200, "bytes": 576 }
+    ],
+    "priorHarnessDiagnosis": "The earlier static server on port 4176 returned HTTP 404 for /login?returnUrl=%2Fhome because it had no SPA fallback; Edge DevTools showed a 504 for that navigation. The fallback-enabled local harness served the same route as index.html with HTTP 200."
+  },
+  "browserObservation": {
+    "browser": "Microsoft Edge",
+    "profile": "InPrivate",
+    "route": "/login?returnUrl=%2Fhome",
+    "serviceWorkerStatus": "#1 activated and is running for http://127.0.0.1:4177/",
+    "offlineMechanism": "Edge DevTools Application > Service workers > Offline checkbox; scoped to this InPrivate test context",
+    "offlineReload": "Reloaded the same route while DevTools offline mode was enabled; the login application shell and controls rendered again and stayed on the same route.",
+    "networkPanel": {
+      "requestCount": 19,
+      "transferredBytes": 0,
+      "resourceBytes": "about 2.2 MB",
+      "visibleRequestOrigins": ["http://127.0.0.1:4177"],
+      "appResourcesServedBy": ["ServiceWorker", "disk cache"]
+    },
+    "restoredOnline": true,
+    "serviceWorkerStillRunningAfterRestore": true
+  },
+  "ownerEmuAvailability": {
+    "accessibleOwnerEmuWindow": false,
+    "connectedAdbDevices": 0,
+    "emulatorProcessCount": 0,
+    "approvedE119RunAttempted": false
+  },
+  "sideEffects": {
+    "credentialsEntered": false,
+    "ownerLogin": false,
+    "pairing": false,
+    "chatMessage": false,
+    "systemApiOrGatewayCallByTest": false,
+    "relayOrProviderInvocation": false,
+    "productionOrHostedWrite": false,
+    "apiOrWorkerRestart": false,
+    "databaseChange": false,
+    "offlineStateRestored": true,
+    "temporaryLocalServersStopped": true
+  },
+  "limits": [
+    "This is a local unauthenticated PWA shell test, not an Owner or paired-device run.",
+    "Same-tab offline reload is not a cold browser/process restart and does not establish authenticated session recovery, relay reattachment, or business-data access.",
+    "No TTS synthesis, encrypted relay audio, Client playback/listening, RMS-to-mouth lip-sync, physical-device playback, or signed release was tested.",
+    "W05 and W08 remain OPEN; the separately approved E119 Owner EMU outage/reload run remains pending an accessible target."
+  ],
+  "gateStatus": "OPEN"
+}

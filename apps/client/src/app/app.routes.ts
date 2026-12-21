@@ -21,6 +21,7 @@ import { TasksPageComponent } from "./pages/tasks.page";
 import { TabsShellComponent } from "./tabs/tabs-shell.component";
 import { PersonalMemoryPageComponent } from "./pages/personal-memory.page";
 import { LocalFilesPageComponent } from "./pages/local-files.page";
+import { MorePageComponent } from "./pages/more.page";
 
 export const appRoutes: Routes = [
   {
@@ -58,6 +59,7 @@ export const appRoutes: Routes = [
     canActivate: [requireAuthGuard],
     canActivateChild: [requireDeviceSessionGuard],
     children: [
+      { path: "more", component: MorePageComponent },
       { path: "", pathMatch: "full", redirectTo: "home" },
       {
         path: "home",

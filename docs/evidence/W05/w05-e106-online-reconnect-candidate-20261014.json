@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E106-CANDIDATE",
+  "workPackage": "W05",
+  "operation": "online-reconnect-client-fix-candidate-reviewed-not-deployed",
+  "capturedAtUtc": "2026-10-14T05:49:11.557Z",
+  "change": "On browser online, schedule a bounded same-conversation canonical message/run-status reconciliation when no send or stream is active; do not resubmit provider work.",
+  "sourceSha256": {
+    "apps/client/src/app/pages/chat.page.ts": "13b0b0909cd1838ba138239aaeb019f3a59eb2df49e54e94c1596b0cfb8fbd0d",
+    "scripts/chat-run-state-ui.test.mjs": "34c8b6176e77327721992e7b6098cafc94f606cbe8ec5ab8fb6f35f21cdc7369"
+  },
+  "validation": {
+    "focusedTests": {
+      "command": "node --test scripts/chat-run-state-ui.test.mjs",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "log": ".cache/repo-audit-20261014/w05-e106/focused-tests.log",
+      "logSha256": "489a8ca823c44e1bb1ace32f60b3877d41529725fbbc8a0fda2eabc4e9f5fb19"
+    },
+    "fullCi": {
+      "command": "npm run ci",
+      "exitCode": 0,
+      "rootTests": 455,
+      "gatewayTests": 135,
+      "workerTests": 32,
+      "totalTests": 622,
+      "checks": [
+        "format",
+        "lint",
+        "typecheck",
+        "build",
+        "tests",
+        "health smoke"
+      ],
+      "log": ".cache/repo-audit-20261014/w05-e106/ci-final.log",
+      "logSha256": "79d20592de11a8e8b2e2e9863eb28413a8bb784ee97c2051ec8655b3c0b5a2db"
+    }
+  },
+  "candidate": {
+    "bundle": "main-EWXBQBJG.js",
+    "bytes": 2000469,
+    "sha256": "a22f4cc6526255d3ea4c31d0d188657a939ec3bf8afd9f644e8291369db76deb",
+    "productionRuntimeConfigBytes": 576,
+    "productionRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "systemAudioEnabled": false,
+    "previousLocalDistConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "configAlignedByCopyingPublicProductionBytesIntoIgnoredDistOnly": true
+  },
+  "productionBaseline": {
+    "origin": "https://gf-web-app-secretary.vercel.app/",
+    "indexStatus": 200,
+    "currentMain": "main-MPOWVLPZ.js",
+    "mainStatus": 200,
+    "mainBytes": 1999685,
+    "mainSha256": "60f849fb9e82c5c8ef2cae74f3b82dd05166563870d7e871071c43010eb88e94",
+    "checkedAtUtc": "2026-10-14T05:49:11.559Z"
+  },
+  "sourceStage": {
+    "manifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e106-20261014.json",
+    "manifestSha256": "ea253e8a8d6f46a2742e1cf4935788c2101662fdcb26b2af00191100cf0632df",
+    "path": "D:\\GF_web_APP\\.cache\\w05-vercel-source-chat-e106-20261014",
+    "fileCount": 273,
+    "bytes": 16259579,
+    "inventorySha256": "842180d7173cab84051766e1f40c26d746560b9103289e72bffcff8e0b1b4a76",
+    "allFileHashesVerified": true,
+    "currentChangedSourceMatchesStage": true,
+    "canonicalEnvironmentKeysDatabaseAndRecoveryArchivesExcluded": true
+  },
+  "deployment": {
+    "performed": false,
+    "requiresFreshOwnerAuthorization": true,
+    "target": "https://gf-web-app-secretary.vercel.app/",
+    "scope": "Client Vercel Production only; existing Production config; no System API/worker restart, database or hosted change",
+    "rollbackTarget": "https://gf-web-app-secretary-fn11u1r8r-kimmie.vercel.app",
+    "rollbackSourceEvidence": "E88"
+  },
+  "limitations": [
+    "E106 is one controlled outage after text.final; provider inference was no longer active at Wi-Fi disable. The deployed E101 Client still shows stale terminal state after reconnect.",
+    "E107 restored canonical final text/status without duplicate runs, but the canonical run was terminal18.560s before reload; active-run reattachment is unverified.",
+    "The local candidate is not deployed or tested in Owner EMU."
+  ],
+  "scope": {
+    "productionChanged": false,
+    "systemApiRestarted": false,
+    "workerRestarted": false,
+    "canonicalDataWritten": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

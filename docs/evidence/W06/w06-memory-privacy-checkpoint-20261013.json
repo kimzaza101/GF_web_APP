@@ -1,0 +1,45 @@
+{
+  "evidenceId": "E22",
+  "capturedAtUtc": "2026-10-13T09:42:17Z",
+  "workPackage": "W06",
+  "status": "ISOLATED_MEMORY_PRIVACY_AND_RETRIEVAL_FIXTURES_VERIFIED_OWNER_ACCEPTANCE_OPEN",
+  "scope": {
+    "gatewayRetrieval": "Deterministic/fake embedding fixtures verify bounded top-K active current-owner retrieval, exact dual-capability gating, malformed-vector fail-closed behavior, calibrated similarity threshold, and provenance/untrusted-data boundaries.",
+    "consentAndOwnerScope": "Isolated paired-session System fixtures verify Memory defaults/consent, signed owner-scoped budget enforcement, consent revocation invalidating an issued grant, and rejection before unpaired or wrong-owner data access.",
+    "reviewDeletionAndRetention": "Fixtures verify pending candidate review/delete, vector-row deletion, direct preference storage only after response.completed under memory.auto-store, profile retention selection, and rejection of assistant-only evidence.",
+    "explicitMemoryCapture": "Fixtures verify explicit remember staging and owned multiword project capture only from user evidence."
+  },
+  "verification": {
+    "targetedCommand": "node --test scripts/rev4-memory-system.test.mjs scripts/rev4-vector-memory-system.test.mjs infra/home-ai-gateway/test/vector-memory-retriever.test.mjs",
+    "targetedResult": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    "targetedLog": ".cache/repo-audit-20261013/w06-memory-privacy-targeted.log",
+    "targetedLogSha256": "c9b62426974d476a0bbec7012b5dfea62cfe2b39e3a2341778c80363eff11f99",
+    "executionBoundaries": {
+      "pairedSystemHttpAndIsolatedSqlCipher": true,
+      "deterministicOrFakeEmbeddingOnly": true,
+      "liveModelInference": false,
+      "ownerMemoryData": false,
+      "productionDeployment": false
+    }
+  },
+  "remainingGates": [
+    "W06 remains a preparation checkpoint because W04 independent encrypted backup, cloud sync, different-profile/device restore, rollback, and tombstone replay are open.",
+    "W05 deployed relay plus fresh Owner/device flow remains open.",
+    "No isolated exact-digest M01 inference rerun or Owner Thai semantic, privacy, retention, and quality acceptance is claimed.",
+    "Fixture evidence does not establish production-memory behavior or release acceptance."
+  ],
+  "sourceSha256": {
+    "apps/api/src/local-data/personal-memory.repository.ts": "c6489860db34423be7e0b6e72cb8a03ce813c2fc7f02e489446349855aebc4d8",
+    "apps/api/src/local-data/personal-memory-preferences.repository.ts": "7607fee771e917aca2ff6782b116385960fb3aef7e95d4b1e0f63baed9414dad",
+    "apps/api/src/assistant-runtime/rev4-system-port.controller.ts": "98f33a3f1aaba3794d39a349f44b3f4b587eb2415d500451b93aa6360295c05b",
+    "infra/home-ai-gateway/src/rev4/vector-memory-retriever.mjs": "6ec12a15dd7baf2aa51cb13c27852489f37444cb3edd4089668d6ed7c3bfd109",
+    "infra/home-ai-gateway/src/rev4/core-runner.mjs": "ee5b57ed4b8812f6ee19299fc51801f8f39df4871ad70e9bcb8bb5999cfef455",
+    "infra/home-ai-gateway/test/vector-memory-retriever.test.mjs": "b8a72e4bea3773c9e8d636335106a75afb5a90734f478a9c707c374933968a57",
+    "scripts/rev4-memory-system.test.mjs": "f2e64405311753ade4f90d10f582ad6cfb9beaba5a351ddf0f7db586177a0d10",
+    "scripts/rev4-vector-memory-system.test.mjs": "4b459c403261c60936b15d9d76cb5fbd8eb1be1d32caeed02aa919b30af358b1"
+  }
+}

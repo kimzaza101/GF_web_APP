@@ -1,0 +1,56 @@
+{
+  "checked_at": "2026-10-12T12:21:38Z",
+  "scope": "local-supervisor-windows-lifecycle-and-core-readiness",
+  "implementation": {
+    "control_endpoint": "127.0.0.1:3003",
+    "authentication": "HMAC-derived bearer token from the private Gateway token",
+    "stop_requires_owned_services": true,
+    "task_restart_requires_zero_active_inferences": true,
+    "scheduled_task_principal_compared_by_sid": true
+  },
+  "migration_from_legacy_runtime": {
+    "legacy_stop_endpoint_present": false,
+    "active_inferences_before_stop": 0,
+    "encrypted_backup": {
+      "path": ".local-data/pc-system/backups/supervisor-lifecycle-restart-20261012T1917.dpapi",
+      "bytes": 407198,
+      "container_sha256": "6f552541333806db2bb1ec47601a829bf98980f04ff5936d67539f28e766fe59",
+      "dpapi_scope": "current-user"
+    },
+    "one_time_process_tree_stop": "taskkill /T /F after exact scheduled-task action, process tree, listener ownership, API readiness, Gateway idle state, and backup were verified",
+    "first_start_issue": "new backup initially had a protected child ACL and failed local-data verification",
+    "acl_repair": "inherit parent ACL on the exact backup file",
+    "acl_postflight_objects": 43
+  },
+  "runtime": {
+    "scheduled_task": "Running",
+    "scheduled_task_restart": "passed",
+    "api_ready": true,
+    "node_gateway_ready": true,
+    "active_inferences": 0,
+    "control_endpoint_unauthenticated_post_status": 401,
+    "diagnostics_status": "ok",
+    "diagnostics_checked_at": "2026-10-12T12:21:13.049Z",
+    "available_ram_bytes": 10496528384,
+    "free_vram_mib": 13769,
+    "free_d_bytes": 5722099712,
+    "fresh_encrypted_backup_count": 7,
+    "local_audio_enabled": false,
+    "tts_and_f5_ports_listening": false,
+    "android_devices_attached": false
+  },
+  "verification": {
+    "supervisor_unit_tests": "16/16 passed",
+    "node_syntax_checks": "passed",
+    "powershell_parser": "passed",
+    "git_diff_check": "passed with only the existing LF-to-CRLF warning for apps/api/.env.example",
+    "local_data_acl": "43/43 objects verified",
+    "local_secrets_acl": "3/3 secret files verified"
+  },
+  "limitations": [
+    "This lifecycle check does not qualify the combined AI-plus-Audio memory/VRAM profile.",
+    "Client Audio playback, interruption, and lip-sync are not verified.",
+    "No Android device is attached; mobile pairing and relay acceptance remain open.",
+    "The full CI result remains the earlier 398/398 run; it was not rerun for this focused lifecycle change."
+  ]
+}

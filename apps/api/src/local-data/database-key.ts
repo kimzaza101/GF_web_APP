@@ -28,6 +28,8 @@ function runDpapi(
       "-NoLogo",
       "-NoProfile",
       "-NonInteractive",
+      "-ExecutionPolicy",
+      "RemoteSigned",
       "-File",
       powershellScriptPath(
         path.resolve(

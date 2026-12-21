@@ -35,7 +35,30 @@ test("System relay allowlist contains public app APIs and excludes internal/remo
     true,
   );
   assert.equal(
+    isAllowedSystemPath(
+      "/conversations/00000000-0000-4000-8000-000000000001/active-run",
+    ),
+    true,
+  );
+  assert.equal(isAllowedSystemPath("/conversations/recovery/tombstones"), true);
+  assert.equal(
+    isAllowedSystemPath("/conversations/recovery/tombstones/replay"),
+    true,
+  );
+  assert.equal(
+    isAllowedSystemPath(
+      "/conversations/recovery/tombstones/00000000-0000-4000-8000-000000000001/release",
+    ),
+    true,
+  );
+  assert.equal(
     isAllowedSystemPath("/runs/00000000-0000-4000-8000-000000000001/events"),
+    true,
+  );
+  assert.equal(
+    isAllowedSystemPath(
+      "/runs/00000000-0000-4000-8000-000000000001/events/batch?afterSequence=12",
+    ),
     true,
   );
   assert.equal(isAllowedSystemPath("/internal/rev4/execute-tool"), false);
@@ -100,7 +123,7 @@ test("request validation rejects arbitrary headers, malformed auth, and non-JSON
   );
 });
 
-test("dispatch pins requests to loopback and returns only bounded JSON or SSE text", async () => {
+test("dispatch pins requests to loopback and returns only bounded JSON", async () => {
   const seen = [];
   const result = await dispatchSystemRelayRequest(
     request({
@@ -163,6 +186,22 @@ test("dispatch rejects oversized responses and unsupported binary content", asyn
     }),
     /content type/i,
   );
+  let streamCancelled = false;
+  await assert.rejects(
+    dispatchSystemRelayRequest(request(), {
+      fetchImpl: async () =>
+        new Response(
+          new ReadableStream({
+            cancel() {
+              streamCancelled = true;
+            },
+          }),
+          { headers: { "Content-Type": "text/event-stream" } },
+        ),
+    }),
+    /bounded cursor batches/i,
+  );
+  assert.equal(streamCancelled, true);
 });
 
 test("only exact audio chunk reads receive the larger bounded JSON response", async () => {
@@ -216,6 +255,6 @@ test("only exact audio chunk reads receive the larger bounded JSON response", as
           headers: { "Content-Type": "text/event-stream" },
         }),
     }),
-    /must be JSON/i,
+    /bounded cursor batches/i,
   );
 });

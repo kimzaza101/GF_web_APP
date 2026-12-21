@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-12T05:32:48.927Z",
+  "production_url": "https://gf-web-app-secretary.vercel.app/",
+  "root_status": 200,
+  "production_bundle": "main-A3SKVIVO.js",
+  "production_bundle_status": 200,
+  "production_bundle_bytes": 1943830,
+  "production_bundle_sha256": "9a1961cb88cf49ab9f026441c580bf8bbcabe28040bdb1462f03c166e41f2120",
+  "contains_tab_session_restore_helper": false,
+  "candidate_bundle": "main-7B3KQ2TV.js",
+  "candidate_sha256": "D8D1B8FA4B041B09D8B8A8B342B7596A67C724D0C1C698EB57CE0BAA1AAA9",
+  "candidate_contains_tab_session_restore_helper": true,
+  "pwa_routes": {
+    "/manifest.webmanifest": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/ngsw-worker.js": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/ngsw.json": { "status": 200, "content_type": "text/html; charset=utf-8" }
+  },
+  "production_deployed": false,
+  "owner_tab_present_in_inspected_browser_inventory": false,
+  "paired_device_session_created": false,
+  "business_data_read_or_written": false,
+  "owner_action_required": "approve production publish; then pair once and verify same-tab reload, token refresh, and relay"
+}

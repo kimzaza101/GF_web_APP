@@ -6,6 +6,9 @@ import path from "node:path";
 import test from "node:test";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
+import { Rev4RunStatusSchema } from "@secretary/contracts";
+
+process.env.NODE_ENV ??= "test";
 
 const testDbDirectory = path.resolve(process.cwd(), ".cache", "test-dbs");
 fs.mkdirSync(testDbDirectory, { recursive: true });
@@ -460,6 +463,9 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     const api = `http://127.0.0.1:${apiAddress.port}`;
     systemApiUrl = api;
     const sessionService = app.get(LocalSessionService);
+    const { Rev4ConversationRepository } =
+      await import("../apps/api/dist/assistant-runtime/rev4-conversation.repository.js");
+    const conversationRepository = app.get(Rev4ConversationRepository);
     const deviceId = "30000000-0000-4000-8000-000000000001";
     const anonymousPairingCode = await fetch(
       `${api}/device-sessions/pairing-code`,
@@ -584,6 +590,18 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     assert.equal(createResponse.status, 201);
     const conversation = await createResponse.json();
 
+    const unpairedActiveRun = await fetch(
+      `${api}/conversations/${conversation.id}/active-run`,
+    );
+    assert.equal(unpairedActiveRun.status, 401);
+    const emptyActiveRun = await fetch(
+      `${api}/conversations/${conversation.id}/active-run`,
+      { headers: authHeaders },
+    );
+    assert.equal(emptyActiveRun.status, 200);
+    assert.equal(emptyActiveRun.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await emptyActiveRun.json(), { activeRun: null });
+
     const gatewayRequestsBeforeVoiceInput = gatewayRequests.length;
     const voiceInputResponse = await fetch(
       `${api}/conversations/${conversation.id}/messages`,
@@ -649,6 +667,73 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     }
     assert.equal(firstStatus.state, "completed");
 
+    const resumeConversationResponse = await fetch(`${api}/conversations`, {
+      method: "POST",
+      headers: authHeaders,
+      body: "{}",
+    });
+    const resumeConversation = await resumeConversationResponse.json();
+    assert.equal(resumeConversationResponse.status, 201);
+    const resumeRun = conversationRepository.createRun({
+      ownerId,
+      deviceId,
+      conversationId: resumeConversation.id,
+      idempotencyKey: "same-tab-resume-fixture",
+      inputHash: crypto.randomUUID(),
+      text: "resume without provider replay",
+    }).run;
+    for (const [seq, state] of ["accepted", "running"].entries()) {
+      conversationRepository.appendEvent(resumeRun.id, {
+        contractVersion: "r4-ipc/0.2",
+        runId: resumeRun.id,
+        epoch: resumeRun.epoch,
+        seq: seq + 1,
+        timestamp: new Date().toISOString(),
+        type: "run.state",
+        data: { state },
+      });
+    }
+    conversationRepository.appendEvent(resumeRun.id, {
+      contractVersion: "r4-ipc/0.2",
+      runId: resumeRun.id,
+      epoch: resumeRun.epoch,
+      seq: 3,
+      timestamp: new Date().toISOString(),
+      type: "text.delta",
+      data: { text: "restored text" },
+    });
+    const activeRunResponse = await fetch(
+      `${api}/conversations/${resumeConversation.id}/active-run`,
+      { headers: authHeaders },
+    );
+    assert.equal(activeRunResponse.status, 200);
+    assert.deepEqual(await activeRunResponse.json(), {
+      activeRun: {
+        runId: resumeRun.id,
+        state: "running",
+        lastEventSequence: 3,
+      },
+    });
+    const foreignActiveRun = await fetch(
+      `${api}/conversations/${resumeConversation.id}/active-run`,
+      { headers: { authorization: `Bearer ${foreignSupabaseJwt}` } },
+    );
+    assert.equal(foreignActiveRun.status, 401);
+    conversationRepository.appendEvent(resumeRun.id, {
+      contractVersion: "r4-ipc/0.2",
+      runId: resumeRun.id,
+      epoch: resumeRun.epoch,
+      seq: 4,
+      timestamp: new Date().toISOString(),
+      type: "run.state",
+      data: { state: "completed" },
+    });
+    const completedRunSnapshot = await fetch(
+      `${api}/conversations/${resumeConversation.id}/active-run`,
+      { headers: authHeaders },
+    );
+    assert.deepEqual(await completedRunSnapshot.json(), { activeRun: null });
+
     const eventResponse = await fetch(`${api}/runs/${firstRun.runId}/events`, {
       headers: { ...authHeaders, "last-event-id": "2" },
     });
@@ -656,6 +741,48 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     const eventText = await eventResponse.text();
     assert.match(eventText, /id: 5\nevent: core/);
     assert.doesNotMatch(eventText, /id: 1\nevent: core/);
+
+    const unpairedEventBatch = await fetch(
+      `${api}/runs/${firstRun.runId}/events/batch?afterSequence=0`,
+    );
+    assert.equal(unpairedEventBatch.status, 401);
+    const invalidEventCursor = await fetch(
+      `${api}/runs/${firstRun.runId}/events/batch?afterSequence=invalid`,
+      { headers: authHeaders },
+    );
+    assert.equal(invalidEventCursor.status, 400);
+
+    const deliveredEvents = [];
+    let batchCursor = 0;
+    let terminalBatch;
+    for (let page = 0; page < 10; page += 1) {
+      const batchResponse = await fetch(
+        `${api}/runs/${firstRun.runId}/events/batch?afterSequence=${batchCursor}`,
+        { headers: authHeaders },
+      );
+      assert.equal(batchResponse.status, 200);
+      assert.equal(batchResponse.headers.get("cache-control"), "no-store");
+      const batch = await batchResponse.json();
+      assert.equal(batch.runId, firstRun.runId);
+      assert.equal(batch.afterSequence, batchCursor);
+      assert.ok(batch.items.length <= 8);
+      assert.equal(
+        batch.items.at(-1)?.sequence ?? batchCursor,
+        batch.nextSequence,
+      );
+      deliveredEvents.push(...batch.items);
+      batchCursor = batch.nextSequence;
+      terminalBatch = batch;
+      if (!batch.hasMore) break;
+    }
+    assert.equal(terminalBatch?.runTerminal, true);
+    assert.equal(deliveredEvents.at(-1)?.event.type, "run.state");
+    assert.equal(deliveredEvents.at(-1)?.event.data.state, "completed");
+    assert.ok(deliveredEvents.some((item) => item.event.type === "text.final"));
+    assert.deepEqual(
+      deliveredEvents.map((item) => item.sequence),
+      deliveredEvents.map((_item, index) => index + 1),
+    );
 
     const messagesResponse = await fetch(
       `${api}/conversations/${conversation.id}/messages`,
@@ -1024,7 +1151,12 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     const cancelledStatus = await fetch(`${api}/runs/${pendingRun.runId}`, {
       headers: authHeaders,
     });
-    assert.equal((await cancelledStatus.json()).state, "cancelled");
+    assert.equal(cancelledStatus.headers.get("cache-control"), "no-store");
+    const cancelledMetadata = Rev4RunStatusSchema.parse(
+      await cancelledStatus.json(),
+    );
+    assert.equal(cancelledMetadata.state, "cancelled");
+    assert.equal(cancelledMetadata.id, pendingRun.runId);
 
     const otherOwner = "10000000-0000-4000-8000-000000000002";
     const otherDevice = "30000000-0000-4000-8000-000000000002";
@@ -1300,6 +1432,49 @@ test("P08 System HTTP: paired sessions, persisted multi-turn chat, idempotent re
     });
     assert.equal(audioForPurge.status, 201);
     const audioForPurgeBody = await audioForPurge.json();
+    const tombstonePage = await fetch(
+      `${api}/conversations/recovery/tombstones?limit=500`,
+      { headers: authHeaders },
+    );
+    assert.equal(tombstonePage.status, 200);
+    assert.deepEqual(await tombstonePage.json(), []);
+    const invalidTombstoneCursor = await fetch(
+      `${api}/conversations/recovery/tombstones?limit=501`,
+      { headers: authHeaders },
+    );
+    assert.equal(invalidTombstoneCursor.status, 400);
+    const releaseWithoutBackupRetirement = await fetch(
+      `${api}/conversations/recovery/tombstones/${conversation.id}/release`,
+      {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ allOlderBackupsRetired: false }),
+      },
+    );
+    assert.equal(releaseWithoutBackupRetirement.status, 400);
+    const releaseAfterBackupRetirement = await fetch(
+      `${api}/conversations/recovery/tombstones/${conversation.id}/release`,
+      {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ allOlderBackupsRetired: true }),
+      },
+    );
+    assert.equal(releaseAfterBackupRetirement.status, 201);
+    assert.deepEqual(await releaseAfterBackupRetirement.json(), {
+      success: true,
+      conversationId: conversation.id,
+    });
+    const replayTombstones = await fetch(
+      `${api}/conversations/recovery/tombstones/replay`,
+      { method: "POST", headers: authHeaders },
+    );
+    assert.equal(replayTombstones.status, 201);
+    assert.deepEqual(await replayTombstones.json(), {
+      success: true,
+      tombstonesChecked: 0,
+      replayed: 0,
+    });
     const deleteConversation = await fetch(
       `${api}/conversations/${conversation.id}`,
       { method: "DELETE", headers: authHeaders },

@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-10-12T19:50:55+07:00",
+  "status": "passed-source-and-isolated-integration-checks",
+  "scope": "D19 owner-selected Memory retention, privacy, and deletion behavior",
+  "owner_policy_evidence": {
+    "path": "owner-memory-policy-20261012T1855-ict.json",
+    "sha256": "b25259766a94100823954c6914cb211adb15569da2b6e488a129690c1160e2fd",
+    "preferences": "retained until owner deletion",
+    "project_fact_retention_days": 180,
+    "automatic_capture": "enabled by owner; candidate policy gate required"
+  },
+  "system_retention_policy": {
+    "conversation_text": "retained until owner deletes the conversation",
+    "run_events_and_tool_receipts_days": 30,
+    "active_run_artifacts": "preserved until terminal"
+  },
+  "verification": {
+    "api_build": {
+      "command": "npm run build:api",
+      "exit_code": 0
+    },
+    "focused_tests": {
+      "command": "node --test scripts/rev4-memory-system.test.mjs scripts/rev4-vector-memory-system.test.mjs scripts/rev4-retention-policy.test.mjs",
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        "System Memory is opt-in, paired-session-only, reviewable, searchable, and deletable",
+        "Rev4 retention purges aged terminal artifacts and retains conversations and active runs",
+        "Rev4 vector Memory stages pending candidates and enforces signed budget and owner scope"
+      ]
+    },
+    "fixture_storage": "isolated SQLite databases under .cache/test-dbs on D:"
+  },
+  "source_sha256": {
+    "apps/api/src/local-data/personal-memory.repository.ts": "c6489860db34423be7e0b6e72cb8a03ce813c2fc7f02e489446349855aebc4d8",
+    "apps/api/src/assistant-runtime/rev4-retention.service.ts": "b0e1c05306d6b585cc51750f113729121c4353100fbb843bbc9bfa5995af8c81",
+    "apps/api/src/assistant-runtime/rev4-conversation.repository.ts": "b7f647bc5c87428536a06a3d57d4fe4c39b07e3e7effbd9d505d034f8be48a1f"
+  },
+  "observed_behavior": [
+    "Owner-scoped Memory deletion removes the item family and records a content-free deletion audit entry.",
+    "Deleting a conversation purges its messages, runs, tool receipts, source-linked Memory, and FTS rows.",
+    "Project Memory is bounded to 180 days and expiration also removes its vector row.",
+    "Expired run events and receipts are removed while conversations and active-run artifacts remain."
+  ],
+  "limits": [
+    "No production or canonical owner Memory content was read or changed.",
+    "This is source and isolated-fixture evidence; it does not prove a live owner-data deletion/restore replay or independent recovery-key custody.",
+    "Thai semantic retrieval quality, exact EmbeddingGemma 2 qualification, and production model selection remain open.",
+    "D19 and C0/P08/G08–G12 are not accepted by this artifact alone."
+  ]
+}

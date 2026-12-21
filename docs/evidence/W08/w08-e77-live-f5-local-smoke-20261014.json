@@ -1,0 +1,77 @@
+{
+  "operation": "w08-e77-live-f5-offline-loopback-smoke",
+  "capturedAtUtc": "2026-10-14T00:50:56Z",
+  "runner": {
+    "script": "scripts/rev4-tts-live-local-smoke.ps1",
+    "scriptSha256": "f9662c40d6773b967bd882eddd1b9a0cb3052eca18a9ecc9eec3822a73a50f08",
+    "exitCode": 0,
+    "mode": "temporary loopback smoke; automatic process/audio/log cleanup",
+    "log": "docs/evidence/W08/w08-e77-live-f5-local-smoke-20261014.log",
+    "logBytes": 339,
+    "logSha256": "31b2c56c6240daad4e0e7826e0ebdf5c1319d0b5e90a8362aeb673610fc123ec"
+  },
+  "runtime": {
+    "python": "D:/AML/sm120-windows/Scripts/python.exe",
+    "torchVersion": "2.13.0+cu130",
+    "cudaBuild": "13.0",
+    "cudaAvailable": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "cudaKernelSmoke": "pass",
+    "warmServiceScriptSha256": "cc124a484bbc856cc6121610b35d86003d9051a8c9f43795921de9baeb3a7830"
+  },
+  "model": {
+    "repository": "VIZINTZOR/F5-TTS-THAI",
+    "revision": "af023c707f4208e5fc1fce59c1fd1501cfc3fc22",
+    "checkpoint": "model_1000000.pt",
+    "checkpointSha256": "304db1ac0ff1d0a92f3cc14951ee053e52e25ae13abfdb5dc339cdb9b3bebc62",
+    "checkpointPreflightPassed": true,
+    "networkMode": "offline",
+    "loadedForSynthesis": true
+  },
+  "reference": {
+    "basename": "voice_0001.wav",
+    "exists": true,
+    "usedLocallyForSynthesis": true,
+    "uploadedOutsideDevice": false,
+    "contentPersistedInEvidence": false,
+    "referenceTextPersisted": false
+  },
+  "synthesis": {
+    "status": "passed",
+    "engine": "f5_thai",
+    "fallbackUsed": false,
+    "durationMs": 2922,
+    "audioBytes": 140332,
+    "channels": 1,
+    "sampleRate": 24000,
+    "bitsPerSample": 16,
+    "pcmSampleCount": 70144,
+    "nonSilentSamples": 67015,
+    "sampleSaved": false,
+    "resourceRamGiB": 14.7,
+    "freeVramMiB": 14958,
+    "networkMode": "offline; loopback only"
+  },
+  "cleanup": {
+    "ttsPort8090Listeners": 0,
+    "warmPort8092Listeners": 0,
+    "f5OrTtsProcessCount": 0,
+    "temporaryAudioAndServiceLogsRemoved": true,
+    "processCheck": "Exact executable and command-line filters for scripts/f5_service.py and TTS API; both process sets empty, ports 8090/8092 have zero listeners",
+    "verifiedAtUtc": "2026-10-14T00:52:53Z"
+  },
+  "integration": {
+    "systemApiInPath": false,
+    "encryptedRelayInPath": false,
+    "androidPlaybackTested": false,
+    "rmsLipSyncTested": false,
+    "ownerListeningAccepted": false
+  },
+  "gate": {
+    "w08": "OPEN",
+    "liveF5LocalSmoke": "passed",
+    "fullSystemClientPlayback": "pending",
+    "overallGoal": "active"
+  },
+  "updatedAtUtc": "2026-10-14T00:52:53Z"
+}

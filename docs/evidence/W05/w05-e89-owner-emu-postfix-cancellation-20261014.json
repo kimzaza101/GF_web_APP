@@ -1,0 +1,49 @@
+{
+  "evidenceId": "E89",
+  "workPackage": "W05",
+  "operation": "owner-emu-postfix-cancellation-observation",
+  "capturedAtLocal": "2026-10-14T10:00:28+07:00",
+  "actionTimeConfirmation": "Owner explicitly approved one exact prompt, Stop on the first partial text, and a 30-second late-event observation.",
+  "target": {
+    "windowTitle": "Android Emulator - Medium_Phone:5554",
+    "surface": "Chrome in Android Emulator",
+    "productionAlias": "https://gf-web-app-secretary.vercel.app",
+    "cacheBypassNavigationPerformed": true,
+    "exactLoadedAssetRequestObserved": false,
+    "publicE85AssetMatchVerifiedInE88": true
+  },
+  "run": {
+    "prompt": "E81: อธิบายการต่อสตรีมเดิมเป็น 3 ย่อหน้า พร้อมตัวอย่างสั้น ๆ",
+    "promptSubmittedCount": 1,
+    "firstPartialTextObserved": true,
+    "stopTappedAtUtc": "2026-10-14T02:59:53.219Z",
+    "stopTappedAtLocal": "2026-10-14T09:59:53.219+07:00",
+    "stopTappedOnFirstPartialObservation": true,
+    "terminalStopStatusObserved": "หยุดการตอบแล้ว",
+    "terminalStopStatusObservedByElapsedMs": 13188,
+    "postStopObservationMs": 35667,
+    "visibleLateTextAfterTerminalStopStatus": false,
+    "textGrowthDuringStopPending": "UNVERIFIED",
+    "audioCapturedOrMeasured": false,
+    "secondPromptOrRetrySubmitted": false,
+    "providerRerunEvidence": false
+  },
+  "interpretation": {
+    "visibleClientCancellationSubgate": "PARTIAL",
+    "noVisibleLateTextAfterTerminalStatus": true,
+    "audioCancellationAcceptance": "UNVERIFIED",
+    "systemCancelAcknowledgement": "UI terminal status observed; server-side acknowledgement not independently captured.",
+    "exactProductionAssetFetchByEmulator": "UNVERIFIED"
+  },
+  "scope": {
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "screenshotEvidence": {
+    "saved": false,
+    "note": "Native Computer Use screenshots were inspected live; no screenshot export or re-encoding was performed."
+  }
+}

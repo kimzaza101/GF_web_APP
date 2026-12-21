@@ -1,0 +1,75 @@
+{
+  "checked_at": "2026-10-12T14:48:28Z",
+  "scope": "System and AI Core audio relay implementation, production deployment, and mobile checkpoint",
+  "client_and_audio_relay": {
+    "route": "GET /audio/{uuid}/chunks/{index}",
+    "raw_chunk_bytes": 524288,
+    "max_audio_object_bytes": 8388608,
+    "integrity": "per-chunk and whole-object SHA-256; strict shared contract; WAV header/sample-rate checks",
+    "authorization": "existing LocalSessionGuard with owner and device-session scope",
+    "general_relay_request_limit_bytes": 81920,
+    "worker_audio_chunk_json_limit_bytes": 737280,
+    "relay_result_ciphertext_max_chars": 1048576,
+    "supabase_response_envelope_json_max_bytes": 1114112,
+    "binary_relay_downloads": "remain disabled"
+  },
+  "verification": {
+    "focused_tests": "28/28 passed",
+    "full_ci": "passed: format, lint, typechecks, production Client/API builds, 405/405 tests, health smoke",
+    "scheduled_system_restart": "passed; API and Node Gateway ready",
+    "supabase_remote_migration": {
+      "name": "20261012141831_relay_audio_chunk_response_bound.sql",
+      "status": "applied; local and remote migration timestamps match",
+      "live_function_security_definer": false,
+      "live_ciphertext_limit_chars": 1048576,
+      "live_envelope_json_limit_bytes": 1114112
+    },
+    "vercel_production": {
+      "status": "READY",
+      "deployment_id": "dpl_4uw3zT6wp5L4dRb52UvxLCYrLTu8",
+      "url": "https://gf-web-app-secretary.vercel.app",
+      "http_status": 200,
+      "client_bundle": "main-LAL6IF6O.js",
+      "runtime_config": {
+        "system_data_backend": "local",
+        "remote_relay_enabled": true,
+        "public_signup_enabled": false,
+        "system_audio_enabled": false,
+        "supabase_configuration_present": true
+      }
+    }
+  },
+  "live_local_system": {
+    "api": "responding",
+    "node_gateway": "responding; health ok; active inference 0; max concurrency 1; standard/router/memory contexts 8192/2048/4096",
+    "private_overlay": "online",
+    "tts": "unreachable",
+    "audio_enabled": false,
+    "available_ram_bytes": 7101005824,
+    "free_vram_mib": 13384,
+    "free_d_bytes": 5360795648,
+    "minimum_free_d_bytes": 5368709120,
+    "diagnostics": "low-space",
+    "fresh_encrypted_backup_count": 7
+  },
+  "mobile": {
+    "observed_screen": "Home displayed after unlock; existing session and read-only dashboard were visible",
+    "observed_at_ict": "2026-10-12 21:28",
+    "adb_state_at_close": "device disconnected; no physical-device relay or fresh-login retest",
+    "production_apk_updated_for_this_change": false
+  },
+  "cleanup": {
+    "npm_content_cache_cleaned": true,
+    "angular_cli_cache_cleaned": true,
+    "remaining_npx_package_cache_mib": 613.5,
+    "cleanup_review": "automatic approval review blocked deletion of the remaining ephemeral CLI cache and exact temporary screenshots; no alternate deletion was attempted"
+  },
+  "acceptance_gaps": [
+    "physical mobile relay check with the updated app",
+    "authenticated Client Audio playback, interruption, and lip-sync; Audio remains disabled and TTS is unreachable",
+    "D05 qualification and production model selection",
+    "Owner review of Memory privacy and deletion/recovery",
+    "independent recovery-key custody",
+    "final C0/P08/G08-G12 acceptance"
+  ]
+}

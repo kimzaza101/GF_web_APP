@@ -1,0 +1,12 @@
+{
+  "result": "FAIL",
+  "error": {
+    "name": "Error",
+    "code": null,
+    "message": "Live P08 qualification requires isolated Ollama at 127.0.0.1:11435, the D: D05 model store, and automatic GPU placement.",
+    "cause": null
+  },
+  "cancellation": null,
+  "persistentDb": ".cache\\test-dbs\\p08-live-1791865850073-5d142a09-cc47-4909-a1b2-566f73aece22.sqlite",
+  "resourceSamples": []
+}

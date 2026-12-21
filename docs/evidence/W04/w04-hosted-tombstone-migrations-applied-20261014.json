@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E53",
+  "capturedAtUtc": "2026-10-13T17:18:21Z",
+  "capturedAtLocalICT": "2026-10-14 00:18:21 +07:00",
+  "workPackages": ["W04"],
+  "status": "BOTH_REVIEWED_HOSTED_MIGRATIONS_APPLIED_AND_METADATA_VERIFIED",
+  "project": {
+    "name": "gf-web-app",
+    "ref": "urkhlsfhbxuwsdtshpfb",
+    "databaseVersion": "17.11.0.003"
+  },
+  "ownerAuthorization": "Owner explicitly authorized both reviewed migrations in the current conversation.",
+  "migrationHistory": {
+    "localCount": 13,
+    "remoteCount": 13,
+    "localRemoteVersionsMatch": true,
+    "appliedVersions": ["20261013095613", "20261013120000"],
+    "noPendingLocalVersions": true,
+    "first": {
+      "file": "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql",
+      "sha256": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+      "application": "Supabase MCP apply_migration succeeded; its generated timestamp history row was corrected to the canonical local version with the documented CLI migration repair operation. No schema rollback occurred."
+    },
+    "second": {
+      "file": "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql",
+      "sha256": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743",
+      "application": "Supabase CLI dry-run listed this migration alone; linked db push succeeded."
+    },
+    "cliWarning": "After successful db push, pg-delta catalog cache export warned that /workspace/supabase/.temp/pgdelta/pgdelta-target-ca.crt was missing; command exited 0 and migration history plus live schema were independently verified."
+  },
+  "liveSchemaMetadata": {
+    "tombstoneTablePresent": true,
+    "rowLevelSecurityEnabled": true,
+    "policyCount": 1,
+    "directTableSelect": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    },
+    "rpcCount": 5,
+    "rpcExecute": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    },
+    "releaseFunctionSecurityDefiner": true,
+    "releaseRequiresAllOlderBackupsDeletedOrRotated": true,
+    "releaseRequiresAppliedTombstone": true
+  },
+  "advisories": {
+    "security": [
+      {
+        "name": "rls_enabled_no_policy",
+        "level": "INFO",
+        "finding": "Existing public.assistant_ai_dead_letters has RLS enabled without a policy; no tombstone finding."
+      },
+      {
+        "name": "auth_leaked_password_protection",
+        "level": "WARN",
+        "finding": "Supabase Auth leaked-password protection is disabled."
+      }
+    ],
+    "performance": [
+      {
+        "name": "unused_index",
+        "level": "INFO",
+        "findingCount": 7,
+        "newlyCreatedIndex": "ai_recovery_conversation_tombstones_owner_created_idx",
+        "interpretation": "New index has no usage immediately after creation; six other unused-index findings predate this migration."
+      }
+    ]
+  },
+  "boundary": {
+    "ownerRowsRead": false,
+    "businessRowsRead": false,
+    "tombstoneRpcCalled": false,
+    "archiveSecretAccessed": false,
+    "restorePublished": false,
+    "canonicalDatabaseOrKeyringModified": false
+  },
+  "nextGate": "Run the already-approved bounded independent-profile archive restore, including tombstone read and applied-marker writes; verify session revocation/re-pair, local source reconciliation, rollback and remote archive sync/hash."
+}

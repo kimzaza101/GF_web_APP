@@ -1,0 +1,73 @@
+{
+  "operation": "w05-e82-idempotent-client-submit-retry",
+  "capturedAtUtc": "2026-10-14T02:01:14Z",
+  "classification": "local Client implementation, regression and isolated System/Gateway HTTP integration; no production deployment",
+  "finding": "The System already replays an existing run for the same owner/conversation/idempotency key/input hash and dispatches Gateway only when the run is newly created. The Client generated a fresh key inside every sendMessage call and had no retry action for an ambiguous POST result, so it could not safely retry that same logical submission.",
+  "implementation": {
+    "chatPage": {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "6b68d1d3fd872d51e7d20a42f2d03d92e32976fa91798fccf45b29edf3c19827",
+      "changes": [
+        "Keeps the logical submission's conversation, text, enableAudio value, idempotency key and initial submit time until the System returns a run.",
+        "Offers a same-operation retry action after an ambiguous submit error; the retry reuses the same payload and key and does not append another user or assistant message.",
+        "Disables changing/deleting the conversation or submitting a new operation while an ambiguous submission is unresolved."
+      ]
+    },
+    "chatApi": {
+      "path": "apps/client/src/app/core/chat-api.service.ts",
+      "sha256": "c1817ede1527fd7fc1875e315f0c5552aed3e1684e211c1faecb5498f7544d7a",
+      "change": "Accepts the stable idempotency key and audio setting from the pending logical submission and serializes them into the same POST request on retry."
+    },
+    "uiRegression": {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "509ae6880534394e7a9f63b69cdfc8e5aec6045777721b376c62fcbf241e830b",
+      "command": "node --test scripts/chat-run-state-ui.test.mjs",
+      "result": "28/28 passed",
+      "scenario": "A synthetic accepted-then-response-lost submission retries with identical conversation/text/idempotency key/enableAudio and leaves exactly the original two local messages."
+    },
+    "systemGatewayIntegration": {
+      "path": "scripts/rev4-p08-gateway-system.e2e.test.mjs",
+      "sha256": "e89c1b354974edaedc03649cb54cbd7c98f2717e5d3a524b117a0c677c13a3e0",
+      "command": "node --test scripts/rev4-p08-gateway-system.e2e.test.mjs",
+      "result": "1/1 passed",
+      "assertions": [
+        "Repeating the System HTTP POST with the same owner-scoped idempotency key and payload returns replayed=true and the original runId/messageId.",
+        "The isolated SQLCipher-backed test database contains one user message, one assistant message and one run for that conversation/key after completion."
+      ],
+      "boundary": "Actual local System HTTP + SQLCipher test database + local Gateway with FakeModelProvider and synthetic business fixtures; not Production relay or Owner acceptance."
+    }
+  },
+  "verification": {
+    "clientTypecheck": "passed",
+    "focusedEslint": "passed",
+    "focusedPrettierCheck": "passed",
+    "apiBuild": "passed",
+    "productionClientBuild": {
+      "command": "node scripts/run-client-cli.mjs build --configuration production",
+      "result": "passed",
+      "completedAtUtc": "2026-10-14T02:00:19.805Z",
+      "candidateBundle": {
+        "path": "apps/client/dist/client/browser/main-4GBAWXPK.js",
+        "bytes": 1997946,
+        "sha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643"
+      },
+      "servedProductionRuntimeConfig": {
+        "source": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+        "httpStatus": 200,
+        "bytes": 576,
+        "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+      },
+      "distRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "sourceRuntimeConfigRestoredSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f"
+    },
+    "diffCheck": "passed with only Git LF-to-CRLF working-copy warnings"
+  },
+  "rollout": {
+    "productionDeploymentPerformed": false,
+    "systemApiOrRelayWorkerRestarted": false,
+    "ownerEmuPromptSubmitted": false,
+    "w04": "SKIPPED BY OWNER E58",
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

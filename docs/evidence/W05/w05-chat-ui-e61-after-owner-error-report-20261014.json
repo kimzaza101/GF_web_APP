@@ -1,0 +1,63 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T21:52:29.337Z",
+  "metadata": {
+    "route": "/chat",
+    "loadedMain": "/main-I566FUIW.js",
+    "chatPageVisible": true,
+    "errorPresent": false,
+    "errorClass": "none",
+    "boundedErrorCode": null,
+    "knownError": null,
+    "boundedRunErrorCode": null,
+    "runStatus": null,
+    "connectionUnknown": false,
+    "messageRowCount": 8,
+    "userRowCount": 5,
+    "assistantRowCount": 3,
+    "conversationOptionCount": 6,
+    "newTitleConversationCount": 2,
+    "activeConversationIsNew": false,
+    "newConversationDisabled": false,
+    "loadingIndicator": false,
+    "assistantNonemptyCount": 3,
+    "streamingIndicatorCount": 0,
+    "input": {
+      "x": 137.73809814453125,
+      "y": 719.5238037109375,
+      "width": 251.4761962890625,
+      "height": 44,
+      "visible": true
+    },
+    "send": {
+      "x": 297.4196491241455,
+      "y": 719.5238037109375,
+      "width": 47.886905670166016,
+      "height": 36,
+      "visible": true
+    },
+    "stop": {
+      "x": 365.39583587646484,
+      "y": 719.5238037109375,
+      "width": 64.06547546386719,
+      "height": 36,
+      "visible": true
+    },
+    "newConversation": {
+      "x": 284.5178680419922,
+      "y": 33,
+      "width": 80.36904907226562,
+      "height": 58,
+      "visible": true
+    },
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": null
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "e61-after-owner-error-report"
+}

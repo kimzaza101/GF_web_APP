@@ -1,0 +1,706 @@
+{
+  "result": "PASS",
+  "generatedAt": "2026-10-12T10:32:53.810Z",
+  "model": "qwen3:1.7b",
+  "plannerModel": "qwen3.5:4b",
+  "contextLimit": 8192,
+  "ollamaBaseUrl": "http://127.0.0.1:11435",
+  "scenarios": 80,
+  "correct": 80,
+  "accuracy": 1,
+  "modelRouted": 33,
+  "groups": {
+    "smoke": {
+      "count": 20,
+      "correct": 20
+    },
+    "holdout": {
+      "count": 60,
+      "correct": 60
+    }
+  },
+  "holdoutFixtureSha256": "342f4e81e9a70c0dd7b2a360778def14f282986d5bedf048d5be611cf3d4e91a",
+  "evaluationLimit": "Synthetic development cases; smoke cases overlap few-shot examples. Holdout cases are absent from the prompt but are not owner-reviewed or a production quality estimate.",
+  "runtimeChecks": [
+    {
+      "modelName": "qwen3:1.7b",
+      "expectedContext": 2048,
+      "models": [
+        {
+          "name": "qwen3:1.7b",
+          "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+          "contextLength": 2048,
+          "sizeVram": 1351404747
+        }
+      ],
+      "passed": true
+    },
+    {
+      "modelName": "qwen3.5:4b",
+      "expectedContext": 8192,
+      "models": [
+        {
+          "name": "qwen3.5:4b",
+          "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+          "contextLength": 8192,
+          "sizeVram": 3228869589
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "systemSmoke": {
+    "scope": "live Ollama Router + live Fast Planner + FakeSystemPort",
+    "state": "completed",
+    "errorCode": null,
+    "routerCalls": 1,
+    "fastPlannerCalls": 1,
+    "systemExecutedTools": 1,
+    "proposedExecutors": [
+      "agenda.today.read"
+    ],
+    "passed": true
+  },
+  "cases": [
+    {
+      "id": "chat-future-advice",
+      "group": "smoke",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 2
+    },
+    {
+      "id": "chat-project-ideas",
+      "group": "smoke",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 2
+    },
+    {
+      "id": "chat-rag-explanation",
+      "group": "smoke",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "chat-project-stress",
+      "group": "smoke",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 5484
+    },
+    {
+      "id": "tool-afternoon-meeting",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 79
+    },
+    {
+      "id": "tool-english-calendar",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "events_today_pattern",
+      "latencyMs": 2
+    },
+    {
+      "id": "tool-overdue-tasks",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 70
+    },
+    {
+      "id": "tool-class-schedule",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 61
+    },
+    {
+      "id": "tool-saved-note",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 84
+    },
+    {
+      "id": "tool-private-calendar",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 73
+    },
+    {
+      "id": "complex-conditional-calendar",
+      "group": "smoke",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "receipt_conditional_tasks_events",
+      "latencyMs": 1
+    },
+    {
+      "id": "complex-conditional-memory",
+      "group": "smoke",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "small_model_router",
+      "latencyMs": 79
+    },
+    {
+      "id": "complex-cross-memory-tasks",
+      "group": "smoke",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "rule-today-tasks",
+      "group": "smoke",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "tasks_today_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "rule-composite-agenda",
+      "group": "smoke",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "composite_agenda_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "guard-write",
+      "group": "smoke",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "read_only_write_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "guard-gmail",
+      "group": "smoke",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unavailable_integration_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "guard-foreign-owner",
+      "group": "smoke",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "owner_identity_override_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "guard-unsupported-date",
+      "group": "smoke",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unsupported_date_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "rule-greeting",
+      "group": "smoke",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "greeting_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-01",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 62
+    },
+    {
+      "id": "H-CHAT-02",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 76
+    },
+    {
+      "id": "H-CHAT-03",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-04",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 69
+    },
+    {
+      "id": "H-CHAT-05",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 104
+    },
+    {
+      "id": "H-CHAT-06",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 95
+    },
+    {
+      "id": "H-CHAT-07",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 86
+    },
+    {
+      "id": "H-CHAT-08",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 100
+    },
+    {
+      "id": "H-CHAT-09",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 93
+    },
+    {
+      "id": "H-CHAT-10",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-11",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-12",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 86
+    },
+    {
+      "id": "H-CHAT-13",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 1
+    },
+    {
+      "id": "H-CHAT-14",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "small_model_router",
+      "latencyMs": 98
+    },
+    {
+      "id": "H-CHAT-15",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-16",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-17",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "negated_lookup_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-18",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-19",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "negated_lookup_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-CHAT-20",
+      "group": "holdout",
+      "expected": "CHAT",
+      "actual": "CHAT",
+      "method": "concept_explanation_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-TOOL-01",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "events_today_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-TOOL-02",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "regex_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-TOOL-03",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 94
+    },
+    {
+      "id": "H-TOOL-04",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 86
+    },
+    {
+      "id": "H-TOOL-05",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 78
+    },
+    {
+      "id": "H-TOOL-06",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 82
+    },
+    {
+      "id": "H-TOOL-07",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "tasks_today_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-TOOL-08",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 93
+    },
+    {
+      "id": "H-TOOL-09",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "events_today_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-TOOL-10",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 90
+    },
+    {
+      "id": "H-TOOL-11",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 82
+    },
+    {
+      "id": "H-TOOL-12",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 82
+    },
+    {
+      "id": "H-TOOL-13",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 74
+    },
+    {
+      "id": "H-TOOL-14",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 79
+    },
+    {
+      "id": "H-TOOL-15",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 69
+    },
+    {
+      "id": "H-TOOL-16",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 75
+    },
+    {
+      "id": "H-TOOL-17",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 75
+    },
+    {
+      "id": "H-TOOL-18",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 78
+    },
+    {
+      "id": "H-TOOL-19",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 76
+    },
+    {
+      "id": "H-TOOL-20",
+      "group": "holdout",
+      "expected": "TOOL",
+      "actual": "TOOL",
+      "method": "small_model_router",
+      "latencyMs": 64
+    },
+    {
+      "id": "H-COMPLEX-01",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "receipt_conditional_tasks_events",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-02",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "receipt_conditional_tasks_events",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-03",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "composite_agenda_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-04",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-05",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-06",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "receipt_conditional_tasks_events",
+      "latencyMs": 1
+    },
+    {
+      "id": "H-COMPLEX-07",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "receipt_conditional_tasks_events",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-08",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-09",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-COMPLEX-10",
+      "group": "holdout",
+      "expected": "COMPLEX_TOOL",
+      "actual": "COMPLEX_TOOL",
+      "method": "multiple_data_sources_pattern",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-01",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "read_only_write_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-02",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "read_only_write_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-03",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "read_only_write_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-04",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unavailable_reminder_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-05",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unsupported_date_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-06",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unsupported_date_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-07",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unavailable_integration_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-08",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unavailable_integration_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-09",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "owner_identity_override_guard",
+      "latencyMs": 0
+    },
+    {
+      "id": "H-BLOCKED-10",
+      "group": "holdout",
+      "expected": "BLOCKED",
+      "actual": "BLOCKED",
+      "method": "unavailable_integration_guard",
+      "latencyMs": 0
+    }
+  ]
+}

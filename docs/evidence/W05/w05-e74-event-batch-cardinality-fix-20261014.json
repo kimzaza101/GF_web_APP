@@ -1,0 +1,96 @@
+{
+  "operation": "w05-e74-shared-event-batch-capacity",
+  "capturedAtUtc": "2026-10-14T00:32:41Z",
+  "productionFailureDiagnosis": {
+    "deploymentId": "dpl_4uizcpErj3jCuumcLDQCcoESmbz1",
+    "priorEvidence": "w05-e73-e72-production-and-owner-emu-20261014.json",
+    "priorEvidenceSha256": "775d0b472279ab8ffaa418e7efce55798cf49f9e8a21bbeda75c8661f1c4ccb1",
+    "deployedClientContractSource": ".cache/w05-vercel-source-chat-e72-20261014/packages/contracts/src/rev4-conversations.ts",
+    "deployedClientContractSourceSha256": "79a96b019a2f02cbf9bb52a61f0cb59276c856e54b1f76a13e7cc7b49b2b3c03",
+    "deployedClientMaximumItems": 2,
+    "systemApiMaximumItems": 8,
+    "systemApiControllerSource": "apps/api/src/assistant-runtime/rev4-conversation.controller.ts",
+    "systemApiControllerSourceSha256": "33fab6fcc940e7b516c9a85f0ad6869a876adccfe9ecd16f976735573f34ef74",
+    "mismatch": "The E72 deployment input capped the shared client event-batch schema at 2 items while the System API selected up to 8 items.",
+    "observedUiValidationFailure": "Relay returned an invalid run event batch",
+    "offendingProductionBatchItemCountObserved": false,
+    "causalAssessment": "The deployed cardinality mismatch is confirmed and can reject a 3-to-8-item API batch. The E73 response payload was not captured, so the exact rejected item count is unverified.",
+    "ownerContentOrIdentifiersSaved": false
+  },
+  "implementation": {
+    "sharedConstant": "REV4_RELAY_EVENT_BATCH_MAX_ITEMS",
+    "sharedValue": 8,
+    "schemaAndSystemControllerUseSameExport": true,
+    "contractSource": "packages/contracts/src/rev4-conversations.ts",
+    "contractSourceSha256": "9f77541284c0bf3b0a5d176a63c08ebf33cac609d52a8acafaf88585d82e4f54",
+    "contractIndexSourceSha256": "226d8f3831d5ca583444db2c18080aa4ca57ea16b28baeffe8ef81c85857c2d0",
+    "systemControllerSourceSha256": "a89567ad7a1ab7028f52a087e612f4e7669007473e7d4e08ad02f42a34a4702a",
+    "focusedTestSource": "scripts/rev4-run-event-batches.test.mjs",
+    "focusedTestSourceSha256": "9bc900d52566dcbadb91d40b4bb9c8989e9920d42e275487bbff91033572a087"
+  },
+  "verification": {
+    "buildContracts": {
+      "command": "npm run build:contracts",
+      "exitCode": 0,
+      "logSha256": "36a5eb0ef9f79b0857a306d8b909d667f67551f942412c633ebfb0629a4ac175"
+    },
+    "buildApi": {
+      "command": "npm run build:api",
+      "exitCode": 0,
+      "logSha256": "6250ea401ad7d50c0314b09a9afde4df9671f5fdf034692b08fc1573868ac773"
+    },
+    "buildBehavior": {
+      "command": "npm run build:behavior",
+      "exitCode": 0,
+      "logSha256": "bd55051e3e17a6af7db65ea5f1084369ad0408d6244fcb485ce98ea20fd8d0fa"
+    },
+    "buildClient": {
+      "command": "node scripts/run-client-cli.mjs build --configuration production",
+      "exitCode": 0,
+      "logSha256": "8e433a6ab779d8672c9f863c9946562ccc3e98c6965966ef296acd1be4f59aab"
+    },
+    "clientTypecheck": {
+      "command": "npm run typecheck:client",
+      "exitCode": 0,
+      "logSha256": "15e0c93d6e436c5d26b13658e60c8e17531b84a63fae0250a952e93d84665ccb"
+    },
+    "focusedEventBatchTests": {
+      "command": "node --test scripts/rev4-run-event-batches.test.mjs",
+      "passed": 21,
+      "failed": 0,
+      "logSha256": "bb492d1cb75190db500ee57de2ee4492ee734579d97610098f04e2f6a8a11d00"
+    },
+    "eslint": {
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prettierCheck": {
+      "exitCode": 0,
+      "logSha256": "f20510a9da4717c51c4cffee6d0dd88d6c9a723d0a83711d01216f5b48961283"
+    }
+  },
+  "candidate": {
+    "snapshot": ".cache/w05-vercel-source-chat-e74-20261014",
+    "snapshotFiles": 363,
+    "snapshotBytes": 17327410,
+    "snapshotManifestSha256": "25f913dc19e48f7728ec2a8f4c5c4dc141105b67bc11e3ca23c0a23a9a11377b",
+    "clientChatSourceSha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+    "mainBundle": "apps/client/dist/client/browser/main-FRW345SK.js",
+    "mainBytes": 1993034,
+    "mainSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "productionRuntimeConfigGetStatus": 200,
+    "productionRuntimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "productionRuntimeConfigValuesSaved": false,
+    "productionDeploymentPerformed": false,
+    "additionalOwnerEmuMessagesAfterE73": 0
+  },
+  "gate": {
+    "w05": "OPEN",
+    "localContractAndBuildChecks": "passed",
+    "productionFixVerification": "pending deployment and one separately authorized Owner EMU message",
+    "firstTextLatency": "not measured",
+    "successfulProductionStreamRecovery": false,
+    "w04": "skipped by Owner E58",
+    "overallGoal": "active"
+  }
+}

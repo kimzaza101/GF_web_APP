@@ -1,0 +1,10 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/hlwdbb","index":0,"layout":{"id":"ly/knup4zat","name":"Blank"},"backgroundColor":"rgba(255,248,247,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/xgvehcry","kind":"textbox","name":"01","position":{"left":1165,"top":671,"width":52,"height":30},"text":"01","style":{"fontSize":17,"typeface":"Tahoma","color":"#786771","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"sh/ad4f6x87","kind":"textbox","name":"โครงงานย่อย","position":{"left":64,"top":103,"width":720,"height":44},"text":"โครงงานย่อย","style":{"fontSize":26,"typeface":"Tahoma","color":"#786771","alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/bedwf29s","kind":"textbox","name":"ARIA × Sparks","position":{"left":64,"top":182,"width":810,"height":96},"text":"ARIA × Sparks","style":{"fontSize":69,"typeface":"Tahoma","color":"#A6243C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/kjmxc7q9","kind":"textbox","name":"AI Personal Secretary","position":{"left":64,"top":285,"width":760,"height":65},"text":"AI Personal Secretary","style":{"fontSize":40,"typeface":"Tahoma","color":"#33272E","alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/l4fylcru","kind":"textbox","name":"ระบบผู้ช่วยส่วนตัว AI\nสำหรับจัดการงานแ","position":{"left":64,"top":382,"width":755,"height":132},"text":"ระบบผู้ช่วยส่วนตัว AI\nสำหรับจัดการงานและปฏิทิน","style":{"fontSize":35,"typeface":"Tahoma","color":"#33272E","alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/yh4fax8j","kind":"textbox","name":"25 ตุลาคม 2026","position":{"left":64,"top":620,"width":660,"height":34},"text":"25 ตุลาคม 2026","style":{"fontSize":22,"typeface":"Tahoma","color":"#786771","alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"im/gfa9oj2d","kind":"image","position":{"left":930,"top":76,"width":265,"height":580},"fit":"contain","alt":"หน้าจอแชต ARIA และตัวละคร Sparks บน Android"}
+]}

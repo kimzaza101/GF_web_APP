@@ -1,0 +1,47 @@
+{
+  "checkedAtUtc": "2026-10-12T02:20:07Z",
+  "scope": "offline loopback F5 Thai TTS smoke; no user text and no saved sample",
+  "preflight": {
+    "ramAvailableGiB": 5.54,
+    "ramFloorGiB": 5,
+    "freeVramMiB": 13344,
+    "freeVramFloorMiB": 8192,
+    "ttsPortsInitiallyClear": true,
+    "modelRevisionPinnedAndChecksumVerifiedByGuard": true
+  },
+  "synthesis": {
+    "status": "passed",
+    "engine": "f5_thai",
+    "fallbackUsed": false,
+    "durationMs": 2922,
+    "audioBytes": 140332,
+    "channels": 1,
+    "sampleRate": 24000,
+    "bitsPerSample": 16,
+    "pcmSampleCount": 70144,
+    "nonSilentSamples": 67728,
+    "peakAmplitude": 13249,
+    "sampleSaved": false,
+    "networkMode": "offline; loopback only"
+  },
+  "postSmoke": {
+    "systemDiagnostics": "ok",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "sqlcipherStorage": "healthy",
+    "backups": { "status": "fresh", "count": 4 },
+    "availableRamBytes": 6220689408,
+    "freeVramMiB": 13344,
+    "ttsPortsListening": 0,
+    "ttsServiceProcesses": 0,
+    "smokeTemporaryFiles": 0,
+    "activeGatewayInferences": 0,
+    "gatewayContextLimits": { "standard": 8192, "router": 2048, "memoryExtraction": 4096 }
+  },
+  "acceptanceBoundary": {
+    "audioFeatureEnabled": false,
+    "perceptualListeningQuality": "not evaluated",
+    "browserOrPhonePlayback": "not tested",
+    "lipSync": "not tested"
+  }
+}

@@ -1,0 +1,14 @@
+# Release license inventory — 18 October 2026
+
+Owner clarified on 18 October 2026: "ใช้ส่วนตัว" (personal use). This release is for the Owner's personal use; commercial publication and redistribution clearance are outside the current scope. This records intended use, not a new license grant. This inventory records provenance and supplied notices. Model weights remain on the local System; they are not included in the Android APK or Vercel Client bundle.
+
+| Component | Evidence and upstream source | Current result |
+| --- | --- | --- |
+| Live2D Cubism SDK for Web 5 r.5 | `third_party/live2d/cubism-web-sdk-r5/LICENSE.md`; `CubismSdkForWeb-5-r.5/Core/LICENSE.md`; `CubismSdkForWeb-5-r.5/Framework/LICENSE.md`; [official publication terms](https://www.live2d.com/en/sdk/license/), checked 2026-10-18 | SDK terms and notices identified. The official page distinguishes development, publication, business scale and Expandable Applications; publisher eligibility has not been independently certified. |
+| Sparks Live2D character, textures and supplied motions | `model/sparks.model3.json`, `model/sparks.moc3`, textures, expressions and motions; Owner personal-use direction, 2026-10-18 | No creator/license/redistribution grant was found with the supplied files. Record the missing provenance; do not claim redistribution rights. Commercial or third-party distribution clearance is outside this personal-use release scope. No creator or license is inferred from the filename. |
+| Typhoon2 Llama 3.1 8B Instruct | [publisher model card](https://huggingface.co/typhoon-ai/llama3.1-typhoon2-8b-instruct), checked 2026-10-18 | Card identifies Llama 3.1 Community License and upstream attribution. Existing approved local profile is unchanged. |
+| Qwen3 1.7B | [publisher model card](https://huggingface.co/Qwen/Qwen3-1.7B), checked 2026-10-18 | Publisher card retained as the license reference for the router; this does not certify other Qwen variants. |
+| EmbeddingGemma | [publisher model card](https://huggingface.co/google/embeddinggemma-300m), checked 2026-10-18 | Gemma terms reference identified; existing exact-digest 512D local profile is unchanged. |
+| F5-TTS-THAI checkpoint | [publisher card](https://huggingface.co/VIZINTZOR/F5-TTS-THAI), revision `af023c707f4208e5fc1fce59c1fd1501cfc3fc22`, checked 2026-10-18 | Publisher labels checkpoint CC-BY-4.0. Local checkpoint/reference files are not shipped inside the Client. Reference voice authorization and output quality are separate acceptance items. |
+
+Missing Sparks redistribution documentation is not a pending commercial-release approval for this personal-use scope. Remaining functional, resilience and audio quality requirements are tracked separately in G12. The signed release candidate and exact public bundle/config match are verified technical results recorded in E158.

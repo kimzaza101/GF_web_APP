@@ -7,6 +7,7 @@ export function useIsolatedRev4Database(label) {
     throw new Error("Rev4 test database label is invalid.");
   }
 
+  process.env.NODE_ENV ??= "test";
   const directory = path.resolve(process.cwd(), ".cache", "test-dbs");
   fs.mkdirSync(directory, { recursive: true });
   const databasePath = path.join(

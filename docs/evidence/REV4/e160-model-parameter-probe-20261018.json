@@ -1,0 +1,24 @@
+{
+  "selected": [
+    "ParamMouthOpenY2"
+  ],
+  "results": [
+    {
+      "parameter": "ParamMouthOpenY",
+      "actualValue": 1,
+      "changedDrawables": 0,
+      "opacityChanges": 0,
+      "visibleChanges": 0,
+      "maxVisibleVertexDelta": 0
+    },
+    {
+      "parameter": "ParamMouthOpenY2",
+      "actualValue": 1,
+      "changedDrawables": 7,
+      "opacityChanges": 2,
+      "visibleChanges": 7,
+      "maxVisibleVertexDelta": 0.007039651274681091
+    }
+  ],
+  "selectedDriverChangesVisibleGeometry": true
+}

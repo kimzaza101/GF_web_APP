@@ -1,0 +1,112 @@
+{
+  "evidenceId": "E150",
+  "capturedAtUtc": "2026-10-17T14:56:08.342Z",
+  "workPackages": ["W05", "S13"],
+  "operation": "storage-reclaim-local-runtime-recovery-and-e144-client-production-deployment",
+  "ownerAuthorization": "Owner instructed full plan execution and master-plan update (2026-10-17)",
+  "storageAndHygieneRecovery": {
+    "volume": "D:",
+    "freeBytesBefore": 2076868608,
+    "freeBytesAfter": 28438056960,
+    "minimumFreeBytes": 5368709120,
+    "diagnosticsStatusBefore": "low-space",
+    "diagnosticsStatusAfter": "ok",
+    "backupsStatus": "fresh",
+    "rootRecoveryArchiveMovedTo": ".cache/recovery-staging/gf-secretary-recovery-package-20261014-r2.zip",
+    "strayAndroidJarRemoved": "apps/client/android/android/FakeDependency.jar",
+    "trackedPycRestoredToHead": 9
+  },
+  "localRuntimeRecovery": {
+    "apiDistRebuilt": true,
+    "tasksRunning": ["GFWebAppLocalSystem", "GFWebAppRelayWorker"],
+    "supervisorCheck": {
+      "api": {
+        "state": "ready"
+      },
+      "nodeGateway": {
+        "state": "ready"
+      }
+    },
+    "loopbackHealthAndOverlay": {
+      "localServicesResponding": true,
+      "api": "responding",
+      "nodeGateway": "responding",
+      "tts": "unreachable",
+      "privateOverlay": "no-state"
+    }
+  },
+  "candidate": {
+    "evidencePath": "docs/evidence/W05/w05-e144-first-text-source-telemetry-20261015.json",
+    "evidenceSha256": "96dacda0c1a22e4b0e71ee9f2470ae176eead4e1ed605e221c3400b56b6a138e",
+    "sourceStage": ".cache/w05-e144-production-candidate-20261015",
+    "sourceAllowlistCount": 273,
+    "sourceInventoryPath": "docs/evidence/W05/w05-e144-production-source-inventory-20261015.json",
+    "sourceInventorySha256": "8e2a18dde207da31d883d2fae4a6f510e60b7d0c7e9b31e38594709b2602c0a7",
+    "all273SourceHashesVerifiedBeforeDeploy": true,
+    "sourceDeltasFromE114": [
+      "apps/client/src/app/pages/chat.page.ts",
+      "apps/client/src/app/core/first-text-latency.mjs",
+      "apps/client/src/app/core/first-text-latency.d.mts"
+    ]
+  },
+  "deployment": {
+    "provider": "Vercel",
+    "project": "gf-web-app-secretary",
+    "deploymentId": "dpl_5pvApBXGrZ6kuy4x9qqnw81ed5Pn",
+    "deploymentUrl": "https://gf-web-app-secretary-i2rb3frd2-kimmie.vercel.app",
+    "productionUrl": "https://gf-web-app-secretary.vercel.app",
+    "readyState": "READY",
+    "target": "production",
+    "localCliVersion": "63.1.0",
+    "remoteBuilderCliVersion": "64.0.2",
+    "nodeVersion": "24.18.0",
+    "remoteBuildExitCode": 0,
+    "staticClientBuildBundle": "main-UVXKE5GV.js",
+    "deploymentLog": {
+      "path": "docs/evidence/W05/w05-e150-production-deploy-20261017.log",
+      "bytes": 8571,
+      "sha256": "1768a6c7929c6087e2a20f736f8a5e354133fbbcdd6ed7bae44bb86ab0a4ab26"
+    }
+  },
+  "productionVerification": {
+    "method": "anonymous read-only HTTPS GET",
+    "rootHttpStatus": 200,
+    "bundleHttpStatus": 200,
+    "runtimeConfigHttpStatus": 200,
+    "bundle": {
+      "name": "main-UVXKE5GV.js",
+      "bytes": 2002038,
+      "sha256": "1e1503c0ec2c7b51630490f9f30c17c9ada5d08a87c714a98d4013bda21d943f",
+      "matchesE144WorkspaceRootProductionBuild": true,
+      "containsFirstTextLatencyEventSymbol": true,
+      "containsTextDeltaSourceSymbol": true,
+      "containsTextFinalSourceSymbol": true
+    },
+    "runtimeConfig": {
+      "path": "/assets/runtime-config.json",
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "matchesReviewedProductionConfig": true,
+      "systemAudioEnabled": false
+    }
+  },
+  "qualityGates": {
+    "formatCheckExitCode": 0,
+    "lintExitCode": 0,
+    "typecheckExitCode": 0,
+    "npmTestTotal": 633,
+    "npmTestPassed": 633,
+    "ttsSafePytestTotal": 41,
+    "ttsSafePytestPassed": 41
+  },
+  "acceptanceBoundary": {
+    "classification": "STORAGE_RECOVERED_LOCAL_RUNTIME_READY_AND_E144_CLIENT_PRODUCTION_DEPLOYED",
+    "W05": "OPEN",
+    "W06": "ENTRY-GATES-OPEN",
+    "W07": "IMPLEMENTATION-GAP",
+    "W08": "OPEN",
+    "W09": "DEFERRED",
+    "W10": "QUEUED",
+    "notes": "E144 Client candidate is now live on Vercel Production and local System/Gateway/RelayWorker are Running with 26.49 GiB free on D:. Live Owner/device first-text latency, active-stream outage/reload reattach, duplicate/provider-once proof, W06 model/privacy acceptance, W07 write-confirmation integration, W08 real playback/lip-sync/signed release, and W09 provider accounts remain open."
+  }
+}

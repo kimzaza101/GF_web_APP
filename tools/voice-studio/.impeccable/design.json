@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T16:09:08.178497+00:00",
+  "title": "Design System: ARIA Voice Studio",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "displayName": "Warm background",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.006 30)",
+          "oklch(26% 0.006 30)",
+          "oklch(38% 0.006 30)",
+          "oklch(49% 0.006 30)",
+          "oklch(61% 0.006 30)",
+          "oklch(72% 0.006 30)",
+          "oklch(84% 0.006 30)",
+          "oklch(95% 0.006 30)"
+        ]
+      },
+      "paper": {
+        "displayName": "Ivory paper",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.004 40)",
+          "oklch(26% 0.004 40)",
+          "oklch(38% 0.004 40)",
+          "oklch(49% 0.004 40)",
+          "oklch(61% 0.004 40)",
+          "oklch(72% 0.004 40)",
+          "oklch(84% 0.004 40)",
+          "oklch(95% 0.004 40)"
+        ]
+      },
+      "ink": {
+        "displayName": "Plum ink",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.02 330)",
+          "oklch(26% 0.02 330)",
+          "oklch(38% 0.02 330)",
+          "oklch(49% 0.02 330)",
+          "oklch(61% 0.02 330)",
+          "oklch(72% 0.02 330)",
+          "oklch(84% 0.02 330)",
+          "oklch(95% 0.02 330)"
+        ]
+      },
+      "muted": {
+        "displayName": "Muted plum",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.025 345)",
+          "oklch(26% 0.025 345)",
+          "oklch(38% 0.025 345)",
+          "oklch(49% 0.025 345)",
+          "oklch(61% 0.025 345)",
+          "oklch(72% 0.025 345)",
+          "oklch(84% 0.025 345)",
+          "oklch(95% 0.025 345)"
+        ]
+      },
+      "accent": {
+        "displayName": "Rose",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.17 20)",
+          "oklch(26% 0.17 20)",
+          "oklch(38% 0.17 20)",
+          "oklch(49% 0.17 20)",
+          "oklch(61% 0.17 20)",
+          "oklch(72% 0.17 20)",
+          "oklch(84% 0.17 20)",
+          "oklch(95% 0.17 20)"
+        ]
+      },
+      "accent-hover": {
+        "displayName": "Deep rose",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.14 15)",
+          "oklch(26% 0.14 15)",
+          "oklch(38% 0.14 15)",
+          "oklch(49% 0.14 15)",
+          "oklch(61% 0.14 15)",
+          "oklch(72% 0.14 15)",
+          "oklch(84% 0.14 15)",
+          "oklch(95% 0.14 15)"
+        ]
+      },
+      "line": {
+        "displayName": "Plum-tinted border",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.015 345)",
+          "oklch(26% 0.015 345)",
+          "oklch(38% 0.015 345)",
+          "oklch(49% 0.015 345)",
+          "oklch(61% 0.015 345)",
+          "oklch(72% 0.015 345)",
+          "oklch(84% 0.015 345)",
+          "oklch(95% 0.015 345)"
+        ]
+      },
+      "soft": {
+        "displayName": "Soft rose",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.014 350)",
+          "oklch(26% 0.014 350)",
+          "oklch(38% 0.014 350)",
+          "oklch(49% 0.014 350)",
+          "oklch(61% 0.014 350)",
+          "oklch(72% 0.014 350)",
+          "oklch(84% 0.014 350)",
+          "oklch(95% 0.014 350)"
+        ]
+      },
+      "focus": {
+        "displayName": "Focus rose",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.16 10)",
+          "oklch(26% 0.16 10)",
+          "oklch(38% 0.16 10)",
+          "oklch(49% 0.16 10)",
+          "oklch(61% 0.16 10)",
+          "oklch(72% 0.16 10)",
+          "oklch(84% 0.16 10)",
+          "oklch(95% 0.16 10)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Task headline",
+        "purpose": "Fluid Thai task introduction."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Reference and synthesis sections."
+      },
+      "field": {
+        "displayName": "Field text",
+        "purpose": "Standard input text."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible Thai control labels."
+      },
+      "help": {
+        "displayName": "Helper text",
+        "purpose": "Instructions and secondary descriptions."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "primary-hover",
+        "value": "background 0.18s",
+        "purpose": "Enabled primary action hover; disabled under reduced motion."
+      },
+      {
+        "name": "generation-spinner",
+        "value": "spin 0.85s linear infinite",
+        "purpose": "Pending generation indicator; disabled under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1000px"
+      },
+      {
+        "name": "mobile",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Save a reference or generate a sample.",
+      "html": "<button class=\"ds-primary\">บันทึกเสียงต้นแบบ</button>",
+      "css": ".ds-primary{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;background:var(--accent,#b5263a);color:white;border:0;border-radius:8px;min-height:46px;padding:12px 18px;font-size:14px;font-weight:550;cursor:pointer;transition:background .18s}.ds-primary:hover:not(:disabled){background:#942137}.ds-primary:focus-visible{outline:3px solid #a92947;outline-offset:4px}.ds-primary:disabled{opacity:.5;cursor:not-allowed}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Recording action on the paper surface.",
+      "html": "<button class=\"ds-secondary\">อัดเสียง</button>",
+      "css": ".ds-secondary{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;background:var(--paper,#fffcfb);color:var(--accent,#b5263a);border:1px solid var(--line,#e6d9de);border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer}.ds-secondary:hover{background:var(--soft,#f7ecef)}.ds-secondary:focus-visible{outline:3px solid #a92947;outline-offset:4px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Text action",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Restore, download, and sample-text actions.",
+      "html": "<button class=\"ds-text\">ใส่ข้อความทดลอง</button>",
+      "css": ".ds-text{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;background:transparent;border:0;padding:4px 0;color:var(--accent,#b5263a);font-size:13px;font-weight:600;cursor:pointer}.ds-text:hover{text-decoration:underline}.ds-text:focus-visible{outline:3px solid #a92947;outline-offset:4px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Labeled field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Visible Thai label with a full-width text input.",
+      "html": "<label class=\"ds-label\" for=\"ds-name\">ชื่อเสียง</label><input class=\"ds-field\" id=\"ds-name\" placeholder=\"เช่น เสียงของฉัน · อบอุ่น\">",
+      "css": ".ds-label{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;display:block;font-size:13px;font-weight:550;margin:18px 0 8px;color:var(--ink,#281f27)}.ds-field{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;width:100%;border:1px solid #d8c8cf;background:var(--paper,#fffcfb);border-radius:8px;color:var(--ink,#281f27);padding:12px 13px;font-size:14px;line-height:1.7;caret-color:var(--accent,#b5263a)}.ds-field::placeholder{color:#806c76;opacity:1}.ds-field:focus-visible{outline:3px solid #a92947;outline-offset:4px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Brand navigation",
+      "kind": "nav",
+      "description": "Single local-home link, with the implemented waveform mark.",
+      "html": "<nav><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M6 21V11m5 15V6m5 23V3m5 21V8m5 12v-8\"/></svg><span>ARIA <span class=\"ds-light\">/ Voice Studio</span></span></a></nav>",
+      "css": ".ds-brand{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;display:flex;align-items:center;gap:12px;color:var(--ink,#281f27);font-size:20px;font-weight:750;letter-spacing:.01em;text-decoration:none}.ds-brand svg{width:32px;height:32px;fill:none;stroke:var(--accent,#b5263a);stroke-width:1.7;stroke-linecap:round}.ds-light{color:var(--muted,#75616c);font-size:15px;font-weight:450}.ds-brand:focus-visible{outline:3px solid #a92947;outline-offset:4px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Shared workspace",
+      "kind": "card",
+      "refersTo": "workspace",
+      "description": "A single flat bordered container for the two task panels.",
+      "html": "<section class=\"ds-workspace\"><h2>เสียงต้นแบบ</h2><p>เสียงพูดคนเดียว ชัดเจน</p></section>",
+      "css": ".ds-workspace{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;padding:30px 32px;border:1px solid var(--line,#e6d9de);border-radius:16px;background:var(--paper,#fffcfb);color:var(--ink,#281f27)}.ds-workspace h2{font-size:21px;font-weight:650;margin:0}.ds-workspace p{font-size:12px;line-height:1.85;color:var(--muted,#75616c)}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Active voice banner",
+      "kind": "custom",
+      "refersTo": "active-banner",
+      "description": "Names the current voice above the workspace.",
+      "html": "<div class=\"ds-banner\">เสียงที่ ARIA ใช้อยู่ <strong>เสียงเดิมของ ARIA</strong></div>",
+      "css": ".ds-banner{font-family:\"Noto Sans Thai\",Tahoma,system-ui,sans-serif;padding:16px 22px;background:var(--soft,#f7ecef);color:var(--ink,#281f27);border-radius:12px;font-size:13px}.ds-banner strong{display:inline-block;margin-left:12px;color:#751e36;font-size:15px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "ARIA Rose & Ribbon",
+    "overview": "Mode: Operate. This is a code-led extension of the inherited ARIA identity recorded in the previous local design notes and `apps/client/src/aria-mobile.css`; there is no approved composition to reproduce. Warm paper, plum text, and rose controls form a quiet Thai-language workbench. Labels, spacing, and a shared workspace organize the task.\n\nThis document captures `static/index.html`, `static/studio.css`, and `static/studio.js`. The desktop and mobile screenshots in `.impeccable/review/` show an empty voice library, a ready engine, the original active voice, and disabled generation. Visual review disposition: **ship; no material findings within these empty-library screenshots**. New-speaker inference, sample playback, and activation were not verified with an Owner sample. Non-empty and failure states described below come from code, not visual validation.",
+    "keyCharacteristics": [
+      "Thai-first labels and an installed-font stack with no remote assets.",
+      "Warm, flat surfaces with thin plum-tinted divisions.",
+      "Rose emphasis for actions, audio marks, and focus.",
+      "Reference preparation before synthesis in desktop and mobile reading order."
+    ],
+    "rules": [
+      {
+        "name": "The Written State Rule",
+        "body": "Pair colored status with written readiness or job status.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** preserve the inherited Rose & Ribbon palette and Thai-capable font stack.",
+      "**Do** retain reference-before-synthesis reading order when stacking panels.",
+      "**Do** keep visible labels, focus outlines, and written status.",
+      "**Do** distinguish empty-library visual review from real inference and listening validation."
+    ],
+    "donts": [
+      "**Don't** add shadows or remote visual assets to this flat local workbench.",
+      "**Don't** present a decorative waveform as uploaded audio data.",
+      "**Don't** label queued generation or a saved reference as a completed preview or active voice.",
+      "**Don't** describe untested Owner-sample playback or voice quality as verified."
+    ]
+  }
+}

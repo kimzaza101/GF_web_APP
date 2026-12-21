@@ -1,0 +1,166 @@
+{
+  "evidenceId": "E157",
+  "recordedAt": "2026-10-18T08:12:27.141Z",
+  "localDate": "2026-10-18",
+  "status": "VERIFIED-FIXTURE",
+  "task": "Fix R01-R09 from repository-review-2026-10-18-th.md",
+  "gitBasis": {
+    "branch": "codex/rev4-ai-core",
+    "head": "aaa94ab685e2fed64a87a67d37165c9ecb81d773",
+    "dirtyCheckoutPreserved": true
+  },
+  "validation": {
+    "command": "npm.cmd run ci",
+    "startedAt": "2026-10-18T08:10:36.366Z",
+    "endedAt": "2026-10-18T08:12:06.716Z",
+    "exitCode": 0,
+    "signal": null,
+    "suites": [
+      {
+        "tests": 510,
+        "passed": 510,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 141,
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 32,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "logPath": "docs/evidence/REV4/audit-fixes-e157-20261018-ci.log",
+    "logSha256": "6881026bb8887fc62ec37f8803aa38fa44a329448b11a14601f9ca33394a770a",
+    "clientRuntimeConfigRestored": true,
+    "originalClientRuntimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "totals": {
+      "tests": 683,
+      "passed": 683,
+      "skipped": 0
+    }
+  },
+  "fixes": [
+    {
+      "finding": "R01",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Separate title/content write fields; confirmed title-only note update preserves body."
+    },
+    {
+      "finding": "R02",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Resolve exact target names across all owner records, reject ambiguous/unowned UUIDs, preserve explicit versions, and show actual target and changed values."
+    },
+    {
+      "finding": "R03",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Fail closed on an incomplete keystore/DPAPI pair and preserve existing bytes in both signing modes. Four Windows tests use copied scripts and synthetic D: fixtures."
+    },
+    {
+      "finding": "R04",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Correct E152/E153/E155 to TESTED-FIXTURE, close no final gates, preserve historical logs and record original/corrected manifest hashes."
+    },
+    {
+      "finding": "R05",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Use paired quotes; preserve apostrophes and quoted update values."
+    },
+    {
+      "finding": "R06",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Pass CoreInput timezone to deterministic routing; require a unique valid instant or clarify for invalid dates and DST gaps/folds."
+    },
+    {
+      "finding": "R07",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Validate the 8192 UTF-8 byte boundary; release definite initial rejections, retain idempotency after any uncertain attempt."
+    },
+    {
+      "finding": "R08",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Clear confirmation state on conversation changes; guard stale lists and decision responses by conversation scope."
+    },
+    {
+      "finding": "R09",
+      "status": "FIXED-AND-VERIFIED-IN-FIXTURES",
+      "resolution": "Check the explicit 20-table owner schema inventory including write confirmations; restore assertion and ordinary CI pass; scoped formatting fixed."
+    }
+  ],
+  "sourceHashes": {
+    "apps/api/src/assistant-runtime/rev4-runs.service.ts": "a31b3bb7861c966d4ce8efa07a36859dfa7cf2c651c09f5aecf685a7cfcf88f6",
+    "apps/api/src/assistant-runtime/rev4-write-confirmation.service.ts": "67c8880fc1dea278e34ac92b090955be753e0dd668dc96fa66cd45017ffc7385",
+    "apps/api/src/local-data/tasks.repository.ts": "395c651b2f0ae98684d093cd15049cc3ea280ec3e5580403ba8ac13e129805c4",
+    "apps/api/src/local-data/events.repository.ts": "399f256106dc5d57287e2edc3259b40c097dbe177d2e576e57ca0ed643b19e8c",
+    "apps/api/src/local-data/notes.repository.ts": "80c118920f8656efc5f89c11e19fec440261dca789ad9200b5a8ea8bcb97096b",
+    "apps/client/src/app/pages/chat.page.ts": "7ba08fa5b7f6f3ac12853cadbb3fc7009a6f3a0d46151ac3592607b998d1dfbd",
+    "apps/client/src/app/core/chat-api.service.ts": "59a44692ce0856ba43b97a51cbf69b0ea3baec0eea47dde74f6d8112aa2032f8",
+    "infra/home-ai-gateway/src/rev4/intent-router.mjs": "86faf24446380164338a0e435bd2708c6bd89987827987808ab4316ebc3f3d39",
+    "infra/home-ai-gateway/src/rev4/core-runner.mjs": "1712189a78cb733096fead8dc95ebe26b7b9a685ee3269ebf04597d7277939eb",
+    "scripts/manage-android-release-keystore.ps1": "79835609d49970ca74aaf67da5cc6fcf482786eb9e0a6d82384f8edf0b585e3d",
+    "scripts/android-release-keystore.test.mjs": "af9626beb32f1ee6df2b669ced73dc1888b3c2f83f37f4bd962f59e51466b115",
+    "scripts/rev4-portable-recovery.test.mjs": "50c80e1d52c151b42403fc14e1486c7a808f56d05c6aa561571b41013ef1866c",
+    "scripts/rev4-write-target-resolution.test.mjs": "c86bb10b9aaf6dc8e7cb4edac298623d5e28b0b688734090f4ca1137efb09892",
+    "scripts/chat-bootstrap-policy.test.mjs": "99b4c42f8ebfba702be39ea4003ae54233a43399a172945857ecd85ea9414134",
+    "scripts/chat-run-state-ui.test.mjs": "b45fa80237cba2fb1906f38ce7394f2e2309be0733b3460c64e6c9581d0c125b",
+    "infra/home-ai-gateway/test/rev4-affect-context.test.mjs": "efdf9e9ff8a91f946930feb37b76d1f6b4df851214af134c6a0adcb8eefca4a9",
+    "package.json": "bfcb9efba317a9cf2ff665aa8affeb45a7a263d1cf57fb0fa2ecc0f082ab2f8a"
+  },
+  "amendments": [
+    {
+      "file": "docs/evidence/W05/w05-e153-live-relay-acceptance-20261017.json",
+      "originalSha256": "5aa37226b3e02dc8aac92bd43942edfa19a6b1e321b568b746e8d65992a872f3",
+      "correctedSha256": "a16ddc37efbbe973228ddd2f7e05a600787587a3b928146233ef02aae02b68e9"
+    },
+    {
+      "file": "docs/evidence/W07/w07-e152-write-confirmation-and-ui-refresh-20261017.json",
+      "originalSha256": "6dc57163d4a87026cc8563a3038c15b3a9e88ad24c8c4c8af86c5ee8ba9c07ab",
+      "correctedSha256": "c5264e83d65d3938b58ea950f79c255c5ee9e4e11cc7bf389338e88f7d8ff8a9"
+    },
+    {
+      "file": "docs/evidence/W09/w09-e155-controlled-plugins-and-reminders-acceptance-20261017.json",
+      "originalSha256": "bf4150e5940178b833f15f5e01761706ee4423d4da4d78b8c76e0d9342ed0f1d",
+      "correctedSha256": "91de2df2276f6ba62f8139cc94fe51f6c36e4abc4e92b61cca9db72bec159694"
+    }
+  ],
+  "localBuild": {
+    "bundle": "apps/client/dist/client/browser/main-OAMH6VSC.js",
+    "bundleSha256": "5458485a8c783ba08fb089fccbdc70b9feb40c318fe207a096390dddebd94b2e",
+    "runtimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "systemAudioEnabled": false,
+    "deploymentEligible": false,
+    "reason": "Local configured build only; approved Production configuration, deployed runtime and signed APK equivalence were not established."
+  },
+  "scope": {
+    "auth": "test doubles and synthetic paired sessions",
+    "model": "FakeModelProvider",
+    "database": "isolated fixtures on D:",
+    "ui": "production TypeScript with Angular/browser doubles; no real browser run",
+    "signing": "partial-pair guards tested against copied scripts; actual release signing files untouched",
+    "recovery": "existing isolated CI fixture only; W04 remains USER-EXCLUDED",
+    "stt": "USER-EXCLUDED"
+  },
+  "noActions": [
+    "Production deployment",
+    "service restart",
+    "Owner message",
+    "pair/revoke",
+    "canonical or hosted database mutation",
+    "real model inference",
+    "APK signing/install",
+    "real browser/device acceptance"
+  ],
+  "gatesClosed": [],
+  "acceptanceStillOpen": [
+    "W05/G08/G09A/AUTH-01 real Owner and hosted relay",
+    "W07/G09B/G10A current-source deployment and real Client acceptance",
+    "W08 playback/lip-sync/offline/device/release",
+    "G10B physical notification delivery",
+    "W10/G11/G12 final release"
+  ]
+}

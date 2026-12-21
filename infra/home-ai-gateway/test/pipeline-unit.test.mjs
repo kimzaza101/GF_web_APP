@@ -16,7 +16,10 @@ import {
 } from "../src/persona-engine.mjs";
 import { createGatewayApp } from "../src/app.mjs";
 import { PersonaEngine } from "../src/rev4/persona-engine.mjs";
-import { sanitizeUnsupportedAppManagementOffer } from "../src/rev4/response-policy.mjs";
+import {
+  safeUnsupportedAppManagementOfferStreamPrefixLength,
+  sanitizeUnsupportedAppManagementOffer,
+} from "../src/rev4/response-policy.mjs";
 import { ContextComposer } from "../src/rev4/context-composer.mjs";
 
 test("Rev4 Context Composer maps the strict agenda receipt and preserves truncation and untrusted-data boundaries", () => {
@@ -620,6 +623,95 @@ test("Rev4 streaming Persona buffers an exact prompt echo and retries without le
   );
   assert.equal(repeatedCalls, 2);
   assert.equal(leaked.join(""), "");
+});
+
+test("Rev4 Persona emits safe text before the provider finishes the sentence", async () => {
+  let releaseProvider;
+  const providerGate = new Promise((resolve) => {
+    releaseProvider = resolve;
+  });
+  const sentences = [];
+  const engine = new PersonaEngine({
+    async *streamText() {
+      yield "คำตอบ";
+      await providerGate;
+      yield " เพิ่มครับ";
+    },
+  });
+  const iterator = engine.streamResponse({
+    messages: [{ role: "system", text: "Respond briefly." }],
+    onSentence: (sentence) => sentences.push(sentence),
+  });
+
+  const first = await iterator.next();
+  assert.deepEqual(first, { value: "คำตอบ", done: false });
+  releaseProvider();
+  const remaining = [];
+  for await (const token of iterator) remaining.push(token);
+  assert.equal([first.value, ...remaining].join(""), "คำตอบ เพิ่มครับ");
+  assert.deepEqual(sentences, ["คำตอบ เพิ่มครับ"]);
+});
+
+test("Rev4 Persona holds conditional offers until the sanitizer can decide safely", async () => {
+  assert.equal(
+    safeUnsupportedAppManagementOfferStreamPrefixLength("สวัสดี "),
+    "สวัสดี ".length,
+  );
+  assert.equal(
+    safeUnsupportedAppManagementOfferStreamPrefixLength("สวัสดี ถ"),
+    "สวัสดี ".length,
+  );
+  assert.equal(
+    safeUnsupportedAppManagementOfferStreamPrefixLength("สวัสดี ถ้าอยาก"),
+    "สวัสดี ".length,
+  );
+  let releaseProvider;
+  let providerPaused;
+  const providerGate = new Promise((resolve) => {
+    releaseProvider = resolve;
+  });
+  const paused = new Promise((resolve) => {
+    providerPaused = resolve;
+  });
+  const sentences = [];
+  const engine = new PersonaEngine({
+    async *streamText() {
+      yield "สวัสดี ";
+      yield "ถ้าอยากช่วยจัดการงาน";
+      providerPaused();
+      await providerGate;
+      yield ".";
+    },
+  });
+  const iterator = engine.streamResponse({
+    messages: [{ role: "system", text: "Only offer supported actions." }],
+    sanitizeSentence: sanitizeUnsupportedAppManagementOffer,
+    safeStreamingPrefixLength:
+      safeUnsupportedAppManagementOfferStreamPrefixLength,
+    onSentence: (sentence) => sentences.push(sentence),
+  });
+
+  const prefix = await iterator.next();
+  assert.deepEqual(prefix, { value: "สวัสดี ", done: false });
+  let conditionalTextEscaped = false;
+  const held = iterator.next().then((value) => {
+    conditionalTextEscaped = true;
+    return value;
+  });
+  await paused;
+  await Promise.resolve();
+  assert.equal(conditionalTextEscaped, false);
+  releaseProvider();
+  const sanitized = await held;
+  assert.equal(sanitized.done, false);
+  assert.match(sanitized.value, /ถ้าอยากเล่าเพิ่มเติม เรายินดีรับฟังค่ะ/u);
+  assert.doesNotMatch(sanitized.value, /จัดการงาน/u);
+  for await (const token of iterator) {
+    assert.equal(typeof token, "string");
+  }
+  assert.deepEqual(sentences, [
+    "สวัสดี ถ้าอยากเล่าเพิ่มเติม เรายินดีรับฟังค่ะ",
+  ]);
 });
 
 test("Rev4 Persona removes unsupported app-management offers before streaming while keeping empathy", async () => {

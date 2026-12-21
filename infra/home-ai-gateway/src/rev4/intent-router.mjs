@@ -15,6 +15,8 @@
  *    rules only; intent routing must not load the separate Memory embedding model.
  */
 
+import { resolveCalendarQuestion } from "@secretary/contracts";
+
 const SYSTEM_CONTROL_WORDS = [
   "stop",
   "หยุด",
@@ -222,6 +224,605 @@ function explicitConnectorRoute(normalized, allowedTools) {
   return null;
 }
 
+const WRITE_EXECUTOR_KEYS = new Set([
+  "tasks.create",
+  "tasks.update",
+  "tasks.complete",
+  "events.create",
+  "events.update",
+  "notes.create",
+  "notes.update",
+]);
+
+const DELETE_OR_CANCEL_WRITE_PATTERN =
+  /(?:\b(?:delete|remove|cancel)\b|ลบ|ยกเลิก)/iu;
+const AMBIGUOUS_RELATIVE_DATETIME_PATTERN =
+  /(?:พรุ่งนี้|มะรืน(?:นี้)?|วันนี้|สัปดาห์หน้า|อาทิตย์หน้า|เดือนหน้า|ช่วงเช้า|ตอนเช้า|ช่วงบ่าย|ตอนบ่าย|ช่วงเย็น|ตอนเย็น|ตอนค่ำ|เร็ว\s*ๆ\s*นี้|สักวัน|\b(?:tomorrow|today|next\s+week|this\s+morning|this\s+afternoon|this\s+evening|soon|someday)\b)/iu;
+
+const QUOTE_PAIRS = new Map([
+  ['"', '"'],
+  ["'", "'"],
+  ["“", "”"],
+  ["‘", "’"],
+]);
+
+function quotedSegments(text) {
+  const segments = [];
+  for (let start = 0; start < text.length; start += 1) {
+    const opener = text[start];
+    const closer = QUOTE_PAIRS.get(opener);
+    if (!closer) continue;
+    if (
+      (opener === "'" || opener === "‘") &&
+      /[\p{L}\p{N}]/u.test(text[start - 1] || "")
+    ) {
+      continue;
+    }
+    for (let end = start + 1; end < text.length; end += 1) {
+      if (text[end] === "\\") {
+        end += 1;
+        continue;
+      }
+      if (text[end] !== closer) continue;
+      // A contraction or possessive inside single quotes is literal text.
+      if (
+        (closer === "'" || closer === "’") &&
+        /[\p{L}\p{N}]/u.test(text[end - 1] || "") &&
+        /[\p{L}\p{N}]/u.test(text[end + 1] || "")
+      ) {
+        continue;
+      }
+      segments.push({ start, end: end + 1, value: text.slice(start + 1, end) });
+      start = end;
+      break;
+    }
+  }
+  return segments;
+}
+
+function maskQuotedSegments(text, segments = quotedSegments(text)) {
+  let result = "";
+  let previousEnd = 0;
+  for (const { start, end } of segments) {
+    result += text.slice(previousEnd, start) + " ".repeat(end - start);
+    previousEnd = end;
+  }
+  return result + text.slice(previousEnd);
+}
+
+function trailingWriteField(text, cuePattern, segments) {
+  const unquoted = maskQuotedSegments(text, segments);
+  const matches = Array.from(unquoted.matchAll(cuePattern));
+  for (const match of matches.reverse()) {
+    const fieldStart = match.index + match[0].trimEnd().length;
+    const tail = text.slice(fieldStart).trim();
+    if (!tail) continue;
+    const quoted = segments.find(
+      ({ start }) =>
+        start >= fieldStart && !text.slice(fieldStart, start).trim(),
+    );
+    if (quoted) return quoted.value.trim();
+    if (!QUOTE_PAIRS.has(tail[0])) return tail;
+  }
+  return null;
+}
+
+function validWallTime(
+  date,
+  hours = "00",
+  minutes = "00",
+  seconds = "00",
+  fraction = "",
+) {
+  const wallTime = `${date}T${String(hours).padStart(2, "0")}:${minutes}:${seconds}${fraction || ".000"}`;
+  const parsed = new Date(`${wallTime}Z`);
+  if (
+    Number(hours) > 23 ||
+    Number(minutes) > 59 ||
+    Number(seconds) > 59 ||
+    !Number.isFinite(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== date
+  ) {
+    return null;
+  }
+  return parsed;
+}
+
+function localTimeInTimezone(wallTime, timezone) {
+  if (typeof timezone !== "string" || !timezone) return null;
+  let formatter;
+  try {
+    formatter = new Intl.DateTimeFormat("en-CA-u-ca-iso8601-nu-latn", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+  } catch {
+    return null;
+  }
+  const localPartsAt = (timestamp) => {
+    const parts = Object.fromEntries(
+      formatter
+        .formatToParts(timestamp)
+        .map(({ type, value }) => [type, value]),
+    );
+    return `${parts.year.padStart(4, "0")}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
+  };
+  const wallTimestamp = wallTime.getTime();
+  const wallSecond = Math.floor(wallTimestamp / 1000) * 1000;
+  const offsets = new Set();
+  // Observe both sides of nearby offset transitions, including half-hour DST
+  // and date-line shifts, then verify every candidate against the exact wall time.
+  for (let hours = -48; hours <= 48; hours += 6) {
+    const sample = wallSecond + hours * 60 * 60 * 1000;
+    offsets.add(Date.parse(`${localPartsAt(sample)}Z`) - sample);
+  }
+  const expectedLocal = wallTime.toISOString().slice(0, 19);
+  const candidates = [...offsets]
+    .map((offset) => wallTimestamp - offset)
+    .filter((candidate) => localPartsAt(candidate) === expectedLocal);
+  // A gap has no candidate; a repeated time has two. Neither can be guessed.
+  return candidates.length === 1 ? new Date(candidates[0]).toISOString() : null;
+}
+
+function extractIsoTimestamps(rawText, timezone) {
+  const results = [];
+  let invalid = false;
+  const isoRegex =
+    /\b(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?\b/giu;
+  for (const match of rawText.matchAll(isoRegex)) {
+    const wallTime = validWallTime(
+      match[1],
+      match[2],
+      match[3],
+      match[4] || "00",
+      match[5] || "",
+    );
+    const timestamp = wallTime
+      ? match[6]
+        ? new Date(
+            `${wallTime.toISOString().slice(0, -1)}${match[6]}`,
+          ).getTime()
+        : localTimeInTimezone(wallTime, timezone)
+      : null;
+    if (
+      timestamp === null ||
+      (typeof timestamp === "number" && !Number.isFinite(timestamp))
+    )
+      invalid = true;
+    else
+      results.push({
+        index: match.index,
+        timestamp: new Date(timestamp).toISOString(),
+      });
+  }
+  const localSource = rawText.replace(isoRegex, (match) =>
+    " ".repeat(match.length),
+  );
+  const localDateTimeRegex =
+    /\b(\d{4}-\d{2}-\d{2})\s+(?:เวลา\s*|at\s*)?(\d{1,2}):(\d{2})(?::(\d{2})(\.\d+)?)?(?:\s*(?:to|ถึง|-)\s*(\d{1,2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?\b/giu;
+  for (const match of localSource.matchAll(localDateTimeRegex)) {
+    if (
+      /^[+-]\d{2}:\d{2}/u.test(localSource.slice(match.index + match[0].length))
+    ) {
+      invalid = true;
+    }
+    for (const [hours, minutes, seconds, fraction] of [
+      [match[2], match[3], match[4], match[5]],
+      ...(match[6] ? [[match[6], match[7], match[8], match[9]]] : []),
+    ]) {
+      const wallTime = validWallTime(
+        match[1],
+        hours,
+        minutes,
+        seconds || "00",
+        fraction || "",
+      );
+      const timestamp = wallTime
+        ? localTimeInTimezone(wallTime, timezone)
+        : null;
+      if (timestamp === null) invalid = true;
+      else results.push({ index: match.index, timestamp });
+    }
+  }
+  return {
+    timestamps: results
+      .sort((a, b) => a.index - b.index)
+      .map(({ timestamp }) => timestamp),
+    invalid,
+  };
+}
+
+function extractTargetIdentity(writeTool) {
+  const props = writeTool?.argumentsSchema?.properties || {};
+  const defaultId =
+    typeof props.id?.default === "string" ? props.id.default : null;
+  const defaultVersion =
+    typeof props.expected_version?.default === "number"
+      ? props.expected_version.default
+      : null;
+
+  // Target resolution and optimistic versions belong to the owner-scoped
+  // System. A raw UUID in chat must not bypass an unresolved System target.
+  const id = defaultId;
+  const expectedVersion = defaultVersion;
+
+  if (!id || !Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    return null;
+  }
+  return { id, expected_version: expectedVersion };
+}
+
+function extractPriority(rawText) {
+  if (
+    /(?:ความสำคัญสูง|ด่วนมาก|สำคัญมาก|\bhigh\s+priority\b|\bpriority\s*[:=]?\s*high\b)/iu.test(
+      rawText,
+    )
+  ) {
+    return "high";
+  }
+  if (
+    /(?:ความสำคัญต่ำ|\blow\s+priority\b|\bpriority\s*[:=]?\s*low\b)/iu.test(
+      rawText,
+    )
+  ) {
+    return "low";
+  }
+  if (
+    /(?:ความสำคัญปานกลาง|ความสำคัญปกติ|\bmedium\s+priority\b|\bpriority\s*[:=]?\s*medium\b)/iu.test(
+      rawText,
+    )
+  ) {
+    return "medium";
+  }
+  return undefined;
+}
+
+function extractTaskStatus(rawText) {
+  if (/(?:\bdoing\b|สถานะ\s*กำลังทำ|เป็น\s*กำลังทำ)/iu.test(rawText)) {
+    return "doing";
+  }
+  if (/(?:\btodo\b|สถานะ\s*รอดำเนินการ|เป็น\s*รอดำเนินการ)/iu.test(rawText)) {
+    return "todo";
+  }
+  if (/(?:\bdone\b|สถานะ\s*เสร็จแล้ว|เป็น\s*เสร็จแล้ว)/iu.test(rawText)) {
+    return "done";
+  }
+  return undefined;
+}
+
+function explicitWriteRoute(rawText, normalized, allowedTools, timezone) {
+  if (!Array.isArray(allowedTools) || allowedTools.length === 0) return null;
+  const unquoted = maskQuotedSegments(normalized);
+  if (
+    REMINDER_CREATE_REQUEST_PATTERN.test(unquoted) ||
+    DELETE_OR_CANCEL_WRITE_PATTERN.test(unquoted) ||
+    UNSUPPORTED_SERVICE_PATTERN.test(unquoted) ||
+    FOREIGN_OWNER_REFERENCE_PATTERN.test(unquoted) ||
+    NEGATED_LOOKUP_PATTERN.test(unquoted)
+  ) {
+    return null;
+  }
+
+  const isWriteCommand =
+    BUSINESS_RECORD_PATTERN.test(unquoted) &&
+    (THAI_WRITE_COMMAND_PATTERN.test(unquoted) ||
+      ENGLISH_WRITE_COMMAND_PATTERN.test(unquoted) ||
+      WRITE_REQUEST_CUE_PATTERN.test(unquoted));
+  if (!isWriteCommand) return null;
+
+  const writeTool = allowedTools.find(
+    (tool) =>
+      tool &&
+      (tool.effect === "write" || WRITE_EXECUTOR_KEYS.has(tool.executorKey)),
+  );
+  if (!writeTool) return null;
+
+  const cleanText = String(rawText || "")
+    .normalize("NFC")
+    .trim();
+  const quoteSegments = quotedSegments(cleanText);
+  const quotes = quoteSegments.map(({ value }) => value.trim()).filter(Boolean);
+  const dateSource = maskQuotedSegments(cleanText, quoteSegments);
+  const { timestamps: isoTimestamps, invalid: invalidDateTime } =
+    extractIsoTimestamps(dateSource, timezone);
+  const dateOnlyMatch = /\b(\d{4}-\d{2}-\d{2})\b/u.exec(dateSource);
+  const hasAmbiguousRelativeTime =
+    AMBIGUOUS_RELATIVE_DATETIME_PATTERN.test(dateSource) &&
+    isoTimestamps.length === 0 &&
+    !dateOnlyMatch;
+
+  const clarify = (clarificationReason) => ({
+    intent: "write_clarification",
+    clarificationReason,
+    executorKey: writeTool.executorKey,
+    confidence: 1,
+    method: "write_clarification_guard",
+  });
+
+  if (
+    ["tasks.create", "tasks.update", "events.create", "events.update"].includes(
+      writeTool.executorKey,
+    ) &&
+    (invalidDateTime ||
+      Array.from(dateSource.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/gu)).some(
+        (match) => !validWallTime(match[1]),
+      ) ||
+      (writeTool.executorKey.startsWith("events.") &&
+        isoTimestamps.length > 1 &&
+        Date.parse(isoTimestamps[1]) < Date.parse(isoTimestamps[0])))
+  ) {
+    return clarify("ambiguous_or_missing_datetime");
+  }
+
+  if (writeTool.executorKey === "tasks.create") {
+    if (hasAmbiguousRelativeTime) {
+      return clarify("ambiguous_or_missing_datetime");
+    }
+    let title = quotes[0] || "";
+    if (!title) {
+      const tailMatch =
+        /(?:เพิ่ม|สร้าง|จด|บันทึก|add|create)\s*(?:งาน|สิ่งที่ต้องทำ|รายการงาน|tasks?|to[- ]dos?)\s*(?:ชื่อ|เรื่อง|ว่า|คือ|:)?\s*(.+)$/iu.exec(
+          cleanText,
+        );
+      if (tailMatch) {
+        title = tailMatch[1]
+          .replace(
+            /\s*(?:ความสำคัญ(?:สูง|ต่ำ|ปานกลาง|ปกติ)|ด่วนมาก|\b(?:high|medium|low)\s+priority\b|\bpriority\s*[:=]?\s*(?:high|medium|low)\b|(?:วันครบกำหนด|กำหนดส่ง|due(?:\s*date)?)\s*[:=]?\s*\d{4}-\d{2}-\d{2}.*)$/iu,
+            "",
+          )
+          .trim();
+      }
+    }
+    if (!title) {
+      return clarify("missing_title");
+    }
+    const args = { title };
+    const priority = extractPriority(cleanText);
+    if (priority) args.priority = priority;
+    if (isoTimestamps[0]) {
+      args.due_at = isoTimestamps[0];
+    } else if (dateOnlyMatch) {
+      args.due_date = dateOnlyMatch[1];
+    }
+    return {
+      intent: "command",
+      action: "tasks.create",
+      writeArguments: args,
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "tasks.complete") {
+    const target = extractTargetIdentity(writeTool);
+    if (!target) {
+      return clarify("ambiguous_or_missing_target");
+    }
+    return {
+      intent: "command",
+      action: "tasks.complete",
+      writeArguments: target,
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "tasks.update") {
+    if (hasAmbiguousRelativeTime) {
+      return clarify("ambiguous_or_missing_datetime");
+    }
+    const target = extractTargetIdentity(writeTool);
+    if (!target) {
+      return clarify("ambiguous_or_missing_target");
+    }
+    const patch = {};
+    const title = trailingWriteField(
+      cleanText,
+      /(?:เป็นชื่อ|เปลี่ยนชื่อเป็น|หัวข้อเป็น|ชื่อเป็น|\brename\s+to\b|\btitle\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    const description = trailingWriteField(
+      cleanText,
+      /(?:รายละเอียดเป็น|คำอธิบายเป็น|\bdescription\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    if (title) {
+      patch.title = title;
+    } else if (!description && quotes.length >= 2) {
+      patch.title = quotes[quotes.length - 1];
+    }
+    const status = extractTaskStatus(dateSource);
+    if (status) patch.status = status;
+    const priority = extractPriority(dateSource);
+    if (priority) patch.priority = priority;
+    if (isoTimestamps[0]) {
+      patch.due_at = isoTimestamps[0];
+    } else if (dateOnlyMatch) {
+      patch.due_date = dateOnlyMatch[1];
+    }
+    if (description) patch.description = description;
+    if (Object.keys(patch).length === 0) {
+      return clarify("missing_update_fields");
+    }
+    return {
+      intent: "command",
+      action: "tasks.update",
+      writeArguments: { ...target, patch },
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "events.create") {
+    if (isoTimestamps.length === 0) {
+      return clarify("ambiguous_or_missing_datetime");
+    }
+    let title = quotes[0] || "";
+    if (!title) {
+      const tailMatch =
+        /(?:เพิ่ม|สร้าง|ตั้ง|จด|บันทึก|add|create|schedule)\s*(?:นัด(?:หมาย)?|กิจกรรม|ประชุม|ตารางนัด|events?|meetings?|appointments?)\s*(?:ชื่อ|เรื่อง|ว่า|คือ|:)?\s*(.+?)(?=\s+(?:วันที่|เวลา|เริ่ม|on|at|\d{4}-\d{2}-\d{2}))/iu.exec(
+          cleanText,
+        );
+      if (tailMatch?.[1]?.trim()) {
+        title = tailMatch[1].trim();
+      }
+    }
+    if (!title) {
+      return clarify("missing_title");
+    }
+    const args = {
+      title,
+      start_at: isoTimestamps[0],
+      end_at: isoTimestamps[1] || null,
+    };
+    const location = trailingWriteField(
+      cleanText,
+      /(?:สถานที่|ที่ห้อง|\blocation\b)\s*(?:คือ|:)?\s*/giu,
+      quoteSegments,
+    );
+    if (location) args.location = location;
+    return {
+      intent: "command",
+      action: "events.create",
+      writeArguments: args,
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "events.update") {
+    if (
+      AMBIGUOUS_RELATIVE_DATETIME_PATTERN.test(dateSource) &&
+      isoTimestamps.length === 0
+    ) {
+      return clarify("ambiguous_or_missing_datetime");
+    }
+    const target = extractTargetIdentity(writeTool);
+    if (!target) {
+      return clarify("ambiguous_or_missing_target");
+    }
+    const patch = {};
+    if (isoTimestamps[0]) patch.start_at = isoTimestamps[0];
+    if (isoTimestamps[1]) patch.end_at = isoTimestamps[1];
+    const title = trailingWriteField(
+      cleanText,
+      /(?:เป็นชื่อ|เปลี่ยนชื่อเป็น|หัวข้อเป็น|\brename\s+to\b|\btitle\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    if (title) patch.title = title;
+    const location = trailingWriteField(
+      cleanText,
+      /(?:สถานที่(?:เป็น|คือ)|ย้ายไปที่|\blocation\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    if (location) patch.location = location;
+    if (Object.keys(patch).length === 0) {
+      return clarify("missing_update_fields");
+    }
+    return {
+      intent: "command",
+      action: "events.update",
+      writeArguments: { ...target, patch },
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "notes.create") {
+    let title = null;
+    let content = "";
+    if (quotes.length >= 2) {
+      title = quotes[0];
+      content = quotes[1];
+    } else if (quotes.length === 1) {
+      content = quotes[0];
+    } else {
+      const structuredMatch =
+        /(?:หัวข้อ|ชื่อโน้ต|title)\s*[:=]?\s*([^\r\n:]+?)\s+(?:เนื้อหา|ข้อความ|ว่า|คือ|content)\s*[:=]?\s*(.+)$/iu.exec(
+          cleanText,
+        );
+      if (structuredMatch) {
+        title = structuredMatch[1].trim();
+        content = structuredMatch[2].trim();
+      } else {
+        const tailMatch =
+          /(?:เพิ่ม|สร้าง|จด|บันทึก|เขียน|add|create|write)\s*(?:โน้ต|บันทึก(?:ช่วยจำ|ข้อความ)?|notes?)\s*(?:ว่า|เรื่อง|คือ|:)?\s*(.+)$/iu.exec(
+            cleanText,
+          );
+        if (tailMatch?.[1]?.trim()) {
+          content = tailMatch[1].trim();
+        }
+      }
+    }
+    if (!content) {
+      return clarify("missing_note_content");
+    }
+    const args = { content };
+    if (title) args.title = title;
+    return {
+      intent: "command",
+      action: "notes.create",
+      writeArguments: args,
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  if (writeTool.executorKey === "notes.update") {
+    const target = extractTargetIdentity(writeTool);
+    if (!target) {
+      return clarify("ambiguous_or_missing_target");
+    }
+    const patch = {};
+    const title = trailingWriteField(
+      cleanText,
+      /(?:หัวข้อเป็น|เปลี่ยนชื่อเป็น|\btitle\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    const content = trailingWriteField(
+      cleanText,
+      /(?:เนื้อหาเป็น|ข้อความเป็น|\bcontent\s+to\b)\s*/giu,
+      quoteSegments,
+    );
+    if (title) patch.title = title;
+    if (content) patch.content = content;
+    if (!title && !content) {
+      const replacement = trailingWriteField(
+        cleanText,
+        /(?:แก้เป็น|เป็นว่า|เป็น|\bto\b)\s*/giu,
+        quoteSegments,
+      );
+      if (replacement) patch.content = replacement;
+      else if (quotes.length >= 2) patch.content = quotes[quotes.length - 1];
+    }
+    if (Object.keys(patch).length === 0) {
+      return clarify("missing_update_fields");
+    }
+    return {
+      intent: "command",
+      action: "notes.update",
+      writeArguments: { ...target, patch },
+      confidence: 1,
+      planningMode: "deterministic",
+      method: "authorized_write_command",
+    };
+  }
+
+  return null;
+}
+
 function unsupportedScopeRoute(normalized) {
   if (REMINDER_CREATE_REQUEST_PATTERN.test(normalized)) {
     return {
@@ -371,10 +972,22 @@ export class IntentRouter {
     this.modelProvider = options.modelProvider || null;
   }
 
-  async route(text, { signal = null, allowedTools = [] } = {}) {
+  async route(
+    text,
+    {
+      signal = null,
+      allowedTools = [],
+      timezone = null,
+      referenceNow = new Date().toISOString(),
+    } = {},
+  ) {
     // Deterministic policy and high-confidence routes run first. The small
     // model only classifies the remaining ambiguous requests, without tools.
-    const ruleRoute = routeIntent(text, { allowedTools });
+    const ruleRoute = routeIntent(text, {
+      allowedTools,
+      timezone,
+      referenceNow,
+    });
     if (ruleRoute.method !== "default_fallback") return ruleRoute;
 
     if (
@@ -420,13 +1033,84 @@ export class IntentRouter {
   }
 }
 
-export function routeIntent(text, { allowedTools = [] } = {}) {
+export function routeIntent(
+  text,
+  {
+    allowedTools = [],
+    timezone = null,
+    referenceNow = new Date().toISOString(),
+  } = {},
+) {
   const normalized = (text || "").trim().toLowerCase();
 
   const connectorRoute = explicitConnectorRoute(normalized, allowedTools);
   if (connectorRoute) return connectorRoute;
 
+  const writeRoute = explicitWriteRoute(
+    text,
+    normalized,
+    allowedTools,
+    timezone,
+  );
+  if (writeRoute) return writeRoute;
+
   const unsupportedScope = unsupportedScopeRoute(normalized);
+  if (unsupportedScope && unsupportedScope.reason !== "unsupported_date_scope")
+    return unsupportedScope;
+
+  const calendarQuery = resolveCalendarQuestion(
+    text,
+    referenceNow,
+    timezone || "Asia/Bangkok",
+  );
+  if (calendarQuery && FOREIGN_OWNER_REFERENCE_PATTERN.test(normalized)) {
+    return {
+      intent: "unsupported_scope",
+      reason: "unsupported_owner_scope",
+      confidence: 1,
+      method: "owner_identity_override_guard",
+    };
+  }
+  if (
+    calendarQuery &&
+    allowedTools.some(
+      (tool) =>
+        tool.publicName === "get_calendar_range" &&
+        tool.executorKey === "calendar.range.read" &&
+        tool.effect === "read",
+    )
+  ) {
+    return {
+      intent: "command",
+      action: "calendar.range.read",
+      planningMode: "deterministic",
+      readArguments: calendarQuery,
+      confidence: 1,
+      method: "calendar_range_query",
+    };
+  }
+  if (calendarQuery && /วันหยุด|วันสำคัญ|\bholidays?\b/iu.test(normalized)) {
+    return {
+      intent: "unsupported_scope",
+      reason: "calendar_read_unavailable",
+      confidence: 1,
+      method: "calendar_scope_guard",
+    };
+  }
+  if (
+    !calendarQuery &&
+    /วันหยุด|วันสำคัญ|\bholidays?\b/iu.test(normalized) &&
+    /มี|บ้าง|มั้ย|ไหม|เช็ก|เช็ค|ดู|\bcheck\b|\bany\b/iu.test(normalized) &&
+    !/ไม่ต้อง|อย่า|ห้าม|don't|do not|คืออะไร|หมายถึง|explain/iu.test(normalized)
+  ) {
+    return {
+      intent: "unsupported_scope",
+      reason: "calendar_range_needed",
+      confidence: 1,
+      method: "calendar_range_guard",
+    };
+  }
+
   if (unsupportedScope) return unsupportedScope;
 
   if (normalized.startsWith("ปิดเสียง")) {
@@ -463,6 +1147,7 @@ export function routeIntent(text, { allowedTools = [] } = {}) {
   ) {
     return routeIntent(normalized.slice(0, negatedLookup.index), {
       allowedTools,
+      timezone,
     });
   }
   if (
@@ -475,7 +1160,7 @@ export function routeIntent(text, { allowedTools = [] } = {}) {
         normalized
           .slice(alternative.index)
           .replace(/^(?:แต่|แทน|but|instead)\s*/iu, ""),
-        { allowedTools },
+        { allowedTools, timezone },
       );
     }
     return {

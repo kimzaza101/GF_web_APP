@@ -1,0 +1,60 @@
+{
+  "checkedAtUtc": "2026-10-12T01:42:46Z",
+  "dependencyRecovery": {
+    "command": "npm ci --no-audit --no-fund",
+    "passed": true,
+    "packagesAdded": 536,
+    "installCacheAndTemp": "D:/GF_web_APP/.cache"
+  },
+  "ci": {
+    "command": "npm run ci",
+    "passed": true,
+    "tests": 366,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "healthSmoke": "passed"
+  },
+  "focusedDeviceSessionTests": {
+    "passed": 17,
+    "failed": 0,
+    "areas": [
+      "tab session storage and expiry",
+      "rejected session cleanup",
+      "local owner-scoped session administration",
+      "paired P08 HTTP flow and owner isolation",
+      "connectivity/session error mapping"
+    ]
+  },
+  "runtime": {
+    "supervisorTask": "Running",
+    "apiReady": true,
+    "nodeGatewayHealthy": true,
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "privateOverlay": "online",
+    "tts": "unreachable",
+    "availableRamBytes": 6137733120,
+    "freeVramMiB": 13358,
+    "freeDiskBytes": 9640497152
+  },
+  "sessionError": {
+    "origin": "LocalSessionGuard returns 401 when no active device-session token validates and Supabase fallback does not authenticate",
+    "clientRecovery": "Exact device-session rejection clears the stored tab session and directs the user to pair again",
+    "sourceAndRegressionCoverage": "passed"
+  },
+  "production": {
+    "httpStatus": 200,
+    "currentlyServedBundle": "main-A3SKVIVO.js",
+    "localVercelConfigCandidate": "main-WQGRD2FA.js",
+    "published": false,
+    "freshOwnerPairingAndRelayReloadRefresh": "pending"
+  },
+  "aiCore": {
+    "newInferenceStarted": false,
+    "reason": "available RAM is 5.72 GiB, below the 8 GiB D05/M01 preflight floor",
+    "latestQualificationEvidence": "runtime-readiness-20261012T0125Z.json"
+  }
+}

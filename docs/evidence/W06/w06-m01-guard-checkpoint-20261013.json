@@ -1,0 +1,67 @@
+{
+  "evidenceId": "E20",
+  "capturedAtUtc": "2026-10-13T09:33:13Z",
+  "workPackage": "W06",
+  "status": "PREPARATION_CHECKPOINT_ENTRY_GATES_OPEN",
+  "scope": [
+    "Require an exact pinned SHA-256 embedding-model digest before resource preflight or inference.",
+    "Validate the isolated tag digest before embeddings, loaded-model digest after embeddings, and tag digest again before accepting the artifact.",
+    "Report retrieval-path counts and embedding-fallback metrics separately from structured-key and FTS retrieval."
+  ],
+  "runtimeReadOnlyInspection": {
+    "observedAtUtc": "2026-10-13T09:02:33Z",
+    "sharedOllamaEndpoint": "http://127.0.0.1:11434",
+    "ollamaVersion": "0.40.3",
+    "modelCount": 12,
+    "activeProfileTag": "embeddinggemma:latest",
+    "activeProfileTagDigest": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+    "reportedNativeEmbeddingLength": 768,
+    "configuredM01CurrentProfileDimensions": 512,
+    "isolatedM01ServerInferenceRun": false,
+    "freeRamGiB": 14.75,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpuTotalMiB": 16311,
+    "gpuUsedMiB": 1969,
+    "gpuFreeMiB": 14082,
+    "gpuUtilizationPercent": 9,
+    "note": "Metadata and resource snapshots only; no inference or Owner data access in this checkpoint."
+  },
+  "verification": {
+    "guardTestCommand": "python scripts/r2_memory_embedding_guard_test.py",
+    "guardTests": {
+      "passed": 7,
+      "failed": 0
+    },
+    "guardLog": ".cache/repo-audit-20261013/w06-m01-digest-guard-recheck.log",
+    "guardLogSha256": "7a14a6b7a78ab0c73959601709b293818678a1cfb496728a9dcd17340f008027",
+    "syntaxCommand": "python -m py_compile scripts/r2_memory_embedding_eval.py scripts/r2_memory_embedding_guard.py",
+    "syntax": "passed",
+    "syntaxLog": ".cache/repo-audit-20261013/w06-m01-python-syntax-recheck.log",
+    "syntaxLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "missingDigestNegativeCase": {
+      "exitCode": 2,
+      "expectedFailure": "M01_EXPECTED_MODEL_DIGEST must be a pinned 64-character SHA-256 digest.",
+      "artifactCreated": false,
+      "log": ".cache/tmp/w06-m01-missing-digest.log",
+      "logSha256": "9bea4dbd2601fc1de656b19a0560a595096931ac617eeb95e28964ed470ba7b0"
+    },
+    "gitDiffCheck": "passed with CRLF portability notices only",
+    "latestRecheck": {
+      "capturedAtUtc": "2026-10-13T09:33:13Z",
+      "digestGuardTests": "7 passed, 0 failed",
+      "pythonSyntax": "passed",
+      "modelInferenceRun": false,
+      "modelMetadataRefreshed": false
+    }
+  },
+  "sourceSha256": {
+    "scripts/r2_memory_embedding_eval.py": "c33918ea5ade8362624a11a66e480c1d8ea3cbf03c94bdd57d3bec403a6942c4",
+    "scripts/r2_memory_embedding_guard.py": "252090240a391a1de4adc7d14f02d8e83bd3a8960cb8645124f2444b3a425f6f",
+    "scripts/r2_memory_embedding_guard_test.py": "5bcb716708d13046716b2c369aeba0ac82b14ddbce3e0d156399c5ec9bd49b89"
+  },
+  "remainingGates": [
+    "W04 independent recovery, encrypted archive sync, cross-profile restore and rollback remain open.",
+    "W05 production relay, fresh Owner/device acceptance and real first-text measurement remain open.",
+    "Owner Thai semantic criteria and M01 privacy/quality/retention acceptance are not set; no formal D05/M01 pass or production model selection."
+  ]
+}

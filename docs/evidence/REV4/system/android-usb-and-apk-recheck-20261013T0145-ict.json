@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_usb_and_apk_recheck",
+  "checked_at": "2026-10-13T01:45:47+07:00",
+  "scope": "Host-side USB/ADB check after user reported connecting the phone, plus fresh production Client build packaged as Android debug APK.",
+  "client_build": "passed",
+  "capacitor_android_sync": "passed",
+  "gradle_assemble_debug": "passed",
+  "apk": {
+    "path": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "package": "app.gfweb.secretary",
+    "bytes": 17599302,
+    "sha256": "C53CD74393033E79361402DFB7B143081B5A3CEA6A6873454590B1449A8DEDC5",
+    "signature": "verified_v2",
+    "variant": "debug"
+  },
+  "adb": {
+    "server_restarted": true,
+    "devices": []
+  },
+  "windows_usb": {
+    "android_or_mtp_device_detected": false,
+    "visible_relevant_devices": [
+      "iSUPER GAME LINK",
+      "2.4G Wireless Mouse"
+    ],
+    "virtual_spacedesk_android_control_present": true
+  },
+  "result": "apk_ready_physical_device_not_enumerated",
+  "interpretation": "The production Client bundle packaged and signed as a debug APK, but adb devices remained empty. Windows showed iSUPER GAME LINK and a wireless mouse, not a phone. APK install, app launch, login, and mobile relay acceptance remain unverified.",
+  "changes": "No phone settings, app data, credentials, sessions, pairing, or business data were changed."
+}

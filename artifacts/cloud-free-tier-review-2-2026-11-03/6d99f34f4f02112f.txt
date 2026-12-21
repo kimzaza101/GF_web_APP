@@ -1,0 +1,10 @@
+Sign in
+Continue with your Google account.
+Sign in with Google
+By logging in, you agree to the
+Terms and Conditions
+for the use of the Typhoon API Service.
+Privacy notice: To understand how SCB DataX collects, uses, and discloses your personal data, please refer to the
+Privacy Notice
+of SCB DataX.
+© 2026 SCB DataX Co., Ltd. - All rights reserved.

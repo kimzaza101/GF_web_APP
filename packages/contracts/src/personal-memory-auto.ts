@@ -146,16 +146,7 @@ function isSupportedProjectEvidence(key: string, normalized: string): boolean {
   const keyName = normalizeProjectName(key.slice("project:".length));
   if (!keyName || keyName.length > 64) return false;
 
-  const ownerStatement =
-    /(?:โปรเจกต์|โครงการ)\s*ของ(?:ฉัน|ผม|ดิฉัน|หนู|เรา)/u.test(normalized) ||
-    /(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:กำลังทำ|ทำ|พัฒนา|ดูแล|รับผิดชอบ).{0,48}(?:โปรเจกต์|โครงการ)/u.test(
-      normalized,
-    ) ||
-    /\bmy\s+project\b/u.test(normalized) ||
-    /\bi\s+(?:am\s+)?(?:working on|building|developing|maintain|own)\s+(?:my\s+)?project\b/u.test(
-      normalized,
-    );
-  if (!ownerStatement) return false;
+  if (!hasProjectOwnerStatement(normalized)) return false;
 
   const namePatterns = [
     /(?:โปรเจกต์|โครงการ)\s*(?:ของ(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*)?(?:ชื่อ\s*)?([\p{L}\p{N}][\p{L}\p{N}._-]*(?:\s+[\p{L}\p{N}][\p{L}\p{N}._-]*){0,4}?)(?=\s+(?:ใช้|ทำ|พัฒนา|สร้าง|ดูแล|เกี่ยวกับ|คือ)(?:\s|$)|[,;:!?。！？\n]|$)/iu,
@@ -167,6 +158,27 @@ function isSupportedProjectEvidence(key: string, normalized: string): boolean {
       .find(Boolean) ?? "";
   return Boolean(
     evidenceName && normalizeProjectName(evidenceName) === keyName,
+  );
+}
+
+/** Necessary policy precondition, not permission to store a candidate. */
+export function canExtractAutomaticProjectMemory(sourceText: string): boolean {
+  return (
+    !containsSensitiveMemoryData(sourceText) &&
+    hasProjectOwnerStatement(normalizeMemoryEvidence(sourceText))
+  );
+}
+
+function hasProjectOwnerStatement(normalized: string): boolean {
+  return (
+    /(?:โปรเจกต์|โครงการ)\s*ของ(?:ฉัน|ผม|ดิฉัน|หนู|เรา)/u.test(normalized) ||
+    /(?:ฉัน|ผม|ดิฉัน|หนู|เรา)\s*(?:กำลังทำ|ทำ|พัฒนา|ดูแล|รับผิดชอบ).{0,48}(?:โปรเจกต์|โครงการ)/u.test(
+      normalized,
+    ) ||
+    /\bmy\s+project\b/u.test(normalized) ||
+    /\bi\s+(?:am\s+)?(?:working on|building|developing|maintain|own)\s+(?:my\s+)?project\b/u.test(
+      normalized,
+    )
   );
 }
 

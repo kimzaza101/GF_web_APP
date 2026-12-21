@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "evidence_type": "ai_core_system_readiness_recheck",
+  "checked_at": "2026-10-13T02:22:00+07:00",
+  "automated_tests": {
+    "root_ci": { "result": "passed", "tests_passed": 408, "tests_failed": 0 },
+    "c0_system": { "result": "passed", "tests_passed": 35, "tests_failed": 0 },
+    "ai_core_synthetic": { "result": "passed", "tests_passed": 124, "tests_failed": 0 },
+    "tts_safe_allowlist": { "result": "passed", "tests_passed": 41, "tests_failed": 0 },
+    "post_allowlist_format": "passed",
+    "post_allowlist_lint": "passed",
+    "health_smoke": "passed",
+    "local_data_acl": { "result": "passed", "objects": 43 },
+    "local_secret_acl": { "result": "passed", "files": 3 }
+  },
+  "live_host": {
+    "api": "responding",
+    "node_gateway": "responding",
+    "storage": "ok",
+    "fresh_backup_count": 7,
+    "private_tailnet": "online",
+    "tailscale_serve_app_route": "not_configured_by_design_per_ADR_0010",
+    "scheduled_tasks": {
+      "local_system_supervisor": "running",
+      "encrypted_relay_worker": "running",
+      "database_backup": "ready_next_run_2026-10-13T03:00:00+07:00"
+    },
+    "tts": "unreachable_while_audio_disabled",
+    "ollama_resident_models": 0,
+    "available_ram_bytes": 4803178496,
+    "free_vram_mib": 13235,
+    "d_drive_free_bytes": 9967652864,
+    "adb_devices": 0,
+    "android_mtp_device_present": false
+  },
+  "ai_core_qualification": {
+    "hybrid_router": "80/80_synthetic",
+    "composite_gateway": "4/4_synthetic",
+    "standalone_qwen35_9b": "9/11",
+    "production_model_selected": false,
+    "latest_live_p08": "synthetic_route_passed_but_minimum_ram_below_current_10_gib_guard",
+    "m01_embeddinggemma2": {
+      "recall_at_5": "17/19",
+      "positive_top1": "15/17",
+      "wrong_memory_queries": 5,
+      "empty_negatives": "1/4",
+      "accepted": false
+    },
+    "c0_p08_g08_g12_accepted": false
+  },
+  "scope_notes": {
+    "owner_memory_preferences_or_content_read": false,
+    "production_data_changed": false,
+    "hosted_deployment_or_config_changed": false,
+    "physical_android_install_or_ui_test": false,
+    "tts_default_runner_excludes_voice_dataset_stt_tests": true,
+    "first_unfiltered_tts_run_used_local_voice_dataset_sample": true,
+    "audio_or_transcript_added_to_chat_or_evidence": false
+  },
+  "remaining_gates": [
+    "free at least 10 GiB host RAM before another live model/P08 qualification run",
+    "attach Android in File Transfer/USB debugging mode and authorize the PC for native UI acceptance",
+    "qualify the selected production model and embedding profile; M01 currently misses synthetic targets",
+    "complete owner-reviewed Memory privacy, deletion, and recovery acceptance",
+    "complete current-source R2 restore and independent recovery-key custody",
+    "verify authenticated offline PWA restart and live Client audio/lip-sync",
+    "configure an owner-approved release signing key before signed distribution",
+    "complete final C0/P08/G08-G12 acceptance"
+  ]
+}

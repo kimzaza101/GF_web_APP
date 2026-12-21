@@ -1,0 +1,98 @@
+{
+  "evidenceId": "E148",
+  "capturedAtUtc": "2026-10-15T02:58:02.7577376Z",
+  "workPackages": ["W05"],
+  "operation": "first-text-nonempty-delta-contract-regression",
+  "change": {
+    "path": "scripts/contracts.test.mjs",
+    "assertion": "Rev4CoreEventSchema rejects text.delta with empty text, matching the shared contract min(1) invariant.",
+    "productionSourceChanged": false,
+    "chatFixtureChanged": false,
+    "priorInvalidFixture": "A proposed Chat fixture tried to construct an empty text.delta; the shared event parser correctly rejected it before reaching the Client. The invalid fixture was removed, and the regression is now attached to the authoritative contract test.",
+    "testFileSha256": "aed753338c08b7fa7ab9db5397f5e91ba55706fdcb95dd2e9dafcc2dfe638d88",
+    "schemaSourceSha256": "56957c5d3955edc7d915213d00ae64f3ad36d60e123243ca78b4d89fb9b2cc85"
+  },
+  "sourceIntegrity": {
+    "chatPageSha256": "70aaf73a1af7501aa5950512ae5fbde372fb0c79adb1b3744d6b78e491457438",
+    "firstTextHelperSha256": "62b6b577c5a76ad6197090d67d8856309ca7007bd9043d81fcd4a81464dfdf3d",
+    "typeDeclarationSha256": "8a3e6b752d983dfeac8b45f51fee1a6f471f9cf526e44656939d9b33a6454ba8",
+    "matchesE144": true
+  },
+  "validation": {
+    "focused": {
+      "command": "node --test scripts/contracts.test.mjs scripts/first-text-latency.test.mjs scripts/chat-run-state-ui.test.mjs",
+      "passed": 63,
+      "failed": 0,
+      "total": 63,
+      "exitCode": 0,
+      "log": ".cache/w05-e148-focused-20261015.log",
+      "logSha256": "34233ca06c8b6455a163105b80b9c24f65a9993b2a1945fc808c5395f49aca20"
+    },
+    "full": {
+      "command": "npm test",
+      "root": {
+        "passed": 466,
+        "failed": 0
+      },
+      "gateway": {
+        "passed": 135,
+        "failed": 0
+      },
+      "worker": {
+        "passed": 32,
+        "failed": 0
+      },
+      "totalPassed": 633,
+      "totalFailed": 0,
+      "exitCode": 0,
+      "durationMs": 60417.1947,
+      "log": ".cache/w05-e148-root-suite-20261015.log",
+      "logBytes": 61573,
+      "logSha256": "154ef3d4e768825cfa0f1f3822e24a633dc72bb245639c45beb88012af8aeff2"
+    },
+    "prettier": {
+      "command": "node node_modules/prettier/bin/prettier.cjs --check scripts/contracts.test.mjs scripts/chat-run-state-ui.test.mjs scripts/first-text-latency.test.mjs apps/client/src/app/pages/chat.page.ts",
+      "exitCode": 0
+    },
+    "diffCheck": {
+      "command": "git diff --check -- scripts/contracts.test.mjs scripts/chat-run-state-ui.test.mjs scripts/first-text-latency.test.mjs apps/client/src/app/pages/chat.page.ts",
+      "exitCode": 0,
+      "notes": "Only Git line-ending normalization warnings; no whitespace errors."
+    }
+  },
+  "acceptanceBoundary": "Fixture and contract evidence only. Does not establish Production deployment, live Owner first-text latency, relay delivery, outage/reload reattachment, provider-once, duplicate prevention, Audio, device, or signed-release acceptance. E144 remains undeployed per E147.",
+  "sideEffects": {
+    "clientOrSystemRuntimeChanged": false,
+    "canonicalDatabaseChanged": false,
+    "hostedOrProductionChanged": false,
+    "apiOrWorkerRestarted": false,
+    "ownerAuthOrChat": false,
+    "createdLogs": [
+      ".cache/w05-e148-focused-20261015.log",
+      ".cache/w05-e148-root-suite-20261015.log"
+    ]
+  },
+  "liveStateRecheck": {
+    "checkedAtUtc": "2026-10-15T02:58:02.7577376Z",
+    "production": {
+      "indexHttp": 200,
+      "mainAsset": "main-6URJLQFA.js",
+      "mainHttp": 200,
+      "mainBytes": 2001939,
+      "mainSha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c",
+      "runtimeConfigHttp": 200,
+      "runtimeConfigBytes": 576,
+      "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "matchesE139": true,
+      "e144CandidateServed": false
+    },
+    "localRuntime": {
+      "systemHealthHttp": 200,
+      "systemReadyHttp": 200,
+      "gatewayLiveHttp": 200,
+      "gatewayHealthHttp": 200,
+      "relayWorkerState": "Running"
+    },
+    "captureDirectory": ".cache/w05-e148-live-recheck-20261015"
+  }
+}

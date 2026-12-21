@@ -1,0 +1,29 @@
+{
+  "operation": "w05-controlled-chat-ui-metadata",
+  "capturedAtUtc": "2026-10-13T20:44:51.828Z",
+  "metadata": {
+    "route": "/settings",
+    "loadedMain": "/main-QUOPGLGJ.js",
+    "chatPageVisible": false,
+    "errorPresent": false,
+    "knownError": null,
+    "boundedRunErrorCode": null,
+    "runStatus": null,
+    "messageRowCount": 0,
+    "assistantNonemptyCount": 0,
+    "streamingIndicatorCount": 0,
+    "input": null,
+    "send": null,
+    "stop": null,
+    "newConversation": null,
+    "devicePixelRatio": 2.625,
+    "innerHeight": 810,
+    "screenHeight": 915,
+    "metrics": null
+  },
+  "ownerRowsIdsTokensOrInputValuesSaved": false,
+  "chatMessagesCopied": false,
+  "diagnosticWindowListenerInstalled": false,
+  "systemActionSubmitted": false,
+  "label": "after-deploy-reload-r2"
+}

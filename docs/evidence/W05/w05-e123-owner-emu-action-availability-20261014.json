@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E123",
+  "workPackage": "W05",
+  "operation": "record-approved-owner-emu-test-waiting-for-accessible-ui",
+  "capturedAtUtc": "2026-10-14T08:55:34.305Z",
+  "authorizedTest": {
+    "label": "E119",
+    "promptSha256": "a632e216077f7d230c2435c37b923b46b229602701520f6a27250994cde566cb",
+    "sendCount": 1,
+    "networkChangeScope": "Wi-Fi and mobile data on the Android Emulator only, after first partial text",
+    "reloadScope": "same tab while offline",
+    "deploymentAuthorized": false
+  },
+  "currentComputerUseObservation": {
+    "appsArrayEmpty": true,
+    "appWindowCount": 0,
+    "ownerEmulatorVisible": false,
+    "browserSurfaces": [
+      {
+        "name": "Edge",
+        "type": "extension",
+        "tabCount": 4,
+        "ownerEmulatorVisible": false
+      },
+      {
+        "name": "Codex In-app Browser",
+        "type": "iab",
+        "tabCount": 0
+      },
+      {
+        "name": "Codex MCP Apps",
+        "type": "mcpapps",
+        "tabCount": 0
+      }
+    ],
+    "sameBlockerVerifiedAcrossConsecutiveGoalTurns": 3
+  },
+  "actionsPerformed": {
+    "ownerMessageSent": false,
+    "emulatorNetworkChanged": false,
+    "tabReloaded": false,
+    "pairingPerformed": false,
+    "productionDeploymentPerformed": false,
+    "apiOrWorkerRestarted": false
+  },
+  "acceptanceBoundary": {
+    "classification": "AUTHORIZED_TEST_NOT_STARTED_UI_TARGET_UNAVAILABLE",
+    "w05": "OPEN",
+    "goal": "BLOCKED_PENDING_OWNER_EMU_ACCESS",
+    "verified": [
+      "The current Computer Use state contains no accessible app window or Owner Emulator surface.",
+      "The user authorized one exact Owner EMU outage run; no action was taken because the target window is inaccessible."
+    ],
+    "notVerified": [
+      "Owner prompt submission, partial text, EMU-only outage/reload/reconnect, run duplication, relay/system metadata."
+    ],
+    "nextAction": "Make the Android Emulator Chat window accessible to the active Computer Use session, or run the already-authorized test and provide sanitized status/metadata."
+  }
+}

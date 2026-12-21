@@ -1,0 +1,52 @@
+{
+  "evidenceId": "E94",
+  "workPackage": "W05/W08",
+  "operation": "read-only-production-and-local-service-baseline",
+  "capturedAtLocal": "2026-10-14T10:38:17+07:00",
+  "production": {
+    "alias": "https://gf-web-app-secretary.vercel.app",
+    "capturedAtUtcStart": "2026-10-14T03:38:08.340Z",
+    "capturedAtUtcEnd": "2026-10-14T03:38:08.788Z",
+    "indexStatus": 200,
+    "bundle": {
+      "name": "main-4GBAWXPK.js",
+      "status": 200,
+      "bytes": 1997946,
+      "sha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643"
+    },
+    "runtimeConfig": {
+      "status": 200,
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "systemAudioEnabled": false
+    }
+  },
+  "localServices": {
+    "capturedAtUtc": "2026-10-14T03:38:09.9823903Z",
+    "systemApiHealthStatus": 200,
+    "systemApiReadyStatus": 200,
+    "gatewayHealthStatus": 200,
+    "relayScheduledTask": {
+      "name": "GFWebAppRelayWorker",
+      "capturedAtUtc": "2026-10-14T03:38:17.5109586Z",
+      "state": "Running"
+    }
+  },
+  "interpretation": {
+    "productionBundleStillMatchesE88": true,
+    "productionAudioSubmissionEnabled": false,
+    "audioEnabledCancellationNotExercisableFromThisClientConfig": true,
+    "systemRelayOwnerRunAcknowledgement": "NOT_TESTED_BY_THIS_READ_ONLY_CHECK",
+    "currentHealthIsNotOwnerFlowAcceptance": true
+  },
+  "scope": {
+    "httpRequestsReadOnly": true,
+    "systemRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "w08Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

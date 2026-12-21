@@ -1,0 +1,48 @@
+{
+  "recordedAt": "2026-10-18T16:44:54.096Z",
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app",
+    "indexStatus": 200,
+    "bundleStatus": 200,
+    "bundle": "main-OW4R5BVH.js",
+    "bytes": 2018287,
+    "sha256": "5adc7a7f555c34e874f1d43e9c3823696bce55d1e9fe18ecc7e52a2291d0363f",
+    "configStatus": 200,
+    "configSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+    "audioEnabled": true,
+    "relayEnabled": true
+  },
+  "signedApk": {
+    "verified": true,
+    "mode": "BuildSignedRelease",
+    "apkPath": "apps/client/android/app/build/outputs/apk/release/app-release.apk",
+    "apkBytes": 15841513,
+    "apkSha256": "dda4bfd8affc32b7a8f5f1aca8418e1e85aa0f7199eafafb2e4984555972b979",
+    "certificateSha256Fingerprint": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+    "apkCertificateSha256": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+    "packagedMainBundle": "main-OW4R5BVH.js",
+    "packagedMainBundleBytes": 2018287,
+    "packagedMainBundleSha256": "5adc7a7f555c34e874f1d43e9c3823696bce55d1e9fe18ecc7e52a2291d0363f",
+    "packagedRuntimeConfigSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+    "buildLogPath": "D:/GF_web_APP/.cache/lipsync-fix-20261018/final-apk-build.log"
+  },
+  "sameBundle": true,
+  "sameRuntimeConfig": true,
+  "modelManifest": {
+    "path": "sparks.model3.json",
+    "status": 200,
+    "bytes": 2254,
+    "sha256": "2639ab86ac3977b5812cd0faedf2f6b586871bf2a7398fbd8caeed527ec306d3",
+    "sameSourceAndPublicAndApk": true,
+    "lipSyncIds": [
+      "ParamMouthOpenY2"
+    ]
+  },
+  "modelBinary": {
+    "path": "sparks.moc3",
+    "status": 200,
+    "bytes": 3626368,
+    "sha256": "46bc2ea62bdb6665ae8be3872cee1c2af186dd46398eac6f296748ba1283b0b4",
+    "sameSourceAndPublicAndApk": true
+  }
+}

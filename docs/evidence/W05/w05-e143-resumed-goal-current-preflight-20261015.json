@@ -1,0 +1,43 @@
+{
+  "evidenceId": "E143",
+  "capturedAtUtc": "2026-10-15T02:20:18Z",
+  "workPackages": ["W05"],
+  "operation": "bounded-runtime-device-and-source-state-audit",
+  "liveSystem": {
+    "preflightCheckedAtUtc": "2026-10-15T02:19:48Z",
+    "systemHealthHttp": 200,
+    "systemReadyHttp": 200,
+    "localDatabase": "ok",
+    "gatewayLiveHttp": 200,
+    "gatewayHealthHttp": 200,
+    "ollamaReachable": true,
+    "activeInferences": 0,
+    "audioEnabled": false,
+    "relayWorkerState": "Running",
+    "apiOrWorkerRestarted": false
+  },
+  "testTarget": {
+    "computerUseInventoryChecked": true,
+    "visibleAppCount": 0,
+    "targetableOwnerEmuOrSecretarySurface": false,
+    "adbAttachedDeviceCount": 0,
+    "androidEmulatorProcessCount": 0,
+    "ownerMessageSent": false,
+    "pairingPerformed": false,
+    "adbServerStartedForInventory": true,
+    "adbServerRunningAfterInventory": true
+  },
+  "currentSourceAgainstE137": {
+    "chatPageSha256": "647c59a3314c962d092cda798bc059c3cfa6d30eafbe3719d3e56e7bf54ffa00",
+    "e137ChatPageSha256": "647c59a3314c962d092cda798bc059c3cfa6d30eafbe3719d3e56e7bf54ffa00",
+    "chatRunStateTestSha256": "fb0568bc75cdc55e2b6cf4bfa163e332b7f6501b0818889f208991b81d7d3a7e",
+    "e137ChatRunStateTestSha256": "fb0568bc75cdc55e2b6cf4bfa163e332b7f6501b0818889f208991b81d7d3a7e",
+    "existingE137FocusedResult": "101/101",
+    "testsRerunInThisAudit": false,
+    "existingEvidencePath": "docs/evidence/W05/w05-e137-streaming-audio-guard-validation-20261014.json"
+  },
+  "sideEffects": "Read-only HTTP/task/CUA/source inspections; adb devices started the local ADB server for device enumeration. No device was attached or interacted with; no Owner or product data was changed.",
+  "acceptanceBoundary": "Local readiness and unchanged source hashes are not live Owner/relay or device acceptance. No first-text, paired relay, stream outage/reattach, duplicate, audio playback, or physical UI run was performed.",
+  "w05": "OPEN",
+  "goal": "ACTIVE"
+}

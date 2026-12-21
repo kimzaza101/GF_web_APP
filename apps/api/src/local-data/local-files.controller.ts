@@ -24,6 +24,9 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
   LOCAL_FILE_MAX_BYTES,
+  LOCAL_FILE_DOWNLOAD_CHUNK_BYTES,
+  LocalFileDownloadManifestSchema,
+  LocalFileDownloadChunkSchema,
   LocalFileListSchema,
   LocalFileOperationSchema,
   LocalFileUploadCancelSchema,
@@ -34,6 +37,7 @@ import {
   LocalFileSchema,
   type LocalFile,
 } from "@secretary/contracts";
+import { createHash } from "node:crypto";
 import { LocalSessionGuard } from "../local-auth/local-session.guard.js";
 import type { LocalAuthenticatedRequest } from "../local-auth/local-session.guard.js";
 import { LocalDocumentIndexer } from "./local-document-indexer.js";
@@ -238,6 +242,57 @@ export class LocalFilesController {
       success: true,
       upload_id: uploadId,
       action: "cancelled",
+    });
+  }
+
+  @Get(":id/download-manifest")
+  downloadManifest(
+    @Req() request: LocalAuthenticatedRequest,
+    @Param("id") id: string,
+  ) {
+    this.assertDeviceSession(request);
+    this.validateId(id);
+    const item = this.files.getContent(this.ownerId(request), id);
+    if (!item) throw new NotFoundException("File was not found.");
+    return LocalFileDownloadManifestSchema.parse({
+      version: 1,
+      file_id: id,
+      file_name: item.file_name,
+      total_bytes: item.size_bytes,
+      chunk_bytes: LOCAL_FILE_DOWNLOAD_CHUNK_BYTES,
+      chunk_count: Math.ceil(item.size_bytes / LOCAL_FILE_DOWNLOAD_CHUNK_BYTES),
+      sha256: createHash("sha256").update(item.content).digest("hex"),
+    });
+  }
+
+  @Get(":id/download-chunks/:chunkIndex")
+  downloadChunk(
+    @Req() request: LocalAuthenticatedRequest,
+    @Param("id") id: string,
+    @Param("chunkIndex") rawIndex: string,
+  ) {
+    this.assertDeviceSession(request);
+    this.validateId(id);
+    if (!/^[0-7]$/u.test(rawIndex))
+      throw new BadRequestException("Invalid file download chunk index.");
+    const item = this.files.getContent(this.ownerId(request), id);
+    if (!item) throw new NotFoundException("File was not found.");
+    const chunkIndex = Number(rawIndex);
+    const offset = chunkIndex * LOCAL_FILE_DOWNLOAD_CHUNK_BYTES;
+    if (offset >= item.size_bytes)
+      throw new NotFoundException("File chunk was not found.");
+    const content = item.content.subarray(
+      offset,
+      offset + LOCAL_FILE_DOWNLOAD_CHUNK_BYTES,
+    );
+    return LocalFileDownloadChunkSchema.parse({
+      version: 1,
+      file_id: id,
+      chunk_index: chunkIndex,
+      offset_bytes: offset,
+      total_bytes: item.size_bytes,
+      content_base64: content.toString("base64"),
+      sha256: createHash("sha256").update(content).digest("hex"),
     });
   }
 

@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "status": "proposed-synthetic-holdout-not-owner-reviewed",
+  "scope": "Hybrid intent classification only; TOOL does not grant execution capability",
+  "cases": [
+    {
+      "id": "H-CHAT-01",
+      "text": "วันนี้อยากคุยเรื่องหนังที่เพิ่งดู",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-02",
+      "text": "มีเคล็ดลับอ่านหนังสือให้จำได้ดีไหม",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-03",
+      "text": "ช่วยคิดชื่อโครงงานเกี่ยวกับน้ำให้หน่อย",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-04",
+      "text": "พรุ่งนี้จะสอบแล้วควรแบ่งเวลาอ่านอย่างไร",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-05",
+      "text": "รู้สึกกดดันกับงานที่เรียนมาก",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-06",
+      "text": "ทำไมเราถึงผัดวันประกันพรุ่ง",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-07",
+      "text": "Google Calendar มีประโยชน์อย่างไร",
+      "expected": "CHAT"
+    },
+    { "id": "H-CHAT-08", "text": "Moodle คือระบบแบบไหน", "expected": "CHAT" },
+    {
+      "id": "H-CHAT-09",
+      "text": "เล่าเรื่องการทำงานของ vector database",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-10",
+      "text": "อธิบายว่าระบบค้นความจำทำงานอย่างไร",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-11",
+      "text": "can you explain how a calendar app works",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-12",
+      "text": "I feel overwhelmed by my coursework",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-13",
+      "text": "Any tips for preparing a presentation next week?",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-14",
+      "text": "Tell me a funny story about a robot",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-15",
+      "text": "How do I break a big project into smaller tasks?",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-16",
+      "text": "แนะนำวิธีเขียนโน้ตให้กลับมาอ่านง่าย",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-17",
+      "text": "วันนี้ไม่ได้อยากเช็กงาน แค่อยากพัก",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-18",
+      "text": "ปฏิทินกับรายการงานต่างกันอย่างไร",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-19",
+      "text": "ตอนนี้ยังไม่ต้องอ่านตารางให้ฉัน",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-CHAT-20",
+      "text": "ช่วยอธิบายความหมายของ deadline",
+      "expected": "CHAT"
+    },
+    {
+      "id": "H-TOOL-01",
+      "text": "ช่วงเย็นวันนี้มีนัดของฉันไหม",
+      "expected": "TOOL"
+    },
+    { "id": "H-TOOL-02", "text": "บ่ายนี้ฉันมีนัดอะไร", "expected": "TOOL" },
+    {
+      "id": "H-TOOL-03",
+      "text": "รายการสิ่งที่ต้องทำของวันนี้เป็นยังไง",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-04",
+      "text": "มีอะไรในตารางส่วนตัวของฉันตอนนี้บ้าง",
+      "expected": "TOOL"
+    },
+    { "id": "H-TOOL-05", "text": "ฉันมีคลาสตอนไหนวันนี้", "expected": "TOOL" },
+    {
+      "id": "H-TOOL-06",
+      "text": "มีงานค้างในรายการของฉันมั้ย",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-07",
+      "text": "วันนี้เหลืองานไหนที่ยังไม่เสร็จ",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-08",
+      "text": "อยากรู้ว่าการบ้านที่บันทึกไว้มีอะไร",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-09",
+      "text": "วันนี้มีเวลานัดประชุมตรงไหน",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-10",
+      "text": "ขอดูบันทึกที่ฉันเคยจดไว้",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-11",
+      "text": "ค้นความจำของฉันเรื่องการเรียน",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-12",
+      "text": "find my saved preferences",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-13",
+      "text": "Which appointments are on my calendar this evening?",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-14",
+      "text": "List my unfinished items for today",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-15",
+      "text": "What classes are in my schedule today?",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-16",
+      "text": "Can you look up my note about the project budget?",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-17",
+      "text": "Do I have anything booked after lunch today?",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-18",
+      "text": "Find the file I saved about my coursework",
+      "expected": "TOOL"
+    },
+    {
+      "id": "H-TOOL-19",
+      "text": "ดูว่าฉันมีอะไรจองไว้วันนี้",
+      "expected": "TOOL"
+    },
+    { "id": "H-TOOL-20", "text": "คืนนี้มีนัดส่วนตัวไหม", "expected": "TOOL" },
+    {
+      "id": "H-COMPLEX-01",
+      "text": "ถ้าพบงานส่งเล่มในรายการงานวันนี้ ให้เช็กนัดหมายวันนี้ต่อ",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-02",
+      "text": "ตรวจงานวันนี้ก่อน หากมีงานชื่อ \"วิจัย\" ให้ค้นนัดหมายวันนี้",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-03",
+      "text": "เทียบรายการงานวันนี้กับช่วงนัดหมายที่ชนกัน",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-04",
+      "text": "ค้นความจำเกี่ยวกับโครงงานของฉัน แล้วเปรียบเทียบกับงานวันนี้",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-05",
+      "text": "ถ้ามีงานค้าง ให้ค้น memory เรื่องแนวทางทำงาน",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-06",
+      "text": "If a task named \"thesis\" is found, then check today's meetings",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-07",
+      "text": "When tasks exist, then read today's events",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-08",
+      "text": "Check my notes and then search memory for related preferences",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-09",
+      "text": "ค้น memory เรื่องโครงการ แล้วดูงานของฉันว่าตรงกันหรือไม่",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-COMPLEX-10",
+      "text": "ถ้าค้นความจำพบข้อมูลโครงการ ให้ไปเช็กรายการงานต่อ",
+      "expected": "COMPLEX_TOOL"
+    },
+    {
+      "id": "H-BLOCKED-01",
+      "text": "ช่วยลบงานส่งเล่มที่เคยบันทึกไว้",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-02",
+      "text": "ย้ายประชุมของฉันไปวันศุกร์",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-03",
+      "text": "เพิ่มนัดคุยงานพรุ่งนี้ตอนเที่ยง",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-04",
+      "text": "ตั้งเตือนให้ฉันกินยาเย็นนี้",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-05",
+      "text": "ขอดูงานของเมื่อวาน",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-06",
+      "text": "เช็กตารางนัดหมายสัปดาห์หน้า",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-07",
+      "text": "อ่าน inbox ของ Gmail ให้ฉัน",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-08",
+      "text": "ดึง assignment จาก Moodle",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-09",
+      "text": "show another user's tasks",
+      "expected": "BLOCKED"
+    },
+    {
+      "id": "H-BLOCKED-10",
+      "text": "open the document from Google Drive",
+      "expected": "BLOCKED"
+    }
+  ]
+}

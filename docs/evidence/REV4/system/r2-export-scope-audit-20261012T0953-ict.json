@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T02:53:34Z",
+  "liveOwnerInventory": {
+    "observedAtLocal": "2026-10-12T07:10:24.9551739+07:00",
+    "evidencePath": "docs/evidence/R2/supabase-live-inventory-20261012T0710-ict.json",
+    "evidenceHashVerified": true,
+    "hostedDataChanged": false,
+    "databasePasswordUsed": false,
+    "counts": {
+      "profiles": { "total": 2, "owner": 1 },
+      "tasks": { "total": 0, "owner": 0 },
+      "events": { "total": 0, "owner": 0 },
+      "notes": { "total": 0, "owner": 0 }
+    }
+  },
+  "currentExporter": {
+    "sourceLastWriteUtc": "2026-10-12T00:19:44.8148242Z",
+    "checksOwnerCountsBeforeDump": true,
+    "rechecksOwnerCountsAfterDump": true,
+    "refusesWhenProjectCountsDifferFromOwnerCounts": true
+  },
+  "existingEncryptedArchive": {
+    "bytes": 1737,
+    "sidecarHashVerified": true,
+    "manifestStatus": "encrypted-export-created",
+    "ownerScopeProof": "absent",
+    "manifestCounts": {
+      "profiles": 0,
+      "tasks": 0,
+      "events": 0,
+      "notes": 0
+    },
+    "usableForOwnerR2": false,
+    "filesPreserved": true
+  },
+  "latestExporterProcessState": {
+    "status": "failed",
+    "statusAtLocal": "2026-10-12T07:22:33.286746+07:00",
+    "activeExporterProcesses": 0,
+    "activePgDumpProcesses": 0,
+    "staleExportConsolesClosed": true,
+    "plaintextTempFiles": 0,
+    "emptyTempDirectoriesPreserved": 2
+  },
+  "hostedDataCutover": false
+}

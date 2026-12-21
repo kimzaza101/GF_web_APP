@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
-import { Injectable } from "@nestjs/common";
-import { type Event } from "@secretary/contracts";
+import { Inject, Injectable, Optional } from "@nestjs/common";
+import {
+  EventCategorySchema,
+  type Event,
+  type EventCategory,
+} from "@secretary/contracts";
 import { LocalDatabase } from "./database.js";
 import {
   readNumber,
@@ -12,11 +16,19 @@ import {
 
 @Injectable()
 export class EventsRepository {
-  private readonly db = LocalDatabase.getInstance().db;
+  private readonly db;
+
+  constructor(
+    @Optional()
+    @Inject(LocalDatabase)
+    localDatabase: LocalDatabase = LocalDatabase.getInstance(),
+  ) {
+    this.db = localDatabase.db;
+  }
 
   public list(userId: string, startRange: string, endRange: string): Event[] {
     const sql = `
-      SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
+      SELECT id, user_id, title, category, description, start_at, end_at, location, version, created_at, updated_at
       FROM events
       WHERE user_id = ? AND start_at < ? AND (end_at IS NULL OR end_at > ?)
       ORDER BY start_at ASC, id ASC
@@ -46,7 +58,7 @@ export class EventsRepository {
 
     const rows = this.db
       .prepare(
-        `SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
+        `SELECT id, user_id, title, category, description, start_at, end_at, location, version, created_at, updated_at
          FROM events
          WHERE ${conditions.join(" AND ")}
          ORDER BY start_at ASC, id ASC
@@ -59,16 +71,28 @@ export class EventsRepository {
   public getById(userId: string, id: string): Event | null {
     const row = this.db
       .prepare(
-        "SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at FROM events WHERE id = ? AND user_id = ?",
+        "SELECT id, user_id, title, category, description, start_at, end_at, location, version, created_at, updated_at FROM events WHERE id = ? AND user_id = ?",
       )
       .get(id, userId);
     return row ? this.mapRow(row) : null;
+  }
+
+  public listWriteTargets(userId: string) {
+    return this.db
+      .prepare("SELECT id, title, version FROM events WHERE user_id = ?")
+      .all(userId)
+      .map((row) => ({
+        id: readRequiredString(row, "id"),
+        title: readRequiredString(row, "title"),
+        version: readNumber(row, "version"),
+      }));
   }
 
   public create(
     userId: string,
     data: {
       title: string;
+      category?: EventCategory;
       description?: string | null;
       start_at: string;
       end_at: string | null;
@@ -80,14 +104,15 @@ export class EventsRepository {
     const version = 1;
 
     const stmt = this.db.prepare(`
-      INSERT INTO events (id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO events (id, user_id, title, category, description, start_at, end_at, location, version, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     stmt.run(
       id,
       userId,
       data.title,
+      data.category ?? "appointment",
       data.description ?? null,
       data.start_at,
       data.end_at,
@@ -105,6 +130,7 @@ export class EventsRepository {
     id: string,
     patch: {
       title?: string;
+      category?: EventCategory;
       description?: string | null;
       start_at?: string;
       end_at?: string | null;
@@ -132,6 +158,10 @@ export class EventsRepository {
     if (patch.title !== undefined) {
       updates.push("title = ?");
       params.push(patch.title);
+    }
+    if (patch.category !== undefined) {
+      updates.push("category = ?");
+      params.push(patch.category);
     }
     if (patch.description !== undefined) {
       updates.push("description = ?");
@@ -186,7 +216,7 @@ export class EventsRepository {
       throw new Error("INVALID_LIMIT");
     }
     const sql = `
-      SELECT id, user_id, title, description, start_at, end_at, location, version, created_at, updated_at
+      SELECT id, user_id, title, category, description, start_at, end_at, location, version, created_at, updated_at
       FROM events
       WHERE user_id = ? AND start_at < ? AND (end_at IS NULL OR end_at > ?)
       ORDER BY start_at ASC
@@ -203,6 +233,7 @@ export class EventsRepository {
       id: readRequiredString(r, "id"),
       user_id: readRequiredString(r, "user_id"),
       title: readRequiredString(r, "title"),
+      category: EventCategorySchema.parse(r.category),
       description: readOptionalString(r, "description"),
       start_at: readRequiredString(r, "start_at"),
       end_at: readOptionalString(r, "end_at"),

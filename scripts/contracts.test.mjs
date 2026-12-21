@@ -18,11 +18,37 @@ const {
   Rev4AudioRelayChunkSchema,
   Rev4RunCancelResponseSchema,
   Rev4RunSubmitResponseSchema,
+  Rev4RunStatusSchema,
   TaskCreateSchema,
   TaskPatchSchema,
   extractAutomaticMemoryCandidate,
   validateAutomaticMemoryCandidate,
 } = await import("../packages/contracts/dist/index.js");
+
+test("canonical run status metadata is strict and does not accept ownership or fabricated state", () => {
+  const value = {
+    id: "10000000-0000-4000-8000-000000000001",
+    conversationId: "10000000-0000-4000-8000-000000000002",
+    state: "cancelled",
+    deadlineAt: "2026-10-14T00:10:00.000Z",
+    errorCode: null,
+    createdAt: "2026-10-14T00:00:00.000Z",
+    updatedAt: "2026-10-14T00:00:01.000Z",
+    terminalAt: "2026-10-14T00:00:01.000Z",
+  };
+  assert.deepEqual(Rev4RunStatusSchema.parse(value), value);
+  for (const change of [
+    { ownerId: "private" },
+    { state: "invented" },
+    { terminalAt: "yesterday" },
+    { errorCode: "x".repeat(129) },
+  ]) {
+    assert.equal(
+      Rev4RunStatusSchema.safeParse({ ...value, ...change }).success,
+      false,
+    );
+  }
+});
 
 test("audio relay chunks require exact bounded offsets, lengths, and digests", () => {
   const chunk = {
@@ -417,6 +443,17 @@ test("Rev4 conversation client contracts match persisted server response fields"
       data: { text: "สวัสดี" },
     }).success,
     true,
+  );
+  assert.equal(
+    Rev4CoreEventSchema.safeParse({
+      contractVersion: "r4-ipc/0.2",
+      runId,
+      epoch: 1,
+      seq: 1,
+      type: "text.delta",
+      data: { text: "" },
+    }).success,
+    false,
   );
   assert.equal(
     Rev4CoreEventSchema.safeParse({

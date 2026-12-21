@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createTcpServer } from "node:net";
@@ -23,7 +23,8 @@ const CONTROL_PORT = 3003;
 const F5_COLD_MIN_FREE_RAM_BYTES = 5 * 1024 ** 3;
 const F5_COLD_MIN_FREE_VRAM_MIB = 8192;
 const REQUEST_TIMEOUT_MS = 1_500;
-const START_TIMEOUT_MS = 30_000;
+// Cold Python/Torch imports can exceed 30s on Windows before binding a port.
+const START_TIMEOUT_MS = 60_000;
 const POLL_INTERVAL_MS = 500;
 const STOP_GRACE_MS = 5_000;
 const MAX_RESTARTS = 3;
@@ -62,6 +63,7 @@ const WINDOWS_CHILD_ENV_KEYS = [
   "PROGRAMW6432",
 ];
 const API_GRANT_KEY_STORE_ENV_KEYS = ["REV4_GRANT_KEY_STORE_PATH"];
+const API_AUTH_ENV_KEYS = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"];
 const LEGACY_GRANT_KEY_ENV_KEYS = [
   "REV4_GRANT_KEY_ID",
   "REV4_GRANT_PRIVATE_KEY_PEM_B64",
@@ -560,24 +562,20 @@ async function probeApi(fetchImpl, port) {
 async function probeGateway(fetchImpl, port) {
   const result = await requestJson(
     fetchImpl,
-    `http://127.0.0.1:${port}/health`,
+    `http://127.0.0.1:${port}/health/live`,
   );
   if (!result) return { state: "unreachable" };
   const payload = result.payload;
   if (
-    !["ok", "degraded"].includes(payload?.status) ||
+    payload?.status !== "ok" ||
+    payload?.service !== "gateway" ||
     !payload?.gateway ||
-    !payload?.ollama ||
-    typeof payload.ollama.ok !== "boolean"
+    !Number.isInteger(payload.gateway.uptime_seconds) ||
+    payload.gateway.uptime_seconds < 0
   ) {
     return { state: "occupied" };
   }
-  return {
-    state:
-      result.response.ok && payload.status === "ok" && payload.ollama.ok
-        ? "ready"
-        : "degraded",
-  };
+  return { state: result.response.ok ? "ready" : "degraded" };
 }
 
 async function probeTtsApi(fetchImpl, port) {
@@ -604,6 +602,18 @@ async function probeTtsApi(fetchImpl, port) {
         ? "ready"
         : "degraded",
   };
+}
+
+async function probeTtsLiveness(fetchImpl, port) {
+  const result = await requestJson(
+    fetchImpl,
+    `http://127.0.0.1:${port}/health/live`,
+  );
+  if (!result) return { state: "unreachable" };
+  if (result.payload?.service !== "tts" || result.payload?.status !== "ok") {
+    return { state: "occupied" };
+  }
+  return { state: result.response.ok ? "ready" : "unreachable" };
 }
 
 async function probeF5Warm(fetchImpl, port) {
@@ -879,6 +889,13 @@ function childEnvironment(service, config, rootDir, parentEnv) {
         path.join(rootDir, ".local-data", "local_secretary.key.dpapi");
     env.AI_GATEWAY_TOKEN = config.gatewayToken;
     env.SYSTEM_INTERNAL_TOKEN = config.systemInternalToken;
+    for (const key of API_AUTH_ENV_KEYS) {
+      if (parentEnv[key]) env[key] = parentEnv[key];
+    }
+    env.LOCAL_AI_WRITE_TOOLS_ENABLED =
+      parentEnv.LOCAL_AI_WRITE_TOOLS_ENABLED === "true" ? "true" : "false";
+    env.LOCAL_FILE_STORAGE_ENABLED =
+      parentEnv.LOCAL_FILE_STORAGE_ENABLED === "true" ? "true" : "false";
     for (const key of API_GRANT_KEY_STORE_ENV_KEYS) {
       if (parentEnv[key]) env[key] = parentEnv[key];
     }
@@ -1062,9 +1079,53 @@ function waitForSupervisorEvent(children, stopSignal, intervalMs) {
   });
 }
 
-async function stopChild(child, { sleepImpl, graceMs }) {
+function terminateWindowsServiceTree(pid) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      "taskkill.exe",
+      ["/PID", String(pid), "/T", "/F"],
+      {
+        windowsHide: true,
+        timeout: 10_000,
+        maxBuffer: 16 * 1024,
+      },
+      (error) =>
+        error
+          ? reject(
+              new Error(
+                "Could not stop the owned Windows service process tree.",
+              ),
+            )
+          : resolve(),
+    );
+  });
+}
+
+export async function stopOwnedChild(
+  child,
+  {
+    sleepImpl,
+    graceMs,
+    platform = process.platform,
+    killTreeImpl = terminateWindowsServiceTree,
+  },
+) {
   if (hasExited(child)) return;
-  child.kill("SIGTERM");
+  // Python venv/uvicorn launchers can own a second python.exe. Killing only
+  // the launcher leaves its listener behind and makes restart look occupied.
+  if (
+    platform === "win32" &&
+    Number.isSafeInteger(child.pid) &&
+    child.pid > 0
+  ) {
+    try {
+      await killTreeImpl(child.pid);
+    } catch (error) {
+      if (!hasExited(child)) throw error;
+    }
+  } else {
+    child.kill("SIGTERM");
+  }
   const exited = await Promise.race([
     waitForExit(child).then(() => true),
     sleepImpl(graceMs).then(() => false),
@@ -1216,7 +1277,7 @@ export class LocalSystemSupervisor {
     for (const entry of [...this.entries].reverse()) {
       if (entry.ownership !== "owned" || !entry.child) continue;
       this.log("stopping", entry.service, "owned-process", this.now);
-      await stopChild(entry.child, {
+      await stopOwnedChild(entry.child, {
         sleepImpl: this.sleepImpl,
         graceMs: this.stopGraceMs,
       });
@@ -1246,7 +1307,12 @@ export class LocalSystemSupervisor {
           await this.restartEntry(entry, "unexpected-exit");
           continue;
         }
-        const state = await this.probe(entry.service);
+        // The speech readiness route includes a synchronous F5 health request.
+        // Use independent process liveness once this owned service has started.
+        const state =
+          entry.service === "ttsApi"
+            ? (await probeTtsLiveness(this.fetchImpl, entry.port)).state
+            : await this.probe(entry.service);
         const healthy =
           state === "ready" ||
           (["nodeGateway", "ttsApi", "f5Warm"].includes(entry.service) &&
@@ -1276,7 +1342,7 @@ export class LocalSystemSupervisor {
     }
     this.log("restart", entry.service, reason, this.now, attempt);
     if (!hasExited(entry.child)) {
-      await stopChild(entry.child, {
+      await stopOwnedChild(entry.child, {
         sleepImpl: this.sleepImpl,
         graceMs: this.stopGraceMs,
       });

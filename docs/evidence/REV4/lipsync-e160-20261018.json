@@ -1,0 +1,357 @@
+{
+  "evidenceId": "E160",
+  "revision": "2.60",
+  "recordedAt": "2026-10-18T16:49:29.042Z",
+  "status": "CLOSED_FOR_CURRENT_PERSONAL_USE_ROUND",
+  "scope": "Functional amplitude-driven mouth/audio on Owner-selected GF_Release_QA emulator; broader acceptance remains Owner-deferred, not passed.",
+  "ownerFeedback": [
+    "ปากไม่ขยับ",
+    "ขยับน้อยเกินไป",
+    "ชัดพอแล้ว ปิดรอบนี้ได้"
+  ],
+  "supersedes": {
+    "evidenceId": "E159",
+    "mouthPassAndClosure": "RETRACTED; small-frame interpretation did not establish actual mouth movement"
+  },
+  "rootCause": "LipSync group used inert ParamMouthOpenY instead of active ParamMouthOpenY2 in actual Sparks moc3.",
+  "changes": [
+    "Bind LipSync to active ParamMouthOpenY2",
+    "Increase sensitivity 2.5 to 8; retain dead-zone 0.03/smoothing 0.65/clamp 0..1",
+    "Opt-in RMS/target/model/context/speaking readout with 100ms model sampling only while visible"
+  ],
+  "actualModelProbe": {
+    "selected": [
+      "ParamMouthOpenY2"
+    ],
+    "results": [
+      {
+        "parameter": "ParamMouthOpenY",
+        "actualValue": 1,
+        "changedDrawables": 0,
+        "opacityChanges": 0,
+        "visibleChanges": 0,
+        "maxVisibleVertexDelta": 0
+      },
+      {
+        "parameter": "ParamMouthOpenY2",
+        "actualValue": 1,
+        "changedDrawables": 7,
+        "opacityChanges": 2,
+        "visibleChanges": 7,
+        "maxVisibleVertexDelta": 0.007039651274681091
+      }
+    ],
+    "selectedDriverChangesVisibleGeometry": true
+  },
+  "nativePlayback": {
+    "target": "GF_Release_QA / emulator-5554 / signed release install -r",
+    "method": "App UI manual synthesis/playback of existing controlled short Thai answer; native Sky snapshots of actual Cubism model values",
+    "samples": [
+      {
+        "rmsPercent": 4.14,
+        "target": 0.196,
+        "model": 0.22
+      },
+      {
+        "rmsPercent": 0.83,
+        "target": 0.043,
+        "model": 0.103
+      },
+      {
+        "rmsPercent": 7.39,
+        "target": 0.251,
+        "model": 0.154
+      },
+      {
+        "rmsPercent": 1.84,
+        "target": 0,
+        "model": 0
+      },
+      {
+        "rmsPercent": 16.06,
+        "target": 0.671,
+        "model": 0.319
+      }
+    ],
+    "ended": {
+      "rmsPercent": 0,
+      "target": 0,
+      "model": 0,
+      "speaking": false,
+      "audioContext": "running"
+    },
+    "samplingLimit": "RMS/target/rendered model samples are asynchronous, not a latency or phoneme measurement",
+    "ownerAcceptedVisibility": true,
+    "ownerResponse": "ชัดพอแล้ว ปิดรอบนี้ได้",
+    "frames": [
+      {
+        "frame": 1,
+        "at": "2026-10-18T16:45:58.872Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-1-20261018.jpg"
+      },
+      {
+        "frame": 2,
+        "at": "2026-10-18T16:45:59.637Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-2-20261018.jpg"
+      },
+      {
+        "frame": 3,
+        "at": "2026-10-18T16:46:00.389Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-3-20261018.jpg"
+      },
+      {
+        "frame": 4,
+        "at": "2026-10-18T16:46:01.153Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-4-20261018.jpg"
+      },
+      {
+        "frame": 5,
+        "at": "2026-10-18T16:46:01.907Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-5-20261018.jpg"
+      },
+      {
+        "frame": 6,
+        "at": "2026-10-18T16:46:02.666Z",
+        "path": "D:/GF_web_APP/docs/evidence/REV4/e160-gain8-playing-6-20261018.jpg"
+      }
+    ]
+  },
+  "focusedTests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "ci": {
+    "command": "npm.cmd run ci",
+    "startedAt": "2026-10-18T16:43:12.266Z",
+    "endedAt": "2026-10-18T16:44:41.400Z",
+    "exitCode": 0,
+    "signal": null,
+    "suites": [
+      {
+        "tests": 515,
+        "passed": 515,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 141,
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 32,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "logPath": ".cache/lipsync-fix-20261018/ci.log",
+    "logSha256": "355d30f04ac3fb567b60fdf1b1ba04120679262c0d99a38dbee4033c33a67bbe",
+    "clientRuntimeConfigRestored": true,
+    "originalClientRuntimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "totalPassed": 688,
+    "totalFailed": 0
+  },
+  "deployment": {
+    "id": "dpl_C4KtCxu5S5z4MBYkzfznMMq7JESH",
+    "url": "https://gf-web-app-secretary-hgjwmcv6n-kimmie.vercel.app",
+    "productionUrl": "https://gf-web-app-secretary.vercel.app",
+    "inspectorUrl": "https://vercel.com/kimmie/gf-web-app-secretary/C4KtCxu5S5z4MBYkzfznMMq7JESH",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_C4KtCxu5S5z4MBYkzfznMMq7JESH",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "release": {
+    "recordedAt": "2026-10-18T16:44:54.096Z",
+    "production": {
+      "url": "https://gf-web-app-secretary.vercel.app",
+      "indexStatus": 200,
+      "bundleStatus": 200,
+      "bundle": "main-OW4R5BVH.js",
+      "bytes": 2018287,
+      "sha256": "5adc7a7f555c34e874f1d43e9c3823696bce55d1e9fe18ecc7e52a2291d0363f",
+      "configStatus": 200,
+      "configSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+      "audioEnabled": true,
+      "relayEnabled": true
+    },
+    "signedApk": {
+      "verified": true,
+      "mode": "BuildSignedRelease",
+      "apkPath": "apps/client/android/app/build/outputs/apk/release/app-release.apk",
+      "apkBytes": 15841513,
+      "apkSha256": "dda4bfd8affc32b7a8f5f1aca8418e1e85aa0f7199eafafb2e4984555972b979",
+      "certificateSha256Fingerprint": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+      "apkCertificateSha256": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+      "packagedMainBundle": "main-OW4R5BVH.js",
+      "packagedMainBundleBytes": 2018287,
+      "packagedMainBundleSha256": "5adc7a7f555c34e874f1d43e9c3823696bce55d1e9fe18ecc7e52a2291d0363f",
+      "packagedRuntimeConfigSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+      "buildLogPath": "D:/GF_web_APP/.cache/lipsync-fix-20261018/final-apk-build.log"
+    },
+    "sameBundle": true,
+    "sameRuntimeConfig": true,
+    "modelManifest": {
+      "path": "sparks.model3.json",
+      "status": 200,
+      "bytes": 2254,
+      "sha256": "2639ab86ac3977b5812cd0faedf2f6b586871bf2a7398fbd8caeed527ec306d3",
+      "sameSourceAndPublicAndApk": true,
+      "lipSyncIds": [
+        "ParamMouthOpenY2"
+      ]
+    },
+    "modelBinary": {
+      "path": "sparks.moc3",
+      "status": 200,
+      "bytes": 3626368,
+      "sha256": "46bc2ea62bdb6665ae8be3872cee1c2af186dd46398eac6f296748ba1283b0b4",
+      "sameSourceAndPublicAndApk": true
+    }
+  },
+  "sources": [
+    {
+      "path": "model/sparks.model3.json",
+      "sha256": "2639ab86ac3977b5812cd0faedf2f6b586871bf2a7398fbd8caeed527ec306d3"
+    },
+    {
+      "path": "apps/client/src/app/audio/lip-sync.service.ts",
+      "sha256": "0cb11b2a1e632398af7fd46c406d13aa7cad84a9d1fcf71e3fb8ae094dcd17ec"
+    },
+    {
+      "path": "apps/client/src/app/audio/lip-sync-math.ts",
+      "sha256": "be610573966a0aa14009698ebdbe480a1cad2c55c48bd4121121759e9112df09"
+    },
+    {
+      "path": "apps/client/src/app/audio/audio-types.ts",
+      "sha256": "568fa2b12caf93859f91be7acaa000b65d48fec69acb6ca7338e6a75adb29a74"
+    },
+    {
+      "path": "apps/client/src/app/character/character-stage.component.ts",
+      "sha256": "6a92f9caa19c4732279574e505dc9014fc6aaf043b84a2f58d207de7955f2060"
+    },
+    {
+      "path": "scripts/audio-queue-lipsync.test.mjs",
+      "sha256": "d9b951f2f570b0148684007f5463ff66498950c0f5667e6e92b4ecfd0fb186e1"
+    }
+  ],
+  "deferred": [
+    "Automatic reconnect and active-run restart/provider correlation",
+    "Broader session/key/fault/PC-outage acceptance",
+    "Detailed timing/performance and long manual-synthesis timeout investigation"
+  ],
+  "limits": {
+    "physicalDevice": "NOT_CLAIMED",
+    "phonemeViseme": "NOT_CLAIMED",
+    "millisecondLatency": "NOT_MEASURED",
+    "modelRedistributionRights": "NOT_ESTABLISHED; Owner personal-use direction retained"
+  },
+  "evidenceFiles": [
+    {
+      "path": "docs/evidence/REV4/e160-ci-20261018.json",
+      "bytes": 725,
+      "sha256": "6077cd41c9e0e2ef2f14e62d044de287de2279a5b208bab7f00529b40661f5c0"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-ci-20261018.log",
+      "bytes": 72942,
+      "sha256": "355d30f04ac3fb567b60fdf1b1ba04120679262c0d99a38dbee4033c33a67bbe"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-focused-tests-20261018.log",
+      "bytes": 1890,
+      "sha256": "e5cf9e2955edf1b800365af81231e2bf5e005a0f51aceb8a031e55b5e477ec20"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-apk-build-20261018.log",
+      "bytes": 31286,
+      "sha256": "f41bc5db7bf71d1a7ccf9e4fb5cb236ed6c812b0098264858797767ea05ac475"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-deployment-20261018.json",
+      "bytes": 637,
+      "sha256": "5d719daf0a6d0d882a5f6462e0a4dbbdc5242efcb416b95e1f91f484444e62eb"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-production-source-inventory-20261018.json",
+      "bytes": 51697,
+      "sha256": "2e13759943bda106c73992ce05ff670d6d42ca559cc6f30709aa6b29f5ebb5d7"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-model-parameter-probe-20261018.json",
+      "bytes": 516,
+      "sha256": "6d47525fb64acb117cfb10ddad0db0ef54f1f4b4dd537521a39a52d1a906ecba"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-probe-model-20261018.mjs",
+      "bytes": 2414,
+      "sha256": "62707c3ac92ed5345392c340cba3b6bc0a6404f66afe4e1d321ff5017a9a5145"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-frame-times-20261018.json",
+      "bytes": 867,
+      "sha256": "b57c9747252d0180dc54b5176e151c36c8d832739a0bf737db9fcadcbe661f95"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-release-equivalence-20261018.json",
+      "bytes": 1854,
+      "sha256": "e2ba5ea6339e378eca6cc395cd467743da17dfcaecf35596c8ed918fb6a4dc32"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-ended-20261018.jpg",
+      "bytes": 58587,
+      "sha256": "d161ae7b1121ea8fe3935791b6ffe24e0ac2df88458b4bd1c42dbe79fe668035"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-idle-20261018.jpg",
+      "bytes": 59292,
+      "sha256": "a98b96d90b3e6b5f58bff7a9df2e634a251c86189509e70c65157c932e30da58"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-1-20261018.jpg",
+      "bytes": 59833,
+      "sha256": "9091a53ceedbfbf0d69d5b97cea9222dd1adfdc15f8e6e924dc0a1428d0b00f6"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-2-20261018.jpg",
+      "bytes": 59930,
+      "sha256": "e22c60b51c1205416766bd6d4355f892b6bfa735fd59bbb76f339fb3f94eff38"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-3-20261018.jpg",
+      "bytes": 59949,
+      "sha256": "5c9ba03aeb1f0f718d1e4165eab128ff4fd059ec998ef08b737c8cd5013d2e0a"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-4-20261018.jpg",
+      "bytes": 59823,
+      "sha256": "597f7c3612588ab43efe9fe935773ca27512e2ce8d71cc2997afb691255928f0"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-5-20261018.jpg",
+      "bytes": 59915,
+      "sha256": "932c64c7c742ea5a01fbaaec70ce3e364b1090114024db6ffe08c4985158c63d"
+    },
+    {
+      "path": "docs/evidence/REV4/e160-gain8-playing-6-20261018.jpg",
+      "bytes": 59362,
+      "sha256": "b12cc0107a5dfbff9ca41c76c85be9010e916d171a32a623ddbd5560cdad7521"
+    },
+    {
+      "path": "docs/evidence/REV4/lipsync-e160-20261018.md",
+      "bytes": 7663,
+      "sha256": "c24b69fda2f95f080902cfcca6cacf5cfc828f3d55e688fcc084a830342862dd"
+    }
+  ]
+}

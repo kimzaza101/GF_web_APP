@@ -1,0 +1,41 @@
+{
+  "checkedAtUtc": "2026-10-12T01:51:05.231Z",
+  "source": "live local diagnostics and anonymous Production index fetch; CI/session regression values from the 08:42 ICT recheck",
+  "localVerification": {
+    "rootCi": "passed",
+    "rootCiTests": 366,
+    "focusedDeviceSessionAndP08Tests": "17/17 passed",
+    "apiAndNodeGateway": "responding",
+    "sqliteStorage": "ok",
+    "backupStatus": "fresh",
+    "backupCount": 4,
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio remains disabled",
+    "availableRamBytes": 6550667264,
+    "freeVramMiB": 13357,
+    "freeDiskBytes": 9640460288
+  },
+  "deviceSession": {
+    "serverFailureCause": "bearer token did not validate as an active device session and Supabase fallback did not authenticate",
+    "localClientRecovery": "restore validated per-tab session, refresh expired access token, clear rejected session and offer pairing",
+    "previousAuthenticatedProductionReadOnlyRelay": "passed after explicit Owner pairing; evidence: production-web-relay-e2e-20261012.md",
+    "freshPairAfterReleaseAndReloadRefresh": "pending"
+  },
+  "production": {
+    "httpStatus": 200,
+    "currentlyServedBundle": "main-A3SKVIVO.js",
+    "localVercelConfigCandidate": "main-WQGRD2FA.js",
+    "published": false
+  },
+  "aiCore": {
+    "newInferenceStarted": false,
+    "reason": "available RAM is below the 8 GiB D05/M01 preflight floor",
+    "latestBoundedQualification": "composite Gateway 4/4; hybrid Router 80/80; standalone Qwen3.5 9B 9/11; no production model selected"
+  },
+  "dataAndReleaseGates": {
+    "ownerFilteredR2Staging": "passed with one profile and zero tasks/events/notes; canonical DB unchanged",
+    "independentRecoveryCustody": "pending",
+    "productionReleaseApproval": "pending",
+    "physicalAndroidAcceptance": "pending; no device attached"
+  }
+}

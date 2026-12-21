@@ -1,0 +1,12 @@
+{
+  "operation": "w05-invalid-token-bootstrap-boundary-probe",
+  "capturedAtUtc": "2026-10-13T20:20:25.717Z",
+  "status": 503,
+  "errorCode": "SERVICE_UNAVAILABLE",
+  "syntacticBearerLengthAccepted": true,
+  "invalidSyntheticToken": true,
+  "realOwnerTokenUsed": false,
+  "ownerRowsOrCodesSaved": false,
+  "canonicalMutationExpected": false,
+  "label": "before-auth-wiring"
+}

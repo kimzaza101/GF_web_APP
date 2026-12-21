@@ -1,0 +1,56 @@
+{
+  "checkedAtUtc": "2026-10-12T02:31:00Z",
+  "scope": "local AI Core harness guard and repository CI only",
+  "ci": {
+    "command": "npm run ci",
+    "completedAtUtc": "2026-10-12T02:30:59Z",
+    "status": "passed",
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "tests": {
+      "passed": 372,
+      "failed": 0
+    },
+    "healthSmoke": "passed"
+  },
+  "legacyLiveHarness": {
+    "liveExecution": "blocked-before-setup",
+    "reason": "Free host RAM remained below the 8 GiB start reserve; the harness stopped before creating its disposable database or making model requests.",
+    "contextTokens": 8192,
+    "embeddingDimensions": 512,
+    "startReserve": {
+      "freeGpuMiB": 4096,
+      "freeHostRamBytes": 8589934592
+    },
+    "guardTests": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "guardedInvocation": {
+    "status": "expected-resource-stop",
+    "processExitCode": 1,
+    "freeHostRamGiB": 5.48,
+    "freeGpuVramMiB": 13344,
+    "databaseCreated": false,
+    "modelInferenceStarted": false
+  },
+  "hostSnapshot": {
+    "freeHostRamBytes": 5899829248,
+    "freeHostRamGiB": 5.49,
+    "freeGpuVramMiB": 13344,
+    "totalGpuVramMiB": 16311
+  },
+  "qualification": {
+    "status": "blocked-by-host-ram-preflight",
+    "existingEvidence": {
+      "compositeGatewayScenarios": "4/4",
+      "hybridRouterScenarios": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "productionModelSelected": false
+    },
+    "memoryAndAudioProductionFlags": "disabled"
+  }
+}

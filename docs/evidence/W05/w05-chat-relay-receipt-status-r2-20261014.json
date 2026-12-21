@@ -1,0 +1,18 @@
+{
+  "operation": "w05-relay-receipt-status-only",
+  "capturedAtUtc": "2026-10-13T20:57:02.239Z",
+  "receipts": [
+    {
+      "httpStatus": 200,
+      "receiptStatus": "unknown",
+      "errorCode": null
+    },
+    {
+      "httpStatus": 200,
+      "receiptStatus": "unknown",
+      "errorCode": null
+    }
+  ],
+  "requestIdsQueriesEnvelopesBodiesOwnerDataOrTokensSaved": false,
+  "relayEnvelopeDecrypted": false
+}

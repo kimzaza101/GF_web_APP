@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E54",
+  "capturedAtUtc": "2026-10-13T17:27:32Z",
+  "capturedAtLocalICT": "2026-10-14 00:27:32 +07:00",
+  "workPackages": ["W04"],
+  "status": "INDEPENDENT_PROFILE_RESTORE_PREFLIGHT_READY_OWNER_HIDDEN_INPUT_PENDING",
+  "profile": {
+    "account": "GFRecoveryW04",
+    "enabled": true,
+    "standardUser": true,
+    "profileLoadedAtCapture": false,
+    "profilePath": "C:\\Users\\GFRecoveryW04",
+    "expiresAtLocalICT": "2026-10-14T20:20:37.838654+07:00",
+    "passwordCaptured": false
+  },
+  "archive": {
+    "ownerOnlySourcePath": "H:\\My Drive\\AIIIIIIIIIIII\\gf-secretary-recovery-20261013T1700+0700.gfrec",
+    "stagedEncryptedCopyPath": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\archive.gfrec",
+    "bytes": 406358,
+    "sha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "copyMatchesOwnerVerifiedMetadata": true,
+    "remoteGoogleDriveExactBytesAndHashVerified": false
+  },
+  "isolatedTargets": {
+    "restoreDatabasePath": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\restored.sqlcipher",
+    "restoreDatabaseAbsent": true,
+    "currentUserDpapiKeyPath": "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\restored-key.dpapi",
+    "currentUserDpapiKeyAbsent": true,
+    "grantKeyStorePath": "D:\\GF_web_APP\\.local-data\\w04-recovery-profile-restore-20261014\\rev4-run-grant-keyring.dpapi",
+    "isolatedGrantKeyStoreAbsent": true,
+    "canonicalDatabaseOrKeyringTouched": false,
+    "stageDirectoryAcl": "Owner, SYSTEM and Administrators FullControl; GFRecoveryW04 Modify",
+    "grantDirectoryAcl": "Owner, SYSTEM and Administrators FullControl; GFRecoveryW04 Modify",
+    "launcherAcl": "Owner, SYSTEM and Administrators FullControl; GFRecoveryW04 ReadAndExecute"
+  },
+  "runtimePreflight": {
+    "apiBuildCommand": "npm run build --workspace @secretary/api",
+    "apiBuildExitCode": 0,
+    "powershellParser": "Windows PowerShell 5.1.26100.8875",
+    "runnerParseErrors": 0,
+    "runnerPromptsForServiceRoleKeyUsingSecureInput": true,
+    "runnerContainsSecretLiteral": false,
+    "applicationEnvContainsSupabaseSecretKey": false,
+    "applicationEnvUrlMatchesApprovedProjectHost": true,
+    "recoveryPassphrasePrompt": "existing Node raw-mode hidden prompt; not command-line or environment input",
+    "runnerHashSha256": "12eb4dc57de6468ba5ad0fcb5483252a9f300aec5606fa4bfe21472eebe40162",
+    "launcherHashSha256": "8273ca3f5c512b41517a1b640018609e3f6a2897764b4f676d04e02c73f7cc3b"
+  },
+  "nextOwnerAction": {
+    "terminal": "Run D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-run-independent-recovery-restore.ps1 from the Owner's native Windows Terminal.",
+    "hiddenPrompts": [
+      "gf-web-app server service-role secret key; passed only in a sanitized child-process environment and never written to file or log",
+      "GFRecoveryW04 account password at the runas prompt",
+      "recovery archive secret at the Node hidden raw-mode prompt"
+    ],
+    "chatBoundary": "Do not send any password, service key or recovery secret in chat. Return only the JSON metadata or a secret-free error."
+  },
+  "boundary": {
+    "serviceRoleKeyCaptured": false,
+    "recoverySecretCaptured": false,
+    "tombstoneRpcCalled": false,
+    "restorePublished": false,
+    "businessRowsRead": false,
+    "remoteArchiveHashVerified": false,
+    "testScope": "same-PC separate Windows profile only; not independent PC-loss acceptance"
+  },
+  "nextGate": "Owner runs the prepared hidden-prompt launcher; then inspect restore metadata, session disposition, tombstone marker results and rollback artifacts."
+}

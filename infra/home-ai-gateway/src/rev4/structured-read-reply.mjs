@@ -17,6 +17,51 @@ function safeDisplayLabel(value) {
     : "";
 }
 
+// These two observed subscription titles name the same holiday. Other titles
+// remain distinct, even when they fall on the same date.
+const HOLIDAY_ALIASES = new Map([
+  ["วันปิยมหาราช", "chulalongkorn"],
+  ["chulalongkorn day", "chulalongkorn"],
+]);
+
+function calendarReplyItems(items, isEnglish) {
+  const unique = new Map();
+  for (const item of items) {
+    const title = safeDisplayLabel(item.title);
+    const normalized = title.toLowerCase();
+    const alias =
+      item.category === "holiday" ? HOLIDAY_ALIASES.get(normalized) : null;
+    const key = JSON.stringify([item.date, item.category, alias || normalized]);
+    const previous = unique.get(key);
+    const preferredLanguage = (value) =>
+      isEnglish
+        ? !/[\u0e00-\u0e7f]/u.test(value)
+        : /[\u0e00-\u0e7f]/u.test(value);
+    if (
+      !previous ||
+      (alias && preferredLanguage(title) && !preferredLanguage(previous.title))
+    )
+      unique.set(key, { ...item, title });
+  }
+  return [...unique.values()];
+}
+
+function calendarReplyDate(date, data, isEnglish) {
+  const lastDate = new Date(
+    Date.parse(data.end_date_exclusive + "T12:00:00Z") - 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const spansYears = data.start_date.slice(0, 4) !== lastDate.slice(0, 4);
+  return new Intl.DateTimeFormat(isEnglish ? "en-US" : "th-TH", {
+    calendar: "gregory",
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    ...(spansYears ? { year: "numeric" } : {}),
+  }).format(new Date(date + "T12:00:00Z"));
+}
+
 function safeLocalClock(value) {
   if (typeof value !== "string") return null;
   const match =
@@ -89,6 +134,60 @@ function formatRows(rows, { isEnglish, truncated, type }) {
 export function structuredReadReply({ routed, receipts, locale }) {
   if (!Array.isArray(receipts)) return null;
   const isEnglish = typeof locale === "string" && locale.startsWith("en");
+  const calendarReceipt = receipts.find(
+    (receipt) =>
+      receipt.executorKey === "calendar.range.read" &&
+      receipt.status === "succeeded" &&
+      receipt.effect === "read",
+  );
+  if (calendarReceipt) {
+    const data = calendarReceipt.data;
+    const items = calendarReplyItems(data.items, isEnglish);
+    const heading =
+      data.category === "holiday"
+        ? isEnglish
+          ? "Holidays"
+          : "วันหยุด"
+        : data.category === "important"
+          ? isEnglish
+            ? "Important dates"
+            : "วันสำคัญ"
+          : isEnglish
+            ? "Calendar items"
+            : "รายการปฏิทิน";
+    const rows = items.slice(0, MAX_VISIBLE_ROWS).map((item) => {
+      const date = calendarReplyDate(item.date, data, isEnglish);
+      return isEnglish
+        ? `${item.title} is on ${date}`
+        : `วันที่ ${date} ${data.category === "holiday" ? "เป็น" : "มี"}${item.title}`;
+    });
+    const complete = data.device_status === "complete" && !data.truncated;
+    let text = rows.length
+      ? rows.join("; ") + (isEnglish ? "." : "ค่ะ")
+      : complete
+        ? isEnglish
+          ? "none found in the calendars read."
+          : `ไม่พบ${heading}ในปฏิทินช่วงนี้ค่ะ`
+        : isEnglish
+          ? "I can’t fully verify the calendar yet."
+          : "ยังตรวจปฏิทินให้ครบไม่ได้ค่ะ";
+    if (items.length > MAX_VISIBLE_ROWS)
+      text += isEnglish
+        ? ` And ${items.length - MAX_VISIBLE_ROWS} more.`
+        : ` และอีก ${items.length - MAX_VISIBLE_ROWS} รายการค่ะ`;
+    if (!complete) {
+      const limitation =
+        data.device_status !== "complete"
+          ? isEnglish
+            ? "Device calendar data is incomplete."
+            : "ยังอ่านข้อมูลปฏิทินมือถือได้ไม่ครบค่ะ"
+          : isEnglish
+            ? "The calendar result is incomplete."
+            : "ข้อมูลปฏิทินที่อ่านได้ยังไม่ครบค่ะ";
+      text = rows.length ? `${text} ${limitation}` : limitation;
+    }
+    return text;
+  }
   const agendaReceipt = receipts.find(
     (receipt) => receipt.executorKey === "agenda.today.read",
   );

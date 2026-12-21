@@ -1,0 +1,194 @@
+{
+  "evidenceId": "E144",
+  "capturedAtUtc": "2026-10-15T02:36:16Z",
+  "workPackages": ["W05"],
+  "operation": "first-text-source-attribution-telemetry",
+  "finding": "The existing browser-only first-text event distinguished only run and duration, so a live observer could not separate progressive text.delta delivery from a text.final-only response.",
+  "changes": [
+    "The first nonempty text.delta emits a first-text event with source text.delta; text.final is a labeled fallback only if no prior text was observed.",
+    "Event metadata is limited to runId, durationMs and a validated source enum; message content is never included.",
+    "Added helper and Chat fixture regressions covering each source, duplicate suppression, invalid values and content exclusion."
+  ],
+  "source": [
+    {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "bytes": 56178,
+      "sha256": "70aaf73a1af7501aa5950512ae5fbde372fb0c79adb1b3744d6b78e491457438"
+    },
+    {
+      "path": "apps/client/src/app/core/first-text-latency.mjs",
+      "bytes": 1492,
+      "sha256": "62b6b577c5a76ad6197090d67d8856309ca7007bd9043d81fcd4a81464dfdf3d"
+    },
+    {
+      "path": "apps/client/src/app/core/first-text-latency.d.mts",
+      "bytes": 546,
+      "sha256": "8a3e6b752d983dfeac8b45f51fee1a6f471f9cf526e44656939d9b33a6454ba8"
+    },
+    {
+      "path": "scripts/first-text-latency.test.mjs",
+      "bytes": 2386,
+      "sha256": "5f03f640b87645336f009138ad7887a81ec018361285f777c144225c20777e90"
+    },
+    {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "bytes": 41923,
+      "sha256": "690da26d5d6130cc7e07f2593d353e3c03353023666d3c6440d9a553a645373f"
+    }
+  ],
+  "validation": {
+    "focused": {
+      "command": "node --test scripts/first-text-latency.test.mjs scripts/chat-run-state-ui.test.mjs",
+      "total": 48,
+      "passed": 48,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "clientTypecheck": {
+      "command": "npm run typecheck:client",
+      "exitCode": 0
+    },
+    "changedFileLint": {
+      "command": "npx eslint apps/client/src/app/pages/chat.page.ts apps/client/src/app/core/first-text-latency.mjs scripts/first-text-latency.test.mjs scripts/chat-run-state-ui.test.mjs --max-warnings=0",
+      "exitCode": 0
+    },
+    "changedFileFormat": {
+      "command": "npx prettier --check apps/client/src/app/pages/chat.page.ts apps/client/src/app/core/first-text-latency.mjs apps/client/src/app/core/first-text-latency.d.mts scripts/first-text-latency.test.mjs scripts/chat-run-state-ui.test.mjs",
+      "exitCode": 0
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "notes": "Git emitted LF-to-CRLF working-copy notices only."
+    },
+    "productionOptimizedLocalBuild": {
+      "command": "node scripts/run-client-cli.mjs build --configuration production --output-path D:\\GF_web_APP\\.cache\\w05-e144-client-build",
+      "exitCode": 0,
+      "bundle": {
+        "path": ".cache/w05-e144-client-build/browser/main-UVXKE5GV.js",
+        "bytes": 2002038,
+        "sha256": "1e1503c0ec2c7b51630490f9f30c17c9ada5d08a87c714a98d4013bda21d943f"
+      },
+      "runtimeConfig": {
+        "path": ".cache/w05-e144-client-build/browser/assets/runtime-config.json",
+        "bytes": 526,
+        "sha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f"
+      },
+      "deploymentEligible": false,
+      "notes": "Build output is isolated in .cache and used the existing local runtime config; no prebuild hook or source-config rewrite."
+    },
+    "log": {
+      "path": "docs/evidence/W05/w05-e144-first-text-source-telemetry-20261015.log",
+      "bytes": 2782,
+      "sha256": "9b59e1706a6927a789294091b5d912f80f1ea184d22ba175379df288ee23acfe"
+    },
+    "isolatedProductionCandidateBuild": {
+      "command": "node D:\\GF_web_APP\\node_modules\\@angular\\cli\\bin\\ng.js build --configuration production",
+      "workingDirectory": ".cache/w05-e144-production-candidate-20261015/apps/client",
+      "exitCode": 0,
+      "outputDirectory": ".cache/w05-e144-production-candidate-20261015/apps/client/dist/client/browser",
+      "bundle": {
+        "asset": "main-ZG2ZTT4C.js",
+        "bytes": 2002038,
+        "sha256": "b9cafa2a6b758265ff077e863eb87b29b8285e5c05e272ff045fb2a86e5cda1c"
+      },
+      "runtimeConfig": {
+        "bytes": 576,
+        "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+        "matchesCurrentProduction": true
+      },
+      "dependencies": "D:-resident workspace node_modules; stage package-lock matches E114",
+      "firstAttemptFinding": "staged chat.page.ts was stale",
+      "finalStageChatPageSha256": "70aaf73a1af7501aa5950512ae5fbde372fb0c79adb1b3744d6b78e491457438",
+      "sourceInventory": {
+        "path": "docs/evidence/W05/w05-e144-production-source-inventory-20261015.json",
+        "sha256": "8e2a18dde207da31d883d2fae4a6f510e60b7d0c7e9b31e38594709b2602c0a7",
+        "baselineMatches": 270,
+        "sourceDeltas": 3
+      }
+    }
+  },
+  "productionObservation": {
+    "latestDeployment": "E139 / E138 Client bundle",
+    "publicReadOnlyCaptureTimestampLocal": "2026-10-15T09:24:55+07:00",
+    "mainBundle": {
+      "httpStatus": 200,
+      "asset": "main-6URJLQFA.js",
+      "bytes": 2001939,
+      "sha256": "5a1c4a680aff0509ac887a484dda7d30a77afa48bd1892fe60066573cb1ed57c"
+    },
+    "runtimeConfig": {
+      "httpStatus": 200,
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a"
+    },
+    "e144SourceDeployed": false,
+    "source": "Local read-only public capture under .cache/w05-e144-production-recheck-20261015"
+  },
+  "testTarget": {
+    "cuaVisibleAppCount": 0,
+    "adbOutput": "List of devices attached; no device rows",
+    "adbExitCode": 1,
+    "ownerMessageSent": false,
+    "pairingPerformed": false
+  },
+  "acceptanceBoundary": {
+    "classification": "LOCAL_SOURCE_FIXTURE_AND_PRODUCTION_OPTIMIZED_BUILD_PASS",
+    "W05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "Source and fixtures distinguish streamed first text from final-only delivery without recording message content.",
+      "Focused W05 tests 48/48, Client typecheck, changed-file lint/format, diff check, and an isolated production-optimized build pass.",
+      "Public deployment still serves the earlier E138/E139 bundle and config; E144 is not deployed.",
+      "Curated isolated 273-file Production-config candidate builds with exactly three E144 Client source deltas and 270 E114 files unchanged; generated public runtime config matches the current Production capture byte-for-byte.",
+      "Built candidate bundle includes the first-text event and text.delta/text.final source labels."
+    ],
+    "notVerified": [
+      "No authenticated Owner or physical-device run was available to measure first-text latency.",
+      "No live relay/provider correlation, outage/reload reattachment, duplicate proof, audio playback/lip-sync, or signed release acceptance.",
+      "The E144 candidate has not been deployed; Vercel Production still serves E138/E139. The isolated local build is not a remote Vercel deployment verification."
+    ]
+  },
+  "mutations": {
+    "sourceChanged": true,
+    "testsAddedOrChanged": true,
+    "localDatabaseWrites": false,
+    "hostedChanges": false,
+    "productionDeployment": false,
+    "apiOrWorkerRestarted": false,
+    "ownerAuthOrChat": false,
+    "phoneNetworkChanged": false
+  },
+  "productionCandidate": {
+    "stage": ".cache/w05-e144-production-candidate-20261015",
+    "sourceInventory": {
+      "path": "docs/evidence/W05/w05-e144-production-source-inventory-20261015.json",
+      "sha256": "8e2a18dde207da31d883d2fae4a6f510e60b7d0c7e9b31e38594709b2602c0a7",
+      "baselineFiles": 273,
+      "baselineMatches": 270,
+      "sourceDeltas": 3,
+      "dotenvCopied": false,
+      "databaseCopied": false,
+      "recoveryArchiveCopied": false,
+      "nodeModulesCopied": false
+    },
+    "packageLockSha256": "46af346758380d9a66d58327874d21195c9e1a25e5d38a23ad2488337e567e76",
+    "packageLockMatchesPinnedBaseline": true,
+    "nodeVersion": "v24.18.0",
+    "angularCliVersion": "22.2.1",
+    "angularBuildVersion": "22.2.1",
+    "buildExitCode": 0,
+    "bundle": {
+      "asset": "main-ZG2ZTT4C.js",
+      "bytes": 2002038,
+      "sha256": "b9cafa2a6b758265ff077e863eb87b29b8285e5c05e272ff045fb2a86e5cda1c"
+    },
+    "runtimeConfig": {
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "matchesCurrentProduction": true
+    },
+    "telemetrySymbolsPresent": true,
+    "deployed": false
+  }
+}

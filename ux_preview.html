@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Personal Secretary — UX/UI Redesign Artifact</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+    }
+    body {
+      background-color: #141413;
+      color: #F3F4F6;
+      margin: 0;
+      overflow-x: auto;
+    }
+    .phone-frame {
+      width: 360px;
+      height: 780px;
+      background-color: #F7F7F4;
+      color: #1C1E21;
+      border-radius: 34px;
+      border: 6px solid #2A2A28;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .phone-frame:hover {
+      box-shadow: 0 30px 60px -10px rgba(16, 59, 49, 0.4);
+    }
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .phone-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .emerald-card {
+      background: linear-gradient(145deg, #103B31 0%, #174D40 100%);
+    }
+    .tab-active {
+      color: #103B31;
+      font-weight: 700;
+      background-color: #E3EFEA;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Artifact Toolbar -->
+  <header class="sticky top-0 z-50 bg-[#1E1E1C]/95 backdrop-blur border-b border-neutral-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center font-bold text-white shadow">AI</div>
+      <div>
+        <h1 class="text-base font-bold text-white leading-tight">AI Personal Secretary — Redesign: 8 แท็บ ➔ 4 แท็บ</h1>
+        <p class="text-xs text-neutral-400">Interactive Prototype Canvas • 390×844 Ratio • กดปุ่มและสลับแท็บในหน้าจอเพื่อทดสอบ UX ได้จริง</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="setViewMode('board')" id="btn-board" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">
+        🖼️ มุมมองกระดาน (5 หน้าจอ)
+      </button>
+      <button onclick="setViewMode('single')" id="btn-single" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition">
+        📱 โหมดจำลองเครื่องเดียว
+      </button>
+      <div class="h-4 w-[1px] bg-neutral-700 mx-1"></div>
+      <button onclick="openModal('task-modal')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition">
+        ➕ ทดสอบ Bottom Sheet
+      </button>
+      <button onclick="openModal('live2d-modal')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 transition">
+        ✨ หน้าทดสอบ Live2D
+      </button>
+    </div>
+  </header>
+
+  <!-- Single Mode Screen Selector (Hidden in Board Mode) -->
+  <div id="single-selector" class="hidden bg-neutral-900 border-b border-neutral-800 py-2.5 px-6 flex justify-center gap-2">
+    <span class="text-xs text-neutral-400 self-center mr-2">เลือกหน้าจอ:</span>
+    <button onclick="focusScreen(0)" class="screen-pill px-3 py-1 rounded-full text-xs bg-emerald-700 text-white font-semibold">1. หน้าแรก (/home)</button>
+    <button onclick="focusScreen(1)" class="screen-pill px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-300">2. แชต (/chat)</button>
+    <button onclick="focusScreen(2)" class="screen-pill px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-300">3. แผนงาน (/tasks & /calendar)</button>
+    <button onclick="focusScreen(3)" class="screen-pill px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-300">4. คลัง (/notes & /memory & /files)</button>
+    <button onclick="focusScreen(4)" class="screen-pill px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-300">5. ตั้งค่า (/settings)</button>
+  </div>
+
+  <!-- Main Canvas Area -->
+  <main class="flex-1 p-8 overflow-x-auto">
+    <div id="canvas-grid" class="flex items-start gap-7 min-w-max mx-auto transition-all">
+
+      <!-- ==========================================
+           SCREEN 1: หน้าแรก (/home)
+      =========================================== -->
+      <div class="screen-col flex flex-col gap-2" data-screen="0">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-sm font-semibold text-neutral-300">หน้าแรก <span class="text-xs text-neutral-500 font-normal">/home</span></span>
+          <span class="text-[11px] text-neutral-500">390×844</span>
+        </div>
+
+        <div class="phone-frame">
+          <!-- Status Bar -->
+          <div class="px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold text-neutral-500">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>100% 🔋</span>
+            </div>
+          </div>
+
+          <!-- Top Header -->
+          <div class="px-5 pt-2 pb-3 flex justify-between items-center">
+            <div>
+              <p class="text-[11px] text-neutral-500 font-medium">จันทร์ 19 ต.ค. 2569</p>
+              <h2 class="text-xl font-bold text-[#103B31]">สวัสดีตอนเช้า</h2>
+            </div>
+            <button onclick="focusScreen(4)" title="ไปหน้าตั้งค่า" class="w-9 h-9 rounded-full bg-[#E3EFEA] text-[#103B31] font-bold text-sm flex items-center justify-center border border-[#C5DFD5] hover:scale-105 transition">
+              O
+            </button>
+          </div>
+
+          <!-- Scrollable Content -->
+          <div class="phone-scroll px-4 space-y-3 pb-4">
+            <!-- Hero Next Event Card -->
+            <div class="emerald-card text-white p-4 rounded-2xl shadow-sm">
+              <div class="flex items-center justify-between text-[11px] text-emerald-200 mb-1">
+                <span>นัดถัดไป • 10:00 (อีก 2 ชม.)</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/15 text-white">Asia/Bangkok</span>
+              </div>
+              <h3 class="text-base font-bold mb-0.5">E158 event updated</h3>
+              <p class="text-xs text-emerald-100 mb-3">10:00 – 10:30 น. • ห้องประชุมทีม</p>
+              <div class="flex gap-2">
+                <button onclick="focusScreen(2)" class="px-3 py-1.5 rounded-xl bg-white text-[#103B31] text-xs font-bold hover:bg-emerald-50 transition">
+                  เปิดนัดหมาย
+                </button>
+                <button onclick="alert('เลื่อนเวลานัดหมาย +30 นาทีเรียบร้อย')" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-medium hover:bg-white/25 transition">
+                  เลื่อนเวลา
+                </button>
+              </div>
+            </div>
+
+            <!-- Proactive Pending Approval Alert -->
+            <div onclick="focusScreen(1)" class="cursor-pointer bg-[#FFF4EC] border border-[#FCD9BD] p-3.5 rounded-2xl flex items-center justify-between hover:bg-[#FFEAD9] transition">
+              <div>
+                <p class="text-xs font-bold text-[#9A3412]">รออนุมัติ 1 รายการ</p>
+                <p class="text-[11px] text-[#C2410C]">แก้ไขบันทึก "E158 note" • หมดเวลาใน 5 นาที</p>
+              </div>
+              <div class="w-8 h-8 rounded-xl bg-[#C2410C] text-white flex items-center justify-center font-bold text-xs">
+                !
+              </div>
+            </div>
+
+            <!-- Today's Tasks Card -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+              <div class="flex justify-between items-center mb-2.5">
+                <span class="text-xs font-bold text-neutral-800">งานวันนี้</span>
+                <span id="home-task-counter" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold">1/2 เสร็จ</span>
+              </div>
+              <div class="space-y-2">
+                <label class="flex items-center justify-between p-2 rounded-xl bg-neutral-50 cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" checked onchange="updateHomeTaskCount()" class="home-task-cb w-4 h-4 accent-[#103B31] rounded" />
+                    <span class="text-xs line-through text-neutral-400">E158 task updated</span>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">เสร็จสิ้น</span>
+                </label>
+                <label class="flex items-center justify-between p-2 rounded-xl bg-neutral-50 cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" onchange="updateHomeTaskCount()" class="home-task-cb w-4 h-4 accent-[#103B31] rounded" />
+                    <span class="text-xs text-neutral-800 font-medium">ทดสอบ 101</span>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">กลาง</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Recent Note Card -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] text-neutral-400 font-medium">บันทึกล่าสุด</span>
+                <button onclick="focusScreen(3)" class="text-[11px] text-[#103B31] font-semibold">ดูทั้งหมด →</button>
+              </div>
+              <h4 class="text-xs font-bold text-neutral-800">E158 renamed</h4>
+              <p class="text-[11px] text-neutral-500 mt-0.5">ข้อความทดสอบระบบก่อนแก้ไข</p>
+            </div>
+          </div>
+
+          <!-- Quick Prompt Input Bar -->
+          <div class="px-3 py-2 bg-white border-t border-neutral-200 flex items-center gap-2">
+            <input type="text" id="home-quick-input" placeholder="ถามหรือสั่งเลขา..." onkeydown="if(event.key==='Enter') sendHomePrompt()" class="flex-1 bg-neutral-100 text-xs px-3.5 py-2 rounded-full focus:outline-none focus:ring-1 focus:ring-[#103B31]" />
+            <button onclick="sendHomePrompt()" title="ส่งไปยังหน้าแชต" class="w-8 h-8 rounded-full bg-[#103B31] text-white flex items-center justify-center text-xs shadow hover:opacity-90 transition">
+              🎙️
+            </button>
+          </div>
+
+          <!-- 4-Tab Bottom Navigation -->
+          <nav class="bg-white border-t border-neutral-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-center">
+            <button onclick="focusScreen(0)" class="py-1 rounded-xl tab-active flex flex-col items-center">
+              <span class="text-sm">☀️</span>
+              <span class="text-[10px]">วันนี้</span>
+            </button>
+            <button onclick="focusScreen(1)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">💬</span>
+              <span class="text-[10px]">แชต</span>
+            </button>
+            <button onclick="focusScreen(2)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">📅</span>
+              <span class="text-[10px]">แผนงาน</span>
+            </button>
+            <button onclick="focusScreen(3)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">🗂️</span>
+              <span class="text-[10px]">คลัง</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 2: แชต (/chat)
+      =========================================== -->
+      <div class="screen-col flex flex-col gap-2" data-screen="1">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-sm font-semibold text-neutral-300">แชต <span class="text-xs text-neutral-500 font-normal">/chat</span></span>
+          <span class="text-[11px] text-neutral-500">Live2D + Tool Card</span>
+        </div>
+
+        <div class="phone-frame">
+          <!-- Status Bar -->
+          <div class="px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold text-neutral-500">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>100% 🔋</span>
+            </div>
+          </div>
+
+          <!-- Compact Companion Header -->
+          <div class="px-4 py-2 bg-white border-b border-neutral-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-200 to-indigo-200 flex items-center justify-center text-base border border-pink-300">
+                  🌸
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute bottom-0 right-0 ring-2 ring-white"></span>
+              </div>
+              <div>
+                <h2 class="text-xs font-bold text-neutral-800">เลขา AI (Sparks)</h2>
+                <p id="chat-live2d-substatus" class="text-[10px] text-emerald-700 font-medium">● พร้อมใช้งาน • Neutral</p>
+              </div>
+            </div>
+            <!-- Toggle Live2D / Text Mode -->
+            <div class="bg-neutral-100 p-0.5 rounded-lg flex text-[10px] font-semibold">
+              <button id="btn-mode-live2d" onclick="toggleChatMode('live2d')" class="px-2 py-1 rounded-md bg-white text-[#103B31] shadow-sm">Live2D</button>
+              <button id="btn-mode-text" onclick="toggleChatMode('text')" class="px-2 py-1 rounded-md text-neutral-500">ข้อความ</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Live2D Stage -->
+          <div id="live2d-stage" onclick="interactLive2DStage()" class="cursor-pointer bg-gradient-to-b from-[#E9F3EF] to-[#F7F7F4] h-32 flex flex-col items-center justify-center relative border-b border-emerald-900/10 transition-all duration-300">
+            <div id="chat-stage-avatar" class="text-4xl animate-bounce transition-transform duration-200">🧚‍♀️</div>
+            <span id="chat-stage-bubble" class="text-[10px] mt-1 px-2.5 py-0.5 rounded-full bg-white/90 text-emerald-900 font-medium shadow-sm">
+              พร้อมรับคำสั่ง • แตะตัวละครเพื่อโต้ตอบ
+            </span>
+          </div>
+
+          <!-- Chat History -->
+          <div id="chat-history-box" class="phone-scroll px-3.5 py-3 space-y-2.5">
+            <!-- User Bubble -->
+            <div class="flex justify-end">
+              <div class="bg-[#103B31] text-white text-xs px-3.5 py-2 rounded-2xl rounded-tr-sm max-w-[82%]">
+                E158: สร้างบันทึกชื่อ "E158 note"
+              </div>
+            </div>
+
+            <!-- AI Bubble with Inline Audio -->
+            <div class="flex justify-start">
+              <div class="bg-white border border-neutral-200 text-neutral-800 text-xs px-3.5 py-2 rounded-2xl rounded-tl-sm max-w-[85%] shadow-sm flex items-center gap-2">
+                <span>สร้างบันทึกเรียบร้อยแล้วค่ะ</span>
+                <button onclick="speakAudio('สร้างบันทึกเรียบร้อยแล้วค่ะ')" class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 hover:bg-neutral-200">🔊 ฟัง</button>
+              </div>
+            </div>
+
+            <!-- User Bubble 2 -->
+            <div class="flex justify-end">
+              <div class="bg-[#103B31] text-white text-xs px-3.5 py-2 rounded-2xl rounded-tr-sm max-w-[82%]">
+                แก้ไขบันทึก "E158 note" เปลี่ยนชื่อเป็น "E158 renamed"
+              </div>
+            </div>
+
+            <!-- Redesigned Proactive Proposal Card (Humanized, No Raw UUID) -->
+            <div id="proposal-card" class="bg-white border-2 border-[#103B31]/20 rounded-2xl p-3.5 shadow-sm">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  ⏳ รอคุณยืนยัน • เหลือ 4:52 นาที
+                </span>
+                <span class="text-[10px] text-neutral-400">แก้ไขโน้ต</span>
+              </div>
+              <p class="text-xs font-bold text-neutral-800 mb-1">แก้ไขบันทึก</p>
+              <div class="bg-neutral-50 p-2 rounded-xl text-[11px] text-neutral-600 mb-3 border border-neutral-200/60">
+                ชื่อ: <span class="line-through text-neutral-400">E158 note</span> ➔ <span class="font-bold text-[#103B31]">E158 renamed</span>
+              </div>
+              <div id="proposal-actions" class="grid grid-cols-2 gap-2">
+                <button onclick="confirmProposal(true)" class="py-1.5 rounded-xl bg-[#103B31] text-white text-xs font-bold hover:opacity-95 transition">
+                  ✓ ยืนยัน
+                </button>
+                <button onclick="confirmProposal(false)" class="py-1.5 rounded-xl bg-neutral-100 text-neutral-600 text-xs font-semibold hover:bg-neutral-200 transition">
+                  ✕ ยกเลิก
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Executed Tool Receipt -->
+            <div class="bg-emerald-50/70 border border-emerald-200/80 px-3 py-2 rounded-xl flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-1.5 text-emerald-900">
+                <span class="font-bold text-emerald-700">✓ สำเร็จ</span>
+                <span>สร้างงาน "E158 task" แล้ว</span>
+              </div>
+              <button onclick="alert('ยกเลิกคำสั่งล่าสุดเรียบร้อย')" class="text-emerald-700 underline font-medium">ย้อนกลับ</button>
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="px-3 py-2 bg-white border-t border-neutral-200 flex items-center gap-2">
+            <input type="text" id="chat-input" placeholder="พิมพ์ข้อความ..." onkeydown="if(event.key==='Enter') sendChatMessage()" class="flex-1 bg-neutral-100 text-xs px-3.5 py-2 rounded-full focus:outline-none focus:ring-1 focus:ring-[#103B31]" />
+            <button onclick="sendChatMessage()" class="w-8 h-8 rounded-full bg-[#103B31] text-white flex items-center justify-center text-xs shadow hover:opacity-90 transition">
+              ➤
+            </button>
+          </div>
+
+          <!-- 4-Tab Bottom Navigation -->
+          <nav class="bg-white border-t border-neutral-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-center">
+            <button onclick="focusScreen(0)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">☀️</span>
+              <span class="text-[10px]">วันนี้</span>
+            </button>
+            <button onclick="focusScreen(1)" class="py-1 rounded-xl tab-active flex flex-col items-center">
+              <span class="text-sm">💬</span>
+              <span class="text-[10px]">แชต</span>
+            </button>
+            <button onclick="focusScreen(2)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">📅</span>
+              <span class="text-[10px]">แผนงาน</span>
+            </button>
+            <button onclick="focusScreen(3)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">🗂️</span>
+              <span class="text-[10px]">คลัง</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 3: แผนงาน (/tasks + /calendar)
+      =========================================== -->
+      <div class="screen-col flex flex-col gap-2" data-screen="2">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-sm font-semibold text-neutral-300">แผนงาน <span class="text-xs text-neutral-500 font-normal">/tasks + /calendar</span></span>
+          <span class="text-[11px] text-neutral-500">Unified Planner</span>
+        </div>
+
+        <div class="phone-frame">
+          <!-- Status Bar -->
+          <div class="px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold text-neutral-500">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>100% 🔋</span>
+            </div>
+          </div>
+
+          <!-- Top Bar -->
+          <div class="px-5 pt-2 pb-2 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-[#103B31]">แผนงาน</h2>
+            <button onclick="focusScreen(4)" class="w-8 h-8 rounded-full bg-[#E3EFEA] text-[#103B31] font-bold text-xs flex items-center justify-center">
+              O
+            </button>
+          </div>
+
+          <!-- Segmented Control (งาน | ปฏิทิน) -->
+          <div class="px-4 mb-2">
+            <div class="bg-neutral-200/80 p-1 rounded-xl grid grid-cols-2 text-xs font-semibold">
+              <button onclick="alert('สลับเน้นรายการงานทั้งหมด')" class="py-1.5 rounded-lg text-neutral-600 hover:text-neutral-900">งาน (2)</button>
+              <button class="py-1.5 rounded-lg bg-white text-[#103B31] shadow-sm font-bold">ปฏิทิน & งาน</button>
+            </div>
+          </div>
+
+          <div class="phone-scroll px-4 space-y-3 pb-16">
+            <!-- Collapsible Week Strip Calendar -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+              <div class="flex justify-between items-center mb-2.5">
+                <span class="text-xs font-bold text-neutral-800">ตุลาคม 2569</span>
+                <span class="text-[11px] text-[#103B31] font-semibold cursor-pointer">‹ วันนี้ ›</span>
+              </div>
+              <div class="grid grid-cols-6 gap-1 text-center text-xs">
+                <div class="p-1.5 rounded-xl bg-[#103B31] text-white font-bold">
+                  <div class="text-[10px] opacity-80">จ</div>
+                  <div>19</div>
+                  <div class="w-1 h-1 bg-emerald-300 rounded-full mx-auto mt-0.5"></div>
+                </div>
+                <div class="p-1.5 rounded-xl text-neutral-600 hover:bg-neutral-100 cursor-pointer">
+                  <div class="text-[10px] text-neutral-400">อ</div>
+                  <div>20</div>
+                </div>
+                <div class="p-1.5 rounded-xl text-neutral-600 hover:bg-neutral-100 cursor-pointer">
+                  <div class="text-[10px] text-neutral-400">พ</div>
+                  <div>21</div>
+                </div>
+                <div class="p-1.5 rounded-xl text-neutral-600 hover:bg-neutral-100 cursor-pointer">
+                  <div class="text-[10px] text-neutral-400">พฤ</div>
+                  <div>22</div>
+                </div>
+                <div class="p-1.5 rounded-xl text-neutral-600 hover:bg-neutral-100 cursor-pointer">
+                  <div class="text-[10px] text-neutral-400">ศ</div>
+                  <div>23</div>
+                </div>
+                <div class="p-1.5 rounded-xl text-neutral-600 hover:bg-neutral-100 cursor-pointer">
+                  <div class="text-[10px] text-neutral-400">ส</div>
+                  <div>24</div>
+                </div>
+              </div>
+
+              <!-- Day Agenda Item -->
+              <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center gap-3">
+                <div class="text-[11px] font-bold text-[#103B31] w-12">
+                  10:00<br><span class="text-neutral-400 font-normal">10:30</span>
+                </div>
+                <div class="flex-1 bg-emerald-50/70 border-l-4 border-[#103B31] px-3 py-1.5 rounded-r-xl">
+                  <p class="text-xs font-bold text-neutral-800">E158 event updated</p>
+                  <p class="text-[10px] text-neutral-500">เวลาตามโปรไฟล์ Asia/Bangkok</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-bold text-neutral-800">งานที่ต้องทำ</h3>
+                <div class="flex gap-1 text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-[#103B31] text-white font-medium">ทั้งหมด</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white border border-neutral-200 text-neutral-600">ต้องทำ 1</span>
+                </div>
+              </div>
+
+              <div id="planner-task-list" class="space-y-2">
+                <div class="bg-white p-3 rounded-2xl border border-neutral-200/80 flex items-center justify-between shadow-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 accent-[#103B31] rounded" />
+                    <div>
+                      <p class="text-xs font-bold text-neutral-800">ทดสอบ 101</p>
+                      <p class="text-[10px] text-neutral-400">เทสๆๆ</p>
+                    </div>
+                  </label>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">กลาง</span>
+                </div>
+
+                <div class="bg-white/70 p-3 rounded-2xl border border-neutral-200/60 flex items-center justify-between">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" checked class="w-4 h-4 accent-[#103B31] rounded" />
+                    <span class="text-xs line-through text-neutral-400">E158 task updated</span>
+                  </label>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">เสร็จสิ้น</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Action Button (Replaces Long Inline Forms) -->
+          <button onclick="openModal('task-modal')" title="เพิ่มงานหรือนัดหมายใหม่" class="absolute bottom-16 right-4 w-11 h-11 rounded-full bg-[#103B31] text-white text-xl font-bold shadow-lg flex items-center justify-center hover:scale-105 transition">
+            +
+          </button>
+
+          <!-- 4-Tab Bottom Navigation -->
+          <nav class="bg-white border-t border-neutral-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-center">
+            <button onclick="focusScreen(0)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">☀️</span>
+              <span class="text-[10px]">วันนี้</span>
+            </button>
+            <button onclick="focusScreen(1)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">💬</span>
+              <span class="text-[10px]">แชต</span>
+            </button>
+            <button onclick="focusScreen(2)" class="py-1 rounded-xl tab-active flex flex-col items-center">
+              <span class="text-sm">📅</span>
+              <span class="text-[10px]">แผนงาน</span>
+            </button>
+            <button onclick="focusScreen(3)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">🗂️</span>
+              <span class="text-[10px]">คลัง</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 4: คลัง (/notes + /memory + /files)
+      =========================================== -->
+      <div class="screen-col flex flex-col gap-2" data-screen="3">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-sm font-semibold text-neutral-300">คลัง <span class="text-xs text-neutral-500 font-normal">/notes + /memory + /files</span></span>
+          <span class="text-[11px] text-neutral-500">Knowledge Hub</span>
+        </div>
+
+        <div class="phone-frame">
+          <!-- Status Bar -->
+          <div class="px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold text-neutral-500">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>100% 🔋</span>
+            </div>
+          </div>
+
+          <!-- Top Bar -->
+          <div class="px-5 pt-2 pb-2 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-[#103B31]">คลังความรู้</h2>
+            <button onclick="focusScreen(4)" class="w-8 h-8 rounded-full bg-[#E3EFEA] text-[#103B31] font-bold text-xs flex items-center justify-center">
+              O
+            </button>
+          </div>
+
+          <!-- 3 Sub-Tabs (บันทึก | ความจำ | ไฟล์) -->
+          <div class="px-4 mb-2.5">
+            <div class="bg-neutral-200/80 p-1 rounded-xl grid grid-cols-3 text-xs font-semibold">
+              <button class="py-1.5 rounded-lg bg-white text-[#103B31] shadow-sm font-bold">บันทึก</button>
+              <button onclick="alert('สลับไปยังรายการความจำระยะยาว (Long-Term Memory)')" class="py-1.5 rounded-lg text-neutral-600 hover:text-neutral-900">ความจำ</button>
+              <button onclick="alert('สลับไปยังคลังไฟล์เอกสาร RAG')" class="py-1.5 rounded-lg text-neutral-600 hover:text-neutral-900">ไฟล์</button>
+            </div>
+          </div>
+
+          <div class="phone-scroll px-4 space-y-3 pb-4">
+            <!-- Instant Search + Quick Add Note -->
+            <div class="flex gap-2">
+              <input type="text" id="note-search-input" oninput="filterNotes(this.value)" placeholder="ค้นหาบันทึก เช่น ไอเดีย, ประชุม..." class="flex-1 bg-white border border-neutral-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#103B31]" />
+              <button onclick="openModal('task-modal')" class="w-9 h-9 rounded-xl bg-[#103B31] text-white font-bold text-base flex items-center justify-center shrink-0 hover:opacity-90 transition">
+                +
+              </button>
+            </div>
+
+            <!-- Note Item -->
+            <div id="notes-container" class="space-y-2.5">
+              <div class="note-card bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-neutral-800">E158 renamed</h4>
+                  <span class="text-[10px] text-neutral-400">18 ต.ค. 21:15</span>
+                </div>
+                <p class="text-[11px] text-neutral-500">ข้อความทดสอบระบบก่อนแก้ไข</p>
+              </div>
+
+              <div class="note-card bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-neutral-800">แนวคิดโปรเจกต์ Q4</h4>
+                  <span class="text-[10px] text-neutral-400">16 ต.ค. 14:30</span>
+                </div>
+                <p class="text-[11px] text-neutral-500">ปรับปรุงระบบ Secretary สู่ 4 แท็บโมเดล</p>
+              </div>
+            </div>
+
+            <!-- AI Memory Preview Section -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-bold text-neutral-800">AI เสนอให้จำ (รอตรวจ)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 font-semibold">0 รายการ</span>
+              </div>
+              <p class="text-[11px] text-neutral-500">ยังไม่มีข้อเสนอใหม่ — เมื่อ AI เรียนรู้สิ่งใหม่จากบทสนทนา จะมาแสดงที่นี่เพื่อให้อนุมัติ</p>
+            </div>
+
+            <!-- Files RAG Storage Dropzone -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 shadow-sm">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-neutral-800">ไฟล์ของฉัน (Document RAG)</span>
+                <span class="text-[10px] text-neutral-500 font-semibold">0 / 128 MB</span>
+              </div>
+              <div class="w-full bg-neutral-100 h-1.5 rounded-full mb-3 overflow-hidden">
+                <div class="bg-[#103B31] h-full w-[4%]"></div>
+              </div>
+              <label class="cursor-pointer border-2 border-dashed border-neutral-300 hover:border-[#103B31] rounded-xl p-3 flex flex-col items-center justify-center text-center transition">
+                <span class="text-xs font-semibold text-[#103B31]">+ อัปโหลดไฟล์เอกสาร</span>
+                <span class="text-[10px] text-neutral-400 mt-0.5">จำกัด ≤ 4 MB • รองรับ MD, CSV, JSON, PDF</span>
+                <input type="file" class="hidden" onchange="alert('เลือกไฟล์สำหรับทำ Document RAG เรียบร้อย!')" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 4-Tab Bottom Navigation -->
+          <nav class="bg-white border-t border-neutral-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-center">
+            <button onclick="focusScreen(0)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">☀️</span>
+              <span class="text-[10px]">วันนี้</span>
+            </button>
+            <button onclick="focusScreen(1)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">💬</span>
+              <span class="text-[10px]">แชต</span>
+            </button>
+            <button onclick="focusScreen(2)" class="py-1 rounded-xl text-neutral-500 hover:bg-neutral-100 flex flex-col items-center">
+              <span class="text-sm">📅</span>
+              <span class="text-[10px]">แผนงาน</span>
+            </button>
+            <button onclick="focusScreen(3)" class="py-1 rounded-xl tab-active flex flex-col items-center">
+              <span class="text-sm">🗂️</span>
+              <span class="text-[10px]">คลัง</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           SCREEN 5: ตั้งค่า (/settings)
+      =========================================== -->
+      <div class="screen-col flex flex-col gap-2" data-screen="4">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-sm font-semibold text-neutral-300">ตั้งค่า <span class="text-xs text-neutral-500 font-normal">/settings</span></span>
+          <span class="text-[11px] text-neutral-500">Profile, Devices & System</span>
+        </div>
+
+        <div class="phone-frame">
+          <!-- Status Bar -->
+          <div class="px-5 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold text-neutral-500">
+            <span>09:41</span>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>100% 🔋</span>
+            </div>
+          </div>
+
+          <!-- Header with Back Button -->
+          <div class="px-4 pt-2 pb-2 flex items-center gap-2.5">
+            <button onclick="focusScreen(0)" class="w-8 h-8 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-xs font-bold hover:bg-neutral-100 transition">
+              ←
+            </button>
+            <h2 class="text-lg font-bold text-neutral-800">ตั้งค่า</h2>
+          </div>
+
+          <div class="phone-scroll px-4 space-y-3 pb-6">
+            <!-- Profile Card -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 flex items-center gap-3 shadow-sm">
+              <div class="w-11 h-11 rounded-full bg-[#E3EFEA] text-[#103B31] font-bold flex items-center justify-center text-base">
+                O
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-bold text-neutral-800">Owner</h3>
+                <p class="text-[11px] text-neutral-500 truncate">kimhan3804@gmail.com</p>
+                <p class="text-[10px] text-neutral-400">Asia/Bangkok • ไทย (th-TH)</p>
+              </div>
+            </div>
+
+            <!-- Memory Policy Toggles -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-neutral-800">ค้นคืน Memory</p>
+                  <p class="text-[10px] text-neutral-500">ใช้ความจำที่ยืนยันแล้วเป็นบริบท</p>
+                </div>
+                <input type="checkbox" checked class="w-4 h-4 accent-[#103B31]" />
+              </div>
+              <div class="border-t border-neutral-100 pt-2.5 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-neutral-800">บันทึกความจำอัตโนมัติ</p>
+                  <p class="text-[10px] text-neutral-500">จัดการข้อมูลตามนโยบายระบบ</p>
+                </div>
+                <input type="checkbox" checked class="w-4 h-4 accent-[#103B31]" />
+              </div>
+            </div>
+
+            <!-- Grouped Paired Devices (Replaces 8 Raw UUID Cards) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 flex items-center justify-between shadow-sm">
+              <div>
+                <p class="text-xs font-bold text-neutral-800">อุปกรณ์ที่จับคู่</p>
+                <p class="text-[11px] text-neutral-500">เครื่องนี้ (dfa4...1c9d) + 7 เครื่องอื่น</p>
+              </div>
+              <button onclick="alert('เปิดรายการอุปกรณ์ที่จับคู่ทั้งหมด 8 เครื่อง พร้อมปุ่มเพิกถอนทั้งหมดในคลิกเดียว')" class="px-3 py-1.5 rounded-xl border border-neutral-200 text-xs font-semibold hover:bg-neutral-50">
+                จัดการ
+              </button>
+            </div>
+
+            <!-- In-App Reminders -->
+            <div class="bg-white p-3.5 rounded-2xl border border-neutral-200/80 flex items-center justify-between shadow-sm">
+              <div>
+                <p class="text-xs font-bold text-neutral-800">เตือนความจำในแอป</p>
+                <p class="text-[11px] text-neutral-500">ยังไม่มีการเตือนที่รอดำเนินการ</p>
+              </div>
+              <button onclick="openModal('task-modal')" class="px-3 py-1.5 rounded-xl bg-[#103B31] text-white text-xs font-semibold hover:opacity-90 transition">
+                เพิ่ม
+              </button>
+            </div>
+
+            <!-- Redesigned Tombstone Recovery Error Card -->
+            <div id="tombstone-card" class="bg-[#FFF5F5] border border-red-200 p-3.5 rounded-2xl">
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-700 mb-1">
+                โหลดไม่สำเร็จ
+              </span>
+              <p id="tombstone-text" class="text-[11px] text-neutral-700 mb-2.5">
+                ประวัติ tombstone สำหรับกู้คืนยังโหลดไม่ได้ในขณะนี้ กรุณาลองอีกครั้ง
+              </p>
+              <button onclick="retryTombstone()" class="w-full py-1.5 rounded-xl bg-white border border-red-200 text-xs font-bold text-neutral-800 hover:bg-red-50 transition">
+                ↻ ลองอีกครั้ง
+              </button>
+            </div>
+
+            <!-- Developer Live2D & Logout -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="openModal('live2d-modal')" class="py-2 rounded-xl bg-white border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
+                ทดสอบ Live2D
+              </button>
+              <button onclick="alert('ออกจากระบบ')" class="py-2 rounded-xl bg-white border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50">
+                ออกจากระบบ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==========================================
+       MODAL 1: Bottom Sheet สร้างงาน/นัดหมายใหม่
+  =========================================== -->
+  <div id="task-modal" onclick="if(event.target===this) closeModal('task-modal')" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white text-neutral-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-fade-in">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-base font-bold text-[#103B31]">เพิ่มรายการด่วน (Bottom Sheet)</h3>
+        <button onclick="closeModal('task-modal')" class="w-7 h-7 rounded-full bg-neutral-100 text-neutral-500 text-xs font-bold hover:bg-neutral-200">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-neutral-500">ชื่องาน หรือ นัดหมาย *</label>
+          <input id="new-task-title" onkeydown="if(event.key==='Enter') addNewTask()" type="text" placeholder="เช่น ส่งรายงานสรุปประจำสัปดาห์" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-[#103B31]" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-neutral-500">ระดับความสำคัญ (Quick Chips)</label>
+          <div class="grid grid-cols-3 gap-2 mt-1 text-xs" id="priority-chips">
+            <button onclick="selectChip(this, 'priority-chips')" class="chip-btn py-1.5 rounded-xl border border-neutral-200 text-neutral-600">ต่ำ</button>
+            <button onclick="selectChip(this, 'priority-chips')" class="chip-btn py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-bold">ปานกลาง ✓</button>
+            <button onclick="selectChip(this, 'priority-chips')" class="chip-btn py-1.5 rounded-xl border border-neutral-200 text-neutral-600">สูง</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-neutral-500">กำหนดส่ง</label>
+          <div class="grid grid-cols-3 gap-2 mt-1 text-xs" id="due-chips">
+            <button onclick="selectChip(this, 'due-chips')" class="chip-btn py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[#103B31] font-bold">วันนี้ ✓</button>
+            <button onclick="selectChip(this, 'due-chips')" class="chip-btn py-1.5 rounded-xl border border-neutral-200 text-neutral-600">พรุ่งนี้</button>
+            <button onclick="selectChip(this, 'due-chips')" class="chip-btn py-1.5 rounded-xl border border-neutral-200 text-neutral-600">เลือกวัน...</button>
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button onclick="addNewTask()" class="flex-1 py-2.5 rounded-xl bg-[#103B31] text-white text-xs font-bold hover:bg-[#15463b] transition">บันทึกงาน</button>
+          <button onclick="closeModal('task-modal')" class="px-4 py-2.5 rounded-xl bg-neutral-100 text-neutral-600 text-xs font-semibold hover:bg-neutral-200 transition">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: หน้าทดสอบ Live2D (/debug/live2d)
+  =========================================== -->
+  <div id="live2d-modal" onclick="if(event.target===this) closeModal('live2d-modal')" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#F7F7F4] text-neutral-900 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border-4 border-neutral-800 animate-fade-in">
+      <div class="px-4 py-3 bg-white border-b border-neutral-200 flex justify-between items-center">
+        <div>
+          <h3 class="text-sm font-bold text-neutral-800">Live2D • Sparks Workbench</h3>
+          <p class="text-[10px] text-emerald-700 font-medium">● พร้อมแสดงผล • WebGL2 Alpha Canvas</p>
+        </div>
+        <button onclick="closeModal('live2d-modal')" class="px-2.5 py-1 rounded-lg bg-neutral-100 text-xs font-bold hover:bg-neutral-200">ปิด</button>
+      </div>
+
+      <!-- Sticky Top Viewport -->
+      <div class="bg-[#0B241E] h-52 flex flex-col items-center justify-center relative text-white">
+        <div id="debug-avatar" class="text-6xl transition-transform duration-300">🧚‍♀️</div>
+        <p id="debug-status" class="text-xs text-emerald-300 mt-3 font-mono">Motion: Idle | Emotion: neutral</p>
+        <span class="absolute bottom-2 right-3 text-[10px] text-emerald-500/70 font-mono">Textures: 2 • 9 Motions • 12 Expressions</span>
+      </div>
+
+      <!-- Quick Trigger Control Deck -->
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-neutral-600">ท่าทาง (MOTION QUICK TRIGGERS)</label>
+          <div class="grid grid-cols-3 gap-1.5 mt-1 text-xs">
+            <button onclick="triggerLive2D('Idle', 'neutral', '🧚‍♀️')" class="py-1.5 rounded-xl bg-[#103B31] text-white font-semibold">Idle</button>
+            <button onclick="triggerLive2D('TapBody', 'happy', '💃')" class="py-1.5 rounded-xl bg-white border border-neutral-200 hover:bg-emerald-50">TapBody</button>
+            <button onclick="triggerLive2D('Greeting', 'smile', '🙋‍♀️')" class="py-1.5 rounded-xl bg-white border border-neutral-200 hover:bg-emerald-50">Greeting</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-neutral-600">อารมณ์ (EMOTION PRESETS)</label>
+          <div class="grid grid-cols-3 gap-1.5 mt-1 text-xs">
+            <button onclick="triggerLive2D('Idle', 'neutral', '🧚‍♀️')" class="py-1.5 rounded-xl bg-white border border-neutral-200">neutral</button>
+            <button onclick="triggerLive2D('Idle', 'happy', '😊')" class="py-1.5 rounded-xl bg-white border border-neutral-200">happy</button>
+            <button onclick="triggerLive2D('Idle', 'focused', '🧐')" class="py-1.5 rounded-xl bg-white border border-neutral-200">focused</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setViewMode(mode) {
+      const cols = document.querySelectorAll('.screen-col');
+      const selector = document.getElementById('single-selector');
+      const btnBoard = document.getElementById('btn-board');
+      const btnSingle = document.getElementById('btn-single');
+      const canvasGrid = document.getElementById('canvas-grid');
+
+      if (mode === 'single') {
+        selector.classList.remove('hidden');
+        btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+        btnBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition';
+        canvasGrid.classList.remove('min-w-max');
+        canvasGrid.classList.add('justify-center');
+        focusScreen(0);
+      } else {
+        selector.classList.add('hidden');
+        btnBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+        btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition';
+        canvasGrid.classList.add('min-w-max');
+        canvasGrid.classList.remove('justify-center');
+        cols.forEach(c => c.classList.remove('hidden'));
+      }
+    }
+
+    function focusScreen(index) {
+      const selector = document.getElementById('single-selector');
+      const cols = document.querySelectorAll('.screen-col');
+      const pills = document.querySelectorAll('.screen-pill');
+
+      if (!selector.classList.contains('hidden')) {
+        cols.forEach((col, i) => {
+          col.classList.toggle('hidden', i !== index);
+        });
+        pills.forEach((pill, i) => {
+          pill.className = i === index
+            ? 'screen-pill px-3 py-1 rounded-full text-xs bg-emerald-700 text-white font-semibold shadow'
+            : 'screen-pill px-3 py-1 rounded-full text-xs bg-neutral-800 text-neutral-300 hover:bg-neutral-700';
+        });
+      } else {
+        cols[index].scrollIntoView({ behavior: 'smooth', inline: 'center' });
+      }
+    }
+
+    function toggleChatMode(mode) {
+      const stage = document.getElementById('live2d-stage');
+      const btnLive = document.getElementById('btn-mode-live2d');
+      const btnText = document.getElementById('btn-mode-text');
+      if (mode === 'text') {
+        stage.style.height = '0px';
+        stage.style.overflow = 'hidden';
+        stage.style.borderBottomWidth = '0px';
+        btnText.className = 'px-2 py-1 rounded-md bg-white text-[#103B31] shadow-sm font-semibold';
+        btnLive.className = 'px-2 py-1 rounded-md text-neutral-500';
+      } else {
+        stage.style.height = '128px';
+        stage.style.borderBottomWidth = '1px';
+        btnLive.className = 'px-2 py-1 rounded-md bg-white text-[#103B31] shadow-sm font-semibold';
+        btnText.className = 'px-2 py-1 rounded-md text-neutral-500';
+      }
+    }
+
+    function interactLive2DStage() {
+      const avatar = document.getElementById('chat-stage-avatar');
+      const bubble = document.getElementById('chat-stage-bubble');
+      const sub = document.getElementById('chat-live2d-substatus');
+      avatar.classList.add('scale-125');
+      bubble.textContent = 'หนูพร้อมช่วยค่ะ มีอะไรให้รับใช้บอกได้เลยนะคะ ✨';
+      sub.textContent = '● โต้ตอบแล้ว • Happy';
+      setTimeout(() => {
+        avatar.classList.remove('scale-125');
+      }, 300);
+      setTimeout(() => {
+        bubble.textContent = 'พร้อมรับคำสั่ง • แตะตัวละครเพื่อโต้ตอบ';
+        sub.textContent = '● พร้อมใช้งาน • Neutral';
+      }, 4000);
+    }
+
+    function confirmProposal(approved) {
+      const card = document.getElementById('proposal-card');
+      if (approved) {
+        card.className = 'bg-emerald-50 border border-emerald-300 rounded-2xl p-3 text-xs text-emerald-900 font-semibold animate-fade-in';
+        card.innerHTML = '✓ ยืนยันคำสั่งแล้ว: เปลี่ยนชื่อบันทึกเป็น "E158 renamed" สำเร็จ';
+      } else {
+        card.className = 'bg-neutral-100 border border-neutral-300 rounded-2xl p-3 text-xs text-neutral-500 animate-fade-in';
+        card.innerHTML = '✕ ยกเลิกรายการแก้ไขบันทึกแล้ว';
+      }
+    }
+
+    function updateHomeTaskCount() {
+      const cbs = document.querySelectorAll('.home-task-cb');
+      const done = Array.from(cbs).filter(c => c.checked).length;
+      document.getElementById('home-task-counter').textContent = `${done}/${cbs.length} เสร็จ`;
+    }
+
+    function retryTombstone() {
+      const card = document.getElementById('tombstone-card');
+      card.className = 'bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl animate-fade-in';
+      card.innerHTML = '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mb-1">ซิงก์ข้อมูลสำเร็จ</span><p class="text-[11px] text-emerald-900">ตรวจสอบประวัติ Tombstone เรียบร้อยแล้ว ไม่พบรายการค้าง</p>';
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function selectChip(btn, containerId) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.chip-btn').forEach(b => {
+        b.className = 'chip-btn py-1.5 rounded-xl border border-neutral-200 text-neutral-600';
+        b.textContent = b.textContent.replace(' ✓', '');
+      });
+      btn.className = containerId === 'priority-chips'
+        ? 'chip-btn py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-bold'
+        : 'chip-btn py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[#103B31] font-bold';
+      btn.textContent += ' ✓';
+    }
+
+    function addNewTask() {
+      const input = document.getElementById('new-task-title');
+      const title = input.value.trim() || 'งานใหม่ที่เพิ่งสร้าง';
+      const list = document.getElementById('planner-task-list');
+      const item = document.createElement('div');
+      item.className = 'bg-white p-3 rounded-2xl border border-emerald-300 flex items-center justify-between shadow-sm animate-fade-in';
+      item.innerHTML = `
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" class="w-4 h-4 accent-[#103B31] rounded" />
+          <div>
+            <p class="text-xs font-bold text-neutral-800">${title}</p>
+            <p class="text-[10px] text-emerald-700">เพิ่งเพิ่มเมื่อสักครู่</p>
+          </div>
+        </label>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">กลาง</span>
+      `;
+      list.prepend(item);
+      input.value = '';
+      closeModal('task-modal');
+    }
+
+    function sendHomePrompt() {
+      const input = document.getElementById('home-quick-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      focusScreen(1);
+      appendChat(text, true);
+      setTimeout(() => {
+        appendChat(`รับทราบค่ะ ดำเนินการตามคำสั่ง "${text}" ให้แล้วนะคะ ✨`, false);
+      }, 700);
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChat(text, true);
+      setTimeout(() => {
+        appendChat(`ยินดีช่วยค่ะ คำสั่ง "${text}" ได้รับการบันทึกเรียบร้อยแล้ว`, false);
+      }, 800);
+    }
+
+    function appendChat(text, isUser) {
+      const box = document.getElementById('chat-history-box');
+      const div = document.createElement('div');
+      div.className = isUser ? 'flex justify-end animate-fade-in' : 'flex justify-start animate-fade-in';
+      if (isUser) {
+        div.innerHTML = `<div class="bg-[#103B31] text-white text-xs px-3.5 py-2 rounded-2xl rounded-tr-sm max-w-[82%]">${text}</div>`;
+      } else {
+        div.innerHTML = `
+          <div class="bg-white border border-neutral-200 text-neutral-800 text-xs px-3.5 py-2 rounded-2xl rounded-tl-sm max-w-[85%] shadow-sm flex items-center gap-2">
+            <span>${text}</span>
+            <button onclick="speakAudio('${text.replace(/'/g, "\\'")}')" class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 hover:bg-neutral-200">🔊 ฟัง</button>
+          </div>
+        `;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function speakAudio(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'th-TH';
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert('🔊 ' + text);
+      }
+    }
+
+    function filterNotes(query) {
+      const cards = document.querySelectorAll('.note-card');
+      const q = query.toLowerCase();
+      cards.forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function triggerLive2D(motion, emotion, emoji) {
+      const avatar = document.getElementById('debug-avatar');
+      const status = document.getElementById('debug-status');
+      avatar.textContent = emoji;
+      avatar.classList.add('scale-125');
+      setTimeout(() => avatar.classList.remove('scale-125'), 250);
+      status.textContent = `Motion: ${motion} | Emotion: ${emotion}`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{
+  "schema": "rev4-emulator-auth-validation-1",
+  "recordedAt": "2026-10-13T06:51:21+07:00",
+  "overall": "client-validation-fixed; owner-auth-and-production-gates-open",
+  "client": {
+    "source": "apps/client/src/app/pages/login.page.ts",
+    "emptyLoginBlockedBeforeAuth": true,
+    "emailSyntaxValidationImplemented": true,
+    "emptyPairingBlockedBeforeRelay": true,
+    "pairingRequiresSixDigitsImplemented": true,
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "capacitorSync": "PASS",
+    "androidDebugBuild": "PASS",
+    "debugInstallInPlace": "PASS",
+    "signerMatchesPriorEmulatorInstall": true,
+    "debugApkSha256": "bbaa9e45446f9809750eb4288c3b9af9e762b1952253aa9137d17a91e9e21a34"
+  },
+  "emulator": {
+    "avd": "Medium_Phone_2",
+    "serial": "emulator-5554",
+    "androidVersion": "15",
+    "loginScreenVisible": true,
+    "emptyLoginValidationVisible": true,
+    "loginButtonReturnedToReady": true,
+    "emptyPairingValidationVisible": true,
+    "credentialsEntered": false,
+    "ownerAuthVerified": false,
+    "relayPairingVerified": false,
+    "stoppedAfterTests": true
+  },
+  "screenshots": [
+    {
+      "path": "docs/evidence/REV4/system/emulator-login-current-20261013T0640-ict.png",
+      "sha256": "b9e9b3a4e233a2444da7afbe305f5777ddb58971c503cbdf667ce42068c9e494"
+    },
+    {
+      "path": "docs/evidence/REV4/system/emulator-login-validated-20261013T0643-ict.png",
+      "sha256": "45e68aab6f292db8c6acb8eae6863e01f9883e1275e548c497595bcaef9d1766"
+    },
+    {
+      "path": "docs/evidence/REV4/system/emulator-pair-empty-validation-20261013T0644-ict.png",
+      "sha256": "2a3329125917bde13be5c2518511f198490ce094e7da07edad7ef7a1fd0510d3"
+    }
+  ],
+  "rootCi": {
+    "format": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "testsPassed": 422,
+    "testsFailed": 0,
+    "sqliteHealthSmoke": "PASS"
+  },
+  "liveHostAt0647Ict": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "sqliteStorage": "ok",
+    "encryptedBackups": 8,
+    "backupFreshness": "fresh",
+    "privateOverlay": "online",
+    "tts": "unreachable",
+    "availableRamGiB": 10.88,
+    "freeVramMiB": 13461,
+    "freeDiskGiB": 9.02,
+    "diagnosticStatus": "ok"
+  },
+  "temporaryCleanup": {
+    "exactGeneratedFiles": "blocked-by-local-policy",
+    "alternateDeletionPathAttempted": false,
+    "note": "Exact emulator XML/APK cache files and the synthetic P08 database remain under .cache; evidence images are retained under docs/evidence."
+  },
+  "modelSystemRoute": {
+    "result": "PASS",
+    "contextLimit": 8192,
+    "startFreeRamGiB": 10.45,
+    "minimumFreeRamGiB": 5.34,
+    "minimumFreeVramMiB": 7423,
+    "maximumResidentModels": 1,
+    "systemServices": "isolated-live-local-api-and-node-gateway",
+    "syntheticDatabaseAndOwnerFixtures": true,
+    "routerQualificationSmokeUsesFakeSystemPort": true,
+    "artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T233557314Z.json",
+    "sha256": "3ce47fbe6fb3d6a5abe1d5ce6f57c6a26b620a9d4a70323c54dc27c738b3b2f6"
+  },
+  "openGates": [
+    "physical Owner login and device pairing",
+    "authenticated Web relay to PC SQLite",
+    "signed production Android release",
+    "PWA offline/service-worker reload",
+    "Audio playback and lip sync",
+    "Owner-reviewed Memory and deletion",
+    "current-source R2 recovery and key custody",
+    "production model selection",
+    "final C0/P08/G08-G12 acceptance"
+  ]
+}

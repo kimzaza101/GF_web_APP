@@ -1,0 +1,195 @@
+AI-Native Cloud
+One integrated platform, silicon to agent, with economics that improve as you scale.
+Get started
+Explore products
+Introducing Agent Droplets
+One price. One bill. Everything you need to build with Managed Agents.
+Learn more
+Scale inference. Not complexity.
+Serverless inference, intelligent routing, and 80+ models. No infrastructure to wrangle.
+Start building today
+Explore products
+Better intelligence per dollar
+Route every request to the right model, and pay only for the intelligence you use.
+Start serving models
+Explore products
+16,000+ tools, all governed. One agent runtime.
+DigitalOcean Managed Agents is live in Public Preview.
+Try it now
+Explore products
+25
+50
+100
+200
+300
+400
+500
+600
+700
+800
+900
+1000
+1100
+1200
+1300
+1400
+From real-time agents to trillion-token workloads, leaders in AI run on DigitalOcean.
+67%
+lower cost.
+Workato runs 1T+ automation tasks on DigitalOcean's Inference Engine at 67% lower cost — with 67% higher throughput on the same workload.
+View case study
+10x
+serving throughput
+RadixArk, the team behind open-source inference engine SGLang, runs all 1.6T parameters of DeepSeek V4 Pro on DigitalOcean and tuned it to 10x throughput.
+View case study
+40%
+reduction in latency.
+Hippocratic AI runs healthcare agents on DigitalOcean, powering 20M+ patient interactions with 40% lower end-to-end P99 latency and 2× higher throughput.
+View case study
+Built for agents. Open at every layer.
+From agent runtimes to inference to GPUs, every layer is purpose-built for AI and integrated end-to-end. Most providers only offer one or two services, or bury them among 300 disconnected services.
+Managed Agents
+Learning Services
+Data Services
+Inference Engine
+Core Cloud
+Infrastructure
+Managed Agents
+Production agents that run on the same stack as your data, inference, and infrastructure. No cross-vendor hops. No lost context. No separate tool platform to build.
+Products
+Harness Runtime
+(Public preview)
+Action Gateway
+(Public preview)
+Plano
+MicroVMs (Public preview)
+Open Source Integrations
+Open agents and tools: Claude Code, Codex CLI, OpenCode, LangGraph, Hermes, CrewAI, and MCP.
+Learning Services
+Three products that work as one self-improving loop. Insights records what an agent does, Signals flags where it falls short, Evaluations tests changes. The evidence they produce is what teams use to optimize an agent.
+Products
+Insights
+(Public preview)
+Signals
+(Public preview)
+Evaluations
+(including Simulations)
+Open Source Integrations
+Open standards: OpenTelemetry
+Data Services
+Resilient, high performance databases across agentic, vector, relational, multi-modal, analytic, and RAG use cases.
+Products
+Agent Data Services
+(Private preview)
+Managed Databases
+Knowledge Bases
+Vector Databases
+Open Source Integrations
+Open retrieval and embedding including
+PostgreSQL
+,
+MySQL
+,
+Valkey
+, and
+OpenSearch
+.
+Inference Engine
+Over 75 models, open-weighted, frontier, and decision, on one endpoint. Run serverless, dedicated, or batch inference, with the Inference Router optimizing every call.
+Products
+Inference Router
+(Public preview)
+Serverless Inference
+Dedicated Inference
+Batch Inference
+75+ Models or Bring Your Own Model
+Open Source Integrations
+Open models and serving: Nemotron, Gemma, Arcee, DeepSeek, Kimi, GLM, Qwen, MiniMax, Jev, vLLM, SGLang, llm-d.
+Core Cloud
+The cloud millions already run on, with the primitives every AI workload needs.
+Products
+Droplets (CPU & GPU)
+Managed Kubernetes
+App Platform
+Networking
+Storage
+&
+Backups
+Functions
+Open Source Integrations
+Open infrastructure orchestration: Kubernetes, Cilium, MinIO.
+Infrastructure
+We own the silicon. Your unit economics improve as you scale.
+Products
+20 data centers across 12 regions
+Air-cooled and liquid-cooled infrastructure
+NVIDIA H100 / H200 / B300
+AMD Instinct™ MI300X / MI325X / MI350X / MI355X
+400G RoCE fabric
+Open Source Integrations
+Open monitoring and compute: Prometheus, Grafana, Ollama, Linux / KVM, Omarchy.
+Browse all products
+Performance, economics, and simplicity — together.
+Performance proven in production
+Sub-second Time-to-First-Token (TTFT). 3.9× higher output speed vs. AWS Bedrock. The most consistent latency across context lengths of any provider tested. Independently benchmarked by Artificial Analysis on DeepSeek V3.2.
+Open models you already trust
+DeepSeek, Llama, Qwen — plus frontier labs and your own fine-tunes — on one OpenAI-compatible endpoint. DigitalOcean Inference Router picks the right model per call, automatically. Your code doesn't change when a better model ships.
+Built for how builders ship
+One CLI. One API. One bill. Migrate in one line of code, and leave on the same terms. The complexity of stitching together multiple vendors — gone.
+Economics that compound as you scale
+DigitalOcean owns the silicon, the fabric, and the Inference Engine end-to-end. Every optimization below the line passes forward automatically. Performance and unit economics improve together.
+Resources
+View all
+Tutorial
+DigitalOcean Serverless Inference latency: p50, p95 and p99 TTFT for GLM-5.3, DeepSeek V3.2, Gemma 4 and Llama 4 Maverick (3,456 requests, 48 hours)
+November 2, 2026
+17 min read
+Read
+Blog
+Inside DigitalOcean Simulations: how user simulation, execution, and validation work
+October 29, 2026
+15 min read
+Read
+Tutorial
+How to Run Untrusted LLM-Generated Code in an Isolated Environment With MicroVMs
+October 29, 2026
+19 min read
+Read
+Article
+Grok Bot vs Dots vs Muse: Which Agent Fits Developers in 2027?
+October 28, 2026
+15 min read
+Read
+Blog
+DigitalOcean Signals: Observability for AI Agents and Inference
+October 28, 2026
+8 min read
+Read
+Tutorial
+DigitalOcean Managed Agents latency: cold start and resume
+October 28, 2026
+10 min read
+Read
+Article
+9 Best Langfuse Alternatives for LLM Observability in 2027
+October 27, 2026
+19 min read
+Read
+Tutorial
+Agents in Production, Part 3: Let Your AI Support Agent Send Replies, Without Giving It the Credential
+October 27, 2026
+27 min read
+Read
+Blog
+Three layers, all config: how DigitalOcean Managed Agents enforce NVIDIA OpenShell-aligned boundaries
+October 26, 2026
+5 min read
+Read
+Start building today
+From GPU-powered inference and Kubernetes to managed databases and storage, get everything you need to build, scale, and deploy intelligent applications.
+Sign up
+©
+2026
+DigitalOcean, LLC.
+Sitemap
+.

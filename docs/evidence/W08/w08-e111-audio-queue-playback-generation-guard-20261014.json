@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W08-E111",
+  "title": "AudioQueue stale playback rejection generation guard",
+  "createdAt": "2026-10-14T13:40:57+07:00",
+  "workspace": "D:\\GF_web_APP",
+  "status": "TESTED-FIXTURE",
+  "sourceChange": {
+    "file": "apps/client/src/app/audio/audio-queue.service.ts",
+    "sha256": "1251957ad52bd233bc9ebc20643f21fed165be510d9577ef7521af90b47e3996",
+    "behavior": [
+      "Each advance and play/resume attempt captures a playback generation.",
+      "pause, stop, and interrupt invalidate older pending play promises.",
+      "A playback rejection from an older generation cannot advance or pause the current chunk."
+    ]
+  },
+  "regressions": {
+    "testFile": "scripts/audio-queue-lipsync.test.mjs",
+    "testSha256": "53de18b7fdf43d4f70a3e75c95d91c8af69f84b324af24106d95d11895c1a6d3",
+    "beforeFix": "Stale rejection after interrupt reproduced currentItem=next where currentItem=current was expected.",
+    "focusedSuite": {
+      "command": "node --test scripts/audio-queue-lipsync.test.mjs",
+      "passed": 14,
+      "failed": 0,
+      "log": ".cache/repo-audit-20261014/w05-e110-w08-e111/audio-queue-focused.log",
+      "logSha256": "0b801a2670646c68680bec915e9572aa2378c96293460f7065488465565c8350"
+    }
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "passed": 624,
+    "failed": 0,
+    "root": 457,
+    "gateway": 135,
+    "worker": 32,
+    "checks": [
+      "format:check",
+      "lint",
+      "typecheck",
+      "build",
+      "root tests",
+      "Gateway tests",
+      "worker tests",
+      "health:smoke"
+    ],
+    "log": ".cache/repo-audit-20261014/w08-e111-ci.log",
+    "logSha256": "fa31ee61c015bc1b6b7497b68cf4a6957944cb0aa54ce87eb37703746e008b50c"
+  },
+  "testHarness": {
+    "productionTypeScriptImported": [
+      "apps/client/src/app/audio/audio-queue-core.ts",
+      "apps/client/src/app/audio/audio-queue.service.ts",
+      "apps/client/src/app/audio/lip-sync.service.ts",
+      "apps/client/src/app/audio/lip-sync-math.ts"
+    ],
+    "mocks": [
+      "Angular Injectable/signal/inject dependency-injection shim",
+      "HTML audio behavior"
+    ],
+    "coverageAdded": [
+      "A stale play rejection after interrupt is ignored while a newer chunk is current.",
+      "A pending resume rejection after pause leaves the current chunk paused and queued."
+    ]
+  },
+  "limits": [
+    "Fixture-level evidence only; Angular DI and HTML audio are mocked.",
+    "No real browser autoplay, TTS playback/listening, relay audio fetch, RMS-to-mouth visual verification, physical-device playback, offline recovery, or signed release was tested.",
+    "W08 remains OPEN; playback acceptance is not passed."
+  ],
+  "mutations": {
+    "productionDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "databaseOrHostedMutation": false,
+    "ownerMessage": false
+  }
+}
+

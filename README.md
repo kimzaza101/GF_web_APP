@@ -1,31 +1,49 @@
 # AI Personal Secretary
 
-Bootstrap workspace for the hybrid web/mobile secretary described in the [blueprint](AI_Personal_Secretary_Complete_Blueprint.md) and [execution plan](AI_Secretary_Execution_Plan_TH.md).
+ARIA × Sparks is a personal AI secretary for Web/PWA and Android, with PC-local data, guarded AI tools, calendar integration, Thai TTS and Live2D. Start with the [master plan](AI_Secretary_Master_Plan_Latest_TH.md) and [current architecture](docs/project-overview.md).
 
 ## Status
 
-P00/G00 through P06/G06 are closed. P03 Tasks and native Android smoke are verified on the local web/API/database path; see [P03 evidence](docs/evidence/P03/report.md). P04 Calendar/Notes passed live database/API checks, production build, and authenticated browser smoke; see [P04 evidence](docs/evidence/P04/report.md). P05 Live2D Loader and P06 CharacterController are closed: G05 PASSED with authenticated web screenshot, WebGL resource lifecycle/re-entry, and Android asset-failure fallback and recovery; see [P05 evidence](docs/evidence/P05/report.md). G06 PASSED with 6-state Android visual matrix and lifecycle tests; see [P06 evidence](docs/evidence/P06/report.md). **G07 PASSED** only for the hosted, synthetic tool-free Supabase queue route with retry, expiry, redelivery, and retention evidence; see [P07 hosted roundtrip](docs/evidence/P07/hosted-roundtrip.md). On 2026-10-10 the user amended D03/D04 to target private-overlay ingress to the NestJS System API on the Home PC (ADR-0009) and selected Node Gateway as the single Core orchestrator (D21). Provider, routing/TLS/firewall, app session/device authorization, runtime integration and external reachability are not selected/configured or verified. This is not a public endpoint; keep model/Core/Gateway/DB/executor ports loopback-only. G07 does not prove Rev4 access. P08/G08 are not started/not passed; P08 remains on hold and R2 remains mandatory before P08.
+Documentation/source review: **2 November 2026 (Asia/Bangkok)**. The [master plan](AI_Secretary_Master_Plan_Latest_TH.md), **Revision 2.83**, is the authority for scope and acceptance. The latest functional evidence is dated **25 October 2026**; it is not a fresh runtime check. The [review record](docs/audits/documentation-refresh-2026-11-02-th.md) separates source, historical tests and today's observations.
+
+- SQLCipher SQLite source schema **10**; local business data remains canonical on the PC. AI business writes support seven per-item confirmed operations with five-minute expiry and no AI delete.
+- Calendar supports categories, bounded Chat range queries, native timed-event mappings and a read-only phone all-day mirror for PC. All-day holidays remain observations; they are not imported as canonical events. Phone refresh requires the app open and online.
+- Files support bounded relay downloads with chunk/hash verification and Android save. Document retrieval uses lexical FTS5; vector Memory is separate.
+- Desktop and mobile share the ARIA identity. The last evidenced public web bundle is `main-4PTBOP3T.js`; Android is `main-WKYBZKUK.js`. They differ after the desktop-only update; no new deployment/install was checked today.
+- Last recorded full CI: **783 passed** (PC calendar); later desktop checks: **133 focused tests**, **29 layouts / 15 groups**. TTS repair: **48 TTS / 20 Node / 7 real paired HTTP/provider checks**. These are separate dated results, not today's CI.
+- F5/Vocos assets were restored on 25 October and real non-silent synthesis passed. Fresh audible PC/phone playback after that repair remains unverified.
+
+**Runtime observation today:** GET probes to local API `/health` and `/ready` on port 3001, Gateway `/health` on 3002 and TTS `/health` on 8090 all returned `ECONNREFUSED`. This does not establish the cause or the state of public hosting. No services were started or restarted during this documentation review.
+
+Owner accepted and closed the E160 personal-use round. E159's false mouth PASS remains retracted. Recovery W04, STT and real provider accounts are excluded from required scope; broader resilience/reconnect and timing/performance work remains deferred. Do not reopen these as mandatory tasks based on older plans.
 
 ## Architecture
 
+### Voice Studio — local companion tool (2 November 2026)
+
+Open [Voice Studio](http://127.0.0.1:8095) to save your own/authorized voice reference, generate a preview, listen and apply it to ARIA's next `secretary_main` synthesis requests. The original voice can be restored. [Setup and scope](tools/voice-studio/README.md), [verification and limitations](tools/voice-studio/VERIFICATION.md). This is a separate local app; no Owner voice was activated during implementation.
+
 ```mermaid
 flowchart LR
-  Client[Ionic + Angular + Capacitor] -->|HTTPS| API[NestJS API]
-  API -->|User-scoped data / enqueue later| DB[Supabase + Queue]
-  NodeRED[Node-RED on home host] -->|Outbound HTTPS poll| DB
-  NodeRED -->|Loopback only| Gateway[Home AI Gateway]
-  Gateway -->|Loopback only| Ollama[Ollama]
-  Client --> Character[Live2D via CharacterController, later phase]
+  Client[Angular / Ionic / Capacitor] --> Auth[Supabase Auth]
+  Client -->|HTTPS ciphertext| Relay[Vercel relay handlers]
+  Relay --> Queue[Supabase encrypted relay jobs]
+  Worker[PC outbound worker] -->|claim / complete| Queue
+  Worker -->|loopback| System[NestJS System]
+  System --> DB[(PC SQLCipher SQLite v10)]
+  System --> Gateway[Node Gateway]
+  Gateway -->|signed SystemPort tools| System
+  Gateway --> Ollama[Loopback Ollama]
+  Gateway --> TTS[FastAPI TTS / F5]
+  Client --> Character[AudioQueue / LipSync / Live2D]
 ```
 
-The diagram is the current P04/P07 baseline; the Node-RED queue edge records G07 only. Rev4's proposed target is `Client → private overlay → NestJS System on PC`, as recorded in [ADR-0009](docs/adr/0009-private-overlay-ingress.md). No private route or public service is deployed.
-
-Core API health and CRUD must remain independent of AI services. Never expose service-role/secret credentials in the client or expose Ollama `11434`, AI Core/Gateway, DB, or executor ports. The local Node-RED editor binds to `127.0.0.1:1880`; the Node-RED hosted queue worker flow was verified against `gf-web-app` for G07 only. Keep it as recorded historical/current runtime until a separate cutover decision; it is not the Rev4 client request path.
+[ADR-0010](docs/adr/0010-vercel-supabase-pc-relay.md) defines the app route. Node Gateway is the only Core orchestrator; System owns authorization, canonical storage, tool execution and receipts. Legacy Supabase CRUD/controllers and P07 Node-RED queue artifacts remain in the repo; configuration chooses the business backend and does not imply automatic dual writes. Tailscale is operator connectivity, not the selected app ingress. Model, database and executor ports remain private.
 
 ## Requirements
 
 - Node.js `24.18.0` and npm `11.12.1` for the pinned local toolchain.
-- Android SDK is present on this workstation at `E:\AndroidSDK`; Java 21 is installed. The generated Android shell and build are reported separately from web/API builds.
+- Android SDK is present on this workstation at `E:\AndroidSDK`; Java 21 is installed. Android builds and physical-device verification are reported separately from web/API builds; release evidence uses the existing signer.
 - Docker-compatible runtime is required to start the local Supabase stack. At the 2026-10-09 readiness refresh the Docker daemon was unreachable and `127.0.0.1:54321` was closed; do not claim local Supabase live tests are currently available. See `docs/environment-inventory.md` and `docs/evidence/P08/preflight.md`.
 
 ## Keep files and caches off C:
@@ -74,13 +92,13 @@ npm run health:smoke
 
 The client start/build scripts generate an ignored runtime config from `apps/client/.env` (falling back to `.env.example`). Copy the component examples to local `.env` files, set the same Supabase URL and publishable key in the client and API files, then use `npm --workspace @secretary/client start`. The local redirect allowlist is in `infra/supabase/config.toml`; a hosted project must be explicitly selected and configured separately. The Nest API defaults to loopback `127.0.0.1:3001`; `GET /health` reports only process health.
 
-## Supabase local project
+## Legacy Supabase local project
 
 Supabase CLI project root is `infra/`; config and migrations are under `infra/supabase/`. Use `supabase --workdir infra ...`. P01 prepared the CLI config but did not start Docker or link any cloud project. Before starting the local stack, confirm Docker Desktop data is configured on D: and the daemon responds. Never link/deploy to a hosted project unless the user has designated it.
 
-## Android shell
+## Android builds and historical debug smoke
 
-The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. The debug APK incorporates `usesCleartextTraffic="true"` to permit communication with local API/Supabase ports mapped via `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. User login, viewing the Tasks list, and opening the task creation form were verified on physical device `DNP_NX9`.
+The web output is `apps/client/dist/client/browser`, matching `capacitor.config.ts`. After a successful client build, run `npm --workspace @secretary/client run cap:add:android`; then `npm --workspace @secretary/client run cap:sync:android`. Build from `apps/client/android` with Gradle only after confirming `GRADLE_USER_HOME`, Java home and Android user/cache paths resolve to D:. The historical debug APK incorporates `usesCleartextTraffic="true"` to permit communication with local API/Supabase ports mapped via `adb reverse tcp:3001 tcp:3001` and `adb reverse tcp:54321 tcp:54321`. User login, viewing the Tasks list, and opening the task creation form were verified on physical device `DNP_NX9`.
 
 ## Configuration examples
 
@@ -89,3 +107,5 @@ Component environment templates are in `apps/client/.env.example`, `apps/api/.en
 ## Current handoff
 
 See [docs/agent-handoff.md](docs/agent-handoff.md), [decision register](docs/decision-register.md), [risk register](docs/risk-register.md), and [requirements traceability](docs/requirements-traceability.md).
+
+The current execution status and Owner scope are tracked in the [master plan](AI_Secretary_Master_Plan_Latest_TH.md), Revision 2.83. Older blueprint, execution plans and dated evidence are historical references when they conflict with it. See the [documentation review](docs/audits/documentation-refresh-2026-11-02-th.md) for the source anchors and verification limits.

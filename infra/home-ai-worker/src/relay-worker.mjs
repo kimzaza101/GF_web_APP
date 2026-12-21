@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
@@ -12,6 +13,8 @@ import {
   dispatchSystemRelayRequest,
   RelayDispatchError,
 } from "./relay-protocol.mjs";
+import { createRelayOutcomeLogger } from "./relay-outcome-log.mjs";
+import { isLargeRelayResponseRead } from "../../../apps/client/src/app/core/relay-response-policy.mjs";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -19,8 +22,9 @@ const KEY_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/u;
 const MAX_JOB_TTL_MS = 10 * 60 * 1000;
 const MAX_LEASE_SECONDS = 180;
 const LEASE_RENEW_INTERVAL_MS = 40_000;
-const AUDIO_CHUNK_PATH =
-  /^\/audio\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/chunks\/(?:0|[1-9]\d{0,1})$/iu;
+const IDLE_POLL_INTERVAL_MS = 750;
+const ACTIVE_RUN_HOT_POLL_INTERVAL_MS = 75;
+const ACTIVE_RUN_HOT_WINDOW_MS = 15_000;
 
 export async function validateRelayWorkerConfig(config) {
   if (
@@ -140,6 +144,10 @@ export async function executeRelayJob(job, config, dependencies) {
       );
     }
 
+    if (isActiveRunRequest(request)) {
+      dependencies.onActiveRunRequest?.();
+    }
+
     let systemResponse;
     try {
       systemResponse = await dependencies.dispatch(request, signal);
@@ -168,8 +176,10 @@ export async function executeRelayJob(job, config, dependencies) {
       checked.deviceId,
       checked.clientKeyId,
     );
-    const isAudioChunkRead =
-      request.method === "GET" && AUDIO_CHUNK_PATH.test(request.path);
+    const isAudioChunkRead = isLargeRelayResponseRead(
+      request.method,
+      request.path,
+    );
     let responseEnvelope;
     try {
       responseEnvelope = await sealRelayPayload(
@@ -192,7 +202,13 @@ export async function executeRelayJob(job, config, dependencies) {
       p_response_envelope: responseEnvelope,
       p_error_code: null,
     });
-    return { requestId: checked.requestId, status: "succeeded", completion };
+    return {
+      requestId: checked.requestId,
+      status: "succeeded",
+      systemHttpStatus: boundedSystemHttpStatus(systemResponse),
+      ...boundedCancellationOutcome(request, systemResponse),
+      completion,
+    };
   } finally {
     if (renewTimer) clearInterval(renewTimer);
   }
@@ -400,21 +416,34 @@ export async function runRelayWorker(
     signal = new AbortController().signal,
     log = (event) => process.stdout.write(`${JSON.stringify(event)}\n`),
     wait = delay,
+    now = Date.now,
+    idlePollMs = IDLE_POLL_INTERVAL_MS,
+    activeRunPollMs = ACTIVE_RUN_HOT_POLL_INTERVAL_MS,
+    activeRunHotWindowMs = ACTIVE_RUN_HOT_WINDOW_MS,
   } = {},
 ) {
   const checkedConfig = await validateRelayWorkerConfig(config);
+  let activeRunHotUntil = 0;
   while (!signal.aborted) {
     try {
       const job = await client.rpc("ai_relay_claim_job", {
         p_lease_seconds: MAX_LEASE_SECONDS,
       });
       if (job === null) {
-        await wait(750, signal);
+        const activeRunRemainingMs = activeRunHotUntil - now();
+        const pollInterval =
+          activeRunRemainingMs > 0
+            ? Math.min(activeRunPollMs, activeRunRemainingMs)
+            : idlePollMs;
+        await wait(pollInterval, signal);
         continue;
       }
       const jobId = isRecord(job) ? job.request_id : null;
       const result = await executeRelayJob(job, checkedConfig, {
         dispatch,
+        onActiveRunRequest: () => {
+          activeRunHotUntil = now() + activeRunHotWindowMs;
+        },
         completeJob: (args) => client.rpc("ai_relay_complete_job", args),
         renewJob: async (requestId, leaseToken, leaseSeconds) =>
           client.rpc("ai_relay_renew_job", {
@@ -423,20 +452,41 @@ export async function runRelayWorker(
             p_lease_seconds: leaseSeconds,
           }),
       });
-      log({
+      await log({
         event: "relay_job_finished",
         requestId: jobId,
         status: result.status,
         errorCode: result.errorCode ?? null,
+        systemHttpStatus: result.systemHttpStatus ?? null,
+        ...(result.systemOperation === "run_cancel"
+          ? {
+              systemOperation: "run_cancel",
+              runFingerprint: result.runFingerprint,
+              cancellationAcknowledged: result.cancellationAcknowledged,
+            }
+          : {}),
       });
     } catch (error) {
-      log({
+      await log({
         event: "relay_worker_error",
         code: error instanceof RelayDispatchError ? error.code : "worker_error",
       });
       await wait(2_000, signal).catch(() => undefined);
     }
   }
+}
+
+function isActiveRunRequest(request) {
+  if (!isRecord(request) || typeof request.path !== "string") return false;
+  const method = typeof request.method === "string" ? request.method : "";
+  return (
+    (method === "POST" &&
+      /^\/conversations\/[0-9a-f-]{36}\/messages(?:\?|$)/iu.test(
+        request.path,
+      )) ||
+    (method === "GET" &&
+      /^\/runs\/[0-9a-f-]{36}\/events\/batch(?:\?|$)/iu.test(request.path))
+  );
 }
 
 function relayContext(
@@ -466,6 +516,52 @@ async function completeFailure(job, completeJob, errorCode) {
     p_error_code: errorCode,
   });
   return { requestId: job.requestId, status: "failed", errorCode, completion };
+}
+
+function boundedSystemHttpStatus(response) {
+  return isRecord(response) &&
+    Number.isInteger(response.status) &&
+    response.status >= 100 &&
+    response.status <= 599
+    ? response.status
+    : null;
+}
+
+function boundedCancellationOutcome(request, response) {
+  if (!isRecord(request) || request.method !== "POST") return {};
+  const match = /^\/runs\/([^/]+)\/cancel$/u.exec(request.path);
+  if (!match || !UUID_PATTERN.test(match[1])) return {};
+  const outcome = {
+    systemOperation: "run_cancel",
+    runFingerprint: createHash("sha256").update(match[1]).digest("hex"),
+    cancellationAcknowledged: null,
+  };
+  const status = boundedSystemHttpStatus(response);
+  if (
+    status === null ||
+    status < 200 ||
+    status >= 300 ||
+    typeof response.contentType !== "string" ||
+    !/^application\/json(?:\s*;|$)/iu.test(response.contentType) ||
+    typeof response.body !== "string" ||
+    response.body.length > 1024
+  ) {
+    return outcome;
+  }
+  try {
+    const value = JSON.parse(response.body);
+    if (
+      isRecord(value) &&
+      Object.keys(value).length === 1 &&
+      Object.hasOwn(value, "cancelled") &&
+      typeof value.cancelled === "boolean"
+    ) {
+      outcome.cancellationAcknowledged = value.cancelled;
+    }
+  } catch {
+    // Invalid cancellation responses remain unverified in local diagnostics.
+  }
+  return outcome;
 }
 
 function isRelayEnvelope(value, expectedKeyId) {
@@ -540,7 +636,12 @@ async function main() {
   const controller = new AbortController();
   process.once("SIGINT", () => controller.abort());
   process.once("SIGTERM", () => controller.abort());
-  await runRelayWorker(validated, { signal: controller.signal });
+  await runRelayWorker(validated, {
+    signal: controller.signal,
+    log: createRelayOutcomeLogger({
+      directory: path.resolve(findProjectRoot(), ".cache", "relay-outcomes"),
+    }),
+  });
 }
 
 if (

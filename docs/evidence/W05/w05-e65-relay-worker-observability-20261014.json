@@ -1,0 +1,35 @@
+{
+  "operation": "w05-relay-worker-scheduled-task-observability-readonly",
+  "capturedAtUtc": "2026-10-13T23:02:36.3720469Z",
+  "scheduledTask": {
+    "taskName": "GFWebAppRelayWorker",
+    "state": "Running",
+    "lastRunTimeUtc": "2026-10-13T22:46:33.0000000Z",
+    "lastTaskResult": 267009,
+    "actionExecutable": "node.exe",
+    "actionArguments": "src/relay-worker.mjs",
+    "workingDirectory": "D:\\GF_web_APP\\infra\\home-ai-worker",
+    "stdoutRedirected": false,
+    "stderrRedirected": false
+  },
+  "process": {
+    "matchingNodeWorkerProcessCount": 1,
+    "processIdsRecorded": false
+  },
+  "observability": {
+    "workerLogFilesFoundUnderWorkerRoot": 0,
+    "interactiveCmdAttachedToScheduledTaskStdout": false,
+    "missingRelayJobFinishedConsoleLineMeansJobFailed": false
+  },
+  "ownerEmu": {
+    "connectedOwnerEmuTabPresent": false,
+    "freshRunSubmitted": false
+  },
+  "readOnly": {
+    "relayQueuePolled": false,
+    "hostedStateRead": false,
+    "remoteMutationPerformed": false,
+    "ownerCredentialsOrChatContentCaptured": false
+  },
+  "interpretation": "The Scheduled Task launches Node directly without stdout/stderr redirection; absence of relay_job_finished in an interactive CMD cannot establish delivery or failure. W05 still requires Owner EMU evidence after approved E64 cutover."
+}

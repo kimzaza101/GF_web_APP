@@ -1,0 +1,68 @@
+{
+  "operation": "w05-canonical-run-counts-only",
+  "capturedAtUtc": "2026-10-13T22:13:05.842Z",
+  "scopeStartUtc": "2026-10-13T22:10:00Z",
+  "label": "e62-live-chat-in-progress",
+  "runs": [
+    {
+      "state": "completed",
+      "count": 1
+    }
+  ],
+  "messages": [
+    {
+      "role": "assistant",
+      "count": 1
+    },
+    {
+      "role": "user",
+      "count": 1
+    }
+  ],
+  "eventTypes": [
+    {
+      "type": "behavior.intent",
+      "count": 1
+    },
+    {
+      "type": "response.completed",
+      "count": 1
+    },
+    {
+      "type": "run.state",
+      "count": 3
+    },
+    {
+      "type": "text.delta",
+      "count": 1
+    },
+    {
+      "type": "text.final",
+      "count": 1
+    }
+  ],
+  "eventStates": [
+    {
+      "state": "accepted",
+      "count": 3
+    }
+  ],
+  "errorCodes": [],
+  "eventSequenceGapRunCount": 0,
+  "duplicateRunRoleMessageGroups": 0,
+  "tableCounts": {
+    "rev4_conversations": 10,
+    "rev4_runs": 10,
+    "rev4_messages": 15,
+    "rev4_tool_receipts": 5,
+    "tasks": 1,
+    "events": 0,
+    "notes": 0,
+    "reminders": 0,
+    "local_files": 0
+  },
+  "readOnly": true,
+  "queryOnly": true,
+  "ownerIdsRunIdsMessageIdsTokensRowsOrContentSaved": false,
+  "runExecutedByObserver": false
+}

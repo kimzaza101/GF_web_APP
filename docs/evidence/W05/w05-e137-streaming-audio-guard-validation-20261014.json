@@ -1,0 +1,116 @@
+{
+  "evidenceId": "E137",
+  "capturedAtUtc": "2026-10-14T12:18:34Z",
+  "workPackages": [
+    "W05"
+  ],
+  "operation": "guard-speech-actions-for-persisted-assistant-while-run-reattaches",
+  "finding": "A persisted text.final assistant row can exist while its run remains accepted/running during trailing events. On reload its DisplayMessage is not marked isStreaming; speech controls and handlers therefore needed an active-run identity guard.",
+  "changes": [
+    "Chat UI hides speech controls for the assistant message bound to the current active run.",
+    "createSpeech and playSpeech reject actions for that still-active run message; historical completed assistant audio remains available.",
+    "Added a regression covering template visibility and direct handler calls for an existing persisted assistant during reattachment."
+  ],
+  "source": {
+    "path": "apps/client/src/app/pages/chat.page.ts",
+    "bytes": 55995,
+    "sha256": "647c59a3314c962d092cda798bc059c3cfa6d30eafbe3719d3e56e7bf54ffa00",
+    "deployed": false,
+    "E126SourceHash": "37d26e4cdf3590bd5dc7e388e67e3b23e2c4f048d61bd1c0253ea766591c9aca"
+  },
+  "testSource": {
+    "path": "scripts/chat-run-state-ui.test.mjs",
+    "bytes": 40344,
+    "sha256": "fb0568bc75cdc55e2b6cf4bfa163e332b7f6501b0818889f208991b81d7d3a7e"
+  },
+  "validation": {
+    "focused": {
+      "command": "node --test scripts/device-session-storage.test.mjs scripts/client-auth-guard.test.mjs scripts/system-connectivity.test.mjs scripts/rev4-event-stream.test.mjs scripts/rev4-event-schema-compat.test.mjs scripts/rev4-run-event-batches.test.mjs scripts/chat-run-state-ui.test.mjs scripts/chat-interrupt.test.mjs",
+      "node": "v24.18.0",
+      "total": 101,
+      "passed": 101,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1159,
+      "log": {
+        "path": "docs/evidence/W05/w05-e137-streaming-audio-guard-validation-20261014.log",
+        "bytes": 9865,
+        "sha256": "1beacd401bb52f83576c62d5915d69512821292e11dfc079eb40e919b569bfeb"
+      },
+      "files": [
+        {
+          "path": "scripts/device-session-storage.test.mjs",
+          "sha256": "6f82b0b9c8d0a287138df5722c1856079e29d13b9aff07b739f84ea80a6ff5ff"
+        },
+        {
+          "path": "scripts/client-auth-guard.test.mjs",
+          "sha256": "37d240109b80c1a2bdfc9a93d408cd1c25c747dacaaac4b02fd5a071de103fb4"
+        },
+        {
+          "path": "scripts/system-connectivity.test.mjs",
+          "sha256": "23d9db49c222166fa10c55db02a6c9d07b1ba9017d031c234ef0d1f7fb89b4c6"
+        },
+        {
+          "path": "scripts/rev4-event-stream.test.mjs",
+          "sha256": "072b87ba526138d15521464ffaf76b015d14ff756e25c2eba4a0797d7b830e1b"
+        },
+        {
+          "path": "scripts/rev4-event-schema-compat.test.mjs",
+          "sha256": "24b8b4fdb43dd0b5516e2772e8eb85abfe4612659038c34afe0acc42c3f3ce16"
+        },
+        {
+          "path": "scripts/rev4-run-event-batches.test.mjs",
+          "sha256": "9bc900d52566dcbadb91d40b4bb9c8989e9920d42e275487bbff91033572a087"
+        },
+        {
+          "path": "scripts/chat-run-state-ui.test.mjs",
+          "sha256": "fb0568bc75cdc55e2b6cf4bfa163e332b7f6501b0818889f208991b81d7d3a7e"
+        },
+        {
+          "path": "scripts/chat-interrupt.test.mjs",
+          "sha256": "8f9964683522eff65c4e6212a8a377462c69421df8fb96e518a5482fab4a054d"
+        }
+      ]
+    },
+    "clientTypecheck": {
+      "command": "npm run typecheck:client",
+      "exitCode": 0
+    },
+    "changedFileLint": {
+      "command": "npx eslint apps/client/src/app/pages/chat.page.ts scripts/chat-run-state-ui.test.mjs --max-warnings=0",
+      "exitCode": 0
+    },
+    "changedFileFormat": {
+      "command": "npx prettier --check apps/client/src/app/pages/chat.page.ts scripts/chat-run-state-ui.test.mjs",
+      "exitCode": 0
+    },
+    "diffCheck": {
+      "command": "git diff --check -- apps/client/src/app/pages/chat.page.ts scripts/chat-run-state-ui.test.mjs",
+      "exitCode": 0
+    }
+  },
+  "acceptanceBoundary": {
+    "classification": "LOCAL_SOURCE_AND_FIXTURE_REGRESSION_PASS",
+    "W05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "Current run-bound persisted-assistant speech controls and direct handlers remain disabled until stream completion.",
+      "Focused W05 suite passes 101/101; Client Angular typecheck, changed-file lint, formatting and diff check pass."
+    ],
+    "notVerified": [
+      "No Angular browser rendering or physical-device login/pairing/Chat was observed in this run.",
+      "No live relay, provider-once correlation, first-text latency, outage/reload reattachment, duplicate proof, streamed playback or lip-sync acceptance.",
+      "This local source delta is undeployed and does not change the installed phoneqa package or Production."
+    ]
+  },
+  "mutations": {
+    "sourceChanged": true,
+    "testsAddedOrChanged": true,
+    "localDatabaseWrites": false,
+    "hostedChanges": false,
+    "productionDeployment": false,
+    "apiOrWorkerRestarted": false,
+    "ownerAuthOrChat": false,
+    "phoneNetworkChanged": false
+  }
+}

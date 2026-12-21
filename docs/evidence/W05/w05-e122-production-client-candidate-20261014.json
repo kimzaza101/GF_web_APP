@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E122",
+  "workPackage": "W05",
+  "operation": "build-isolated-e121-client-candidate-with-current-production-runtime-config",
+  "capturedAtUtc": "2026-10-14T08:47:50.534Z",
+  "source": {
+    "baseEvidence": "docs/evidence/W05/w05-vercel-source-chat-stage-e114-20261014.json",
+    "baseEvidenceSha256": "4a7edb2b6bac399e92a40ca902a76c5a74dc935945ea11c43fdbdf8ca099e114",
+    "baseFileInventorySha256": "641c2a5526ea1649181e927c75584e566a686a2a1547c51cafff73315c60860b",
+    "isolatedStagePath": ".cache/w05-vercel-source-chat-e121-20261014",
+    "curatedSourceFileCountBeforeBuild": 273,
+    "candidateFileCountAfterBuild": 34949,
+    "onlySourceDeltaFromE114": "apps/client/src/app/pages/chat.page.ts",
+    "chatPageSha256": "6db902c25dce64b7729f2f67d9b32261bf83ac58e6e01d412438caf6a71a27c5",
+    "e121SourceSha256": "6db902c25dce64b7729f2f67d9b32261bf83ac58e6e01d412438caf6a71a27c",
+    "filesMissingOrUnexpectedBeforeBuild": 0
+  },
+  "productionRuntimeConfig": {
+    "sourceUrl": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+    "sourceHttpStatus": 200,
+    "capturedCopy": ".cache/w05-e121-production-runtime-config.json",
+    "bytes": 576,
+    "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "candidateConfigBytes": 576,
+    "candidateConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "exactByteMatch": true,
+    "semanticFieldMismatches": [],
+    "publicFields": {
+      "systemDataBackend": "local",
+      "remoteRelayEnabled": true,
+      "systemAudioEnabled": false
+    }
+  },
+  "build": {
+    "node": "v24.18.0",
+    "npm": "11.12.1",
+    "installCommand": "npm ci",
+    "installExitCode": 0,
+    "buildCommands": [
+      "npm run build:contracts",
+      "npm run build:behavior",
+      "npm run build:client"
+    ],
+    "exitCodes": {
+      "contracts": 0,
+      "behavior": 0,
+      "client": 0
+    },
+    "logPath": "docs/evidence/W05/w05-e122-production-candidate-build-20261014.txt",
+    "logSha256": "d61694eb643f5881e5c92f46148d1cd0661c03c603eaa2211c622e55cce828cc",
+    "bundle": {
+      "path": ".cache/w05-vercel-source-chat-e121-20261014/apps/client/dist/client/browser/main-LLSUP2SL.js",
+      "bytes": 2001727,
+      "sha256": "ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8"
+    },
+    "outputBytes": 16673896,
+    "ngswJsonPresent": true,
+    "ngswWorkerPresent": true,
+    "ngswWorkerSha256": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559",
+    "indexHtmlPresent": true
+  },
+  "inheritedSourceChecks": {
+    "evidence": "docs/evidence/W05/w05-e121-chat-reconciliation-lock-20261014.json",
+    "focusedTests": "100/100",
+    "clientTypecheckExitCode": 0,
+    "clientLintExitCode": 0,
+    "classification": "source-fixture-and-compile-evidence"
+  },
+  "sideEffects": {
+    "productionDeploymentPerformed": false,
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseOrHostedSettingsChanged": false,
+    "ownerChatMessageSent": false
+  },
+  "acceptanceBoundary": {
+    "classification": "PRODUCTION_CONFIG_CLIENT_BUILD_CANDIDATE_READY_NOT_DEPLOYED",
+    "deploymentEligibleBuild": true,
+    "w05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "An isolated 273-source-file stage matches the E114 manifest except for the reviewed E121 chat.page.ts change.",
+      "The Client production build completed against the exact runtime-config bytes currently served by Production.",
+      "The main bundle, service worker artifacts, config, and build log are SHA-256 registered."
+    ],
+    "notVerified": [
+      "Production deployment, browser/Owner EMU runtime behavior, relay receipt, or live active-run recovery.",
+      "First-text latency, stream reconnection, Android physical-device or release acceptance."
+    ]
+  },
+  "candidateValidation": {
+    "clientTypecheck": {
+      "command": "npm --prefix apps/client run typecheck",
+      "exitCode": 0,
+      "logPath": "docs/evidence/W05/w05-e122-candidate-client-typecheck-20261014.txt",
+      "logSha256": "7ac2b186b85aad3d1b0c38ea4cfad9c0bf90d74f332f2473a08491ecca37d0e2"
+    },
+    "lintAndFocusedTestHarness": {
+      "availableInCuratedDeploymentStage": false,
+      "reason": "The deploy allowlist omits root eslint.config.mjs and scripts/* test files; ESLint reports all src files ignored, and focused test files are absent.",
+      "candidateLintAttemptExitCode": 2,
+      "candidateLintLogPath": "docs/evidence/W05/w05-e122-candidate-client-lint-20261014.txt",
+      "candidateLintLogSha256": "ae0b705349b9094a65729882208c5c5b68aad8ffa45df2f27078972cb09414bc",
+      "authoritativeSourceChecksRemain": "E121 focused suite 100/100 and Client ESLint pass; E121 chat.page.ts SHA-256 matches the candidate."
+    }
+  }
+}

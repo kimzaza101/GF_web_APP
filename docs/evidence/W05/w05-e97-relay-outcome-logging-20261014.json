@@ -1,0 +1,102 @@
+{
+  "evidenceId": "E97",
+  "workPackage": "W05",
+  "operation": "sanitized-local-relay-outcome-logging-candidate",
+  "capturedAtLocal": "2026-10-14T11:06:18+07:00",
+  "implementation": {
+    "source": "infra/home-ai-worker/src/relay-outcome-log.mjs",
+    "workerEntry": "infra/home-ai-worker/src/relay-worker.mjs",
+    "directory": "D:\\GF_web_APP\\.cache\\relay-outcomes",
+    "format": "daily JSONL, UTC",
+    "persistedFields": [
+      "event",
+      "at",
+      "status",
+      "errorCode or code",
+      "systemHttpStatus",
+      "requestFingerprint (SHA-256)"
+    ],
+    "rawRequestIdPersisted": false,
+    "ownerDeviceIdsOrPayloadPersisted": false,
+    "retention": "prune event records older than 30 days",
+    "logWriteFailureChangesRelayResult": false
+  },
+  "validation": {
+    "nodeVersion": "v24.18.0",
+    "command": "npm --prefix infra/home-ai-worker test",
+    "tests": 27,
+    "passed": 27,
+    "failed": 0,
+    "prettier": "passed",
+    "gitDiffCheck": "passed",
+    "coveredCases": [
+      "persisted outcome omits raw request ID, Owner/device IDs, payload and authorization",
+      "30-day pruning removes expired records and preserves newer boundary records and unrelated files",
+      "local file-write failure is reported without throwing into relay processing",
+      "worker awaits outcome persistence before claiming another job",
+      "root test:worker:ci includes all logger regression tests"
+    ]
+  },
+  "fullCi": {
+    "command": "npm run ci",
+    "status": "passed",
+    "rootTests": 441,
+    "gatewayTests": 135,
+    "workerTests": 27,
+    "totalTests": 603,
+    "checks": [
+      "Prettier",
+      "ESLint",
+      "TypeScript typecheck",
+      "production builds",
+      "root, Gateway and worker test suites",
+      "local health smoke"
+    ],
+    "builtClientBundle": {
+      "path": "apps/client/dist/client/browser/main-4GBAWXPK.js",
+      "bytes": 1997946,
+      "sha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643",
+      "matchesReviewedE85ProductionBundle": true,
+      "deployedByThisRun": false
+    }
+  },
+  "sourceSha256": {
+    "infra/home-ai-worker/src/relay-outcome-log.mjs": "fcd01b8c4cb922453d274050ca5d92272aabfe314891cff2c382e411e81f3d45",
+    "infra/home-ai-worker/src/relay-worker.mjs": "cce55de204caa7251d09d607eef8a6859f10a7c98ced12a45b65aff1998900e4",
+    "infra/home-ai-worker/test/relay-outcome-log.test.mjs": "02d116f825babe07547e5854867a329eb55393ed41fc409b8684bc44bbe8e4f7",
+    "infra/home-ai-worker/test/relay-worker.test.mjs": "7ca1dc4cf7da7b7ee1dfcb911bcfa19f69e6eda1b053ca7725ee86cef75daa5a",
+    "package.json": "6dbfc45cf236643788a14fb90c5b2b3e25743d56d02c91d083a357c820174664"
+  },
+  "verificationLogs": {
+    ".cache/repo-audit-20261014/w05-e97/relay-worker-tests.log": "be70c9182bd8247bfbc3eedb8600f742e974a695e16efdfc608fe494b06343a1",
+    ".cache/repo-audit-20261014/w05-e97/prettier-check.log": "f20510a9da4717c51c4cffee6d0dd88d6c9a723d0a83711d01216f5b48961283",
+    ".cache/repo-audit-20261014/w05-e97/root-ci.log": "123afcf2ea184050a8b621a963210560e4b5bf13fe59baa8cafd635da9f0d04f"
+  },
+  "liveSystem": {
+    "taskName": "GFWebAppRelayWorker",
+    "taskState": "Running",
+    "lastRunTimeUtc": "2026-10-13T23:33:48Z",
+    "lastTaskResult": 267009,
+    "processId": 23360,
+    "processStartedAtUtc": "2026-10-13T23:33:48.6422549Z",
+    "workingDirectory": "D:\\GF_web_APP\\infra\\home-ai-worker",
+    "currentLoggerSourceWrittenAtUtc": "2026-10-14T03:55:36.2205698Z",
+    "newLoggerLoadedByRunningProcess": false,
+    "outcomeLogDirectoryPresent": false,
+    "serverCancellationAcknowledgementForE96": "NOT_VERIFIED"
+  },
+  "scope": {
+    "workerRestarted": false,
+    "systemApiRestarted": false,
+    "databaseChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "w08Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "limitations": [
+    "This is a local source and fixture candidate; the running worker has not loaded the logger.",
+    "A worker restart and a later real Owner EMU run are needed to verify durable live outcome capture.",
+    "No live relay job receipt, cancellation acknowledgement, first-text latency or audio acceptance is established."
+  ]
+}

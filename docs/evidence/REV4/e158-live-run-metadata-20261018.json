@@ -1,0 +1,769 @@
+{
+  "recordedAt": "2026-10-18T15:58:23.362Z",
+  "scope": "E158 controlled prompts only; query-only canonical SQLCipher metadata; no private content, IDs, tokens, or audio retained",
+  "runs": [
+    {
+      "runHash": "e3353b16f1cd33c0fb01ee94d66d623466853291b48b9f444444fab9d0f2de3a",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:04:23.651Z",
+      "terminalAt": "2026-10-18T14:05:49.192Z",
+      "errorCode": null,
+      "eventCount": 51,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "text.delta": 44,
+        "behavior.intent": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:04:23.688Z",
+          "msAfterCreated": 37
+        },
+        "text.delta": {
+          "seq": 3,
+          "at": "2026-10-18T14:05:02.203Z",
+          "msAfterCreated": 38552
+        },
+        "behavior.intent": {
+          "seq": 47,
+          "at": "2026-10-18T14:05:02.795Z",
+          "msAfterCreated": 39144
+        },
+        "audio.chunk": {
+          "seq": 48,
+          "at": "2026-10-18T14:05:48.970Z",
+          "msAfterCreated": 85319
+        },
+        "text.final": {
+          "seq": 49,
+          "at": "2026-10-18T14:05:48.971Z",
+          "msAfterCreated": 85320
+        },
+        "response.completed": {
+          "seq": 50,
+          "at": "2026-10-18T14:05:48.972Z",
+          "msAfterCreated": 85321
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 108
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 59
+        }
+      ],
+      "confirmations": []
+    },
+    {
+      "runHash": "a3ba7c6b07d6540234b607b01a5129fc42c0e8930103c52ccc98b6d93720f976",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:10:32.337Z",
+      "terminalAt": "2026-10-18T14:10:39.068Z",
+      "errorCode": null,
+      "eventCount": 34,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "text.delta": 27,
+        "behavior.intent": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:10:32.361Z",
+          "msAfterCreated": 24
+        },
+        "text.delta": {
+          "seq": 3,
+          "at": "2026-10-18T14:10:36.670Z",
+          "msAfterCreated": 4333
+        },
+        "behavior.intent": {
+          "seq": 30,
+          "at": "2026-10-18T14:10:37.052Z",
+          "msAfterCreated": 4715
+        },
+        "audio.chunk": {
+          "seq": 31,
+          "at": "2026-10-18T14:10:39.004Z",
+          "msAfterCreated": 6667
+        },
+        "text.final": {
+          "seq": 32,
+          "at": "2026-10-18T14:10:39.004Z",
+          "msAfterCreated": 6667
+        },
+        "response.completed": {
+          "seq": 33,
+          "at": "2026-10-18T14:10:39.004Z",
+          "msAfterCreated": 6667
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 58
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 69
+        }
+      ],
+      "confirmations": []
+    },
+    {
+      "runHash": "d0d54d9d745c8a2792cefad8539bb79ca18a89830b983e97852b1dfab0d3bc90",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:12:21.148Z",
+      "terminalAt": "2026-10-18T14:12:25.753Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:12:22.460Z",
+          "msAfterCreated": 1312
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:12:22.502Z",
+          "msAfterCreated": 1354
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:12:22.777Z",
+          "msAfterCreated": 1629
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:12:22.778Z",
+          "msAfterCreated": 1630
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:12:25.691Z",
+          "msAfterCreated": 4543
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:12:25.691Z",
+          "msAfterCreated": 4543
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:12:25.691Z",
+          "msAfterCreated": 4543
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 157
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 63
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "notes.create",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "cf0d98dbce490fcbdf0e0553fa69ff4a370130f62ccbb40bce0327769ce9a1c3",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:14:48.362Z",
+      "terminalAt": "2026-10-18T14:14:58.974Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:14:48.380Z",
+          "msAfterCreated": 18
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:14:48.393Z",
+          "msAfterCreated": 31
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:14:48.693Z",
+          "msAfterCreated": 331
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:14:48.694Z",
+          "msAfterCreated": 332
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:14:58.875Z",
+          "msAfterCreated": 10513
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:14:58.875Z",
+          "msAfterCreated": 10513
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:14:58.875Z",
+          "msAfterCreated": 10513
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 175
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 54
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "notes.update",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "9bd2483e1e86ead25fd5b93a785c752a732d85cb23736167bf1d85dfb2da5b2a",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:17:20.870Z",
+      "terminalAt": "2026-10-18T14:17:26.569Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:17:20.881Z",
+          "msAfterCreated": 11
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:17:20.889Z",
+          "msAfterCreated": 19
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:17:21.512Z",
+          "msAfterCreated": 642
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:17:21.512Z",
+          "msAfterCreated": 642
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:17:26.501Z",
+          "msAfterCreated": 5631
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:17:26.501Z",
+          "msAfterCreated": 5631
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:17:26.501Z",
+          "msAfterCreated": 5631
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 128
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 24
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "tasks.create",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "75af438695007fb18775cbea91d85b6b6b7652fb99cb9f536bd49af893b8c610",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:20:23.337Z",
+      "terminalAt": "2026-10-18T14:20:31.077Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:20:23.348Z",
+          "msAfterCreated": 11
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:20:23.357Z",
+          "msAfterCreated": 20
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:20:23.603Z",
+          "msAfterCreated": 266
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:20:23.604Z",
+          "msAfterCreated": 267
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:20:31.013Z",
+          "msAfterCreated": 7676
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:20:31.013Z",
+          "msAfterCreated": 7676
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:20:31.013Z",
+          "msAfterCreated": 7676
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 179
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 56
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "tasks.update",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "45dec39b519a21e5fd286c03c26e76738a4e4c306ce80c6507750918abb619c0",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:22:14.738Z",
+      "terminalAt": "2026-10-18T14:22:22.106Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:22:14.802Z",
+          "msAfterCreated": 64
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:22:14.807Z",
+          "msAfterCreated": 69
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:22:15.062Z",
+          "msAfterCreated": 324
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:22:15.063Z",
+          "msAfterCreated": 325
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:22:22.033Z",
+          "msAfterCreated": 7295
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:22:22.033Z",
+          "msAfterCreated": 7295
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:22:22.033Z",
+          "msAfterCreated": 7295
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 178
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 46
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "tasks.complete",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "b740727df3591012c8985d55b86138886ce3b29f1ee034d5e62d5dc650c1eb67",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:23:47.357Z",
+      "terminalAt": "2026-10-18T14:23:56.592Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:23:47.363Z",
+          "msAfterCreated": 6
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:23:47.372Z",
+          "msAfterCreated": 15
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:23:47.574Z",
+          "msAfterCreated": 217
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:23:47.574Z",
+          "msAfterCreated": 217
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:23:56.537Z",
+          "msAfterCreated": 9180
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:23:56.537Z",
+          "msAfterCreated": 9180
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:23:56.537Z",
+          "msAfterCreated": 9180
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 192
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 68
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "events.create",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "b828ee1b9efdc5f039a0190da3d855baf0afa92fbc5750b8c0466951d2af570a",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:25:30.535Z",
+      "terminalAt": "2026-10-18T14:25:37.636Z",
+      "errorCode": null,
+      "eventCount": 9,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "tool.proposal": 1,
+        "behavior.intent": 1,
+        "text.delta": 1,
+        "audio.chunk": 1,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:25:30.543Z",
+          "msAfterCreated": 8
+        },
+        "tool.proposal": {
+          "seq": 3,
+          "at": "2026-10-18T14:25:30.553Z",
+          "msAfterCreated": 18
+        },
+        "behavior.intent": {
+          "seq": 4,
+          "at": "2026-10-18T14:25:30.783Z",
+          "msAfterCreated": 248
+        },
+        "text.delta": {
+          "seq": 5,
+          "at": "2026-10-18T14:25:30.784Z",
+          "msAfterCreated": 249
+        },
+        "audio.chunk": {
+          "seq": 6,
+          "at": "2026-10-18T14:25:37.570Z",
+          "msAfterCreated": 7035
+        },
+        "text.final": {
+          "seq": 7,
+          "at": "2026-10-18T14:25:37.570Z",
+          "msAfterCreated": 7035
+        },
+        "response.completed": {
+          "seq": 8,
+          "at": "2026-10-18T14:25:37.570Z",
+          "msAfterCreated": 7035
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 185
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 62
+        }
+      ],
+      "confirmations": [
+        {
+          "tool_name": "events.update",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "runHash": "cf241ec61dc8a5869f834445f58355034a27b011edf25eea2a546f2b22433141",
+      "state": "completed",
+      "createdAt": "2026-10-18T14:35:27.491Z",
+      "terminalAt": "2026-10-18T14:35:38.227Z",
+      "errorCode": null,
+      "eventCount": 87,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3,
+        "text.delta": 74,
+        "behavior.intent": 4,
+        "audio.chunk": 4,
+        "text.final": 1,
+        "response.completed": 1
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T14:35:27.499Z",
+          "msAfterCreated": 8
+        },
+        "text.delta": {
+          "seq": 3,
+          "at": "2026-10-18T14:35:27.976Z",
+          "msAfterCreated": 485
+        },
+        "behavior.intent": {
+          "seq": 17,
+          "at": "2026-10-18T14:35:28.158Z",
+          "msAfterCreated": 667
+        },
+        "audio.chunk": {
+          "seq": 81,
+          "at": "2026-10-18T14:35:30.782Z",
+          "msAfterCreated": 3291
+        },
+        "text.final": {
+          "seq": 85,
+          "at": "2026-10-18T14:35:38.166Z",
+          "msAfterCreated": 10675
+        },
+        "response.completed": {
+          "seq": 86,
+          "at": "2026-10-18T14:35:38.166Z",
+          "msAfterCreated": 10675
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "assistant",
+          "count": 1,
+          "characters": 151
+        },
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 45
+        }
+      ],
+      "confirmations": []
+    },
+    {
+      "runHash": "9d4e04134977e6c83224fb4edb09606d668bc667ad252334c424d9eb009d7d23",
+      "state": "cancelled",
+      "createdAt": "2026-10-18T15:56:41.926Z",
+      "terminalAt": "2026-10-18T15:56:46.314Z",
+      "errorCode": null,
+      "eventCount": 3,
+      "contiguous": true,
+      "kinds": {
+        "run.state": 3
+      },
+      "milestones": {
+        "run.state": {
+          "seq": 1,
+          "at": "2026-10-18T15:56:41.943Z",
+          "msAfterCreated": 17
+        }
+      },
+      "messageRoles": [
+        {
+          "role": "user",
+          "count": 1,
+          "characters": 13
+        }
+      ],
+      "confirmations": []
+    }
+  ],
+  "controlledNotes": [
+    {
+      "title": "E158 renamed",
+      "bodySha256": "ccc7e303b46484313338e213f8afccf6012040c90a684012d4dbc5f526eea883",
+      "bodyPreserved": true
+    }
+  ],
+  "controlledTasks": [
+    {
+      "title": "E158 task updated",
+      "status": "done",
+      "version": 3
+    }
+  ],
+  "controlledEvents": [
+    {
+      "title": "E158 event updated",
+      "start_at": "2026-10-19T03:00:00.000Z",
+      "end_at": "2026-10-19T03:30:00.000Z",
+      "version": 2
+    }
+  ],
+  "controlledReminders": [
+    {
+      "title": "E158 emulator reminder",
+      "remind_at": "2026-10-18T15:17:00.000Z",
+      "status": "cancelled"
+    },
+    {
+      "title": "E158 background delivery",
+      "remind_at": "2026-10-18T14:29:00.000Z",
+      "status": "fired"
+    },
+    {
+      "title": "E158 reboot delivery",
+      "remind_at": "2026-10-18T14:33:00.000Z",
+      "status": "fired"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # ADR-0006: Home-pull AI jobs through Supabase Queues
 
+> **Rev4 transport update (2026-10-11):** The user selected a Vercel Client and authenticated opaque Supabase relay with outbound PC polling and canonical local SQLite. P07/G07 remains historical and its readable queue payload must not be reused for Rev4 user content. ADR-0010 controls the current request/result contract; this ADR remains in force only for historical G07 and the invariant that the PC initiates outbound connections.
+
 - Status: Accepted by the user on 2026-10-08
 - Supersedes: the cloud-to-home tunnel decision in ADR-0005; local gateway/Ollama security decisions remain in force
 - Scope: P07/G07 routing and future P08 request/status integration
@@ -18,7 +20,7 @@ Supabase Queues is a durable, pull-based Postgres queue. A consumer can poll it 
 4. Keep Ollama on 127.0.0.1:11434 and the Home AI Gateway on 127.0.0.1:3002. Do not open inbound firewall ports, publish either service, or configure a tunnel for this route.
 5. The worker must not receive a Supabase service-role/secret key. Queue access is limited to the worker identity and queue operations. User ownership is established by the cloud API from a verified JWT; never trust user_id supplied by an LLM or worker payload.
 6. Queue messages use bounded schemas and run IDs. Protect enqueue/claim/complete with idempotency, visibility timeout, bounded retry, failure handling, expiry/retention, and logs that omit raw prompts, model output, authorization headers, and credentials.
-7. P08 remains on hold. Its conversation schema, chat UI, and user-facing run/status endpoints do not start under this ADR; this decision only changes the route and its prerequisite contract.
+7. At the time of this ADR, P08 remained on hold. A separate explicit user instruction on 2026-10-10 released local P08–P12 implementation; that release is not granted by this ADR and does not pass R2 or G08. This decision only changes the route and its prerequisite contract.
 
 ## Consequences
 
@@ -34,8 +36,8 @@ Supabase Queues is a durable, pull-based Postgres queue. A consumer can poll it 
 
 For G07, use one result path: the worker posts to NestJS `POST /internal/ai-runs/finalize`, which persists the receipt before returning. There is no `assistant_ai_results` publisher or consumer; the legacy queue remains inactive. The hosted request → worker → Gateway → NestJS receipt path and the expiry, retry, redelivery, and retention fault checks passed; see `docs/evidence/P07/hosted-roundtrip.md`.
 
-This clarifies the P07/G07 implementation path. ADR-0007 remains proposed for P08 decisions, and the user's P08 hold remains in force. The local G07 API listener does not establish public HTTPS hosting or Android reachability.
+This clarifies the P07/G07 implementation path. ADR-0007 remains proposed for P08 decisions. At this 2026-10-09 checkpoint, the user's P08 hold remained in force; a separate user instruction released P08 implementation on 2026-10-10, as recorded in ADR-0007. The local G07 API listener does not establish public HTTPS hosting or Android reachability.
 
-## Network-direction amendment for Rev4 (2026-10-10)
+## Network-direction amendments for Rev4 (2026-10-10 to 2026-10-11)
 
-The user amended D03/D04 on 2026-10-10 to permit private-overlay ingress to the NestJS System API on the Home PC; see [ADR-0009](0009-private-overlay-ingress.md). This supersedes only ADR-0006's no-inbound rule as the **Rev4 target network direction**. The accepted G07 queue implementation and its evidence above remain historical evidence for the hosted synthetic tool-free queue path. No overlay provider/configuration or remote route is selected or verified, and the Node-RED queue worker must not be retired until a separate migration/rollback/retention decision is accepted. P08 remains on hold and R2 remains a mandatory pre-P08 gate.
+The user selected private-overlay ingress on 2026-10-10, then superseded it for app traffic on 2026-10-11 with Vercel Client + Supabase Auth/relay + outbound PC polling; see [ADR-0009](0009-private-overlay-ingress.md) and [ADR-0010](0010-vercel-supabase-pc-relay.md). The accepted G07 queue implementation and evidence above remain historical evidence for its synthetic tool-free hosted-poll path. The existing Node-RED worker must not be retired or repurposed with P08 content until a separately reviewed migration, rollback, encryption, and retention contract is implemented. P08 implementation remains authorized; R2/G08/C0 are not passed.

@@ -1,19 +1,42 @@
 {
   "evidenceId": "W00-E14",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "date": "2026-10-13",
   "workspace": "D:\\GF_web_APP",
   "branch": "codex/rev4-ai-core",
   "sourceSnapshotCommit": "499016ad6fc08dd819b0e938b3bcf0002ed0d0e4",
   "portabilityFixCommit": "f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9",
   "cleanCheckout": ".cache/w00-clone-499016a",
+  "totalTrackedPathsInSnapshot": 834,
   "reviewedSourcePathsInSnapshotCommit": 329,
-  "excludedCategories": [
-    "infra/tts-service implementation and voice/audio datasets",
-    "docs/evidence existing user evidence except this W00 manifest",
-    "generated binaries/builds/APKs/PDFs/databases/caches",
-    "runtime .env and credentials; only .env.example templates included"
-  ],
+  "excludedCategories": {
+    "notAddedInW00Commit": [
+      "working-tree modifications and untracked files under infra/tts-service/* were not staged in W00 commits 499016a/f802ea5 (however, the snapshot tree f802ea5 still retains 96 historically tracked paths under infra/tts-service/* from parent 1cce67b, including 24 .pyc files under __pycache__ and 38 audio files: 35 .wav and 3 .m4a under cache/ and voices/)",
+      "working-tree modifications and untracked files under docs/evidence/* were not staged in W00 commits 499016a/f802ea5 (however, the snapshot tree f802ea5 still retains 99 historically tracked evidence paths from parent 1cce67b; this W00 manifest was committed afterward in de6e3d0)"
+    ],
+    "absentFromSnapshot": [
+      "runtime .env files, private keys, DPAPI key files, tokens, and live credentials (0 tracked in f802ea5; only 8 .env.example templates are tracked)",
+      "generated workspace build outputs (dist/, .angular/, node_modules/, .cache/), Android APK binaries (.apk), PDFs (.pdf), and SQLite/SQLCipher database files (.db, .sqlite, .sqlite3) (0 tracked in f802ea5)",
+      "untracked evidence artifacts in the working tree that were not committed in prior history (including docs/evidence/W00/w00-source-manifest-20261013.json at commit f802ea5)"
+    ],
+    "trackedLegacySummaryInSnapshot": {
+      "snapshotTreeCommit": "f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9",
+      "totalTrackedPaths": 834,
+      "w00StagedPaths": 329,
+      "infraTtsServiceTrackedPaths": 96,
+      "trackedPycFiles": 24,
+      "trackedAudioFiles": 38,
+      "trackedAudioBreakdown": {
+        "wav": 35,
+        "m4a": 3
+      },
+      "trackedPriorEvidencePaths": 99,
+      "trackedGradleWrapperJar": 1,
+      "trackedEnvExampleTemplates": 8,
+      "trackedRuntimeEnvOrSecrets": 0,
+      "trackedDistApkPdfDbPaths": 0
+    }
+  },
   "environment": {
     "node": "v24.18.0",
     "npm": "11.12.1",
@@ -35,7 +58,7 @@
     "command": "npm run ci",
     "exitCode": 0,
     "log": ".cache/repo-audit-20261013/w00-final-clone-full-ci.log",
-    "sha256": "288cb8c19b63c3eada69874f6e206c4412ea27273f646dc5914c9508485bc80ae",
+    "sha256": "288cb8c19b63c3ead69874f6e206c4412ea27273f646dc5914c9508485bc80ae",
     "suites": {
       "mainNodeTests": "301 passed, 2 skipped, 0 failed (303 tests)",
       "gatewaySafe": "123 passed, 0 failed",
@@ -59,12 +82,116 @@
       "no live model inference or Owner data operation"
     ]
   },
+  "artifactVerification": {
+    "snapshotCommit": "f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9",
+    "checkoutPath": "D:\\GF_web_APP\\.cache\\w00-clone-499016a",
+    "verifiedAt": "2026-10-13T13:54:46+07:00",
+    "verificationCommand": "git -C D:\\GF_web_APP\\.cache\\w00-clone-499016a rev-parse HEAD; git -C D:\\GF_web_APP\\.cache\\w00-clone-499016a status --porcelain; Get-FileHash over config and dist outputs + ngsw.json SHA-1 hashTable cross-check",
+    "originalBuildWindowIct": "2026-10-13T13:21:15.110+07:00 to 2026-10-13T13:21:55.905+07:00",
+    "ciLogBundleCompleteUtc": "2026-10-13T06:21:45.222Z",
+    "ngswTimestampMs": 1791872505219,
+    "ngswTimestampUtc": "2026-10-13T06:21:45.219Z",
+    "ngswHashTableCheck": "52/52 files in apps/client/dist/client/browser matched SHA-1 entries in ngsw.json (0 mismatches)",
+    "postCiModifiedFilesInCheckout": 0,
+    "workingTreeIsolationCheck": "Verified isolated from shared W01/W02 working tree: clean clone client main bundle is main-5ZKTD5Y4.js (sha256 a132a93d0f7c4d3f0a73f8895afea5fb70015a9fc385d7d77d6e7d59dcb40ccd) vs shared working tree main-OQIE2X7J.js (sha256 ad88c570555f3273b44578be1a3c3b7ee7b8f83f951782fc52ac3e2b4ac3fa67); clean clone apps/api/dist/local-auth/local-session.guard.js is b84b8c905ea428305f284f0ac2f9c454d79384eb10b4c1271c42100023593005 vs shared working tree ae43dad0ddba3757e74143c92751c0a7a4f2f8cd2d96262a13d842ee6f2e1ed6",
+    "sidecarManifest": ".cache/repo-audit-20261013/w00-clone-build-config-hashes.sha256",
+    "sidecarEntries": 385,
+    "sidecarSha256": "a986f10795acefe39b3eee0ff1de01fd47ffd8cddfde8b480c94bc67d47ab065"
+  },
+  "configHashes": {
+    "package.json": "f7f7f2fe930fc87178ecb41afe292206e88528a5a5f66058f4c8bc1bbe40ace4",
+    "package-lock.json": "4870d6b1fa20a73733940d47721660ae0ef7fc57421c8f20c99fa1edf5e05be7",
+    ".nvmrc": "e326b5cc77d5d52db959fb26b64ca8a56c5d01c9ab11e9f7b3d3920cf8a0e72a",
+    ".npmrc": "a60749deea2b225513201786e69289a76baebb2eb59b0d0cafae767e4cc24a6d",
+    "eslint.config.mjs": "4f2e9714900f3704c3222f18f8cdf8fd60193db0ecc7a5b5034b42b8d436a596",
+    "vercel.json": "51f2b6f2a8c5c96b0642f54cb70e9e047a77c078cdb6f5708034974361c3eb67",
+    ".github/workflows/ci.yml": "213675b9b15324ec8c186934ea384fd9ac944501e941d2516903b9a97c4efdf2",
+    ".env.example": "ba526c0d41c8a0cf5b9089078588d4215aeb95d99bf60b54fc5b9e2d84293f5e",
+    "apps/client/package.json": "210237cab0dae9d137796e8a88c4ccfac6f2c1e07d56629e5937cecb4f9a75b2",
+    "apps/client/angular.json": "73639bcb30d5e5592828f568a4cf83a74107309dfb50ab357e8b5b35c279681a",
+    "apps/client/tsconfig.json": "dd8567e237544d16881378f0f2d9ef14912da51905ba12c56ececc8160b2cdac",
+    "apps/client/tsconfig.app.json": "c5a267c2d8699b1332f83bf00c36a30c0684abbef34efc107908cb5244a79004",
+    "apps/client/capacitor.config.ts": "1c1795531d3250c50eb79bb3d147153218c42304cf4372cab5eea855dff21339",
+    "apps/client/ngsw-config.json": "9b822c76f8537194291c3878d7086ef11357a0fc8ab4766411106dbee199bf3b",
+    "apps/client/.env.example": "231b609bcadf15b704c2995c544d395e1a16c968066da250b02d5096a49d95dd",
+    "apps/client/src/assets/runtime-config.json": "b6368b14abebe3e8f37ecaa836edc044e0c2cdfd1e2f09fcb3bc1ddb07726b93",
+    "apps/api/package.json": "8a033ac789d083bee800e4c7bfea30d8f94f216cab4628d66b5073fa2bfa7e1c",
+    "apps/api/tsconfig.json": "bf833c158ede0033c0ceee192b011cc0efe631611e486d9ff3c9b47588e8fcac",
+    "apps/api/tsconfig.build.json": "142d45cdbe55d890d7adb19056923fe0f22718ae8baac308adc85a5d4adf8b62",
+    "apps/api/.env.example": "0aabcb037898baa3bd976088003767252d3492f7f1323f7745b1c824d8f97214",
+    "packages/contracts/package.json": "0f57778aeec6e261cb65631f2c294f0763e20bbe3c59ff400685b89cfa321a43",
+    "packages/contracts/tsconfig.json": "7af719bbb50f5e6ecf4be1f368f5f3bf4cb3aa122cb9b802428a11c6aedb78fd",
+    "packages/behavior-planner/package.json": "8620d86448fcff01f376e65261671ac19841692c3a3d71e43fe2c269896ff525",
+    "packages/behavior-planner/tsconfig.json": "7af719bbb50f5e6ecf4be1f368f5f3bf4cb3aa122cb9b802428a11c6aedb78fd",
+    "infra/home-ai-gateway/package.json": "8638765ba66876e461234b283f596f5b9ac92293b11126125ae6e647a5d58a68",
+    "infra/home-ai-gateway/.env.example": "27b09076fb962b136793c66392ab018d113c4c253017d61077acceea993dee23",
+    "infra/home-ai-worker/package.json": "48977108d05b29d028c6263a9a8139d0d4261a4cd503028f87162766e4727b68",
+    "infra/home-ai-worker/.env.example": "6e4ec6d0b73527a68c44c84c7d7b4fbc02f43fcd056fbcdccc6f786ac6b1e6cc",
+    "infra/n8n/.env.example": "194e2fe79684cceccd8a88646f620022aeaf5cb4e75651ffa9012235789f0f84",
+    "infra/node-red/.env.example": "12506e2d442112817bf41252f4f5d9c4ee21d4f8605a1f1ecf290876b3302388",
+    "infra/tts-service/.env.example": "b9efb3c4c73a44392fa7de72781660e4df68b64a2e7884dfcb778d0a9d2e37bd"
+  },
+  "buildHashes": {
+    "directoryManifestSha256": {
+      "packages/contracts/dist": {
+        "fileCount": 39,
+        "sha256": "10db20c940c0402a3b7bc804b4cb9e906840c99715cd7d59559e98f38bfc6250"
+      },
+      "packages/behavior-planner/dist": {
+        "fileCount": 39,
+        "sha256": "c36fbe0e53a66ffab942602061a4feda0d8cb6279b062db585eccb7a65eee94f"
+      },
+      "apps/api/dist": {
+        "fileCount": 177,
+        "sha256": "4318724ff7e513c573d1410844cf04ebf815c8673436bada4678e5d79aa8ddaa"
+      },
+      "apps/client/dist/client/browser": {
+        "fileCount": 98,
+        "sha256": "0d80558784459258c6aa6e83e06b3227274b4df9b736441330f7f15c918a3c3e"
+      },
+      "apps/client/dist/client": {
+        "fileCount": 99,
+        "sha256": "2b1c40bb086535b44e2ea8b43789b94d4d2fb38f099038b5ab5a040a7ca4e28e"
+      }
+    },
+    "artifacts": {
+      "packages/contracts/dist/index.js": "70b6586634f6237d1b2e65dd6718ffab03affe16a7a2c9d605f9ac1f16df9bb0",
+      "packages/contracts/dist/index.d.ts": "fcce28de1c099e6ec5ddfcfec7f0a6d18f6583fde88a1433cf06dd254817808b",
+      "packages/contracts/dist/rev4-core.js": "3d87014a19aaf1c44c0cefa44a8b968a0bae59a95b8a892ee6a14e035085262f",
+      "packages/contracts/dist/rev4-events.js": "c611ab686301571ae10f81a25bae7ed095fdc55de89ed20270b94f8b116c122d",
+      "packages/contracts/dist/rev4-system-port.js": "c31a7e4d9e0f66508224fa61557b5ee8b0feafdbad54decb6eefec39969dd032",
+      "packages/contracts/dist/rev4-audio.js": "e6438eaf2bb256250e67e5cf1b6c6680745a78a75bced1f05c6edd17698334b2",
+      "packages/behavior-planner/dist/index.js": "cd02bbdae00b5661e8451573943587fff4eb3d3e5d4696a3eded786657ac12c2",
+      "packages/behavior-planner/dist/index.d.ts": "fafbf1f5e7fc91a3ed6c6819f22b10d45e5029997d26b417067fc0bf636782e3",
+      "packages/behavior-planner/dist/behavior-planner.js": "86955b694525a014a2280ca7c6376670d251851d5f818cf63d8648e97e67a1ec",
+      "apps/api/dist/main.js": "47bfad99d03347704bebbb406237db8af9499791988767d2db183cbd43fe7c80",
+      "apps/api/dist/app.module.js": "dee82d100b43a3923239ade245707d3dbb6bc103f0e44fdfb246289a9b396843",
+      "apps/api/dist/server-host.js": "c1d7d7fb3e728ae57a6af60823ed4a9fe877206139e75a4a6186b643560ea7f1",
+      "apps/api/dist/local-auth/local-session.guard.js": "b84b8c905ea428305f284f0ac2f9c454d79384eb10b4c1271c42100023593005",
+      "apps/api/dist/local-auth/local-session.service.js": "0326cc48d41b492f0c2f1d9075a0c4d7a3bebcfe1564db7620cdeab620a26afc",
+      "apps/api/dist/local-data/database.js": "230c32cca6349a315d1cd00fcc4dd132af2a98bfd3af2c577b9bce177a370dbc",
+      "apps/api/dist/assistant-runtime/rev4-runs.service.js": "02165c149e848aebce7fc1a1cc1b8c88b1f6eb3ffe567a259e7ff2e23a411841",
+      "apps/api/dist/assistant-runtime/rev4-system-port.controller.js": "a379228f99553482bb368a6d7feab9920cacfaa7849110fad6eca1c15834fc18",
+      "apps/client/dist/client/browser/index.html": "216c4b689be05fcb68b425cadd3124affd4fd337ac13fc736aae011a810e14a9",
+      "apps/client/dist/client/browser/main-5ZKTD5Y4.js": "a132a93d0f7c4d3f0a73f8895afea5fb70015a9fc385d7d77d6e7d59dcb40ccd",
+      "apps/client/dist/client/browser/polyfills-HCVZEMXE.js": "f1b35a3b4db37b73ca0281d6b6247701465ff9e56a7a7b3aff9784518dc2c30a",
+      "apps/client/dist/client/browser/styles-JOFBVNGP.css": "caa7788486617c3d67ea61148f0deb63413e1ef938305fbb6232ba83e2e54350",
+      "apps/client/dist/client/browser/chunk-BhxAoMEa.js": "553c0b04464da969e925c46e6d70432084864401c0fabb8f6f3c72e3ff07935c",
+      "apps/client/dist/client/browser/chunk-IL16omzb.js": "ca04b1bf1cb759460f141b26ec5314b81643e72c42506c5e691d3c9c7334e3b6",
+      "apps/client/dist/client/browser/chunk-Cn_I36rQ.js": "cfc5b35b1dd68f93daa7f8c847127e522dc41d176bc930aca2b805711415e00b",
+      "apps/client/dist/client/browser/ngsw.json": "34a7cce8e56904173bbf5e345bf17b01a9b1fac89c3269e5ebe99ca400de3b0c",
+      "apps/client/dist/client/browser/ngsw-worker.js": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559",
+      "apps/client/dist/client/browser/manifest.webmanifest": "452584602b3babbb4bc24a816f254b9f1d2b5b94d5e95f92b87b287952e1c0ba",
+      "apps/client/dist/client/browser/assets/runtime-config.json": "b6368b14abebe3e8f37ecaa836edc044e0c2cdfd1e2f09fcb3bc1ddb07726b93",
+      "apps/client/dist/client/3rdpartylicenses.txt": "3369058be21ad91f102f5ee12040495ffab7748454605c76358df9b5a8831bbe"
+    }
+  },
   "sourceChanges": [
     "Gateway production factory now imports and wires LiveSpeechProvider; factory regression coverage includes Audio on/off and config validation",
     "root format check includes Gateway and worker source/tests with --end-of-line auto for CRLF clean checkout",
     "root lint and safe Gateway/worker test scopes included; real Gateway live-model suite remains opt-in"
   ],
-  "result": "W00 CLOSED: clean npm ci checkout and full CI succeeded; source snapshot, Audio factory regression coverage, and reproducible safe CI scope are recorded.",
+  "result": "W00 CLOSED: clean npm ci checkout and full CI succeeded; source snapshot, Audio factory regression coverage, reproducible safe CI scope, and verified build/config hashes bound to snapshot f802ea56c91b3867fa8adcfdf7ea27d9e27d1bd9 are recorded.",
   "nextDependency": "W01 paired-only System policy and W02 Audio startup/config branches",
   "secretsIncluded": false
 }

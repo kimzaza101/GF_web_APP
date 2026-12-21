@@ -545,7 +545,7 @@ function resignRunGrant(grant) {
 test("Rev4 System: LocalDatabase initializes SQLite with WAL mode and schema", () => {
   const localDb = new LocalDatabase(testDbPath);
   assert.ok(localDb.db);
-  assert.equal(Number(localDb.db.pragma("user_version", { simple: true })), 7);
+  assert.equal(Number(localDb.db.pragma("user_version", { simple: true })), 10);
 
   // Check WAL mode
   const journalMode = localDb.db.prepare("PRAGMA journal_mode;").get();
@@ -575,7 +575,7 @@ test("Rev4 System: schema v1 migrates task idempotency to a partial unique index
     localDb = new LocalDatabase(migrationPath);
     assert.equal(
       Number(localDb.db.pragma("user_version", { simple: true })),
-      7,
+      10,
     );
     const index = localDb.db
       .prepare("PRAGMA index_list(tasks)")

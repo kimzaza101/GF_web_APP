@@ -1,0 +1,53 @@
+{
+  "checkedAtLocal": "2026-10-12T13:23:31+07:00",
+  "localSystem": {
+    "status": "ok",
+    "storage": "ok",
+    "freeDiskGiB": 8.87,
+    "backups": {
+      "status": "fresh",
+      "count": 5,
+      "newestAgeSeconds": 3207,
+      "maxAgeSeconds": 108000
+    },
+    "availableRamGiB": 3.69,
+    "gpuFreeMiB": 13572
+  },
+  "services": {
+    "api": {
+      "state": "responding"
+    },
+    "nodeGateway": {
+      "state": "responding"
+    },
+    "tts": {
+      "state": "unreachable"
+    },
+    "privateOverlay": {
+      "state": "online"
+    }
+  },
+  "localServicesResponding": true,
+  "apiReady": "ready",
+  "gateway": {
+    "status": "ok",
+    "activeInferences": 0,
+    "memory": {
+      "vector_enabled": false,
+      "automatic_capture_enabled": false,
+      "embedding_profile_configured": false,
+      "embedding_model": null,
+      "embedding_profile_key": null,
+      "embedding_dimensions": null
+    },
+    "audioEnabled": false
+  },
+  "d05Watcher": {
+    "pid": 16336,
+    "alive": true,
+    "startFloorRamGiB": 8,
+    "startFloorVramMiB": 4096
+  },
+  "productionBundle": "main-A3SKVIVO.js",
+  "adbDeviceCount": 0
+}

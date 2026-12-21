@@ -1,0 +1,27 @@
+{
+  "operation": "w05-e63-public-production-linkage",
+  "capturedAtUtc": "2026-10-13T22:23:17.203Z",
+  "productionOrigin": "https://gf-web-app-secretary.vercel.app",
+  "deploymentId": "dpl_6WMWYoK9MrMzSjh9Rgjkd8tjjhgo",
+  "deploymentReadyState": "READY",
+  "target": "production",
+  "productionHtmlStatus": 200,
+  "main": "main-JHHVODBZ.js",
+  "mainBytes": 1992058,
+  "mainSha256": "5e407b6e9383ee366061ef928ebfe8059ef62d85c0e07b27c65698eeb7311097",
+  "candidateBytesMatch": true,
+  "maxEightEventContractPresent": true,
+  "boundedEventRoutePresent": true,
+  "runtimeConfigStatus": 200,
+  "runtimeConfigBytes": 576,
+  "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+  "runtimeConfigExactMatch": true,
+  "runtimeFlags": {
+    "backend": "local",
+    "relay": true,
+    "audio": false,
+    "publicSignup": false
+  },
+  "ownerFlowVerified": false,
+  "physicalDeviceVerified": false
+}

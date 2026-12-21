@@ -1,0 +1,7 @@
+# Android current-session mobile recheck — 2026-10-13 00:05 ICT
+
+The attached HONOR DNP-NX9 (Android 16) was visible to ADB. The installed Production-config debug APK restored its existing paired session after a WebView reload, returned to `/home`, and settled with no visible connectivity banner or Home error/loading indicator.
+
+The bounded WebView network trace recorded five encrypted relay job submissions accepted with HTTP 202 and three relay poll responses with HTTP 200. After the trace window ended, a separate read-only UI snapshot four seconds later showed the Home page settled with zero summary error cards. The trace deliberately omitted response bodies, query values, authorization headers, session tokens, and business content, so it does not independently establish the terminal result for all five jobs. The prior same-APK trace recorded five accepted and five completed responses: [earlier mobile relay evidence](android-mobile-relay-live-20261012T2224-ict.json).
+
+The test automation did not collect credentials, session tokens, relay response bodies, or business content. The app used its existing session normally. No password was entered, no pairing was created or revoked, and no business record was changed. This confirms existing-session reload and read-only mobile UI continuity; fresh password sign-in, signed Android release, offline restart, and write-path acceptance remain open. The machine-readable record is [here](android-current-session-mobile-recheck-20261013T0005-ict.json).

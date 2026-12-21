@@ -1,0 +1,24 @@
+<!-- Example snippets: use in existing Ionic + Angular component. -->
+<!-- Ensure your Angular assets config copies src/assets/ui to the build. -->
+
+<!-- Navigation variants are explicit vector files. -->
+<ion-tab-button tab="home" aria-label="หน้าแรก">
+  <img class="aria-icon aria-icon--nav" [src]="activeTab === 'home'
+        ? 'assets/ui/icons/navigation/home-active.svg'
+        : 'assets/ui/icons/navigation/home-inactive.svg'"
+       width="24" height="24" alt="" aria-hidden="true" />
+  <ion-label>Home</ion-label>
+</ion-tab-button>
+
+<!-- Controls: hit box at least 44x44. Label belongs to the button. -->
+<button class="aria-icon-button" type="button" aria-label="สร้างงานใหม่" (click)="createTask()">
+  <img class="aria-icon" src="assets/ui/icons/actions/add.svg" width="20" height="20" alt="" />
+</button>
+
+<!-- Dynamic state; always show accompanying accessible text/status. -->
+<div role="status" aria-live="polite" class="connection-state">
+  <img class="aria-icon aria-icon--status"
+       [src]="isCoreConnected ? 'assets/ui/icons/system/online.svg' : 'assets/ui/icons/system/offline.svg'"
+       width="18" height="18" alt="" aria-hidden="true" />
+  <span>{{ isCoreConnected ? 'AI Core พร้อมใช้งาน' : 'AI Core ออฟไลน์' }}</span>
+</div>

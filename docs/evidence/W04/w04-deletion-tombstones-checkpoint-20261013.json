@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E25",
+  "capturedAtUtc": "2026-10-13T10:30:30Z",
+  "workPackages": ["W04", "W05"],
+  "status": "TOMBSTONE_SOURCE_AND_FIXTURES_PASS; LOCAL_MIGRATION_PENDING; REMOTE_RECOVERY_OPEN",
+  "ownerPolicy": {
+    "retention": "Keep content-free conversation deletion tombstones until the Owner deletes them after rotating all older backups.",
+    "automaticExpiry": false,
+    "releaseRequirements": [
+      "Authenticated Owner only",
+      "Owner confirms every older backup was rotated",
+      "Tombstone has been marked applied"
+    ]
+  },
+  "implementation": {
+    "migration": "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql",
+    "migrationStatus": "local only; not applied to Supabase",
+    "metadataFields": [
+      "owner_id",
+      "conversation_id",
+      "tombstone_id",
+      "created_at",
+      "applied_at"
+    ],
+    "writeOrdering": "System records the service-role tombstone before local conversation deletion; if remote recording fails, local content remains.",
+    "restoreOrdering": "Portable restore fetches every owner-scoped keyset page, validates owner and content-free schema, replays all rows regardless of applied_at into the staging SQLCipher DB, then publishes.",
+    "pagination": "500 rows per keyset page; fail closed above 100000 records; duplicate/non-advancing pages rejected.",
+    "directTableAccess": "RLS enabled, deny-all anon/authenticated policy, and direct table privileges revoked; service-role RPCs record/list/mark/release with applied acknowledgements capped at 500 IDs.",
+    "ownerFunctions": "Paired Client calls the authenticated local System API to list metadata and request release; System scopes the owner through LocalSessionGuard and releases only an applied tombstone after explicit backup-rotation confirmation."
+  },
+  "verification": {
+    "targetedSuite": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "log": ".cache/repo-audit-20261013/w04-tombstones-targeted.log",
+      "sha256": "4364bda874811055b66e781c13d58e84e660b2d30fa167a188a8fb052d53b5a0"
+    },
+    "fullCi": {
+      "root": {
+        "tests": 337,
+        "passed": 337,
+        "failed": 0
+      },
+      "gateway": {
+        "tests": 130,
+        "passed": 130,
+        "failed": 0
+      },
+      "worker": {
+        "tests": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "total": 483,
+      "formatLintTypecheckBuildAndHealthSmoke": "passed",
+      "log": ".cache/repo-audit-20261013/w04-tombstones-full-ci.log",
+      "sha256": "eef443f4b2d141f022506575969a7fdc7bda21d10b92d50246c1b93b09dc79df"
+    },
+    "builds": {
+      "api": "passed",
+      "client": "passed"
+    }
+  },
+  "sourceSha256": {
+    "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+    "apps/api/src/assistant-runtime/rev4-recovery-tombstones.service.ts": "5a77699aab2a8e4c0e1990f46bcd3040c58910fbfbba7185054335e70b8d8bea",
+    "apps/api/src/assistant-runtime/rev4-conversation.repository.ts": "72f3359ee91ce0b2ae0a9f62572e2b1a15fb2c55c30ec8ecf44341e1bf543e06",
+    "apps/api/src/assistant-runtime/rev4-conversation.service.ts": "85359b40772010a31dab9a6ff2efda072ca74d3f190ba928f4646cc3b20eb7b2",
+    "apps/api/src/assistant-runtime/rev4-conversation.controller.ts": "3965c1abde9eec0d095b05817f5bd8be999055fde14d7316bde0adcd23c61e2e",
+    "apps/api/src/app.module.ts": "c888d700e74b7ea0c78358f8883171e3ad4aaa1f602d0307e5218422a660d19d",
+    "apps/client/src/app/core/chat-api.service.ts": "885f33c30083ecd48f18e895c60dc931948ed6b036f5b88a81851a224f353d06",
+    "apps/client/src/app/pages/profile-settings.page.ts": "1f54da57b1c360e0d2f34367c3c75705640a378914fd188bc975c11c49412432",
+    "packages/contracts/src/rev4-conversations.ts": "005f7d84f68d979fc97f1e596af0b012bc4c5078ae4c54222d098941038bb9c4",
+    "packages/contracts/src/index.ts": "76e457f35a88f12e65a3be0e708fd8427135893afce3826161437689e2eb5c33",
+    "scripts/local-portable-recovery.mjs": "7a34c509a017781755c3003a37a218ccebafdc362508b8cc4c4b8dcddb5deaf5",
+    "scripts/rev4-portable-recovery.test.mjs": "bf12da60ae6e1c9acf97b34b94d664856252ee6fa94c43b80accd2e6f78682cf",
+    "scripts/rev4-recovery-tombstones.test.mjs": "99218405c83f7dd42d2813c6c0cc535865e548dacdb0443ce0b0c5c349064853",
+    "scripts/rev4-test-db.mjs": "6882a225945c021edf3a034d5b9b9744e77dc95d74426ef09c7807f81cf00a8a",
+    "scripts/rev4-p08-http.test.mjs": "af79efa217da645afbd0af34f36cadb2c06de6e76c16b01fa81a7c7d4f655d8c"
+  },
+  "limitations": [
+    "No Supabase migration was applied and no production data/config/deployment was changed.",
+    "Local Supabase SQL lint/integration could not run because Docker Desktop's Linux engine pipe was unavailable; migration SQL still requires database-backed validation before application.",
+    "No `.gfrec` archive exists at the approved H: destination; cloud sync, independent profile/device restore, rollback, and real tombstone retrieval from Supabase remain unverified.",
+    "The actual Client/System flow was tested with isolated SQLCipher and test RPC fixtures; W04/W05 remain open pending migration deployment approval and Owner recovery/device evidence."
+  ],
+  "batchAppliedAcknowledgement": "Restore acknowledges applied tombstones in duplicate-free batches of at most 500 conversation IDs; each batch must receive an exact count acknowledgement.",
+  "ownerManagementSurface": "Settings UI is shown only for a paired device; pages through the paired System API, displays metadata-only rows, and requires a per-tombstone confirmation before requesting release.",
+  "sharedContract": "API and Client share strict Zod schemas: tombstone pages contain only tombstoneId, conversationId, createdAt, appliedAt (max 500); release request requires allOlderBackupsRotated=true and response binds the released conversationId."
+}

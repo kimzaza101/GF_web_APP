@@ -2,8 +2,11 @@ import {
   Component,
   type OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
+  DestroyRef,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
@@ -16,10 +19,19 @@ import {
   IonTitle,
   IonToolbar,
 } from "@ionic/angular";
-import type { Event } from "@secretary/contracts";
+import type { Event, EventCategory } from "@secretary/contracts";
+import { CALENDAR_CATEGORIES, deviceAllDayCategory } from "./calendar-category";
 
 import { EventApiService } from "../core/event-api.service";
+import { DeviceCalendarService } from "../core/device-calendar.service";
+import { DeviceAllDayService } from "../core/device-all-day.service";
+import { allDayOnDate } from "../core/device-all-day";
+import { DeviceCalendarPanelComponent } from "./device-calendar-panel.component";
+import { PhoneCalendarPanelComponent } from "./phone-calendar-panel.component";
 import { ProfileApiService } from "../core/profile-api.service";
+import { ActivatedRoute } from "@angular/router";
+import { SparksIconComponent } from "../ui/sparks-icon.component";
+import { EditorSheetComponent } from "../ui/editor-sheet.component";
 import {
   buildCalendarGrid,
   formatDateKey,
@@ -37,6 +49,10 @@ import {
   selector: "app-calendar-page",
   standalone: true,
   imports: [
+    DeviceCalendarPanelComponent,
+    PhoneCalendarPanelComponent,
+    SparksIconComponent,
+    EditorSheetComponent,
     FormsModule,
     IonButton,
     IonContent,
@@ -62,10 +78,12 @@ import {
             <p class="intro">มองเดือนนี้ แล้วเลือกวันเพื่อดูแผนในแต่ละวัน</p>
           </div>
           <ion-button class="new-event" (click)="openCreateForm()">
-            เพิ่มนัดหมาย
+            <app-sparks-icon name="actions/add" />เพิ่มนัดหมาย
           </ion-button>
         </section>
 
+        <app-device-calendar-panel />
+        <app-phone-calendar-panel />
         <section class="calendar-shell" aria-label="ปฏิทินรายเดือนและกำหนดการ">
           <div class="month-toolbar">
             <div class="month-title">
@@ -77,8 +95,8 @@ import {
                 fill="clear"
                 aria-label="เดือนก่อนหน้า"
                 (click)="changeMonth(-1)"
-                >‹</ion-button
-              >
+                ><app-sparks-icon name="actions/back"
+              /></ion-button>
               <ion-button fill="outline" (click)="goToToday()"
                 >วันนี้</ion-button
               >
@@ -86,9 +104,37 @@ import {
                 fill="clear"
                 aria-label="เดือนถัดไป"
                 (click)="changeMonth(1)"
-                >›</ion-button
-              >
+                ><app-sparks-icon name="actions/chevron-right"
+              /></ion-button>
             </div>
+          </div>
+
+          <div
+            class="category-filters"
+            role="group"
+            aria-label="กรองประเภทปฏิทิน"
+          >
+            <button
+              type="button"
+              [attr.aria-pressed]="categoryFilter() === 'all'"
+              (click)="categoryFilter.set('all')"
+            >
+              ทั้งหมด
+            </button>
+            @for (category of categories; track category.value) {
+              <button
+                type="button"
+                [attr.aria-pressed]="categoryFilter() === category.value"
+                (click)="categoryFilter.set(category.value)"
+              >
+                <span
+                  class="category-swatch"
+                  [style.background]="category.color"
+                  aria-hidden="true"
+                ></span
+                >{{ category.label }}
+              </button>
+            }
           </div>
 
           <div class="calendar-layout">
@@ -115,7 +161,7 @@ import {
                     @if (eventCount(day.key) > 0) {
                       <span class="event-mark" aria-hidden="true">
                         @for (dot of eventDots(day.key); track dot) {
-                          <i></i>
+                          <i [style.background]="categoryColor(dot)"></i>
                         }
                       </span>
                     }
@@ -140,14 +186,79 @@ import {
                 </button>
               </div>
 
-              @if (eventApi.loading() && events().length === 0) {
+              @if (selectedAllDay().length) {
+                <ol
+                  class="agenda-list"
+                  aria-label="รายการทั้งวันจากปฏิทินมือถือ"
+                >
+                  @for (item of selectedAllDay(); track item.id) {
+                    <li class="agenda-item">
+                      <span class="time-rail">ทั้งวัน</span>
+                      <div class="event-copy">
+                        <strong>{{ item.title }}</strong>
+                        <span
+                          class="category-label"
+                          [style.color]="
+                            categoryColor(allDayCategory(item.calendar))
+                          "
+                          >{{
+                            categoryLabel(allDayCategory(item.calendar))
+                          }}</span
+                        >
+                        <span class="event-end"
+                          >{{ item.calendar }} · อ่านจากมือถือ</span
+                        >
+                        @if (item.description) {
+                          <p>{{ item.description }}</p>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ol>
+              }
+              @if (deviceAllDay.error()) {
+                <p class="error-message" role="status">
+                  {{ deviceAllDay.error() }}
+                </p>
+              }
+              @if (
+                eventApi.loading() &&
+                events().length === 0 &&
+                selectedAllDay().length === 0
+              ) {
                 <div class="agenda-state">
                   <ion-spinner name="crescent" /><span>กำลังโหลดนัดหมาย</span>
                 </div>
-              } @else if (selectedEvents().length === 0) {
+              } @else if (eventApi.error()) {
+                <div class="error-retry" role="alert">
+                  <p>{{ eventApi.error() }}</p>
+                  <ion-button fill="clear" (click)="loadMonth(true)"
+                    >ลองอีกครั้ง</ion-button
+                  >
+                </div>
+              } @else if (
+                selectedEvents().length === 0 &&
+                selectedAllDay().length === 0 &&
+                !deviceAllDay.error() &&
+                !deviceAllDay.shared.busy() &&
+                !deviceAllDay.shared.error() &&
+                !deviceAllDay.shared.view()?.pending
+              ) {
                 <div class="empty-agenda">
-                  <span class="empty-glyph" aria-hidden="true">○</span>
-                  <p>วันนี้ยังไม่มีนัดหมาย</p>
+                  <img
+                    class="status-art"
+                    src="assets/ui/illustrations/calendar.jpg"
+                    alt=""
+                    width="100"
+                    height="86"
+                  />
+                  <p>
+                    {{
+                      categoryFilter() === "all"
+                        ? "วันนี้ยังไม่มีรายการ"
+                        : "วันนี้ไม่มีรายการในหมวดที่เลือก"
+                    }}
+                  </p>
                   <button
                     class="text-action"
                     type="button"
@@ -156,7 +267,7 @@ import {
                     วางแผนวันนี้
                   </button>
                 </div>
-              } @else {
+              } @else if (selectedEvents().length > 0) {
                 <ol class="agenda-list">
                   @for (event of selectedEvents(); track event.id) {
                     <li class="agenda-item">
@@ -165,6 +276,15 @@ import {
                       }}</span>
                       <div class="event-copy">
                         <strong>{{ event.title }}</strong>
+                        <span
+                          class="category-label"
+                          [style.color]="
+                            categoryColor(event.category ?? 'appointment')
+                          "
+                          >{{
+                            categoryLabel(event.category ?? "appointment")
+                          }}</span
+                        >
                         @if (event.end_at) {
                           <span class="event-end"
                             >ถึง {{ formatTime(event.end_at) }}</span
@@ -184,14 +304,14 @@ import {
                             type="button"
                             (click)="startEdit(event)"
                           >
-                            แก้ไข
+                            <app-sparks-icon name="actions/edit" />แก้ไข
                           </button>
                           <button
                             class="text-action danger-action"
                             type="button"
                             (click)="deleteEvent(event)"
                           >
-                            ลบ
+                            <app-sparks-icon name="actions/delete" />ลบ
                           </button>
                         </div>
                       </div>
@@ -219,7 +339,12 @@ import {
           </p>
         }
 
-        @if (showForm()) {
+        <app-editor-sheet
+          [open]="showForm()"
+          [busy]="eventApi.loading()"
+          label="เพิ่มหรือแก้ไขนัดหมาย"
+          (closed)="cancelForm()"
+        >
           <section class="event-form-shell" aria-labelledby="event-form-title">
             <div class="form-heading">
               <div>
@@ -236,10 +361,20 @@ import {
                 aria-label="ปิดแบบฟอร์ม"
                 (click)="cancelForm()"
               >
-                ×
+                <app-sparks-icon name="actions/close" />
               </button>
             </div>
             <form (ngSubmit)="saveEvent()">
+              <label class="field-label" for="event-category">ประเภท</label>
+              <select
+                id="event-category"
+                name="eventCategory"
+                [(ngModel)]="formCategory"
+              >
+                @for (category of categories; track category.value) {
+                  <option [value]="category.value">{{ category.label }}</option>
+                }
+              </select>
               <label class="field-label" for="event-title">ชื่อนัดหมาย</label>
               <ion-input
                 id="event-title"
@@ -313,7 +448,7 @@ import {
               </div>
             </form>
           </section>
-        }
+        </app-editor-sheet>
       </main>
     </ion-content>
   `,
@@ -645,6 +780,62 @@ import {
       border: 1px solid var(--line);
       border-radius: 5px;
     }
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .category-filters button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--aria-surface, white);
+      color: var(--aria-ink, #1f1b23);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .category-filters button[aria-pressed="true"] {
+      border-color: var(--aria-primary, #b5263a);
+      background: #faedf0;
+      font-weight: 700;
+    }
+    .category-filters button:hover {
+      background: #faedf0;
+    }
+    .category-filters button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--aria-primary, #b5263a);
+      outline-offset: 3px;
+    }
+    .category-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .category-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: white;
+      color: var(--aria-ink, #1f1b23);
+      font: inherit;
+      font-size: 16px;
+    }
     .time-fields {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -705,9 +896,27 @@ import {
   `,
 })
 export class CalendarPageComponent implements OnInit {
+  private readonly deviceCalendar = inject(DeviceCalendarService);
+  readonly deviceAllDay = inject(DeviceAllDayService);
+  private readonly route = inject(ActivatedRoute);
   readonly eventApi = inject(EventApiService);
   private readonly profileApi = inject(ProfileApiService);
   readonly events = this.eventApi.events;
+  readonly categories = CALENDAR_CATEGORIES;
+  readonly allDayCategory = deviceAllDayCategory;
+  readonly categoryFilter = signal<EventCategory | "all">("all");
+  readonly filteredEvents = computed(() =>
+    this.events().filter((event) =>
+      this.matchesCategory(event.category ?? "appointment"),
+    ),
+  );
+  readonly filteredAllDay = computed(() =>
+    this.deviceAllDay
+      .items()
+      .filter((item) =>
+        this.matchesCategory(deviceAllDayCategory(item.calendar)),
+      ),
+  );
   readonly timeZone = signal("Asia/Bangkok");
   readonly month = signal<CalendarMonth>(
     getMonthAt(new Date(), "Asia/Bangkok"),
@@ -731,24 +940,57 @@ export class CalendarPageComponent implements OnInit {
     ),
   );
   readonly monthCountLabel = computed(() => {
-    const count = this.events().length;
-    return `${count} นัดหมายในช่วงที่แสดง`;
+    const count = this.filteredEvents().length + this.filteredAllDay().length;
+    return `${count} รายการในช่วงที่แสดง`;
   });
   readonly todayKey = computed(() => getDateKeyAt(new Date(), this.timeZone()));
   readonly selectedDayLabel = computed(() => formatDateKey(this.selectedDay()));
   readonly selectedEvents = computed(() =>
-    this.events()
+    this.filteredEvents()
       .filter((event) => this.eventIsOnDay(event, this.selectedDay()))
       .sort(
         (left, right) => Date.parse(left.start_at) - Date.parse(right.start_at),
       ),
   );
+  readonly selectedAllDay = computed(() =>
+    this.filteredAllDay().filter((item) =>
+      allDayOnDate(item, this.selectedDay()),
+    ),
+  );
 
   formTitle = "";
+  formCategory: EventCategory = "appointment";
   formDescription = "";
   formLocation = "";
   formStartAt = "";
   formEndAt = "";
+  private formVersion: number | undefined;
+  private active = true;
+
+  constructor() {
+    const refresh = () => {
+      if (
+        this.active &&
+        !this.deviceAllDay.available &&
+        document.visibilityState === "visible" &&
+        !this.eventApi.loading()
+      )
+        void this.loadMonth(true);
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    inject(DestroyRef).onDestroy(() => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      this.deviceAllDay.shared.setActive(false);
+    });
+    effect(() => {
+      if (this.deviceCalendar.revision() > 0)
+        untracked(() => {
+          void this.loadMonth(true);
+        });
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     try {
@@ -759,20 +1001,56 @@ export class CalendarPageComponent implements OnInit {
     } catch {
       // The workspace default keeps the calendar usable while profile data reloads.
     }
+    this.applyRequestedDay();
     await this.loadMonth();
   }
 
-  async loadMonth(): Promise<void> {
+  private entered = false;
+  ionViewWillEnter(): void {
+    this.active = true;
+    this.deviceAllDay.shared.setActive(true);
+    if (this.entered) {
+      this.applyRequestedDay();
+      void this.loadMonth();
+    }
+    this.entered = true;
+  }
+
+  ionViewWillLeave(): void {
+    this.active = false;
+    this.deviceAllDay.shared.setActive(false);
+  }
+
+  private applyRequestedDay(): boolean {
+    const day = this.route.snapshot.queryParamMap.get("day");
+    if (
+      !day ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+      !Number.isFinite(Date.parse(`${day}T12:00:00Z`)) ||
+      new Date(`${day}T12:00:00Z`).toISOString().slice(0, 10) !== day ||
+      this.selectedDay() === day
+    )
+      return false;
+    this.selectedDay.set(day);
+    const [year, month] = day.split("-").map(Number);
+    this.month.set({ year, month });
+    return true;
+  }
+
+  async loadMonth(force = false): Promise<void> {
     const range = monthRange(
       this.month().year,
       this.month().month,
       this.timeZone(),
     );
-    try {
-      await this.eventApi.loadEvents(range.start_at, range.end_at);
-    } catch {
-      // The API service exposes the error to the page.
-    }
+    await Promise.allSettled([
+      this.deviceAllDay.load(
+        range.start_at,
+        range.end_at,
+        `${this.month().year}-${String(this.month().month).padStart(2, "0")}`,
+      ),
+      this.eventApi.loadEvents(range.start_at, range.end_at, force),
+    ]);
   }
 
   async changeMonth(offset: number): Promise<void> {
@@ -810,24 +1088,52 @@ export class CalendarPageComponent implements OnInit {
   }
 
   eventCount(day: string): number {
-    return this.events().filter((event) => this.eventIsOnDay(event, day))
-      .length;
-  }
-
-  eventDots(day: string): number[] {
-    return Array.from(
-      { length: Math.min(this.eventCount(day), 3) },
-      (_, index) => index,
+    return (
+      this.filteredEvents().filter((event) => this.eventIsOnDay(event, day))
+        .length +
+      this.filteredAllDay().filter((item) => allDayOnDate(item, day)).length
     );
   }
 
+  eventDots(day: string): EventCategory[] {
+    return [
+      ...new Set([
+        ...this.filteredEvents()
+          .filter((event) => this.eventIsOnDay(event, day))
+          .map((event) => event.category ?? "appointment"),
+        ...this.filteredAllDay()
+          .filter((item) => allDayOnDate(item, day))
+          .map((item) => deviceAllDayCategory(item.calendar)),
+      ]),
+    ];
+  }
+
+  matchesCategory(category: EventCategory): boolean {
+    return (
+      this.categoryFilter() === "all" || this.categoryFilter() === category
+    );
+  }
+
+  categoryLabel(category: EventCategory): string {
+    return this.categories.find((item) => item.value === category)!.label;
+  }
+
+  categoryColor(category: EventCategory): string {
+    return this.categories.find((item) => item.value === category)!.color;
+  }
+
   dayLabel(day: string): string {
-    return `${formatDateKey(day)} · ${this.eventCount(day)} นัดหมาย`;
+    return `${formatDateKey(day)} · ${this.eventCount(day)} รายการ${this.categoryFilter() === "all" ? "" : " · " + this.categoryLabel(this.categoryFilter() as EventCategory)}`;
   }
 
   openCreateForm(): void {
+    this.formVersion = undefined;
     this.editingEventId.set(null);
     this.formTitle = "";
+    this.formCategory =
+      this.categoryFilter() === "all"
+        ? "appointment"
+        : (this.categoryFilter() as EventCategory);
     this.formDescription = "";
     this.formLocation = "";
     this.formStartAt = `${this.selectedDay()}T09:00`;
@@ -837,8 +1143,10 @@ export class CalendarPageComponent implements OnInit {
   }
 
   startEdit(event: Event): void {
+    this.formVersion = event.version;
     this.editingEventId.set(event.id);
     this.formTitle = event.title;
+    this.formCategory = event.category ?? "appointment";
     this.formDescription = event.description ?? "";
     this.formLocation = event.location ?? "";
     this.formStartAt = instantToZonedInput(event.start_at, this.timeZone());
@@ -850,6 +1158,7 @@ export class CalendarPageComponent implements OnInit {
   }
 
   cancelForm(): void {
+    this.formVersion = undefined;
     this.showForm.set(false);
     this.editingEventId.set(null);
     this.formError.set(null);
@@ -862,20 +1171,25 @@ export class CalendarPageComponent implements OnInit {
       const endAt = this.formEndAt
         ? zonedDateTimeToIso(this.formEndAt, this.timeZone())
         : null;
+      if (endAt && Date.parse(endAt) <= Date.parse(startAt)) {
+        this.formError.set("เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม");
+        return;
+      }
       const eventId = this.editingEventId();
       if (eventId) {
-        const existing = this.events().find((item) => item.id === eventId);
         await this.eventApi.update(eventId, {
           title: this.formTitle.trim(),
+          category: this.formCategory,
           description: this.formDescription.trim() || null,
           location: this.formLocation.trim() || null,
           start_at: startAt,
           end_at: endAt,
-          ...(existing ? { expected_version: existing.version } : {}),
+          expected_version: this.formVersion,
         });
       } else {
         await this.eventApi.create({
           title: this.formTitle.trim(),
+          category: this.formCategory,
           description: this.formDescription.trim() || null,
           location: this.formLocation.trim() || null,
           start_at: startAt,
@@ -888,7 +1202,12 @@ export class CalendarPageComponent implements OnInit {
       await this.loadMonth();
     } catch (error) {
       this.formError.set(
-        error instanceof Error ? error.message : "บันทึกนัดหมายไม่สำเร็จ",
+        error instanceof Error &&
+          /Event was changed|VERSION_CONFLICT/.test(error.message)
+          ? "นัดหมายนี้เปลี่ยนแล้ว ปิดแบบฟอร์มและเปิดแก้ไขอีกครั้งเพื่อดูข้อมูลล่าสุด"
+          : error instanceof Error
+            ? error.message
+            : "บันทึกนัดหมายไม่สำเร็จ",
       );
     }
   }

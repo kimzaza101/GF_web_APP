@@ -1,0 +1,18 @@
+{
+  "slides": 11,
+  "speaker_notes_with_matching_full_script": 11,
+  "embedded_screenshots": 6,
+  "pdf_pages": 11,
+  "pdf_dimensions_points": [
+    960,
+    540
+  ],
+  "planned_duration_seconds": 420,
+  "pdf_type": "Rasterized from visually reviewed Artifact Session slide previews",
+  "evidence_basis": "Master Plan 2.78 and dated 21-22 October reports; no fresh runtime tests",
+  "outputs": {
+    "ARIA_Presentation_Script_TH.md": 19640,
+    "ARIA_Project_Presentation_TH.pdf": 629291,
+    "ARIA_Project_Presentation_TH.pptx": 2756449
+  }
+}

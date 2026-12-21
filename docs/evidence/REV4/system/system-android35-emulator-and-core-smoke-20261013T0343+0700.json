@@ -1,0 +1,101 @@
+{
+  "checkedAt": "2026-10-13T03:43:15+07:00",
+  "result": "PASS_WITH_AUTHENTICATION_AND_PHYSICAL_DEVICE_GATES_OPEN",
+  "scope": "Android 35 emulator app shell and public connectivity; full System regression; previously completed isolated live P08 composite-model route",
+  "emulator": {
+    "avd": "Medium_Phone_2",
+    "device": "emulator-5554",
+    "androidImage": "Android 35 Google APIs Play Store x86_64",
+    "package": "app.gfweb.secretary",
+    "activity": "app.gfweb.secretary/.MainActivity",
+    "booted": true,
+    "loginScreenRendered": true,
+    "crashed": false,
+    "screenshot": "android35-login-smoke-20261013.png",
+    "screenshotSha256": "a063e22fdad3c85653f41e5cf0a6ba4c220b973192598c81afaf9c00652a5205"
+  },
+  "apk": {
+    "path": "D:\\GF_web_APP\\.cache\\mobile-check\\app-debug-prod-signed.apk",
+    "sha256": "69ab0c8f34679ad5ad61226abd08f229a2a4cda3ba19965e7d4647fa348b0e79",
+    "build": "debug-signed with production runtime config",
+    "sourceRuntimeConfigChangedByThisCheck": false
+  },
+  "runtimeConfig": {
+    "apiHost": "gf-web-app-secretary.vercel.app",
+    "supabaseHost": "urkhlsfhbxuwsdtshpfb.supabase.co",
+    "dataBackend": "local",
+    "remoteRelayEnabled": true,
+    "publicSignupEnabled": false,
+    "memoryEnabled": true,
+    "fileStorageEnabled": true,
+    "documentRagEnabled": true,
+    "audioEnabled": false
+  },
+  "webview": {
+    "origin": "https://localhost",
+    "route": "/login",
+    "navigatorOnline": true,
+    "supabaseAuthHealthWithConfiguredPublishableKeyStatus": 200,
+    "unauthenticatedRelayJobs": {
+      "status": 401,
+      "errorCode": "authentication_required",
+      "expected": true
+    },
+    "offlineSimulation": {
+      "navigatorOnline": false,
+      "remoteFetchFailure": "TypeError",
+      "localLoginShellVisible": true,
+      "networkRestored": true
+    }
+  },
+  "systemRegression": {
+    "command": "npm run test:rev4:system",
+    "exitCode": 0,
+    "totalTests": 139,
+    "passed": 139,
+    "failed": 0,
+    "c0CrossComponent": {
+      "passed": 35,
+      "failed": 0
+    },
+    "systemStorageRelayPlugins": {
+      "passed": 104,
+      "failed": 0
+    }
+  },
+  "localServices": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable",
+    "audioEnabled": false,
+    "ollamaResidentModelCount": 0
+  },
+  "liveP08": {
+    "artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T203244283Z.json",
+    "sha256": "2191546b4b7ac1a60ce761b4fa4e243d71deee4d63b8123fe8a10adb74b273e5",
+    "result": "PASS",
+    "scope": "isolated synthetic P08 route with Router, Persona, Planner, DeepPlanner, receipt replanning, read-only System tools and vector Memory checks",
+    "models": [
+      "qwen3:1.7b",
+      "scb10x/llama3.1-typhoon2-8b-instruct",
+      "qwen3.5:4b",
+      "qwen3.5:9b",
+      "embeddinggemma:latest"
+    ],
+    "contextTokens": 8192,
+    "routerScenarios": 80,
+    "routerAccuracy": 1,
+    "resourceSamples": 94,
+    "maxLoadedModels": 1,
+    "minimumFreeHostGiB": 10.38,
+    "minimumFreeVramMiB": 7435
+  },
+  "limitations": [
+    "No email or password was entered; account validity and successful Owner login remain unverified.",
+    "No authenticated relay job or PC SQLite read was attempted from the emulator.",
+    "This emulator run does not replace physical-phone, signed-release, or Owner-session acceptance.",
+    "Audio playback and lip-sync were not tested because Audio is disabled in this runtime.",
+    "The synthetic P08 live result does not by itself qualify or enable a production model."
+  ]
+}

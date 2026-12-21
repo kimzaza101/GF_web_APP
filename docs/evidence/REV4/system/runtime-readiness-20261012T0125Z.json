@@ -1,0 +1,87 @@
+{
+  "checkedAtUtc": "2026-10-12T01:25:20Z",
+  "systemDiagnostics": {
+    "status": "ok",
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "newestBackupAgeSeconds": 19491,
+    "availableRamBytes": 6487625728,
+    "availableRamGiB": 6.04,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "freeVramMiB": 13339,
+    "freeDiskBytes": 9620451328
+  },
+  "localServices": {
+    "api": "responding",
+    "nodeGateway": "responding",
+    "tts": "unreachable",
+    "privateOverlay": "online",
+    "apiReadyHttp": 200,
+    "apiReadyStatus": "ready",
+    "localDatabase": "ok",
+    "gatewayHealthHttp": 200,
+    "gatewayStatus": "ok",
+    "ollamaOk": true,
+    "activeInferences": 0,
+    "maxConcurrency": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "memoryEnabled": false,
+    "automaticMemoryEnabled": false,
+    "embeddingProfileConfigured": false,
+    "audioEnabled": false,
+    "residentOllamaModels": 0
+  },
+  "network": {
+    "relayWorkerTask": "Running",
+    "tailscaleServeConfigured": false,
+    "clientRoute": "Vercel HTTPS + Supabase encrypted relay; PC polls outbound"
+  },
+  "aiCoreQualification": {
+    "latestCompositeProfile": "4/4 at 8192 context",
+    "latestHybridRouter": "80/80 synthetic cases",
+    "standalone9B": "9/11",
+    "productionModelSelected": false,
+    "D05RerunNow": "withheld below 8 GiB RAM preflight"
+  },
+  "client": {
+    "liveProductionHttp": 200,
+    "liveProductionBundle": "main-A3SKVIVO.js",
+    "candidateBundle": "main-WQGRD2FA.js",
+    "candidateBuildEvidence": "vercel-client-session-build-20261012T0820-ict.json",
+    "productionPublished": false
+  },
+  "android": {
+    "apkPath": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 17034395,
+    "sha256": "ffe4a37d87320120e1c3a7a0dc4d859165eaf8253125148ac760f96ac2169c05",
+    "packageName": "app.gfweb.secretary",
+    "signatureVerified": true,
+    "productionRuntimeMatch": true,
+    "sessionRecoveryIncluded": true,
+    "adbDevices": 0,
+    "physicalInstallVerified": false,
+    "evidence": "android-production-candidate-20261012T0824-ict.json"
+  },
+  "ci": {
+    "command": "npm run ci",
+    "passed": true,
+    "tests": 366,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "builds": "passed",
+    "healthSmoke": "passed"
+  },
+  "openAcceptance": [
+    "Production publication and post-publish Owner pairing/reload/refresh relay test",
+    "D05 exact current requalification when free RAM is at least 8 GiB; production model choice",
+    "physical Android install/UI test; adb currently lists no device",
+    "R2 independent recovery custody and canonical cutover remain separate incomplete gates",
+    "TTS unreachable while Audio is disabled; physical playback and lip sync unverified"
+  ]
+}

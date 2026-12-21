@@ -1,0 +1,883 @@
+/* Shared Rose & Ribbon identity. Desktop composition lives in aria-desktop.css. */
+:root {
+  --aria-primary: #b5263a;
+  --aria-primary-accent: #e33b3a;
+  --aria-eye-pink: #d98ca7;
+  --aria-hair-base: #eee8ed;
+  --aria-hair-shadow: #d8c8d7;
+  --aria-hair-accent: #c0a8be;
+  --aria-paper: #f8f5f3;
+  --aria-ink: #1f1b23;
+  --aria-lavender-gray: #7d7b9a;
+  --aria-cyan: #66bfd3;
+  --aria-brass: #c8a36a;
+  --aria-bg: #faf4f5;
+  --aria-surface: #fffcfb;
+  --aria-line: #ecdce2;
+  --aria-blush: #f9e8ee;
+  --aria-muted: #75616c;
+}
+.aria-home-mobile {
+  display: none;
+}
+.mobile-settings-heading {
+  display: none;
+}
+ion-modal.aria-editor-sheet {
+  --height: 88%;
+  --border-radius: 26px 26px 0 0;
+  --background: var(--aria-surface);
+  --ion-background-color: var(--aria-surface);
+  --ion-text-color: var(--aria-ink);
+  --ion-color-primary: var(--aria-primary);
+  --ion-color-primary-rgb: 181, 38, 58;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-shade: #9f2133;
+  --ion-color-primary-tint: #bc3c4e;
+  color-scheme: light;
+}
+ion-modal.aria-editor-sheet ion-content {
+  --padding-bottom: max(24px, env(safe-area-inset-bottom));
+  --padding-top: 18px;
+}
+ion-modal.aria-editor-sheet
+  :is(.task-form-card, .event-form-shell, .note-form-card) {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 16px 18px 24px;
+  background: var(--aria-surface);
+  color: var(--aria-ink);
+}
+ion-modal.aria-editor-sheet ion-card {
+  --background: var(--aria-surface);
+  --color: var(--aria-ink);
+}
+ion-modal.aria-editor-sheet ion-card-header,
+ion-modal.aria-editor-sheet ion-card-content {
+  padding: 8px 0;
+}
+ion-modal.aria-editor-sheet :is(ion-input, ion-textarea, ion-select) {
+  font-size: 16px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+}
+ion-modal.aria-editor-sheet .field-label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+ion-modal.aria-editor-sheet .form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+ion-modal.aria-editor-sheet .form-heading h2 {
+  font-size: 21px;
+  margin: 0;
+}
+ion-modal.aria-editor-sheet .close-form {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--aria-line);
+  border-radius: 12px;
+  background: white;
+}
+ion-modal.aria-editor-sheet .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+ion-modal.aria-editor-sheet .form-actions ion-button {
+  flex: 1;
+  min-height: 46px;
+  --border-radius: 12px;
+}
+ion-modal.aria-editor-sheet :is(.error-message, .error-text) {
+  color: #a62136;
+  line-height: 1.7;
+}
+ion-modal.aria-editor-sheet :is(.eyebrow, .safe-render-note) {
+  color: var(--aria-muted);
+  font-size: 13px;
+}
+ion-modal.aria-editor-sheet .eyebrow {
+  display: none;
+}
+ion-modal.aria-editor-sheet .time-fields {
+  display: grid;
+  gap: 4px;
+}
+ion-modal.aria-editor-sheet ion-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+@media all {
+  .aria-shell .mobile-settings-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+  }
+  :root {
+    color-scheme: light;
+    --ion-font-family: "Noto Sans Thai", system-ui, sans-serif;
+    --ion-background-color: var(--aria-bg);
+    --ion-text-color: var(--aria-ink);
+    --ion-color-primary: var(--aria-primary);
+    --ion-color-primary-rgb: 181, 38, 58;
+    --ion-color-primary-contrast: #fff;
+    --ion-color-primary-shade: #9f2133;
+    --ion-color-primary-tint: #bc3c4e;
+    --ion-color-medium: #75616c;
+    --ion-color-medium-rgb: 117, 97, 108;
+    --ion-color-medium-contrast: #fff;
+    --ion-color-medium-shade: #67555f;
+    --ion-color-medium-tint: #83717b;
+    --ion-color-danger: #a62136;
+    --ion-color-warning: #f4e8d5;
+    --ion-color-warning-contrast: #654720;
+    --ion-color-dark: var(--aria-ink);
+    --ion-color-light: #f3e9ee;
+  }
+  body {
+    font-family: var(--ion-font-family);
+  }
+  ::selection {
+    background: #f2c7d3;
+    color: var(--aria-ink);
+  }
+  :is(input, textarea) {
+    caret-color: var(--aria-primary);
+  }
+  :is(button, a, input, textarea):focus-visible {
+    outline: 2px solid var(--aria-primary);
+    outline-offset: 3px;
+  }
+  .aria-shell {
+    background: var(--aria-bg);
+    color: var(--aria-ink);
+  }
+  .aria-shell .ion-page {
+    --ink: var(--aria-ink);
+    --muted: var(--aria-muted);
+    --line: var(--aria-line);
+    --paper: var(--aria-surface);
+    --teal: var(--aria-primary);
+    --coral: var(--aria-primary-accent);
+  }
+  .aria-shell .ion-page ion-content {
+    --background: var(--aria-bg);
+    --padding-start: env(safe-area-inset-left);
+    --padding-end: env(safe-area-inset-right);
+  }
+  .aria-shell .ion-page > ion-header {
+    display: none;
+  }
+  .aria-shell .ion-page :is(h1, h2, h3) {
+    font-family: var(--ion-font-family);
+    letter-spacing: -0.02em;
+  }
+  .aria-shell .ion-page h1 {
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .aria-shell .ion-page :is(.home-page, .calendar-page, .notes-page) {
+    width: calc(100% - 36px);
+    max-width: 680px;
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  .aria-shell .ion-page ion-button {
+    min-height: 44px;
+    --border-radius: 12px;
+    --box-shadow: none;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .aria-shell .ion-page ion-button app-sparks-icon {
+    width: 20px;
+    height: 20px;
+    margin-inline-end: 6px;
+  }
+  .aria-shell
+    .ion-page
+    :is(.text-action, .close-form, .clear-search, .suggestion-chip) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .aria-shell
+    .ion-page
+    :is(ion-input, ion-textarea, ion-select, input, textarea) {
+    font-size: 16px;
+  }
+  .aria-shell
+    .ion-page
+    :is(ion-card, .summary-card, .calendar-shell, .note-card) {
+    --background: var(--aria-surface);
+    --color: var(--aria-ink);
+    background: var(--aria-surface);
+    border-radius: 18px;
+    box-shadow: none;
+    border-color: var(--aria-line);
+  }
+  .aria-shell .ion-page .eyebrow {
+    color: var(--aria-muted);
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) .eyebrow {
+    display: none;
+  }
+  .aria-shell .ion-page :is(.new-event, .new-note) {
+    --background: var(--aria-primary);
+    --background-activated: #9f2133;
+    --border-radius: 13px;
+    font-size: 13px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .aria-shell .ion-page :is(.calendar-heading, .notes-heading) {
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+  }
+  .aria-shell .ion-page .intro {
+    color: var(--aria-muted);
+    line-height: 1.6;
+    font-size: 13px;
+  }
+  .aria-shell .ion-page .error-message {
+    color: #a62136;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  .aria-shell .ion-page .error-retry {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #a62136;
+  }
+  .aria-shell .ion-page .status-art {
+    width: 100px;
+    height: 86px;
+    display: block;
+    object-fit: contain;
+    margin: 8px auto;
+  }
+  /* Shared Home content; the desktop stylesheet arranges the same sections. */
+  .aria-shell .ion-page .aria-home-desktop {
+    display: none;
+  }
+  .aria-shell .ion-page .aria-home-mobile {
+    display: block;
+  }
+  .aria-shell .ion-page .home-date {
+    color: var(--aria-muted);
+    font-size: 12px;
+    margin: 0 0 6px;
+  }
+  .aria-shell .ion-page .home-intro {
+    color: var(--aria-muted);
+    font-size: 14px;
+    margin: 4px 0 0;
+  }
+  .aria-shell .ion-page .home-hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 18px;
+    border-radius: 23px;
+    padding: 21px 18px;
+    background: linear-gradient(120deg, #90182e, #b5263a 72%, #c34c63);
+    color: white;
+    min-height: 180px;
+  }
+  .aria-shell .ion-page .home-hero h2 {
+    color: white;
+    font-size: 22px;
+    line-height: 1.45;
+    margin: 0 0 6px;
+    max-width: 72%;
+  }
+  .aria-shell .ion-page .home-hero p {
+    color: #ffe8ef;
+    font-size: 13px;
+    max-width: 70%;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .aria-shell .ion-page .home-hero a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: #fff7f6;
+    color: #90182e;
+    padding: 8px 12px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .aria-shell .ion-page .hero-monogram {
+    position: absolute;
+    right: 15px;
+    bottom: 22px;
+    font-size: 86px;
+    font-family: Georgia, serif;
+    line-height: 1;
+    opacity: 0.17;
+    pointer-events: none;
+  }
+  .aria-shell .ion-page .home-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 15px 0;
+    margin-top: 14px;
+    background: var(--aria-surface);
+    border: 1px solid var(--aria-line);
+    border-radius: 18px;
+  }
+  .aria-shell .ion-page .home-metrics a {
+    text-align: center;
+    color: var(--aria-muted);
+    text-decoration: none;
+    font-size: 12px;
+    min-height: 48px;
+  }
+  .aria-shell .ion-page .home-metrics a + a {
+    border-left: 1px solid var(--aria-line);
+  }
+  .aria-shell .ion-page .home-metrics strong {
+    display: block;
+    color: var(--aria-primary);
+    font-size: 26px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .aria-shell .ion-page .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 22px 0 9px;
+  }
+  .aria-shell .ion-page .section-heading h2 {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0;
+  }
+  .aria-shell .ion-page .section-heading a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--aria-primary);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .aria-shell .ion-page .home-task-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 70px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--aria-line);
+    border-radius: 16px;
+    background: white;
+    text-decoration: none;
+    color: var(--aria-ink);
+  }
+  .aria-shell .ion-page .home-task-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .aria-shell .ion-page .home-task-copy strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .aria-shell .ion-page .home-task-copy small {
+    color: var(--aria-muted);
+    font-size: 12px;
+  }
+  .aria-shell .ion-page .home-priority {
+    font-size: 11px;
+    color: #a62136;
+    border-radius: 8px;
+    padding: 5px 7px;
+    background: var(--aria-blush);
+  }
+  .aria-shell .ion-page .home-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .aria-shell .ion-page .home-week a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    background: white;
+    border: 1px solid var(--aria-line);
+    border-radius: 13px;
+    color: var(--aria-muted);
+    text-decoration: none;
+    font-size: 11px;
+  }
+  .aria-shell .ion-page .home-week a.today {
+    background: var(--aria-primary);
+    color: white;
+    border-color: var(--aria-primary);
+  }
+  .aria-shell .ion-page .home-week b {
+    font-size: 16px;
+  }
+  /* Tasks */
+  .aria-shell .ion-page .tasks-container {
+    max-width: 680px;
+    width: calc(100% - 36px);
+  }
+  .aria-shell .ion-page .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .aria-shell .ion-page .action-bar h1 {
+    margin: 0;
+  }
+  .aria-shell .ion-page .task-card {
+    border: 1px solid var(--aria-line);
+    margin: 8px 0;
+  }
+  .aria-shell .ion-page .task-card ion-card-content {
+    padding: 12px;
+  }
+  .aria-shell .ion-page .task-title {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .aria-shell .ion-page .checkbox-title {
+    min-width: 0;
+    gap: 8px;
+  }
+  .aria-shell .ion-page .task-header-row {
+    align-items: start;
+  }
+  .aria-shell .ion-page .badges {
+    flex-wrap: wrap;
+    justify-content: end;
+    max-width: 90px;
+  }
+  .aria-shell .ion-page .task-footer {
+    gap: 4px;
+    flex-wrap: wrap;
+    border-color: var(--aria-line);
+  }
+  .aria-shell .ion-page .task-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--aria-muted);
+  }
+  .aria-shell .ion-page .due-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .aria-shell .ion-page .due-tag app-sparks-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .aria-shell .ion-page .task-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--aria-line);
+    border-radius: 13px;
+    background: white;
+  }
+  .aria-shell .ion-page .task-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    min-height: 46px;
+    color: var(--aria-ink);
+  }
+  .aria-shell .ion-page .task-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 0;
+  }
+  .aria-shell .ion-page .task-filters button {
+    min-height: 44px;
+    border-radius: 24px;
+    padding: 8px 13px;
+    border: 1px solid var(--aria-line);
+    color: var(--aria-muted);
+    background: white;
+    font: inherit;
+    font-size: 13px;
+  }
+  .aria-shell .ion-page .task-filters button.selected {
+    background: var(--aria-primary);
+    color: white;
+    border-color: var(--aria-primary);
+  }
+  .aria-shell .ion-page .task-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--aria-muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .aria-shell .ion-page .task-progress progress {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--aria-primary);
+  }
+  .aria-shell .ion-page ion-checkbox {
+    min-width: 44px;
+    min-height: 44px;
+    --size: 23px;
+  }
+  /* Calendar and agenda */
+  .aria-shell .ion-page .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+  .aria-shell .ion-page .month-toolbar {
+    padding: 12px 10px;
+    flex-wrap: wrap;
+  }
+  .aria-shell .ion-page .month-title {
+    font-family: inherit;
+    font-size: 17px;
+    gap: 5px;
+  }
+  .aria-shell .ion-page .month-title small {
+    font-size: 11px;
+  }
+  .aria-shell .ion-page .month-view {
+    padding: 12px 8px;
+  }
+  .aria-shell .ion-page .day-cell {
+    min-height: 44px;
+    margin: 1px 0;
+    padding: 4px 0;
+    gap: 2px;
+    border-radius: 12px;
+  }
+  .aria-shell .ion-page .selected-day {
+    background: var(--aria-primary);
+    border-color: var(--aria-primary);
+    color: white;
+  }
+  .aria-shell app-calendar-page.ion-page .selected-day .day-number {
+    background: transparent;
+    color: white;
+    border-color: transparent;
+  }
+  .aria-shell .ion-page .selected-day .event-mark i {
+    background: white;
+  }
+  .aria-shell .ion-page .agenda {
+    border: 0;
+    border-top: 1px solid var(--aria-line);
+    padding: 18px 14px;
+    min-height: 0;
+    background: var(--aria-surface);
+  }
+  .aria-shell .ion-page .agenda h2 {
+    font-size: 17px;
+  }
+  .aria-shell .ion-page .empty-agenda {
+    justify-items: center;
+    text-align: center;
+    padding: 14px 0;
+  }
+  .aria-shell .ion-page .event-copy {
+    border-left-color: var(--aria-primary);
+  }
+  /* Notes and More child pages */
+  .aria-shell .ion-page .search-row {
+    border-color: var(--aria-line);
+    border-radius: 14px;
+    background: white;
+    padding: 12px;
+  }
+  .aria-shell .ion-page .note-card {
+    padding: 16px;
+  }
+  .aria-shell .ion-page .note-card::before {
+    display: none;
+  }
+  .aria-shell .ion-page .note-content {
+    color: var(--aria-ink);
+  }
+  .aria-shell .ion-page .note-header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .aria-shell .ion-page :is(.empty-state, .loading-state) {
+    border-color: var(--aria-line);
+    background: transparent;
+    border-radius: 16px;
+  }
+  .aria-shell .ion-page :is(.memory-page, .files-page, .settings-page) {
+    width: 100%;
+    max-width: 680px;
+    padding: 12px 8px 28px;
+  }
+  .aria-shell
+    .ion-page
+    :is(.memory-page, .files-page, .settings-page)
+    ion-card {
+    border: 1px solid var(--aria-line);
+    margin: 10px;
+  }
+  .aria-shell
+    .ion-page
+    :is(.memory-page, .files-page, .settings-page)
+    ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+  }
+  .aria-shell
+    .ion-page
+    :is(.memory-page, .files-page, .settings-page)
+    ion-card-title {
+    font-size: 19px;
+  }
+  .aria-shell .ion-page :is(.memory-page, .files-page, .settings-page) p {
+    line-height: 1.7;
+    font-size: 14px;
+  }
+  .aria-shell .ion-page .files-page ion-item {
+    display: flex;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+  }
+  .aria-shell .ion-page .files-page ion-item::part(native) {
+    flex-wrap: wrap;
+  }
+  .aria-shell .ion-page .files-page ion-label {
+    flex-basis: 100%;
+  }
+  .aria-shell .ion-page .files-page input[type="file"] {
+    max-width: 100%;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  /* Chat: stage, independently scrolling transcript, fixed-size composer. */
+  .aria-shell app-chat-page.ion-page > ion-header {
+    display: block;
+    box-shadow: none;
+    /* The brand bar (or keyboard shell) already owns the top safe area. */
+    --ion-safe-area-top: 0px;
+  }
+  .aria-shell app-chat-page.ion-page ion-toolbar {
+    --background: var(--aria-bg);
+    --color: var(--aria-ink);
+    --min-height: 48px;
+    --ion-color-base: var(--aria-bg);
+    --ion-color-contrast: var(--aria-ink);
+  }
+  .aria-shell app-chat-page.ion-page ion-title {
+    font-size: 14px;
+    padding-inline: 16px 0;
+  }
+  .aria-shell app-chat-page.ion-page ion-toolbar ion-button {
+    --color: var(--aria-primary);
+    min-width: 44px;
+    margin: 0;
+    --padding-start: 7px;
+    --padding-end: 7px;
+  }
+  .aria-shell app-chat-page.ion-page ion-toolbar ion-button app-sparks-icon {
+    margin: 0;
+  }
+  .aria-shell app-chat-page.ion-page ion-toolbar .chat-action-label {
+    display: none;
+  }
+  .aria-shell app-chat-page.ion-page ion-toolbar ion-select {
+    max-width: 100px;
+    font-size: 12px;
+  }
+  .aria-shell app-chat-page.ion-page .chat-layout {
+    min-height: 0;
+    width: 100%;
+    max-width: 760px;
+  }
+  .aria-shell app-chat-page.ion-page .chat-notices {
+    flex: 0 0 auto;
+    max-height: 25%;
+    overflow: auto;
+  }
+  .aria-shell app-chat-page.ion-page .character-control {
+    flex: 0 0 auto;
+    padding: 4px 14px 8px;
+    gap: 4px;
+  }
+  .aria-shell app-chat-page.ion-page .character-control > ion-button {
+    margin: 0;
+    font-size: 12px;
+  }
+  .aria-shell app-chat-page.ion-page .messages-container {
+    min-height: 0;
+    overscroll-behavior: contain;
+    padding: 12px 16px;
+  }
+  .aria-shell app-chat-page.ion-page .bubble {
+    box-shadow: none;
+    border-radius: 16px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  .aria-shell app-chat-page.ion-page .bubble-text {
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .aria-shell app-chat-page.ion-page .user-bubble {
+    background: var(--aria-primary);
+    border-bottom-right-radius: 5px;
+  }
+  .aria-shell app-chat-page.ion-page .assistant-bubble {
+    color: var(--aria-ink);
+    border-color: var(--aria-line);
+    border-bottom-left-radius: 5px;
+  }
+  .aria-shell app-chat-page.ion-page .write-confirmation-card {
+    background: var(--aria-surface);
+    border: 1px solid #dec1cd;
+    border-radius: 15px;
+    padding: 13px;
+  }
+  .aria-shell app-chat-page.ion-page .agenda-header {
+    color: var(--aria-ink);
+  }
+  .aria-shell app-chat-page.ion-page .agenda-section {
+    color: var(--aria-muted);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .aria-shell app-chat-page.ion-page .input-bar {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    padding: 9px 12px;
+    gap: 6px;
+    background: var(--aria-surface);
+    border-color: var(--aria-line);
+  }
+  .aria-shell app-chat-page.ion-page .chat-input {
+    resize: none;
+    height: 48px;
+    max-height: 104px;
+    min-height: 44px;
+    padding: 11px 12px;
+    border-color: var(--aria-line);
+    border-radius: 14px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    background: white;
+    color: var(--aria-ink);
+  }
+  .aria-shell app-chat-page.ion-page .send-button {
+    margin: 0;
+    min-height: 44px;
+    --border-radius: 13px;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+  .aria-shell app-chat-page.ion-page .composer-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .aria-shell app-chat-page.ion-page .run-cancel-button-idle {
+    display: none;
+  }
+  .aria-shell app-chat-page.ion-page .empty-state {
+    padding: 16px 0;
+  }
+  .aria-shell app-chat-page.ion-page .empty-state h2 {
+    font-size: 21px;
+  }
+  .aria-shell app-chat-page.ion-page .suggestion-chip {
+    border-color: var(--aria-line);
+    color: var(--aria-ink);
+    background: var(--aria-surface);
+    font-size: 13px;
+  }
+  .aria-shell app-chat-page.ion-page .speech-controls {
+    flex-wrap: wrap;
+  }
+  .aria-shell .ion-page app-character-stage .character-stage {
+    height: clamp(144px, 22dvh, 184px);
+    border-radius: 16px;
+    border-color: #e8d1df;
+    background: radial-gradient(
+      ellipse at 55% 35%,
+      #fdf9f8,
+      #eee4ef 75%,
+      #dfd2e1
+    );
+  }
+  .aria-shell .ion-page app-character-stage .stage-label {
+    min-height: 36px;
+    bottom: auto;
+    font-size: 11px;
+    color: #654354;
+  }
+  .aria-shell.keyboard-open .ion-page app-character-stage .character-stage {
+    height: 104px;
+  }
+  .aria-shell.keyboard-open
+    .ion-page
+    app-character-stage
+    .stage-label
+    span:last-child {
+    display: none;
+  }
+  .aria-shell.keyboard-open .mobile-brand {
+    display: none;
+  }
+  .aria-shell.keyboard-open {
+    box-sizing: border-box;
+    padding-top: max(
+      env(safe-area-inset-top, 0px),
+      var(--ion-safe-area-top, 0px)
+    );
+  }
+  @media (max-height: 550px) {
+    .aria-shell .ion-page app-character-stage .character-stage {
+      height: 104px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aria-shell *,
+    .aria-shell *::before,
+    .aria-shell *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

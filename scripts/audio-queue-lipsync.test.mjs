@@ -1,137 +1,145 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { registerHooks } from "node:module";
 import test from "node:test";
+import ts from "typescript";
+import { pathToFileURL } from "node:url";
 
-// AudioQueueCore model test (re-implemented in JS or pure logic for node:test)
-class AudioQueueCore {
+const injectionKey = Symbol.for("w08-audio-test-injections");
+const corePath = path.resolve("apps/client/src/app/audio/audio-queue-core.ts");
+const queueServicePath = path.resolve(
+  "apps/client/src/app/audio/audio-queue.service.ts",
+);
+const lipSyncPath = path.resolve(
+  "apps/client/src/app/audio/lip-sync.service.ts",
+);
+const mathPath = path.resolve("apps/client/src/app/audio/lip-sync-math.ts");
+const coreUrl = pathToFileURL(corePath).href;
+const queueServiceUrl = pathToFileURL(queueServicePath).href;
+const lipSyncUrl = pathToFileURL(lipSyncPath).href;
+const mathUrl = pathToFileURL(mathPath).href;
+const sourceFiles = new Map([
+  [coreUrl, corePath],
+  [queueServiceUrl, queueServicePath],
+  [lipSyncUrl, lipSyncPath],
+  [mathUrl, mathPath],
+]);
+const angularMockUrl = "w08-audio-test:angular-core";
+const angularMockSource = `
+export const Injectable = () => (target) => target;
+export function signal(initialValue) {
+  let value = initialValue;
+  const read = () => value;
+  read.set = (nextValue) => { value = nextValue; };
+  return read;
+}
+export function inject(token) {
+  const values = globalThis[Symbol.for("w08-audio-test-injections")];
+  if (!values || !Object.hasOwn(values, token.name)) {
+    throw new Error("Missing test injection: " + token.name);
+  }
+  return values[token.name];
+}
+`;
+
+const sourceImports = new Map([
+  [`${queueServiceUrl}\0./audio-queue-core`, coreUrl],
+  [`${queueServiceUrl}\0./lip-sync.service`, lipSyncUrl],
+  [`${lipSyncUrl}\0./lip-sync-math`, mathUrl],
+]);
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (
+      specifier === "@angular/core" &&
+      [queueServiceUrl, lipSyncUrl].includes(context.parentURL)
+    ) {
+      return { url: angularMockUrl, shortCircuit: true };
+    }
+    const sourceUrl = sourceImports.get(`${context.parentURL}\0${specifier}`);
+    if (sourceUrl) return { url: sourceUrl, shortCircuit: true };
+    return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url === angularMockUrl) {
+      return {
+        format: "module",
+        source: angularMockSource,
+        shortCircuit: true,
+      };
+    }
+    const filePath = sourceFiles.get(url);
+    if (filePath) {
+      const source = fs.readFileSync(filePath, "utf8");
+      const output = ts.transpileModule(source, {
+        compilerOptions: {
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.ESNext,
+          experimentalDecorators: true,
+        },
+        fileName: filePath,
+      });
+      return {
+        format: "module",
+        source: output.outputText,
+        shortCircuit: true,
+      };
+    }
+    return nextLoad(url, context);
+  },
+});
+
+const [
+  { AudioQueueCore },
+  { AudioQueueService },
+  { LipSyncService },
+  { calculateRms, applyDeadZoneAndScale, applySmoothing, computeNextMouthOpen },
+] = await Promise.all([
+  import(coreUrl),
+  import(queueServiceUrl),
+  import(lipSyncUrl),
+  import(mathUrl),
+]);
+
+function restoreGlobal(name, descriptor) {
+  if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+  else delete globalThis[name];
+}
+
+class FakeAudio {
+  static playImplementation = () => Promise.resolve();
+
   constructor() {
-    this.queue = [];
-    this._state = "idle";
-    this._currentItem = null;
+    this.listeners = new Map();
+    this.currentTime = 0;
+    this.preload = "";
+    this.src = "";
   }
 
-  get state() {
-    return this._state;
+  addEventListener(type, listener) {
+    const listeners = this.listeners.get(type) ?? new Set();
+    listeners.add(listener);
+    this.listeners.set(type, listeners);
   }
 
-  get currentItem() {
-    return this._currentItem;
+  removeEventListener(type, listener) {
+    this.listeners.get(type)?.delete(listener);
   }
 
-  get length() {
-    return this.queue.length;
+  load() {}
+
+  pause() {}
+
+  play() {
+    return FakeAudio.playImplementation(this);
   }
 
-  enqueue(item) {
-    this.queue.push(item);
-  }
-
-  advanceNext() {
-    if (this.queue.length === 0) {
-      this._currentItem = null;
-      this._state = "idle";
-      return null;
-    }
-    const next = this.queue.shift() ?? null;
-    this._currentItem = next;
-    this._state = "buffering";
-    return next;
-  }
-
-  onPlay() {
-    if (this._currentItem) {
-      this._state = "playing";
+  dispatch(type) {
+    for (const listener of [...(this.listeners.get(type) ?? [])]) {
+      listener.call(this, { type, target: this, currentTarget: this });
     }
   }
-
-  onPause() {
-    if (this._state === "playing") {
-      this._state = "paused";
-    }
-  }
-
-  onPlaybackBlocked() {
-    if (this._currentItem) this._state = "paused";
-  }
-
-  onEnded() {
-    return this.advanceNext();
-  }
-
-  onError() {
-    return this.advanceNext();
-  }
-
-  skip() {
-    return this.advanceNext();
-  }
-
-  clear() {
-    this.queue = [];
-  }
-
-  interrupt() {
-    const cancelled = [...this.queue];
-    this.clear();
-    this._currentItem = null;
-    this._state = "idle";
-    return cancelled;
-  }
-
-  getQueueSnapshot() {
-    return [...this.queue];
-  }
-}
-
-// Lip Sync mathematical pure functions matching Blueprint Section 14, 15, 16
-const DEFAULT_LIP_SYNC_SMOOTHING = 0.65;
-const DEFAULT_LIP_SYNC_DEAD_ZONE = 0.03;
-const DEFAULT_LIP_SYNC_SENSITIVITY = 2.5;
-
-function calculateRms(samples) {
-  if (!samples || samples.length === 0) return 0;
-  let sumSquares = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const val = samples[i];
-    sumSquares += val * val;
-  }
-  return Math.sqrt(sumSquares / samples.length);
-}
-
-function applyDeadZoneAndScale(
-  rawVolume,
-  deadZone = DEFAULT_LIP_SYNC_DEAD_ZONE,
-  sensitivity = DEFAULT_LIP_SYNC_SENSITIVITY,
-) {
-  if (rawVolume < deadZone) return 0;
-  const scaled = (rawVolume - deadZone) * sensitivity;
-  return Math.max(0, Math.min(1.0, scaled));
-}
-
-function applySmoothing(
-  previousMouth,
-  targetMouth,
-  smoothingFactor = DEFAULT_LIP_SYNC_SMOOTHING,
-) {
-  const currentWeight = 1.0 - smoothingFactor;
-  const smoothed =
-    previousMouth * smoothingFactor + targetMouth * currentWeight;
-  return Math.max(0, Math.min(1.0, smoothed));
-}
-
-function computeNextMouthOpen(
-  previousMouth,
-  rawRms,
-  deadZone = DEFAULT_LIP_SYNC_DEAD_ZONE,
-  smoothing = DEFAULT_LIP_SYNC_SMOOTHING,
-  sensitivity = DEFAULT_LIP_SYNC_SENSITIVITY,
-) {
-  const targetMouth = applyDeadZoneAndScale(rawRms, deadZone, sensitivity);
-  if (targetMouth === 0 && previousMouth < 0.01) {
-    return 0;
-  }
-  return applySmoothing(previousMouth, targetMouth, smoothing);
 }
 
 // --- Audio Queue Tests ---
@@ -234,6 +242,246 @@ test("AudioQueue playback error gracefully recovers without hanging speaking sta
   assert.equal(queue.currentItem.id, "good-chunk");
 });
 
+test("AudioQueueService retries an autoplay-blocked chunk after a user gesture", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalAudio = Object.getOwnPropertyDescriptor(globalThis, "Audio");
+  let startCalls = 0;
+  let interruptCalls = 0;
+  const lipSync = {
+    attachAudioElement: () => undefined,
+    start: () => {
+      startCalls += 1;
+    },
+    stop: () => undefined,
+    interrupt: () => {
+      interruptCalls += 1;
+    },
+  };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {},
+  });
+  Object.defineProperty(globalThis, "Audio", {
+    configurable: true,
+    value: FakeAudio,
+  });
+  globalThis[injectionKey] = { LipSyncService: lipSync };
+  const lifecycle = { service: null };
+  FakeAudio.playImplementation = () =>
+    Promise.reject(new DOMException("autoplay blocked", "NotAllowedError"));
+  t.after(() => {
+    lifecycle.service?.ngOnDestroy();
+    delete globalThis[injectionKey];
+    FakeAudio.playImplementation = () => Promise.resolve();
+    restoreGlobal("Audio", originalAudio);
+    restoreGlobal("window", originalWindow);
+  });
+
+  const service = new AudioQueueService();
+  lifecycle.service = service;
+  service.enqueue({
+    id: "blocked-chunk",
+    url: "/audio/blocked.wav",
+    text: "เสียงทดสอบ",
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(service.state(), "paused");
+  assert.equal(service.currentItem()?.id, "blocked-chunk");
+  assert.equal(service.queueLength(), 0);
+
+  FakeAudio.playImplementation = () => Promise.resolve();
+  await service.play();
+
+  assert.equal(service.state(), "playing");
+  assert.equal(service.currentItem()?.id, "blocked-chunk");
+  assert.equal(startCalls, 1);
+
+  service.interrupt();
+  assert.equal(service.state(), "idle");
+  assert.equal(service.currentItem(), null);
+  assert.equal(interruptCalls, 1);
+});
+
+test("AudioQueueService ignores a stale play rejection after interrupt", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalAudio = Object.getOwnPropertyDescriptor(globalThis, "Audio");
+  const lipSync = {
+    attachAudioElement: () => undefined,
+    start: () => undefined,
+    stop: () => undefined,
+    interrupt: () => undefined,
+  };
+  let rejectOldPlayback;
+  let resolveCurrentPlayback;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {},
+  });
+  Object.defineProperty(globalThis, "Audio", {
+    configurable: true,
+    value: FakeAudio,
+  });
+  globalThis[injectionKey] = { LipSyncService: lipSync };
+  FakeAudio.playImplementation = (audio) => {
+    if (audio.src === "/audio/old.wav") {
+      return new Promise((_, reject) => {
+        rejectOldPlayback = reject;
+      });
+    }
+    if (audio.src === "/audio/current.wav") {
+      return new Promise((resolve) => {
+        resolveCurrentPlayback = resolve;
+      });
+    }
+    return Promise.resolve();
+  };
+  const lifecycle = { service: null };
+  t.after(() => {
+    lifecycle.service?.ngOnDestroy();
+    delete globalThis[injectionKey];
+    FakeAudio.playImplementation = () => Promise.resolve();
+    restoreGlobal("Audio", originalAudio);
+    restoreGlobal("window", originalWindow);
+  });
+
+  const service = new AudioQueueService();
+  lifecycle.service = service;
+  service.enqueue({ id: "old", url: "/audio/old.wav" });
+  assert.equal(typeof rejectOldPlayback, "function");
+
+  service.interrupt();
+  service.enqueue({ id: "current", url: "/audio/current.wav" });
+  service.enqueue({ id: "next", url: "/audio/next.wav" });
+  assert.equal(service.currentItem()?.id, "current");
+
+  rejectOldPlayback(new Error("late failure from interrupted playback"));
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(service.currentItem()?.id, "current");
+  assert.equal(service.queueLength(), 1);
+  resolveCurrentPlayback?.();
+  service.interrupt();
+});
+
+test("AudioQueueService ignores media events from a retired playback after interrupt", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalAudio = Object.getOwnPropertyDescriptor(globalThis, "Audio");
+  const lipSync = {
+    attachAudioElement: () => undefined,
+    start: () => undefined,
+    stop: () => undefined,
+    interrupt: () => undefined,
+  };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {},
+  });
+  Object.defineProperty(globalThis, "Audio", {
+    configurable: true,
+    value: FakeAudio,
+  });
+  globalThis[injectionKey] = { LipSyncService: lipSync };
+  FakeAudio.playImplementation = () => Promise.resolve();
+  const lifecycle = { service: null };
+  t.after(() => {
+    lifecycle.service?.ngOnDestroy();
+    delete globalThis[injectionKey];
+    FakeAudio.playImplementation = () => Promise.resolve();
+    restoreGlobal("Audio", originalAudio);
+    restoreGlobal("window", originalWindow);
+  });
+
+  const service = new AudioQueueService();
+  lifecycle.service = service;
+  service.enqueue({ id: "old", url: "/audio/old.wav" });
+  service.enqueue({ id: "old-next", url: "/audio/old-next.wav" });
+  const retiredAudio = service.audioElement;
+
+  service.interrupt();
+  service.enqueue({ id: "current", url: "/audio/current.wav" });
+  service.enqueue({ id: "current-next", url: "/audio/current-next.wav" });
+  const currentAudio = service.audioElement;
+  assert.notEqual(currentAudio, retiredAudio);
+  assert.equal(service.currentItem()?.id, "current");
+  currentAudio.dispatch("playing");
+
+  retiredAudio.dispatch("error");
+  retiredAudio.dispatch("ended");
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(service.currentItem()?.id, "current");
+  assert.equal(service.queueLength(), 1);
+  assert.equal(service.state(), "playing");
+  service.interrupt();
+});
+
+test("AudioQueueService keeps a paused chunk when its pending play attempt rejects", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalAudio = Object.getOwnPropertyDescriptor(globalThis, "Audio");
+  const lipSync = {
+    attachAudioElement: () => undefined,
+    start: () => undefined,
+    stop: () => undefined,
+    interrupt: () => undefined,
+  };
+  let rejectPendingPlayback;
+  let playCalls = 0;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {},
+  });
+  Object.defineProperty(globalThis, "Audio", {
+    configurable: true,
+    value: FakeAudio,
+  });
+  globalThis[injectionKey] = { LipSyncService: lipSync };
+  FakeAudio.playImplementation = () => {
+    playCalls += 1;
+    if (playCalls === 1) {
+      return Promise.reject(
+        new DOMException("autoplay blocked", "NotAllowedError"),
+      );
+    }
+    if (playCalls === 2) {
+      return new Promise((_, reject) => {
+        rejectPendingPlayback = reject;
+      });
+    }
+    return Promise.resolve();
+  };
+  const lifecycle = { service: null };
+  t.after(() => {
+    lifecycle.service?.ngOnDestroy();
+    delete globalThis[injectionKey];
+    FakeAudio.playImplementation = () => Promise.resolve();
+    restoreGlobal("Audio", originalAudio);
+    restoreGlobal("window", originalWindow);
+  });
+
+  const service = new AudioQueueService();
+  lifecycle.service = service;
+  service.enqueue({ id: "paused", url: "/audio/paused.wav" });
+  service.enqueue({ id: "next", url: "/audio/next.wav" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(service.state(), "paused");
+
+  const resume = service.play();
+  assert.equal(service.state(), "playing");
+  service.pause();
+  rejectPendingPlayback(new Error("late failure after pause"));
+  await resume;
+
+  assert.equal(service.state(), "paused");
+  assert.equal(service.currentItem()?.id, "paused");
+  assert.equal(service.queueLength(), 1);
+
+  await service.play();
+  assert.equal(service.currentItem()?.id, "paused");
+  assert.equal(service.queueLength(), 1);
+  service.interrupt();
+});
+
 // --- Lip Sync Tests ---
 
 test("Lip Sync: silence produces mouthOpen = 0 (Dead Zone)", () => {
@@ -285,34 +533,47 @@ test("Lip Sync: smoothing formula applies previous * 0.65 + current * 0.35", () 
   );
 });
 
-test("Lip Sync: interrupt immediately resets mouthOpen to 0 without delay", () => {
-  let mouth = 0.85;
-  // User interrupts:
-  mouth = 0;
+test("LipSyncService interrupt immediately closes the mouth and emits a zero frame", () => {
+  const lipSync = new LipSyncService();
+  const frames = [];
+  lipSync.onFrame((frame) => frames.push(frame));
+  lipSync.mouthOpen.set(0.85);
+
+  lipSync.interrupt();
+
+  assert.equal(lipSync.mouthOpen(), 0);
+  assert.equal(frames.at(-1).mouthOpen, 0);
+});
+
+test("measured Thai speech amplitude visibly opens Sparks while silence closes it", () => {
+  let mouth = 0;
+  for (let frame = 0; frame < 10; frame++) {
+    mouth = computeNextMouthOpen(mouth, 0.12);
+  }
+  assert.ok(
+    mouth >= 0.6,
+    `normal speech should use the mouth range, got ${mouth}`,
+  );
+  assert.ok(mouth <= 1);
+  for (let frame = 0; frame < 30; frame++) {
+    mouth = computeNextMouthOpen(mouth, 0);
+  }
   assert.equal(mouth, 0);
 });
 
-test("Live2D Sparks manifest declares LipSync parameter mapped to ParamMouthOpenY", () => {
+test("Sparks LipSync drives the mouth in the supplied model's combined expression", () => {
   const manifestPath = path.resolve("model/sparks.model3.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const lipSyncGroup = manifest.Groups?.find(
     (g) => g?.Target === "Parameter" && g?.Name === "LipSync",
   );
   assert.ok(lipSyncGroup, "Expected LipSync group in Groups");
-  assert.deepEqual(lipSyncGroup.Ids, ["ParamMouthOpenY"]);
-});
-
-test("Lip Sync parameter value clamp and speaking override invariants", () => {
-  const clampLipSync = (v) => Math.max(0, Math.min(1, v));
-  assert.equal(clampLipSync(-0.5), 0);
-  assert.equal(clampLipSync(1.5), 1);
-  assert.equal(clampLipSync(0.42), 0.42);
-
-  let speaking = true;
-  let mouth = 0.65;
-  // speaking = false
-  speaking = false;
-  mouth = 0;
-  assert.equal(speaking, false);
-  assert.equal(mouth, 0);
+  const displayInfo = JSON.parse(
+    fs.readFileSync("model/sparks.cdi3.json", "utf8"),
+  );
+  const activeMouthParameters = displayInfo.CombinedParameters.flat().filter(
+    (id) => /^ParamMouthOpenY\d*$/u.test(id),
+  );
+  assert.ok(activeMouthParameters.length > 0);
+  assert.deepEqual(lipSyncGroup.Ids, activeMouthParameters);
 });

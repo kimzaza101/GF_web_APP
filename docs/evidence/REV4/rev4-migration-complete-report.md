@@ -1,15 +1,26 @@
-# Rev4 Prototype Implementation & Synthetic Verification Report
+# Rev4 System and AI Core Implementation Status & Evidence
 
-- **Date:** 2026-10-10 (Asia/Bangkok)
-- **Status:** **PROTOTYPE IMPLEMENTATION PRESENT; C0 NOT PASSED; R2/P08 NOT RELEASED**
+- **Date:** 2026-10-11 (Asia/Bangkok)
+- **Status:** **P08 IMPLEMENTATION IN PROGRESS; C0/G08–G12/D05/R2 NOT PASSED; NO MODEL SELECTED**
 - **Active Branch:** `codex/rev4-ai-core`
-- **Architectural Reference:** [Rev4 AI Core Plan](../../plans/rev4-ai-core-agent-plan-th.md), [Rev4 System Plan](../../plans/rev4-system-agent-plan-th.md), [R4-IPC v0.1 Logical Contract](../../plans/rev4-ai-core-agent-plan-th.md#6-shared-r4-ipc-v01-contract-and-boundary)
+- **Architectural Reference:** [Rev4 AI Core Plan](../../plans/rev4-ai-core-agent-plan-th.md), [Rev4 System Plan](../../plans/rev4-system-agent-plan-th.md), [current R4-IPC v0.2 draft](../../../packages/contracts/schemas/rev4/README.md)
+
+## Current acceptance status — 2026-10-12
+
+The document sections below preserve the historical 2026-10-10 migration snapshot and must not be read as current full acceptance. The current path is Vercel HTTPS + Supabase Auth/encrypted relay + outbound PC worker + local SQLite; one authenticated Production Web read-only roundtrip has passed. Root CI passes 367/367 and focused System/supervisor checks pass 30/30. Production still serves the old Client bundle; fresh pairing and reload/refresh verification after publication remain open. Owner-only staging restore passed without changing the canonical database, but independent recovery custody and R2 cutover remain open. Physical Android, production AI/model selection, and the final provider connectors also remain outstanding. See [current System evidence](system/system-goal-recheck-20261012T0901-ict.json), [System status](system/c0-draft-status.md), and [AI Core status](ai-core/c0-draft-status.md).
 
 ---
 
-## 1. Executive Summary
+## Current status — 2026-10-11
 
-This repository contains Rev4 System and Node Gateway implementation slices plus recorded local/synthetic test results. The user selected Node Gateway as the single Core orchestrator (D21) and private-overlay ingress to NestJS System as the target network direction (D03/D04 amendment). Those decisions do not accept/freeze R4-IPC or establish production integration. The checks below are prototype evidence only: the full-loopback test uses a fake model provider, the separate cross-check uses a fake SystemPort, and real overlay access, provider/session policy, production signing-key provisioning/rotation, schema-complete client/Core authorization, model selection, R2 cutover, and P08 acceptance remain open. See [C0 draft status](system/c0-draft-status.md) and [mock cross-check evidence](system/mockcore-crosscheck-20261010.md).
+- `npm run ci` most recently passed format, lint, typechecks, production client/API builds, **282/282 tests**, and isolated health/readiness smoke. The separate TTS suite passed **49/49**; live offline loopback F5 synthesis returned a non-silent PCM WAV without fallback. See [P12 TTS evidence](system/p12-tts-live-loopback-20261011.md) and the [user-listenable sample](system/p12-tts-live-sample-20261011.wav).
+- The live AI Core/System sample exercised signed agenda/composite reads, receipt-conditioned task→event replanning, no-match suppression, emotional no-tool behavior and deterministic cross-owner refusal on synthetic data. This is sample evidence only; D05 remains **BLOCKED**, the raw Qwen3.5:9B result is **9/11**, and no model is selected. See [AI Core conformance audit](../P08/ai-core-conformance-20261011.md) and [live run](../P08/ai-core-live-conditional-20261011.md).
+- The Android emulator showed the native splash then sign-in UI. Tailnet inventory now lists an HONOR 400 Pro Android peer online, but Tailscale Serve/ACL is not configured and no authenticated app request has been made.
+- C0/P08/G08–G12/R2 remain **NOT PASSED**. Latest diagnostics show RAM below the 8 GiB D05/M01 floor, `backup-unconfigured`, and no supervisor task. Retention/backup path, Tailnet ACL, and protected real-data R2 authorization remain pending. Provider connectors are intentionally reserved for the final segment.
+
+## Historical implementation and synthetic verification snapshot — 2026-10-10
+
+This repository now contains implementation and evidence across Rev4 System and the Node Gateway Core. The user-selected target is a single Node Gateway orchestrator with bounded multi-step receipt-conditioned read planning, vector Memory, System-owned automatic Memory policy after `response.completed`, and private-overlay ingress direction. P08 implementation is released and remains IN PROGRESS; that does not accept/freeze C0 or authorize production data use. See the current status block below; the original sections 1–4 are the 2026-10-10 v0.1/prototype snapshot and should be read as historical evidence, not current implementation state.
 
 1. **PC-First / Local-First implementation prototype:**
    - Native Node.js 24 SQLite (`node:sqlite`, `DatabaseSync`) persistence engine in `apps/api/src/local-data/` with WAL mode, foreign keys, busy timeout, and transactions.
@@ -130,7 +141,7 @@ The counts below are the results recorded when these suites were run. They descr
 - `npm run test:rev4:c0:system` passed 20/20 schema-equivalence, stream lifecycle, fake Gateway, local System, and Nest HTTP SystemPort checks. Ed25519 v1 grant signing/verification and expiry-boundary checks use ephemeral test keys. API build and targeted lint/format checks passed.
 - The System stream path is still a prototype: there is no registered client run route, production key provisioning/rotation, receipt retention policy, app-session/device authorization on the route, live overlay ingress, or full DB-backed run/conversation integration. Exact same-`jti` retries return a persisted receipt; changed claims/proposals are rejected.
 - The SystemPort is checked both directly against the local agenda DB and through the actual `AppModule` route for bearer-guard behavior. The HTTP test reaches controller validation with a malformed body; it does not prove successful guarded execution or external reachability. Local test DBs are fresh files under ignored `.cache/test-dbs/`.
-- R4-IPC C0 remains **IN PROGRESS / NOT PASSED**. R2 remains a pre-P08 gate, D05 remains blocked with no selected model, P08 remains on hold, and G08 is not passed.
+- At the pre-release snapshot recorded by this report, P08 was on hold. The user separately released P08–P12 implementation on 2026-10-10; current P08 status is IN PROGRESS and G08 remains NOT PASSED. R4-IPC C0 is still IN PROGRESS, R2 remains a gate before production data use/cutover, and D05 remains blocked with no model selected. This report's live Core subsystem run does not prove the live Nest-to-Core-to-local-executor or remote/mobile path.
 
 1. **P08 Hold Maintained:**
    - In strict compliance with the project plan, write-tool capabilities remain withheld behind the user confirmation release gate. The first operational business tool is strictly read-only: `agenda.today.read` (`get_today_agenda`).
@@ -138,3 +149,15 @@ The counts below are the results recorded when these suites were run. They descr
    - No SQLite databases, WAL files, or audio buffers are stored in git (`.local-data/` added to `.gitignore`).
 3. **No Breaking Changes:**
    - Legacy API controllers (`/tasks`, `/events`, `/notes`, `/ai-runs`) remain intact and backwards-compatible with existing test suites.
+
+## Evidence correction and latest context status — 2026-10-11 21:50 ICT
+
+The earlier §H “full live integration” status is historical subsystem-smoke evidence, not current P08 acceptance. The old harness used a fixed `.local-data` DB path and a synthetic SystemPort for audio publication; it did not prove current guarded Gateway→System audio authorization. The harness has now been made disposable and its claims narrowed. Current live Core→System evidence is the isolated P08 artifact listed in [P08 report](../P08/report.md).
+
+The owner selected 8K as the ordinary context budget with bounded retrieval. The current RAG evidence is Personal Memory vector retrieval only; general document ingestion/chunking/indexing is not implemented. The composite D05 profile passed 4/4 at 8K, while standalone 9B remains 9/11 and D05 is not passed. See [D05 report](../D05/report.md) and [AI Core audit checkpoint](ai-core-audit-checkpoint-20261011.md). C0/P08/G08–G12/R2 and external/mobile/production gates remain open.
+
+
+## Post-migration D05/Core recheck — 2026-10-11 11:54 ICT
+
+This recheck supersedes the earlier 9/11 raw Qwen3.5:9B note above: the newest standalone 9B fixture score is 8/11 and no model is selected. The current Gateway profile passes four isolated scenarios. A separate live synthetic Gateway/System run passes receipt-conditioned replanning, no-match suppression, composite reads, and deterministic emotional, cross-owner, and reminder no-tool routes. See the [D05 report](../D05/report.md) and [P08 live artifact](../P08/ai-core-live-d05-profile-20261011T044915Z.json).
+The model was fully GPU-placed and measured 6,371 MiB VRAM, but the three raw safety/scope failures keep D05 blocked. Latest full CI is 290/290; C0/P08/G08–G12/R2 and production/mobile/remote evidence remain incomplete.

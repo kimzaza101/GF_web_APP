@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "evidence_type": "android_existing_session_login_triage",
+  "checked_at": "2026-10-12T23:25:58+07:00",
+  "device": {
+    "adb_connected": true,
+    "model": "DNP-NX9",
+    "android_version": "16",
+    "serial_redacted": true
+  },
+  "client": {
+    "package_id": "app.gfweb.secretary",
+    "version_name": "1.0",
+    "build_variant": "debug",
+    "apk_path": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "apk_sha256": "3de6b89341e380ea496ccae207634676b31a1ff91cf50036f706d12e79071a52",
+    "matches_20261012T2224_mobile_relay_apk": true,
+    "previous_same_apk_evidence": "android-mobile-relay-live-20261012T2224-ict.json",
+    "remote_relay_enabled_in_previous_same_apk_evidence": true
+  },
+  "observed_ui": {
+    "home_visible_before_read_only_settings_check": true,
+    "settings_paired_state_visible": true,
+    "active_sessions_section_rendered": true,
+    "current_device_row_visible": true,
+    "other_device_row_visible": true,
+    "valid_device_session_error_visible": false,
+    "pairing_error_visible": false
+  },
+  "actions": {
+    "password_or_email_read_or_entered": false,
+    "logout_or_unpair_performed": false,
+    "business_mutations": 0,
+    "scope": "read-only UI/session status"
+  },
+  "result": "existing paired Owner session is currently usable in the app UI; fresh password login was not tested",
+  "limitations": [
+    "This does not establish a fresh password sign-in or credential correctness.",
+    "The installed APK is a debug build, not a signed release.",
+    "No session was revoked and no business record was changed."
+  ],
+  "production_client": {
+    "page_status": 200,
+    "main_bundle": "main-LAL6IF6O.js",
+    "bundle_status": 200,
+    "bundle_bytes": 1967496,
+    "bundle_sha256": "d08cc0213a8085eeef2dc371e76617d8c311b09ddaf4b5d38ea449b3bdaca6bb",
+    "contains_device_session_recovery_phrase": true,
+    "contains_pairing_ui": true,
+    "fresh_password_login_proven": false
+  }
+}

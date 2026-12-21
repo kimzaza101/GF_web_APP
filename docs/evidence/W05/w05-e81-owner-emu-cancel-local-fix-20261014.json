@@ -1,0 +1,78 @@
+{
+  "operation": "w05-e81-owner-emu-cancel-and-local-fix",
+  "capturedAtUtc": "2026-10-14T01:50:44Z",
+  "classification": "one live Production Owner EMU cancellation observation plus local-only Client fix and verification",
+  "ownerEmu": {
+    "productionAssetBeforeFix": "main-FRW345SK.js",
+    "productionAssetSha256": "182cc57e07489a790ac293fb6f84a3a71479c1120af539cd6d6ce70af258eaba",
+    "message": "E81: อธิบายการต่อสตรีมเดิมเป็น 3 ย่อหน้า พร้อมตัวอย่างสั้น ๆ",
+    "authorization": "Owner authorized one exact message, tap Stop on the first visible partial text, and observe for 30 seconds",
+    "firstTextLatencyMs": null,
+    "stopAction": "Red Stop was tapped as soon as partial assistant text first appeared; the UI briefly showed the pending state กำลังหยุด…",
+    "observations": [
+      {
+        "observedAtUtc": "2026-10-14T01:38:05Z",
+        "result": "partial assistant text remained visible while Stop was pending"
+      },
+      {
+        "observedAtUtc": "2026-10-14T01:38:25Z",
+        "result": "assistant text continued growing about 20 seconds after the stop observation"
+      },
+      {
+        "observedAtUtc": "2026-10-14T01:38:38Z",
+        "result": "assistant text still continued about 33 seconds after the stop observation, beyond the authorized 30-second watch"
+      },
+      {
+        "observedAtUtc": "2026-10-14T01:40:52Z",
+        "result": "the answer reached its final UI state and the page displayed processing complete without a reload"
+      }
+    ],
+    "systemCancelAcknowledgement": "not captured",
+    "audioAfterStop": "not measured",
+    "result": "The live pre-fix Production UI continued rendering assistant text after Stop and later completed the response; cancellation/late-event acceptance did not pass.",
+    "screenshot": {
+      "path": "docs/evidence/W05/w05-e81-owner-emu-terminal-ui-20261014.jpg",
+      "sha256": "d8304c8139c30956efbdcfa2a1836b17695c150f38af752a9ba757f22070857b",
+      "shows": "Owner EMU final assistant response and processing-complete state; the transient Stop state is not in this archived screenshot"
+    }
+  },
+  "localClientFix": {
+    "source": {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "5742e79ca86307e549fe70d79380799f604cc2db95da0b9a78d2c8bc13a04305",
+      "changes": [
+        "Stop marks the run locally stopped, interrupts/mutes audio, aborts replay and the live stream before awaiting System cancellation acknowledgement.",
+        "Late text/behavior events for a locally stopped run are suppressed; audio is muted and discarded.",
+        "Unconfirmed cancellation checks current System run state and reattaches from the accepted event cursor while suppressing new text/audio; terminal reconciliation preserves only already-visible text.",
+        "Run-scoped stream/audio/mute bookkeeping is cleaned after accepted cancellation or terminal completion."
+      ]
+    },
+    "regressionTests": {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "2adc7c94cd31554deb717e1499356a00c1b1d4673658691cdae65d9bc1f7123a",
+      "result": "27/27 passed",
+      "coverage": "immediate text/audio freeze while cancellation acknowledgement is pending; suppress late content after unconfirmed cancellation and reattach; update replay and stale-ack expectations"
+    },
+    "checks": {
+      "clientTypecheck": "passed",
+      "focusedEslint": "passed",
+      "focusedPrettierCheck": "passed",
+      "productionClientBuild": "passed"
+    },
+    "candidateBundle": {
+      "path": "apps/client/dist/client/browser/main-F2YPSGSH.js",
+      "bytes": 1995540,
+      "sha256": "0867430be48d709d964724e55939b3a2f3cc79fb8361054fff07c6483351fd8c",
+      "deployed": false
+    },
+    "sourceChangedAtUtc": "2026-10-14T01:48:10Z",
+    "buildCompletedAtUtc": "2026-10-14T01:48:34Z"
+  },
+  "scopeAndGate": {
+    "productionDeploymentOrApiWorkerRestart": false,
+    "postFixOwnerEmuRetest": false,
+    "w04": "SKIPPED BY OWNER E58",
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

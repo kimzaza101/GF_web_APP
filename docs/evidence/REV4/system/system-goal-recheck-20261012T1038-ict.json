@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-10-12T03:38:41.921Z",
+  "rootCi": {
+    "command": "npm run ci",
+    "passed": true,
+    "testsPassed": 376,
+    "testsFailed": 0,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed",
+    "healthSmoke": "passed"
+  },
+  "system": {
+    "diagnosticsStatus": "ok",
+    "storage": "ok",
+    "backupStatus": "fresh",
+    "backupCount": 4,
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable; Audio remains disabled",
+    "availableRamBytes": 5720649728,
+    "availableRamGiB": 5.33,
+    "freeVramMiB": 13416,
+    "freeDiskBytes": 9592619008,
+    "latestR2PlaintextFiles": 0
+  },
+  "aiCore": {
+    "gatewayHealth": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "contextLimits": {
+      "standard": 8192,
+      "router": 2048,
+      "memoryExtraction": 4096
+    },
+    "loadedOllamaModels": 0,
+    "memoryEnabled": false,
+    "automaticMemoryEnabled": false,
+    "vectorMemoryEnabled": false,
+    "audioEnabled": false,
+    "newInferenceStarted": false,
+    "inferenceBlockedByRam": true,
+    "minimumFreeRamGiB": 8,
+    "latestPriorQualification": {
+      "compositeGateway": "4/4 bounded scenarios",
+      "hybridRouter": "80/80",
+      "standaloneQwen35_9B": "9/11",
+      "productionModelSelected": false
+    }
+  },
+  "web": {
+    "candidate": {
+      "bundle": "main-WQGRD2FA.js",
+      "bundleSha256": "61a97164a510a9d7902ba7c2b21efce6d6ce22ce59a13b4cb126ea8f9c9e2bd9",
+      "runtimeConfigMatchesCurrentProduction": true,
+      "sessionRecoveryAndPwaAssets": true,
+      "published": false
+    },
+    "production": {
+      "checkedAtUtc": "2026-10-12T03:31:39.364Z",
+      "homepageStatus": 200,
+      "servedBundle": "main-A3SKVIVO.js",
+      "manifestAndServiceWorkerRoutes": "SPA HTML fallback",
+      "releaseApproval": "pending"
+    }
+  },
+  "android": {
+    "apkPath": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "apkBytes": 17034395,
+    "apkSha256": "11a0c4ddf4694597dea1f904b719f74297840090410de6ed122e9931301ded59",
+    "buildAndSignatureVerified": true,
+    "runtimeConfigMatchesCurrentProduction": true,
+    "adbDeviceCount": 0,
+    "physicalUiAcceptance": false
+  },
+  "r2": {
+    "ownerScopedLiveImport": "passed into a new SQLCipher staging database",
+    "ownerFilteredExportValidateOnly": "passed; before/after snapshot hashes match",
+    "encryptedArchiveCreated": false,
+    "archiveRestoreAndRecoveryCustody": "open",
+    "canonicalCutover": false
+  },
+  "remainingGates": [
+    "enter a protected encryption passphrase locally and create/restore the encrypted Owner archive with recovery custody",
+    "approve Production release and then verify fresh Owner pairing, page reload and access-token refresh through relay",
+    "free at least 8 GiB RAM and rerun D05/M01 qualification",
+    "connect a physical Android device and complete native UI acceptance",
+    "review actual Client audio playback/lip-sync before enabling Audio",
+    "complete Memory privacy, retention, deletion and recovery acceptance before enabling Memory",
+    "implement Calendar/Moodle/Gmail/Drive connectors in the final segment per user request"
+  ]
+}

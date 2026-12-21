@@ -21,6 +21,7 @@ import {
   HttpSystemPort,
 } from "./rev4/index.mjs";
 import { structuredReadReply } from "./rev4/structured-read-reply.mjs";
+import { createChatPreparation } from "./rev4/chat-preparation.mjs";
 import {
   CONTRACT_VERSION,
   ERROR_CODES,
@@ -91,6 +92,11 @@ export function createGatewayApp(config, dependencies = {}) {
       deepModel: config.deepModel,
       embeddingModel: config.embeddingModel,
       embeddingModelDigest: config.embeddingModelDigest,
+      personaKeepAlive: config.personaKeepAlive,
+      routerKeepAlive: config.routerKeepAlive,
+      plannerKeepAlive: config.plannerKeepAlive,
+      deepPlannerKeepAlive: config.deepPlannerKeepAlive,
+      embeddingKeepAlive: config.embeddingKeepAlive,
       memoryEmbeddingModelKey: config.memoryEmbeddingModelKey,
       modelResourceGuard,
       numCtx: config.numCtx,
@@ -127,6 +133,12 @@ export function createGatewayApp(config, dependencies = {}) {
 
   const speechProvider = dependencies.speechProvider;
   const liveSpeechProvider = speechProvider || createSpeechProvider(config);
+  const chatPreparation = createChatPreparation({
+    config,
+    modelProvider,
+    modelResourceGuard,
+    speechProvider: liveSpeechProvider,
+  });
 
   const coreRunner =
     dependencies.coreRunner ||
@@ -219,10 +231,21 @@ export function createGatewayApp(config, dependencies = {}) {
     }
 
     try {
-      // 1. Health check (GET /health)
+      // 1. Process liveness stays independent from model-provider readiness.
+      if (method === "GET" && pathname === "/health/live") {
+        sendJson(res, 200, {
+          status: "ok",
+          service: "gateway",
+          gateway: {
+            uptime_seconds: Math.floor((Date.now() - startedAt) / 1000),
+          },
+        });
+        return;
+      }
+
+      // 2. Dependency readiness (GET /health)
       if (method === "GET" && pathname === "/health") {
-        // Keep liveness independent of the model catalog; /api/tags can be
-        // slow on Windows when the Ollama model store is busy.
+        // This readiness check intentionally includes Ollama connectivity.
         const ollamaHealth = await ollama.checkConnectivity();
         const memoryEmbeddingModelKey =
           typeof config.memoryEmbeddingModelKey === "string" &&
@@ -265,6 +288,7 @@ export function createGatewayApp(config, dependencies = {}) {
                   : null,
               },
               audio_enabled: Boolean(config.audioEnabled),
+              preparation: chatPreparation.snapshot(),
             },
           },
           ollama: {
@@ -276,7 +300,7 @@ export function createGatewayApp(config, dependencies = {}) {
         return;
       }
 
-      // 2. Models list (GET /v1/models)
+      // 3. Models list (GET /v1/models)
       if (method === "GET" && pathname === "/v1/models") {
         const auth = validateAuthorization(
           req.headers.authorization,
@@ -1233,5 +1257,12 @@ export function createGatewayApp(config, dependencies = {}) {
     }
   });
 
-  return { server, config, ollama, embeddingClient, plannerEngine };
+  return {
+    server,
+    config,
+    ollama,
+    embeddingClient,
+    plannerEngine,
+    prepareChat: chatPreparation.prepare,
+  };
 }

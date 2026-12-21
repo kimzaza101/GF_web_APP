@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-12T05:31:56.925Z",
+  "operation": "current-local-sqlcipher-dpapi-backup-restore-rehearsal",
+  "source_database": "D:\\GF_web_APP\\.local-data\\pc-system\\local_secretary.db",
+  "backup_path": "D:\\GF_web_APP\\.local-data\\pc-system\\backups\\local-secretary-20261012-1231-recheck.dpapi",
+  "restored_staging_database": "D:\\GF_web_APP\\.local-data\\pc-system\\backup-restore-rehearsal-20261012-1231.db",
+  "encryption": {
+    "snapshot": "SQLCipher",
+    "container": "Windows DPAPI current-user scope",
+    "independent_recovery_custody": false
+  },
+  "snapshot": {
+    "sqlite_bytes": 401408,
+    "sqlite_sha256": "b7d27d6fa6d42434ffc1a718f10ccc98e8925946be8ec3d312a9b134de889f0b",
+    "container_bytes": 403102,
+    "container_sha256": "cb3662b9fb6288697b17c4953b6cf027ac5f23a43583f99eb1f43307a2f9fe52",
+    "dpapi_scope": "current-user"
+  },
+  "restore": {
+    "sqlite_bytes": 401408,
+    "sqlite_sha256_matches_unwrapped_snapshot": true,
+    "schema_version": 6,
+    "integrity_check": "ok",
+    "foreign_key_errors": 0
+  },
+  "logical_reconciliation": {
+    "table_count": 42,
+    "schema_matches": true,
+    "all_table_row_counts_and_hashes_match_active_source_at_check": true,
+    "business_counts": { "profiles": 0, "tasks": 0, "events": 0, "notes": 0 }
+  },
+  "post_operation_checks": {
+    "local_data_acl_verified": true,
+    "local_data_object_count": 37,
+    "secret_acl_verified": true,
+    "secret_file_count": 3,
+    "backup_inherited_restricted_acl": true,
+    "temporary_files_remaining": 0,
+    "canonical_database_replaced_or_repointed": false
+  },
+  "gate": "Same-current-user local backup and restore rehearsal passes; independent custody, non-empty hosted-source reconciliation, and R2 restore/cutover remain open."
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E49",
+  "capturedAtUtc": "2026-10-13T13:46:46.0986285Z",
+  "capturedAtLocalICT": "2026-10-13 20:46:46 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "RUN_OUTPUT_CAPTURE_HARNESS_READY_WAITING_FOR_OWNER_RETRY",
+  "triggeringObservation": "E48 runas attempt returned after Attempting-to-start with no child result visible.",
+  "outputCapture": {
+    "uniqueRunIdentifier": "32 lowercase hexadecimal characters",
+    "launcherArtifacts": [
+      "started marker",
+      "stdout JSON",
+      "stderr text",
+      "exit code"
+    ],
+    "waitSeconds": 60,
+    "validatesOperation": "recovery-profile",
+    "validatesUsername": "GFRecoveryW04",
+    "validatesOwnerEnvelopeRejected": true,
+    "validatesSyntheticCurrentUserRoundtrip": true,
+    "runasLaunchedDuringE49Validation": false
+  },
+  "validation": {
+    "powershellVersion": "5.1.26100.8875",
+    "powershellParserErrors": 0,
+    "nodeSyntaxErrors": 0,
+    "argumentCaptureMatchedExpected": true,
+    "testExecutedAsOwner": false
+  },
+  "alternateProfile": {
+    "crossProfileTestCompleted": false,
+    "ownerEnvelopeRejected": false,
+    "recoveryProfileRoundtrip": false,
+    "ownerVerifyCompleted": false,
+    "awaitingOwnerRerun": true
+  },
+  "sourceSha256": {
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test.ps1": "786403fe4704e3842f938a9d9a9158e6285415c1e1fb8aac263d4af4f062928c",
+    ".cache/repo-audit-20261013/w04-profile-test.cmd": "ee639a50ab65040839414e2d4b3ace65d2889b15a904d59d358771f0b78d32ee",
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test-e47.ps1": "4449c573624ea2d72db1a90a6c16f255457142f8e63d542b10e2178d41b4a415",
+    ".cache/repo-audit-20261013/w04-profile-test-e47.cmd": "9cfe824cef8c3648043c5a550505410e159f37e774441df9cacac9243850eae7",
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation.mjs": "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+    ".cache/repo-audit-20261013/w04-validate-runas-argv.ps1": "b78a8229a6a9404423940b7002ad482c77d8640d5efb6f29724c9b62448895be",
+    "apps/api/dist/local-data/database-key.js": "5a1277eeae24aa2e75e9e98377578188de88089c0ccaff85c27307cd28abf6fb",
+    "scripts/protect-local-db-key.ps1": "f055a177661874c9a8abf4e1ef096560f6f042bb7261e469044fa642f5d9b4ae",
+    "docs/evidence/W04/w04-dpapi-runas-no-result-20261013.json": "05e9142b7c10f4a293f77bdf11c952a90a4c8a2999af86becbf87017a3b7c4c4"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-dpapi-runas-output-capture-20261013.log",
+    "sha256": "44bcf228bbe2c44c759e79b371d0f096463bb9b542cec3cd21b17bc72f995339"
+  },
+  "remainingW04Gates": [
+    "Owner reruns the repaired helper from personal Windows Terminal and returns only its JSON metadata or captured non-secret error.",
+    "If the recovery-profile result passes, run owner-verify to prove rejection in the reverse direction.",
+    "Hosted migrations 20261013095613 and 20261013120000 require separate explicit authorization before apply.",
+    "Independent archive restore, session revocation/re-pair, rollback, tombstone replay and source reconciliation remain open."
+  ],
+  "privacyBoundary": "Only local synthetic DPAPI fixtures and argument metadata were used; no secret, Owner identifier, real archive/database key, credential, or row content was captured.",
+  "archivedSourceSnapshots": {
+    ".cache/repo-audit-20261013/w04-dpapi-profile-isolation-e49.mjs": "0660215cf51ccddaa01d798a7286e34d3f068b2a4b7c991cedd003091aa9faee",
+    ".cache/repo-audit-20261013/w04-database-key-e49.js": "5a1277eeae24aa2e75e9e98377578188de88089c0ccaff85c27307cd28abf6fb",
+    ".cache/repo-audit-20261013/w04-run-dpapi-profile-test-e49.ps1": "786403fe4704e3842f938a9d9a9158e6285415c1e1fb8aac263d4af4f062928c"
+  }
+}

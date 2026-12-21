@@ -14,6 +14,8 @@ import {
 export class LipSyncService implements OnDestroy {
   /** Reactive signal holding current mouth open value (0.0 .. 1.0) */
   readonly mouthOpen = signal<number>(0);
+  readonly rawRms = signal(0);
+  readonly analysisState = signal("idle");
 
   private audioContext: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
@@ -55,6 +57,7 @@ export class LipSyncService implements OnDestroy {
         .webkitAudioContext;
 
     if (!AudioContextClass) {
+      this.analysisState.set("unavailable");
       return;
     }
 
@@ -72,7 +75,9 @@ export class LipSyncService implements OnDestroy {
       this.analyser.connect(this.audioContext.destination);
 
       this.timeDataBuffer = new Uint8Array(this.analyser.fftSize);
+      this.analysisState.set(this.audioContext.state);
     } catch {
+      this.analysisState.set("error");
       // Audio element may already be connected or restricted by CORS
     }
   }
@@ -107,6 +112,7 @@ export class LipSyncService implements OnDestroy {
    * Immediately close mouth on interruption or audio pause/stop.
    */
   reset(): void {
+    this.rawRms.set(0);
     this.mouthOpen.set(0);
     this.notifyFrame(0);
   }
@@ -156,6 +162,8 @@ export class LipSyncService implements OnDestroy {
     }
 
     const previous = this.mouthOpen();
+    this.rawRms.set(rawRms);
+    this.analysisState.set(this.audioContext?.state ?? "unavailable");
     const next = computeNextMouthOpen(
       previous,
       rawRms,

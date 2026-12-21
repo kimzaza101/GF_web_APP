@@ -1,4 +1,6 @@
 import { z } from "zod";
+export * from "./calendar-query.js";
+export * from "./phone-calendar.js";
 
 export {
   ReminderCreateSchema,
@@ -40,16 +42,29 @@ export {
 export {
   Rev4ConversationListSchema,
   Rev4ConversationDeleteResponseSchema,
+  Rev4RecoveryTombstonePageSchema,
+  Rev4RecoveryTombstoneReleaseRequestSchema,
+  Rev4RecoveryTombstoneReleaseResponseSchema,
+  Rev4RecoveryTombstoneSchema,
+  Rev4ConversationActiveRunResponseSchema,
+  Rev4ConversationActiveRunSchema,
   Rev4ConversationMessageListSchema,
   Rev4ConversationMessageSchema,
   Rev4ConversationSummarySchema,
   Rev4RunCancelResponseSchema,
+  Rev4RunEventBatchSchema,
   Rev4RunSubmitResponseSchema,
+  Rev4RunStatusSchema,
+  REV4_RELAY_EVENT_BATCH_MAX_ITEMS,
   type Rev4ConversationMessage,
+  type Rev4ConversationActiveRun,
   type Rev4ConversationDeleteResponse,
   type Rev4ConversationSummary,
+  type Rev4RecoveryTombstone,
   type Rev4RunCancelResponse,
+  type Rev4RunEventBatch,
   type Rev4RunSubmitResponse,
+  type Rev4RunStatus,
 } from "./rev4-conversations.js";
 export {
   Rev4AgendaTodayDataSchema,
@@ -311,11 +326,21 @@ export const TaskPatchSchema = z
 export type TaskCreate = z.infer<typeof TaskCreateSchema>;
 export type TaskPatch = z.infer<typeof TaskPatchSchema>;
 
+export const EventCategorySchema = z.enum([
+  "work",
+  "appointment",
+  "important",
+  "holiday",
+  "other",
+]);
+export type EventCategory = z.infer<typeof EventCategorySchema>;
+
 export const EventSchema = z
   .object({
     id: z.uuid(),
     user_id: z.uuid(),
     title: z.string().trim().min(1).max(200),
+    category: EventCategorySchema.optional(),
     description: z.string().max(5000).nullable(),
     start_at: z.iso.datetime({ offset: true }),
     end_at: z.iso.datetime({ offset: true }).nullable(),
@@ -339,10 +364,12 @@ export const EventSchema = z
   });
 
 export type Event = z.infer<typeof EventSchema>;
+export * from "./device-calendar.js";
 
 export const EventCreateSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
+    category: EventCategorySchema.optional(),
     description: z.string().max(5000).nullable().optional(),
     start_at: z.iso.datetime({ offset: true }),
     end_at: z.iso.datetime({ offset: true }).nullable().optional(),
@@ -365,6 +392,7 @@ export const EventCreateSchema = z
 export const EventPatchSchema = z
   .object({
     title: z.string().trim().min(1).max(200).optional(),
+    category: EventCategorySchema.optional(),
     description: z.string().max(5000).nullable().optional(),
     start_at: z.iso.datetime({ offset: true }).optional(),
     end_at: z.iso.datetime({ offset: true }).nullable().optional(),
@@ -484,6 +512,7 @@ export const ApiRoutes = {
   personalMemoryPreferences: "/system-data/v1/memory/preferences",
   deviceSessions: "/device-sessions",
   conversations: "/conversations",
+  recoveryTombstones: "/conversations/recovery/tombstones",
   runs: "/runs",
 } as const;
 
@@ -492,3 +521,4 @@ export * from "./personal-memory-preferences.js";
 export * from "./personal-memory-auto.js";
 export * from "./local-files.js";
 export * from "./rev4-connectors.js";
+export * from "./rev4-write-tools.js";

@@ -1,0 +1,117 @@
+{
+  "capturedAtUtc": "2026-10-14T11:06:29.1301105Z",
+  "sideEffects": {
+    "databaseOrHostedSettingsChanged": false,
+    "productionDeploymentPerformed": false,
+    "ownerChatMessageSent": false,
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "networkOrReloadActionPerformed": false
+  },
+  "evidenceId": "W05-E126",
+  "source": {
+    "workspaceChatPageSha256": "37d26e4cdf3590bd5dc7e388e67e3b23e2c4f048d61bd1c0253ea766591c9aca",
+    "baseManifest": "docs/evidence/W05/w05-vercel-source-chat-stage-e114-20261014.json",
+    "missingSourceFiles": 0,
+    "baseManifestSha256": "4a7edb2b6bac399e92a40ca902a76c5a74dc935945ea11c43fdbdf8ca099e114",
+    "onlySourceDeltaFromE114": "apps/client/src/app/pages/chat.page.ts",
+    "changedSourceFiles": [
+      {
+        "baseSha256": "13b0b0909cd1838ba138239aaeb019f3a59eb2df49e54e94c1596b0cfb8fbd0d",
+        "baseBytes": 54496,
+        "path": "apps/client/src/app/pages/chat.page.ts",
+        "candidateBytes": 55634,
+        "candidateSha256": "37d26e4cdf3590bd5dc7e388e67e3b23e2c4f048d61bd1c0253ea766591c9aca"
+      }
+    ],
+    "baseFileInventorySha256": "641c2a5526ea1649181e927c75584e566a686a2a1547c51cafff73315c60860b",
+    "verifiedPresentSourceFiles": 273,
+    "candidateSourceInventorySha256": "6620e4f74b877878b3c1e462b85b2c751529fd10c36b09d21c624bc11a087a4c",
+    "curatedSourceFileCount": 273,
+    "priorFunctionalSourceSha256": "6db902c25dce64b7729f2f67d9b32261bf83ac58e6e01d412438caf6a71a27c5",
+    "isolatedStagePath": ".cache/w05-vercel-source-chat-e125-20261014",
+    "inventoryCanonicalization": "PowerShell Sort-Object; UTF-8 without BOM; one line per relative path, byte count and lowercase SHA-256 separated by ASCII tab, final newline",
+    "sourceAllowlistExcludesEnvironmentDatabaseRecovery": true,
+    "generatedRuntimeConfigExcludedFromSource": true
+  },
+  "build": {
+    "npm": "11.12.1",
+    "installCommand": "npm ci",
+    "ngswJson": {
+      "bytes": 6674,
+      "sha256": "3b8c91c726922a1f6e22e55a6b45218bfcd00e69a899fdb9386ac1ccc063a2d3"
+    },
+    "bundle": {
+      "matchesE122Bundle": true,
+      "bytes": 2001727,
+      "path": ".cache/w05-vercel-source-chat-e125-20261014/apps/client/dist/client/browser/main-LLSUP2SL.js",
+      "sha256": "ff6df7e2e4de13014521b45164c055b9de84ec8532a7bf2ec256414d7708dff8"
+    },
+    "commands": [
+      "npm run build:contracts",
+      "npm run build:behavior",
+      "npm run build:client"
+    ],
+    "logSha256": "b95e0190492a33bdac037ccc0331791ff203ec3b040b8059310e434951a8ee64",
+    "node": "v24.18.0",
+    "index": {
+      "bytes": 6038,
+      "sha256": "81d4796cc6846e6632d0ba62ad78aa2df2e56a16b8825bb96f81774e11618206"
+    },
+    "browserOutputBytes": 16673896.0,
+    "ngswWorker": {
+      "bytes": 84643,
+      "sha256": "a4d39ec3e863d71e2ebc1623e58d24b983d15d0a3f58be8b65f9bfb5addf1559"
+    },
+    "logPath": "docs/evidence/W05/w05-e126-production-client-candidate-build-20261014.txt",
+    "exitCodes": {
+      "client": 0,
+      "behavior": 0,
+      "contracts": 0
+    },
+    "installExitCode": 0
+  },
+  "acceptanceBoundary": {
+    "notVerified": [
+      "Owner EMU E119 outage/reload run; no targetable EMU or connected adb device was present.",
+      "Deployment, live browser/Owner/relay behavior, first-text latency, active-stream recovery, and physical-device/release acceptance."
+    ],
+    "verified": [
+      "Full workspace CI passed 630/630 tests after formatting normalization.",
+      "All 273 allowlisted source files were verified; the only source difference from E114 is chat.page.ts.",
+      "Client production build succeeded against exact current Production runtime-config bytes.",
+      "Current Production remains E114 by public bundle hash."
+    ],
+    "goal": "ACTIVE",
+    "classification": "PRODUCTION_CONFIG_CLIENT_BUILD_CANDIDATE_READY_NOT_DEPLOYED",
+    "deploymentEligibleBuild": true,
+    "w05": "OPEN"
+  },
+  "workPackage": "W05",
+  "productionRuntimeConfig": {
+    "expectedSavedConfigBytes": 576,
+    "exactByteMatch": true,
+    "sourceUrl": "https://gf-web-app-secretary.vercel.app/assets/runtime-config.json",
+    "expectedSavedConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "bytes": 576,
+    "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "publicFields": {
+      "systemDataBackend": "local",
+      "systemAudioEnabled": false,
+      "remoteRelayEnabled": true
+    }
+  },
+  "liveProductionReadOnly": {
+    "bundlePath": "main-W5W7KRXY.js",
+    "bundleSha256": "cc4672ba47781f9bbfbab20d6a11e3b4e9d2858731e291035b9a0e4d8ff8ce47",
+    "runtimeConfigBytes": 576,
+    "runtimeConfigHttpStatus": 200,
+    "indexHttpStatus": 200,
+    "runtimeConfigSha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+    "bundleHttpStatus": 200,
+    "bundleBytes": 2001092,
+    "interpretation": "Production still serves E114; E126 candidate is not deployed"
+  },
+  "operation": "build-formatted-client-candidate-against-current-production-config",
+  "schemaVersion": 1
+}

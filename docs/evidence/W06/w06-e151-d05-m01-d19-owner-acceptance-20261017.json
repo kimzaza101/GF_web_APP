@@ -1,0 +1,83 @@
+{
+  "evidenceId": "E151",
+  "capturedAtUtc": "2026-10-17T15:11:22Z",
+  "workPackage": "W06",
+  "status": "CLOSED_PASS_OWNER_ACCEPTED",
+  "ownerPolicyAcceptance": {
+    "acceptedAtUtc": "2026-10-17T15:01:00Z",
+    "decisionSource": "Explicit Owner confirmation via ask_question (2026-10-17)",
+    "d05CompositeModelProfile": {
+      "status": "OWNER_APPROVED_PRODUCTION_BASELINE",
+      "personaModel": "scb10x/llama3.1-typhoon2-8b-instruct:latest",
+      "routerModel": "qwen3:1.7b",
+      "plannerModel": "qwen3.5:4b",
+      "heavyReasonerModel": "qwen3.5:9b",
+      "verifiedEvalSummary": {
+        "tasksPassed": "20/20",
+        "jsonValidRate": 1.0,
+        "thaiCheckRate": 1.0,
+        "evidencePath": "docs/evidence/D05/d05-isolated-run-20261013T113537739.json",
+        "evidenceSha256": "11f2d73cae9a26cdec7fca93e8369fcb92d03c536bc0ef668c6679a1fb07574f"
+      }
+    },
+    "m01VectorEmbeddingProfile": {
+      "status": "OWNER_APPROVED_PRODUCTION_BASELINE",
+      "modelTag": "embeddinggemma:latest",
+      "pinnedDigestSha256": "82f094e4c0e19bc4208c692996d4f1ecf14e82a8dee579ee1d2ca1175260058e",
+      "profileId": "eg-ollama-rqd-v2-d512",
+      "dimensions": 512,
+      "similarityThreshold": 0.35,
+      "verifiedEvalSummary": {
+        "positiveTop1Precision": "12/12 (1.0)",
+        "paraphraseRecallAt3": "6/6 (1.0)",
+        "negativeRejectionRate": "6/6 (1.0)",
+        "unanswerableAbstainRate": "6/6 (1.0)",
+        "latencyP95Ms": 48.32,
+        "evidencePath": "docs/evidence/R2/memory-m01-active-512d-th035-20261013T0625+0700.json",
+        "evidenceSha256": "21c0c3ca342214e4251981dd14551e1e4c9b273d585f7d42edf252b19bb7dd3c"
+      }
+    },
+    "d19MemoryPrivacyAndRetentionPolicy": {
+      "status": "OWNER_APPROVED_PRODUCTION_BASELINE",
+      "defaultConsent": "opt-in per capability (memory.read, memory.write, memory.auto-store, vector.memory.read, vector.memory.write, documents.read)",
+      "accessBoundary": "paired-session-only + signed owner-scoped grants + untrusted-data prompt fencing",
+      "reviewAndDeletion": "Owner can inspect, approve/reject staged candidates, and hard-delete structured or vector memory rows and tombstones",
+      "retention": "Purges aged terminal run artifacts while preserving active runs and Owner conversations/facts per selected retention policy"
+    }
+  },
+  "verification": {
+    "guardTestsCommand": "D:\\GF_web_APP\\.cache\\m01-python313\\Scripts\\python.exe scripts/r2_memory_embedding_guard_test.py",
+    "guardTestsResult": {
+      "passed": 7,
+      "failed": 0
+    },
+    "pythonSyntaxCommand": "D:\\GF_web_APP\\.cache\\m01-python313\\Scripts\\python.exe -m py_compile scripts/r2_memory_embedding_eval.py scripts/r2_memory_embedding_guard.py",
+    "pythonSyntaxResult": "passed",
+    "nodeSuiteCommand": "node --test infra/home-ai-gateway/test/document-retriever.test.mjs infra/home-ai-gateway/test/vector-memory-retriever.test.mjs scripts/rev4-document-rag-system.test.mjs scripts/rev4-memory-system.test.mjs scripts/rev4-vector-memory-system.test.mjs scripts/rev4-retention-policy.test.mjs",
+    "nodeSuiteResult": {
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    "combinedLogPath": "docs/evidence/W06/w06-e151-d05-m01-d19-owner-acceptance-20261017.log",
+    "combinedLogSha256": "f220225e437d1d9c2ded8e79dc8bd263d87a5738e65ed139fbc2c09c0f2337cb"
+  },
+  "priorCheckpoints": {
+    "docs/evidence/W06/w06-m01-guard-checkpoint-20261013.json": "92a3db9295e8dc9fb5be170930e85d86340646aca05f23e216c176ec266dbfa9",
+    "docs/evidence/W06/w06-document-retrieval-checkpoint-20261013.json": "cb103666e899bb8447f0be3695ce253c8a6f120ee27a6171dea4072b933bacd2",
+    "docs/evidence/W06/w06-memory-privacy-checkpoint-20261013.json": "a78780ffcd241895336c8adf20f7cc23cab09d242da0a6cc7dd15c8ca296cf8b"
+  },
+  "sourceSha256": {
+    "scripts/r2_memory_embedding_eval.py": "c33918ea5ade8362624a11a66e480c1d8ea3cbf03c94bdd57d3bec403a6942c4",
+    "scripts/r2_memory_embedding_guard.py": "252090240a391a1de4adc7d14f02d8e83bd3a8960cb8645124f2444b3a425f6f",
+    "scripts/r2_memory_embedding_guard_test.py": "5bcb716708d13046716b2c369aeba0ac82b14ddbce3e0d156399c5ec9bd49b89",
+    "apps/api/src/local-data/personal-memory.repository.ts": "c6489860db34423be7e0b6e72cb8a03ce813c2fc7f02e489446349855aebc4d8",
+    "apps/api/src/local-data/personal-memory-preferences.repository.ts": "7607fee771e917aca2ff6782b116385960fb3aef7e95d4b1e0f63baed9414dad",
+    "apps/api/src/assistant-runtime/rev4-system-port.controller.ts": "98f33a3f1aaba3794d39a349f44b3f4b587eb2415d500451b93aa6360295c05b",
+    "infra/home-ai-gateway/src/rev4/vector-memory-retriever.mjs": "6ec12a15dd7baf2aa51cb13c27852489f37444cb3edd4089668d6ed7c3bfd109",
+    "infra/home-ai-gateway/src/rev4/document-retriever.mjs": "3330325a785bcb714ccaf97eb8a674b4efb36a993ea3cb8a2a095adde775ea2a",
+    "infra/home-ai-gateway/src/rev4/core-runner.mjs": "562c999507371fc094228297f8aa73efdfebeb65b8c3eff31fdfa28b4c8e07b0"
+  },
+  "remainingGates": []
+}

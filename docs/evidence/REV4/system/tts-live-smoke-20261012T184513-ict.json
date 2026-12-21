@@ -1,0 +1,30 @@
+{
+  "recorded_at": "2026-10-12T18:45:13.9912308+07:00",
+  "status": "passed",
+  "scope": "offline loopback F5-TTS service smoke",
+  "validation_script": "scripts/rev4-tts-live-local-smoke.ps1",
+  "model_cache_revision": "af023c707f4208e5fc1fce59c1fd1501cfc3fc22",
+  "model_checkpoint_sha256": "304db1ac0ff1d0a92f3cc14951ee053e52e25ae13abfdb5dc339cdb9b3bebc62",
+  "observed": {
+    "pcm_sample_count": 70144,
+    "network_mode": "offline; loopback only",
+    "peak_amplitude": 14021,
+    "format": "wav",
+    "sample_rate": 24000,
+    "free_vram_mib": 13770,
+    "free_ram_gib": 10.95,
+    "engine": "f5_thai",
+    "non_silent_samples": 66323,
+    "fallback_used": false,
+    "bits_per_sample": 16,
+    "sample_saved": false,
+    "duration_ms": 2922,
+    "audio_bytes": 140332,
+    "channels": 1
+  },
+  "limits": [
+    "Validates live F5 synthesis, returned WAV integrity, mono 24 kHz 16-bit PCM, and non-silent samples.",
+    "Does not validate AudioController through authenticated Owner session, Client playback, browser autoplay, or lip-sync rendering.",
+    "Temporary audio was removed by the smoke script; no speech sample was retained."
+  ]
+}

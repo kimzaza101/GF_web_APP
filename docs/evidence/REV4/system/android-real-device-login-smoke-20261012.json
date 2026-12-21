@@ -1,0 +1,58 @@
+{
+  "schema": "rev4-android-real-device-smoke-v1",
+  "status": "partial-login-ui-passed-auth-integration-pending",
+  "observedAt": "2026-10-12T13:27:11.3982234Z",
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "DNP-NX9",
+    "androidRelease": "16",
+    "physicalResolution": "1280x2800",
+    "adbState": "device"
+  },
+  "application": {
+    "applicationId": "app.gfweb.secretary",
+    "versionName": "1.0",
+    "versionCode": 1,
+    "targetSdk": 36,
+    "apk": "apps/client/android/app/build/outputs/apk/debug/app-debug.apk",
+    "apkSha256": "8639612C511E42DCF7E9D7C1E1329DECC36A8A31701AD82ADEB12606DFDF7BC8",
+    "install": "adb install -r success; existing app data preserved"
+  },
+  "smoke": {
+    "activity": "MainActivity resumed",
+    "webTitle": "AI Personal Secretary",
+    "route": "/login",
+    "documentReadyState": "complete",
+    "cssViewport": "365x737",
+    "loginScreenVisible": true,
+    "accessibleInputs": [
+      {
+        "valueLength": 0,
+        "type": "email",
+        "id": "ion-input-0",
+        "focusAndKeyboard": true
+      },
+      {
+        "valueLength": 0,
+        "type": "password",
+        "id": "ion-input-1",
+        "focusAndKeyboard": true
+      },
+      {
+        "valueLength": 0,
+        "type": "password",
+        "id": "ion-input-2",
+        "focusAndKeyboard": true
+      }
+    ],
+    "blankLoginSubmission": false,
+    "ownerCredentialsEntered": false,
+    "noFatalProcessCrashObserved": true
+  },
+  "screenshot": "android-real-device-login-20261012T202223.png",
+  "screenshotSha256": "2D2D4E7FAD0223AFA2A212EA316F961AAFB830C00C007A712B1EBB1C155C706C",
+  "limitations": [
+    "Owner login, mobile pairing, Vercel/Supabase relay, and PC SQLite access are not tested because the app is still on /login.",
+    "First screenshot shortly after launch was black; a later screenshot showed the complete login UI. Recheck cold-start rendering after authenticated flow."
+  ]
+}

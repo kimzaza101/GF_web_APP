@@ -1,0 +1,51 @@
+{
+  "evidenceId": "E92",
+  "workPackage": "W05",
+  "operation": "owner-emu-production-chat-cancel-and-late-output-observation",
+  "capturedAtLocal": "2026-10-14T10:24:04+07:00",
+  "actionTimeConfirmation": "Owner explicitly approved one send of the exact E81 prompt, Stop on first partial text, and a post-stop observation.",
+  "target": {
+    "windowTitle": "Android Emulator - Medium_Phone:5554",
+    "surface": "Chrome in the open Owner Android Emulator",
+    "productionContext": "Production alias is consistent with the open chat; the full per-run URL and exact asset request were not captured.",
+    "publicE85AssetMatchVerifiedInE88": true,
+    "exactLoadedAssetRequestObserved": false
+  },
+  "run": {
+    "prompt": "E81: อธิบายการต่อสตรีมเดิมเป็น 3 ย่อหน้า พร้อมตัวอย่างสั้น ๆ",
+    "previousIdenticalPromptWasAlreadyVisible": true,
+    "promptSubmittedCountForThisRun": 1,
+    "firstPartialTextObserved": true,
+    "stopTappedOnFirstPartialObservation": true,
+    "nextCapturedUiAfterTap": "Still showed processing and the Stop control, with a longer partial than the first-partial frame. That frame did not establish whether the local cancel handler had already run.",
+    "terminalStopStatusObserved": "หยุดการตอบแล้ว",
+    "terminalStopStatusObservedAtUtc": "2026-10-14T03:21:57.657Z",
+    "postTerminalObservationStartUtc": "2026-10-14T03:21:57.657Z",
+    "postTerminalObservationEndUtc": "2026-10-14T03:22:59.799Z",
+    "postTerminalObservationMs": 62142,
+    "visibleLateTextAfterTerminalStopStatus": false,
+    "audioCapturedOrMeasured": false,
+    "systemCancelAcknowledgementCaptured": false,
+    "providerRerunEvidence": false
+  },
+  "interpretation": {
+    "visibleClientCancellationSubgate": "PARTIAL",
+    "betweenTapAndTerminalTextChange": "OBSERVED_BETWEEN_FRAMES; timing relative to local cancel-handler execution is unverified",
+    "noVisibleLateTextAfterTerminalStatus": true,
+    "audioCancellationAcceptance": "UNVERIFIED",
+    "serverSideCancellationAcknowledgement": "UNVERIFIED",
+    "exactProductionAssetFetchByEmulator": "UNVERIFIED"
+  },
+  "scope": {
+    "systemApiRestarted": false,
+    "relayWorkerRestarted": false,
+    "databaseChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  },
+  "screenshotEvidence": {
+    "saved": false,
+    "note": "Native Computer Use screenshots were inspected live; screenshot payloads were not exported."
+  }
+}

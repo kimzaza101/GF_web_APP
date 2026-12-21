@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E24",
+  "capturedAtUtc": "2026-10-13T09:54:16.067Z",
+  "project": {
+    "name": "gf-web-app",
+    "ref": "urkhlsfhbxuwsdtshpfb",
+    "status": "ACTIVE_HEALTHY",
+    "region": "ap-southeast-1",
+    "postgresEngine": "17",
+    "postgresVersion": "17.11.0.003"
+  },
+  "appliedMigrations": [
+    "20261007073259_p02_profiles_auth",
+    "20261007084500_p03_tasks",
+    "20261007091006_p03_concurrency_idempotency_pagination",
+    "20261007114200_p04_calendar_notes",
+    "20261008063938_p07_home_ai_queue_worker",
+    "20261008082913_p07_run_lifecycle",
+    "20261011111511_harden_p07_worker_rpc_exposure",
+    "20261011163000_ai_relay_encrypted_jobs",
+    "20261011163001_relay_foreign_key_indexes",
+    "20261011170000_ai_relay_worker_claim_scope",
+    "20261012141831_relay_audio_chunk_response_bound"
+  ],
+  "publicTableCountsOnly": [
+    { "table": "profiles", "rows": 2, "rlsEnabled": true },
+    { "table": "tasks", "rows": 0, "rlsEnabled": true },
+    { "table": "events", "rows": 0, "rlsEnabled": true },
+    { "table": "notes", "rows": 0, "rlsEnabled": true },
+    { "table": "assistant_ai_runs", "rows": 0, "rlsEnabled": true },
+    { "table": "assistant_ai_dead_letters", "rows": 1, "rlsEnabled": true },
+    { "table": "ai_relay_client_keys", "rows": 20, "rlsEnabled": true },
+    { "table": "ai_relay_jobs", "rows": 1098, "rlsEnabled": true }
+  ],
+  "advisors": {
+    "security": [
+      {
+        "level": "INFO",
+        "name": "rls_enabled_no_policy",
+        "table": "public.assistant_ai_dead_letters",
+        "disposition": "Migration revokes table privileges from public, anon, and authenticated and grants service_role only; RLS remains enabled."
+      },
+      {
+        "level": "WARN",
+        "name": "auth_leaked_password_protection",
+        "disposition": "Disabled; recorded for Owner review, not changed by this read-only checkpoint."
+      }
+    ],
+    "performance": {
+      "unusedIndexCount": 6,
+      "disposition": "Metadata only; no index was changed."
+    }
+  },
+  "limitations": [
+    "Only project metadata, migration names, table row counts, RLS flags, and advisor findings were read; no row values, credentials, or auth data were read.",
+    "No production write, migration apply, configuration update, deployment, or Owner/device acceptance was performed.",
+    "Applied relay migrations establish remote schema state only; they do not prove current Vercel source linkage, live PC worker credentials, relay chat/cancel E2E, or release acceptance."
+  ]
+}

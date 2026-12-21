@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E44",
+  "capturedAtUtc": "2026-10-13T13:14:33.4351514Z",
+  "capturedAtLocalICT": "2026-10-13 20:14:33 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "RECOVERY_PREFLIGHT_OPEN_HOSTED_MIGRATIONS_PENDING_AND_ELEVATION_DISMISSED",
+  "checks": {
+    "hostedMigrationListReadOnly": true,
+    "remoteMigrationCount": 11,
+    "localMigrationCount": 13,
+    "pendingRemoteMigrations": [
+      "20261013095613",
+      "20261013120000"
+    ],
+    "hostedTombstoneRead": false,
+    "hostedMarkerWrite": false,
+    "restorePublished": false,
+    "uacReportedByOwner": "denied_or_closed",
+    "currentTokenElevated": false,
+    "currentUserInAdministratorsGroup": true,
+    "temporaryStandardAccountPresent": false,
+    "recoveryTargetsAbsent": true,
+    "canonicalDatabasePresent": true,
+    "serviceRoleEnvironmentInherited": false,
+    "temporaryAccountHelperSyntaxErrors": 0,
+    "linkedMigrationApplyCommandHelpReadOnly": true,
+    "linkedMigrationApplyExecuted": false
+  },
+  "authorizedOperations": {
+    "boundedTombstoneListRead": true,
+    "boundedAppliedMarkerWrites": true,
+    "hostedMigrations": false,
+    "productionDeployment": false
+  },
+  "sourceSha256": {
+    "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+    "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743",
+    "scripts/local-portable-recovery.mjs": "56d8e6f5395902cbb8a0517e2367eba238c3990fa51a483e8c8f60abdf0b8012",
+    ".cache/repo-audit-20261013/w04-create-temp-standard-user-e44.ps1": "b0ee5004b47866364c10b0729522b1c4f9e15bbbce5cf5a5e243c2407e317484"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-independent-profile-preflight-20261013.log",
+    "sha256": "8e58f328d5f4d9069d809ed46ef440562e8b03ad5cbed1160f2851d2f8817e0e"
+  },
+  "limitations": [
+    "The Owner dismissed or denied the UAC prompt; the temporary standard account was not created.",
+    "The hosted migration listing is read-only: migrations 20261013095613 and 20261013120000 remain pending, so recovery tombstone RPC availability is not established.",
+    "The temporary user cannot read the Owner-protected .env.local; this preflight did not transfer credentials to that profile.",
+    "No tombstones were fetched or marked, no restore was published, and canonical local database/keyring were not modified."
+  ],
+  "privacyBoundary": "No secret values, recovery passphrase, Owner identifiers, tombstone rows, or database rows were read or captured.",
+  "historicalHelperSnapshot": "The original pre-fix helper is preserved byte-for-byte at .cache/repo-audit-20261013/w04-create-temp-standard-user-e44.ps1"
+}

@@ -3,12 +3,20 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
 import {
+  RELAY_AUDIO_RESPONSE_CIPHERTEXT_CHARS,
   RELAY_HPKE_SUITE,
   generateRelayKeyPair,
   openRelayJson,
   sealRelayPayload,
 } from "../apps/client/src/app/core/relay-crypto.mjs";
-import { validateSystemRelayRequest } from "../infra/home-ai-worker/src/relay-protocol.mjs";
+import {
+  dispatchSystemRelayRequest,
+  validateSystemRelayRequest,
+} from "../infra/home-ai-worker/src/relay-protocol.mjs";
+import {
+  REV4_AUDIO_RELAY_CHUNK_BYTES,
+  Rev4AudioRelayChunkSchema,
+} from "@secretary/contracts";
 
 const ownerId = "00000000-0000-4000-8000-000000000001";
 const phoneDeviceId = "00000000-0000-4000-8000-000000000002";
@@ -183,4 +191,80 @@ test("a full 32 KiB file chunk fits the encrypted relay job and worker JSON limi
   const validated = validateSystemRelayRequest(opened);
   assert.equal(validated.method, "PUT");
   assert.equal(JSON.parse(validated.body).content_base64, contentBase64);
+});
+
+test("a maximum audio chunk survives the worker bound and encrypted relay response", async () => {
+  const audioBytes = Buffer.alloc(REV4_AUDIO_RELAY_CHUNK_BYTES, 0x5a);
+  const audioSha256 = createHash("sha256").update(audioBytes).digest("hex");
+  const audioId = "00000000-0000-4000-8000-000000000010";
+  const audioChunk = Rev4AudioRelayChunkSchema.parse({
+    version: 1,
+    audioId,
+    index: 0,
+    offset: 0,
+    chunkCount: 1,
+    totalBytes: audioBytes.length,
+    chunkByteLength: audioBytes.length,
+    audioSha256,
+    chunkSha256: audioSha256,
+    audioBase64: audioBytes.toString("base64"),
+  });
+  const requestId = "00000000-0000-4000-8000-000000000011";
+  const phoneKeys = await generateRelayKeyPair();
+  const resultContext = {
+    ...context("pc-to-phone-result", phoneDeviceId, "phone-v1"),
+    request_id: requestId,
+  };
+
+  const dispatched = await dispatchSystemRelayRequest(
+    {
+      version: 1,
+      method: "GET",
+      path: `/audio/${audioId}/chunks/0`,
+      authorization: "a".repeat(64),
+      headers: {},
+      body: null,
+    },
+    {
+      systemBaseUrl: "http://127.0.0.1:3001",
+      fetchImpl: async (url, init) => {
+        assert.equal(url.pathname, `/audio/${audioId}/chunks/0`);
+        assert.equal(init.method, "GET");
+        return new Response(JSON.stringify(audioChunk), {
+          headers: { "Content-Type": "application/json" },
+        });
+      },
+    },
+  );
+
+  const encrypted = await sealRelayPayload(
+    phoneKeys.publicKey,
+    resultContext,
+    JSON.stringify(dispatched),
+    RELAY_AUDIO_RESPONSE_CIPHERTEXT_CHARS,
+  );
+  assert.ok(
+    encrypted.ciphertext.length <= RELAY_AUDIO_RESPONSE_CIPHERTEXT_CHARS,
+  );
+  await assert.rejects(
+    openRelayJson(phoneKeys.privateKey, encrypted, resultContext),
+  );
+
+  const response = await openRelayJson(
+    phoneKeys.privateKey,
+    encrypted,
+    resultContext,
+    RELAY_AUDIO_RESPONSE_CIPHERTEXT_CHARS,
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.contentType, /^application\/json/u);
+  const returnedChunk = Rev4AudioRelayChunkSchema.parse(
+    JSON.parse(response.body),
+  );
+  const returnedBytes = Buffer.from(returnedChunk.audioBase64, "base64");
+  assert.deepEqual(returnedBytes, audioBytes);
+  assert.equal(
+    createHash("sha256").update(returnedBytes).digest("hex"),
+    returnedChunk.audioSha256,
+  );
 });

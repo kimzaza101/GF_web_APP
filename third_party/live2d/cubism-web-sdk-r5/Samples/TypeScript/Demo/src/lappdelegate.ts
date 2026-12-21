@@ -104,10 +104,25 @@ export class LAppDelegate {
       return;
     }
     this._isRunning = true;
-    const loop = (): void => {
+    let lastDrawAt: number | null = null;
+    const intervalMs = 1000 / 30;
+    const loop = (timestamp: number): void => {
       if (!this._isRunning || s_instance !== this) {
         return;
       }
+
+      // Embedded character animation must not consume every 90/120 Hz display
+      // frame. Keep elapsed-time animation and leave headroom for chat/input.
+      const elapsed = lastDrawAt === null ? intervalMs : timestamp - lastDrawAt;
+      if (elapsed < intervalMs - 0.5) {
+        this._animationFrameId = requestAnimationFrame(loop);
+        return;
+      }
+      lastDrawAt =
+        lastDrawAt === null
+          ? timestamp
+          : lastDrawAt +
+            Math.max(1, Math.floor((elapsed + 0.5) / intervalMs)) * intervalMs;
 
       // 時間更新
       LAppPal.updateTime();
@@ -162,7 +177,11 @@ export class LAppDelegate {
    * イベントリスナーを解除する。
    */
   private releaseEventListener(): void {
-    document.removeEventListener("pointerdown", this.pointBeganEventListener);
+    this._pointerTarget?.removeEventListener(
+      "pointerdown",
+      this.pointBeganEventListener,
+    );
+    this._pointerTarget = null;
     this.pointBeganEventListener = null;
     document.removeEventListener("pointermove", this.pointMovedEventListener);
     this.pointMovedEventListener = null;
@@ -205,7 +224,7 @@ export class LAppDelegate {
         this.releaseSubdelegates();
         return false;
       }
-      this.initializeEventListener();
+      this.initializeEventListener(canvas);
       return true;
     } catch (error) {
       CubismLogError(
@@ -221,7 +240,9 @@ export class LAppDelegate {
   }
 
   public setLipSyncValue(value: number, speaking: boolean = true): void {
-    this.getSubdelegate(0)?.getLive2DManager()?.setLipSyncValue(value, speaking);
+    this.getSubdelegate(0)
+      ?.getLive2DManager()
+      ?.setLipSyncValue(value, speaking);
   }
 
   public getMouthOpenValue(): number {
@@ -231,16 +252,21 @@ export class LAppDelegate {
   /**
    * イベントリスナーを設定する。
    */
-  private initializeEventListener(): void {
+  private initializeEventListener(canvas?: HTMLCanvasElement): void {
+    this._pointerTarget = canvas ?? document;
     this.pointBeganEventListener = this.onPointerBegan.bind(this);
     this.pointMovedEventListener = this.onPointerMoved.bind(this);
     this.pointEndedEventListener = this.onPointerEnded.bind(this);
     this.pointCancelEventListener = this.onPointerCancel.bind(this);
 
     // ポインタ関連コールバック関数登録
-    document.addEventListener("pointerdown", this.pointBeganEventListener, {
-      passive: true,
-    });
+    this._pointerTarget.addEventListener(
+      "pointerdown",
+      this.pointBeganEventListener,
+      {
+        passive: true,
+      },
+    );
     document.addEventListener("pointermove", this.pointMovedEventListener, {
       passive: true,
     });
@@ -352,6 +378,7 @@ export class LAppDelegate {
   private _animationFrameId: number | null;
   private _isRunning: boolean;
   private _ownsCanvases: boolean;
+  private _pointerTarget: HTMLCanvasElement | Document | null = null;
 
   /**
    * 登録済みイベントリスナー 関数オブジェクト

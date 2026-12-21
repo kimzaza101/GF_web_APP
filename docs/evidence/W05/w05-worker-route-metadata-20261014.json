@@ -1,0 +1,14 @@
+{
+  "operation": "w05-worker-route-metadata",
+  "capturedAtUtc": "2026-10-13T19:58:59.906Z",
+  "configuredLoopbackUrl": "http://127.0.0.1:3001",
+  "matchesCurrentApiPort": true,
+  "hostedProjectMatches": true,
+  "publicKeyMatchesProtectedKey": true,
+  "publicKeyIdMatchesProtectedKey": true,
+  "healthStatus": 200,
+  "protectedConfigChanged": false,
+  "credentialValuesPrintedOrSaved": false,
+  "hostedRpcMade": false,
+  "systemPairingExecuted": false
+}

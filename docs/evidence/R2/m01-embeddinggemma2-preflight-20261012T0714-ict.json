@@ -1,0 +1,19 @@
+{
+  "status": "runtime-preflight-blocked-no-inference",
+  "observed_at_ict": "2026-10-12T07:14:17+07:00",
+  "runtime": "Ollama 0.40.1",
+  "isolated_endpoint": "http://127.0.0.1:11435",
+  "model": "embeddinggemma-2:270m",
+  "model_tag_digest": "b1c5cd86ea5c215099d4f3a1564ab8e7ec897c87f1b87cac92c1713254e3f995",
+  "manifest_sha256": "b1c5cd86ea5c215099d4f3a1564ab8e7ec897c87f1b87cac92c1713254e3f995",
+  "config_blob_sha256": "0560717b09fab5091a68f4709daeba91600fcdfa60356244ccaf967478314a66",
+  "weights_blob_sha256": "6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc",
+  "weights_bytes": 309855520,
+  "isolated_tag_inventory_verified": true,
+  "available_ram_bytes": 8534073344,
+  "required_ram_bytes": 8589934592,
+  "inference_request_sent": false,
+  "evaluation_artifact_created": false,
+  "isolated_port_closed_after_cleanup": true,
+  "shared_ollama_process_modified": false
+}

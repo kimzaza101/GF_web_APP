@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUtc": "2026-10-13T18:26:15Z",
+  "workPackages": ["W04"],
+  "status": "LOCAL_CIPHERTEXT_MATCHES_DRIVEFS_CACHED_METADATA_REMOTE_CURRENT_HASH_OPEN",
+  "archive": {
+    "path": "H:\\My Drive\\AIIIIIIIIIIII\\gf-secretary-recovery-20261013T1700+0700.gfrec",
+    "fileName": "gf-secretary-recovery-20261013T1700+0700.gfrec",
+    "bytes": 406358,
+    "sha256": "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792",
+    "md5": "5857635d7004e0b592bdc868e5063d22",
+    "matchesApprovedBytesAndSha256": true,
+    "lastWriteUtc": "2026-10-13T12:42:20.0360000Z"
+  },
+  "driveFsMetadataSnapshot": {
+    "method": "Read only copy of metadata_sqlite_db and its WAL to isolated D cache, then SQLite query scoped to the exact archive filename",
+    "credentialStoresRead": false,
+    "sqliteIntegrity": "ok",
+    "matchingItems": 1,
+    "fileId": "1rXN_GKFwuWqFrmDhBHBC-38h8CDVTj4P",
+    "fileSize": 406358,
+    "isOwner": true,
+    "trashed": false,
+    "isTombstone": false,
+    "cloudIdMatchesItemId": true,
+    "localStableId": false,
+    "modifiedTimeEpochMillis": 1791895340047,
+    "checksumCandidate": {
+      "rawProtobufParsedToEnd": true,
+      "fieldNumber": 48,
+      "wireType": 2,
+      "byteLength": 32,
+      "value": "5857635d7004e0b592bdc868e5063d22",
+      "matchesLocalCiphertextMd5": true,
+      "fieldSemantics": "Inferred MD5 checksum from exact 32 hexadecimal characters and local MD5 equality; internal DriveFS schema is not documented here"
+    },
+    "localVersionCounter": 18,
+    "operationRecordsMentioningExactArchiveIdOrFilename": 0,
+    "operationQueryLimitation": "Operations can use internal identifiers; this bounded string query is not proof that all sync work is complete"
+  },
+  "onlineReadOnlyObservation": {
+    "method": "Existing signed in Codex browser session, direct Drive file URL",
+    "enabledBrowserSurfaces": ["Codex In-app Browser", "Codex MCP Apps"],
+    "existingChromeOrEdgeSessionAvailable": false,
+    "filePageResult": "Access denied; requires a different authorized account",
+    "accountChooserHasArchiveOwnerSession": false,
+    "accessRequestSubmitted": false,
+    "sharingChanged": false,
+    "downloadAttempted": false,
+    "currentRemoteExactBytesVerified": false,
+    "currentRemoteSha256Verified": false,
+    "currentRemoteVersionVerified": false
+  },
+  "remainingProof": {
+    "status": "OPEN",
+    "reason": "The matching checksum is from local DriveFS cached metadata, and the available online browser session cannot read the restricted file",
+    "safeNextStep": "Use the Owner's authenticated Drive session to retrieve files.get metadata fields id,name,size,md5Checksum,sha256Checksum,version,modifiedTime,trashed for the named object; compare size and sha256Checksum to the approved ciphertext metadata. If sha256Checksum is absent, save a fresh authenticated download directly to an isolated D path and compute bytes/SHA256 there.",
+    "officialFieldsReference": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files"
+  },
+  "privacy": {
+    "archiveDecrypted": false,
+    "recoverySecretRead": false,
+    "credentialsOrTokensRead": false,
+    "ownerIdentifiersInSavedEvidence": false,
+    "unrelatedMetadataRowsInSavedEvidence": false,
+    "sourceMetadataModified": false,
+    "remoteContentModified": false,
+    "temporaryMetadataCopiesRemovedAfterQuery": false,
+    "temporaryMetadataCachePath": "D:\\GF_web_APP\\.cache\\w04-drive-metadata-readonly-20261014",
+    "temporaryMetadataCleanupStatus": "Automatic approval rejected both a path-verified recursive cleanup and a subsequent explicit-file cleanup with blocked by policy; the two metadata snapshot copies remain in D cache"
+  }
+}

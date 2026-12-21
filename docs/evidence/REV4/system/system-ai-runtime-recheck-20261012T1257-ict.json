@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-12T12:57:24+07:00",
+  "local_runtime": {
+    "checked_at": "2026-10-12T12:56:43+07:00",
+    "api": {
+      "status": "ready",
+      "local_database": "ok"
+    },
+    "gateway": {
+      "context_limits": {
+        "standard": 8192,
+        "memory_extraction": 4096,
+        "router": 2048
+      },
+      "audio_enabled": false,
+      "active_inferences": 0,
+      "status": "ok",
+      "models": {
+        "deep_planner": "qwen3.5:9b",
+        "fast_planner": "qwen3.5:4b",
+        "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+        "router": "qwen3:1.7b"
+      },
+      "max_concurrent": 1,
+      "memory": {
+        "embedding_profile_configured": false,
+        "vector_enabled": false,
+        "automatic_capture_enabled": false
+      }
+    },
+    "ollama": {
+      "resident_models": 0,
+      "version": "0.40.1",
+      "candidate_selected": false,
+      "installed_embeddinggemma2_candidate": "embeddinggemma-2:270m"
+    },
+    "resources": {
+      "free_ram_gib": 4.41,
+      "free_vram_mib": 13391,
+      "minimum_free_ram_gib_for_d05": 8
+    },
+    "d05_watcher": {
+      "running": true,
+      "last_log": "2026-10-12T12:53:33+07:00 WAIT freeRAMGiB=4.92 freeVRAMMiB=13664",
+      "mode": "wait until RAM >= 8 GiB and VRAM >= 4096 MiB, then run GatewayProfileOnly + hybrid Router at context 8192"
+    },
+    "inference_started_by_this_check": false
+  },
+  "production": {
+    "checked_at": "2026-10-12T12:57:24+07:00",
+    "root_status": 200,
+    "bundle": {
+      "tab_session_restore_branch": false,
+      "name": "main-A3SKVIVO.js",
+      "sha256": "9a1961cb88cf49ab9f026441c580bf8bbcabe28040bdb1462f03c166e41f2120",
+      "same_bundle_as_1250_recheck": true
+    },
+    "pwa_routes": {
+      "/ngsw.json": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "/manifest.webmanifest": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "/ngsw-worker.js": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8"
+      }
+    },
+    "note": "Bundle hash matches the 12:50 evidence, where the identifier-resolving detector found no browser tab-session restore branch."
+  },
+  "local_candidate": {
+    "bundle": "main-SBUIMRKM.js",
+    "icons_verified": "8/8",
+    "source_runtime_config_restored_to_local": true,
+    "sha256": "6a6920bbc11e2bf6002c390ac97accf14c34fb3cdf8e8cbbddf602f83d63fbd9",
+    "ngsw_hashes_verified": "52/52",
+    "tab_session_restore_branch": true
+  },
+  "code_validation": {
+    "ci_timestamp": "2026-10-12 12:55 ICT",
+    "focused_session_tests": "12/12 passed",
+    "root_ci": "389/389 passed",
+    "format_lint_typecheck_client_api_build_and_health_smoke": "passed"
+  },
+  "gates": {
+    "fresh_owner_pair_and_web_relay_pc_acceptance": "open",
+    "real_provider_account_connectors": "deferred",
+    "protected_current_source_r2_restore_and_independent_custody": "open",
+    "d05_m01": "not passed; RAM below floor",
+    "physical_android": "not attached",
+    "c0_p08_g08": "not accepted",
+    "production_publish": "not performed; explicit approval is pending"
+  }
+}

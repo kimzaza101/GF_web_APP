@@ -1,0 +1,39 @@
+{
+  "verified_at": "2026-10-12T18:12:05+07:00",
+  "scope": "owner-filtered protected export imported to a new SQLCipher staging database; no canonical cutover",
+  "source": {
+    "file": ".cache/r2-business-export/supabase-business-20261012T174342+0700.sql.enc",
+    "owner_scope_verified": true,
+    "counts_before_and_after": {
+      "profiles": 1,
+      "tasks": 0,
+      "events": 0,
+      "notes": 0
+    },
+    "encrypted_bytes": 828,
+    "sha256": "ea42ec0c61e604da099d0945081336450b4041dc6d34808b592b48649e8a5737",
+    "sidecar_matches": true
+  },
+  "target": {
+    "file": ".local-data/r2-imports/supabase-import-20261012-174342.db",
+    "bytes": 405504,
+    "sha256": "9b80455228a1fcb3cead06837afe3f5ac02047b76a45b88478665af99732faff",
+    "read_only_reopen_verified": true,
+    "cipher": "sqlcipher",
+    "schema_version": 7,
+    "counts": {
+      "profiles": 1,
+      "tasks": 0,
+      "events": 0,
+      "notes": 0
+    },
+    "integrity_check": "ok",
+    "foreign_key_errors": 0,
+    "restricted_acl_verified": true
+  },
+  "plaintext_temp_files_remaining": 0,
+  "remaining": [
+    "independent recovery-key custody",
+    "reviewed canonical cutover and rollback"
+  ]
+}

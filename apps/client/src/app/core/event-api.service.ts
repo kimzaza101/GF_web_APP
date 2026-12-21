@@ -9,10 +9,16 @@ import {
 } from "@secretary/contracts";
 
 import { ApiClientService } from "./api-client.service";
+import { DeviceCalendarService } from "./device-calendar.service";
+import { DeviceReadCacheService } from "./device-read-cache.service";
+import { ReadSupersededError } from "./device-read-cache";
 
 @Injectable({ providedIn: "root" })
 export class EventApiService {
   private readonly api = inject(ApiClientService);
+  private readonly deviceCalendar = inject(DeviceCalendarService);
+  private readonly cache = inject(DeviceReadCacheService);
+  private readGeneration = 0;
   private range: { start_at: string; end_at: string } | null = null;
 
   readonly events = signal<Event[]>([]);
@@ -20,10 +26,24 @@ export class EventApiService {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  async loadEvents(startAt: string, endAt: string): Promise<Event[]> {
+  constructor() {
+    this.cache.onReset(() => {
+      this.readGeneration++;
+      this.clear();
+      this.error.set(null);
+      this.loading.set(false);
+      this.appliedConfirmationIds.clear();
+    });
+  }
+
+  async loadEvents(
+    startAt: string,
+    endAt: string,
+    force = false,
+  ): Promise<Event[]> {
     this.range = { start_at: startAt, end_at: endAt };
     this.nextCursor.set(null);
-    return this.fetchEvents();
+    return this.fetchEvents(undefined, force);
   }
 
   async loadMore(): Promise<Event[]> {
@@ -32,6 +52,8 @@ export class EventApiService {
   }
 
   async create(payload: EventCreate): Promise<Event> {
+    this.readGeneration++;
+    this.cache.invalidate("events");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -41,7 +63,10 @@ export class EventApiService {
         { method: "POST", body: JSON.stringify(payload) },
       );
       const created = EventSchema.parse(value);
+      this.readGeneration++;
+      this.cache.invalidate("events");
       this.events.update((items) => [...items, created].sort(compareEvents));
+      this.deviceCalendar.schedule();
       return created;
     } catch (error) {
       this.error.set(errorMessage(error, "สร้างนัดหมายไม่สำเร็จ"));
@@ -52,6 +77,8 @@ export class EventApiService {
   }
 
   async update(id: string, patch: EventPatch): Promise<Event> {
+    this.readGeneration++;
+    this.cache.invalidate("events");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -65,11 +92,14 @@ export class EventApiService {
         { method: "PATCH", body: JSON.stringify(requestPatch) },
       );
       const updated = EventSchema.parse(value);
+      this.readGeneration++;
+      this.cache.invalidate("events");
       this.events.update((items) =>
         items
           .map((item) => (item.id === id ? updated : item))
           .sort(compareEvents),
       );
+      this.deviceCalendar.schedule();
       return updated;
     } catch (error) {
       this.error.set(errorMessage(error, "แก้ไขนัดหมายไม่สำเร็จ"));
@@ -80,6 +110,8 @@ export class EventApiService {
   }
 
   async delete(id: string): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("events");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -88,6 +120,8 @@ export class EventApiService {
         `${ApiRoutes.systemData}/events/${id}`,
         { method: "DELETE" },
       );
+      this.readGeneration++;
+      this.cache.invalidate("events");
       this.events.update((items) => items.filter((item) => item.id !== id));
     } catch (error) {
       this.error.set(errorMessage(error, "ลบนัดหมายไม่สำเร็จ"));
@@ -103,8 +137,9 @@ export class EventApiService {
     this.range = null;
   }
 
-  private async fetchEvents(cursor?: string): Promise<Event[]> {
+  private async fetchEvents(cursor?: string, force = false): Promise<Event[]> {
     if (!this.range) return [];
+    const generation = ++this.readGeneration;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -115,21 +150,67 @@ export class EventApiService {
       });
       if (cursor) params.set("cursor", cursor);
       const query = params.toString();
-      const value = await this.api.requestBusinessData<unknown>(
-        `${ApiRoutes.events}?${query}`,
-        `${ApiRoutes.systemData}/events?${query}`,
-      );
-      const parsed = EventListResponseSchema.parse(value);
-      this.events.update((items) =>
-        cursor ? [...items, ...parsed.items].sort(compareEvents) : parsed.items,
-      );
-      this.nextCursor.set(parsed.next_cursor);
+      const parsed = await this.cache.read({
+        key: `events:${query}`,
+        force: force || Boolean(cursor),
+        load: () =>
+          this.api.requestBusinessData<unknown>(
+            `${ApiRoutes.events}?${query}`,
+            `${ApiRoutes.systemData}/events?${query}`,
+          ),
+        parse: (value) => EventListResponseSchema.parse(value),
+        apply: (value) => {
+          if (generation !== this.readGeneration) return;
+          this.events.update((items) =>
+            cursor
+              ? [...items, ...value.items].sort(compareEvents)
+              : value.items,
+          );
+          this.nextCursor.set(value.next_cursor);
+          this.error.set(null);
+        },
+        onRefreshError: () => {
+          if (generation === this.readGeneration)
+            this.error.set(
+              "แสดงปฏิทินที่เก็บไว้ในเครื่อง อัปเดตล่าสุดไม่สำเร็จ",
+            );
+        },
+      });
       return parsed.items;
     } catch (error) {
-      this.error.set(errorMessage(error, "โหลดปฏิทินไม่สำเร็จ"));
+      if (
+        generation === this.readGeneration &&
+        !(error instanceof ReadSupersededError)
+      )
+        this.error.set(errorMessage(error, "โหลดปฏิทินไม่สำเร็จ"));
       throw error;
     } finally {
-      this.loading.set(false);
+      if (generation === this.readGeneration) this.loading.set(false);
+    }
+  }
+
+  private readonly appliedConfirmationIds = new Set<string>();
+
+  async refreshAfterConfirmedWrite(
+    confirmationId: string,
+    entity?: unknown,
+  ): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("events");
+    this.deviceCalendar.schedule();
+    if (!this.appliedConfirmationIds.has(confirmationId)) {
+      this.appliedConfirmationIds.add(confirmationId);
+      const parsed = EventSchema.safeParse(entity);
+      if (parsed.success) {
+        const updated = parsed.data;
+        this.events.update((items) => {
+          const withoutUpdated = items.filter((item) => item.id !== updated.id);
+          return [...withoutUpdated, updated].sort(compareEvents);
+        });
+      }
+    }
+    if (this.range) {
+      await this.fetchEvents().catch(() => undefined);
     }
   }
 

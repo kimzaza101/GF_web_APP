@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E45",
+  "capturedAtUtc": "2026-10-13T13:18:49.1245938Z",
+  "capturedAtLocalICT": "2026-10-13 20:18:49 +07:00",
+  "workPackages": [
+    "W04"
+  ],
+  "status": "TEMPORARY_STANDARD_USER_HELPER_FIXED_WAITING_FOR_OWNER_RERUN",
+  "ownerReportedFailure": "New-LocalUser rejected Description because its 64-character value exceeded the 48-character parameter maximum.",
+  "repair": {
+    "description": "W04 temporary recovery test",
+    "descriptionCharacters": 27,
+    "maximumCharacters": 48,
+    "powerShellSyntaxErrors": 0,
+    "accountPresent": false,
+    "rerunRequired": true,
+    "uacReopened": false
+  },
+  "historicalE44Helper": {
+    "path": ".cache/repo-audit-20261013/w04-create-temp-standard-user-e44.ps1",
+    "sha256": "b0ee5004b47866364c10b0729522b1c4f9e15bbbce5cf5a5e243c2407e317484",
+    "matchesE44SourceHash": true
+  },
+  "currentHelper": {
+    "path": ".cache/repo-audit-20261013/w04-create-temp-standard-user.ps1",
+    "sha256": "3779a8a2f3f67c241c80e4d867c6a048e0e9ec5a6d731f894d32c7821dfbf9f3"
+  },
+  "log": {
+    "path": ".cache/repo-audit-20261013/w04-temp-user-helper-repair-20261013.log",
+    "sha256": "171573cc78f5ee4c9a0bd37a89152af5896a25194efb6bc1b29b46b02abe353e"
+  },
+  "remainingGates": [
+    "Owner reruns the fixed helper in an elevated PowerShell and confirms the standard account was created.",
+    "Hosted migrations 20261013095613 and 20261013120000 remain pending and require separate explicit authorization before apply.",
+    "Independent-profile restore, session revocation/re-pair, rollback and tombstone replay remain open."
+  ],
+  "privacyBoundary": "No password, recovery secret, Owner identifier, database row, or service credential was captured. No hosted or canonical local data was changed."
+}

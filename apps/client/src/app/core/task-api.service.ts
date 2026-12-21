@@ -10,17 +10,33 @@ import {
 } from "@secretary/contracts";
 
 import { ApiClientService } from "./api-client.service";
+import { DeviceReadCacheService } from "./device-read-cache.service";
+import { ReadSupersededError } from "./device-read-cache";
 
 @Injectable({ providedIn: "root" })
 export class TaskApiService {
   private readonly api = inject(ApiClientService);
+  private readonly cache = inject(DeviceReadCacheService);
+  private readGeneration = 0;
 
   readonly tasks = signal<Task[]>([]);
   readonly nextCursor = signal<string | null>(null);
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
-  async loadTasks(query?: TaskListQuery): Promise<Task[]> {
+  constructor() {
+    this.cache.onReset(() => {
+      this.readGeneration++;
+      this.tasks.set([]);
+      this.nextCursor.set(null);
+      this.error.set(null);
+      this.loading.set(false);
+      this.appliedConfirmationIds.clear();
+    });
+  }
+
+  async loadTasks(query?: TaskListQuery, force = false): Promise<Task[]> {
+    const generation = ++this.readGeneration;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -35,30 +51,46 @@ export class TaskApiService {
       const qStr = params.toString();
       if (qStr) path = `${path}?${qStr}`;
 
-      const res = await this.api.requestBusinessData<unknown>(
-        path,
-        `${ApiRoutes.systemData}/tasks${qStr ? `?${qStr}` : ""}`,
-      );
-      const parsedResponse = TaskListResponseSchema.parse(res);
-      const parsed = parsedResponse.items;
-      if (query?.cursor) {
-        this.tasks.update((list) => [...list, ...parsed]);
-      } else {
-        this.tasks.set(parsed);
-      }
-      this.nextCursor.set(parsedResponse.next_cursor);
-      return parsed;
+      const parsedResponse = await this.cache.read({
+        key: `tasks:${qStr}`,
+        force: force || Boolean(query?.cursor),
+        load: () =>
+          this.api.requestBusinessData<unknown>(
+            path,
+            `${ApiRoutes.systemData}/tasks${qStr ? `?${qStr}` : ""}`,
+          ),
+        parse: (value) => TaskListResponseSchema.parse(value),
+        apply: (value) => {
+          if (generation !== this.readGeneration) return;
+          this.tasks.update((list) =>
+            query?.cursor ? [...list, ...value.items] : value.items,
+          );
+          this.nextCursor.set(value.next_cursor);
+          this.error.set(null);
+        },
+        onRefreshError: () => {
+          if (generation === this.readGeneration)
+            this.error.set("แสดงงานที่เก็บไว้ในเครื่อง อัปเดตล่าสุดไม่สำเร็จ");
+        },
+      });
+      return parsedResponse.items;
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "ไม่สามารถโหลดรายการงานได้";
-      this.error.set(msg);
+      if (
+        generation === this.readGeneration &&
+        !(err instanceof ReadSupersededError)
+      )
+        this.error.set(msg);
       throw err;
     } finally {
-      this.loading.set(false);
+      if (generation === this.readGeneration) this.loading.set(false);
     }
   }
 
   async createTask(payload: TaskCreate): Promise<Task> {
+    this.readGeneration++;
+    this.cache.invalidate("tasks");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -73,6 +105,8 @@ export class TaskApiService {
         init,
       );
       const created = TaskSchema.parse(res);
+      this.readGeneration++;
+      this.cache.invalidate("tasks");
       this.tasks.update((list) => [created, ...list]);
       return created;
     } catch (err) {
@@ -85,6 +119,8 @@ export class TaskApiService {
   }
 
   async updateTask(id: string, patch: TaskPatch): Promise<Task> {
+    this.readGeneration++;
+    this.cache.invalidate("tasks");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -98,6 +134,8 @@ export class TaskApiService {
         { method: "PATCH", body: JSON.stringify(requestPatch) },
       );
       const updated = TaskSchema.parse(res);
+      this.readGeneration++;
+      this.cache.invalidate("tasks");
       this.tasks.update((list) =>
         list.map((item) => (item.id === id ? updated : item)),
       );
@@ -112,6 +150,8 @@ export class TaskApiService {
   }
 
   async deleteTask(id: string): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("tasks");
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -120,6 +160,8 @@ export class TaskApiService {
         `${ApiRoutes.systemData}/tasks/${id}`,
         { method: "DELETE" },
       );
+      this.readGeneration++;
+      this.cache.invalidate("tasks");
       this.tasks.update((list) => list.filter((item) => item.id !== id));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "ลบงานไม่สำเร็จ";
@@ -131,6 +173,10 @@ export class TaskApiService {
   }
 
   async completeTask(id: string): Promise<Task> {
+    this.readGeneration++;
+    this.cache.invalidate("tasks");
+    this.loading.set(true);
+    this.error.set(null);
     try {
       const res = this.api.usesLocalBusinessData
         ? await this.api.requestBusinessData<unknown>(
@@ -150,6 +196,8 @@ export class TaskApiService {
             { method: "POST" },
           );
       const updated = TaskSchema.parse(res);
+      this.readGeneration++;
+      this.cache.invalidate("tasks");
       this.tasks.update((list) =>
         list.map((item) => (item.id === id ? updated : item)),
       );
@@ -158,6 +206,8 @@ export class TaskApiService {
       const msg = err instanceof Error ? err.message : "เสร็จสิ้นงานไม่สำเร็จ";
       this.error.set(msg);
       throw err;
+    } finally {
+      this.loading.set(false);
     }
   }
 
@@ -173,6 +223,30 @@ export class TaskApiService {
     const cursor = this.nextCursor();
     if (!cursor) return [];
     return this.loadTasks({ cursor, limit: 50 });
+  }
+
+  private readonly appliedConfirmationIds = new Set<string>();
+
+  async refreshAfterConfirmedWrite(
+    confirmationId: string,
+    entity?: unknown,
+  ): Promise<void> {
+    this.readGeneration++;
+    this.cache.invalidate("tasks");
+    if (!this.appliedConfirmationIds.has(confirmationId)) {
+      this.appliedConfirmationIds.add(confirmationId);
+      const parsed = TaskSchema.safeParse(entity);
+      if (parsed.success) {
+        const updated = parsed.data;
+        this.tasks.update((list) => {
+          const exists = list.some((item) => item.id === updated.id);
+          return exists
+            ? list.map((item) => (item.id === updated.id ? updated : item))
+            : [updated, ...list];
+        });
+      }
+    }
+    await this.loadTasks().catch(() => undefined);
   }
 
   private async versionFor(id: string): Promise<number> {

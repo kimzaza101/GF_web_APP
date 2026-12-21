@@ -87,6 +87,11 @@ export class LiveModelProvider extends ModelProvider {
     this.plannerModel = cfg.plannerModel || "qwen3.5:4b";
     this.deepModel = cfg.deepModel || this.plannerModel;
     this.embeddingModel = cfg.embeddingModel || "embeddinggemma:latest";
+    this.personaKeepAlive = cfg.personaKeepAlive ?? "30m";
+    this.routerKeepAlive = cfg.routerKeepAlive ?? "2m";
+    this.plannerKeepAlive = cfg.plannerKeepAlive ?? "2m";
+    this.deepPlannerKeepAlive = cfg.deepPlannerKeepAlive ?? "2m";
+    this.embeddingKeepAlive = cfg.embeddingKeepAlive ?? "30m";
     this.embeddingModelDigest = normalizeOllamaDigest(cfg.embeddingModelDigest);
     this.memoryEmbeddingModelKey = cfg.memoryEmbeddingModelKey || "";
     this.memoryEmbeddingDimensions = memoryEmbeddingDimensionsForModelKey(
@@ -116,6 +121,40 @@ export class LiveModelProvider extends ModelProvider {
       }
       throw error;
     }
+  }
+
+  async preloadPersona({ signal = null } = {}) {
+    if (this.personaKeepAlive === "0" || this.personaKeepAlive === 0) return;
+    return this.runWithModelResource(
+      this.personaModel,
+      "persona",
+      signal,
+      async () => {
+        const result = await ollamaJson(
+          `${this.ollama.baseUrl}/api/generate`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: this.personaModel,
+              prompt: "",
+              stream: false,
+              keep_alive: this.personaKeepAlive,
+              options: { num_ctx: this.numCtx },
+            }),
+            signal,
+          },
+          "MODEL_UNAVAILABLE",
+          "persona preload",
+        );
+        if (result.done !== true) {
+          throw new ValidationError(
+            "MODEL_UNAVAILABLE",
+            "Persona preload did not finish.",
+          );
+        }
+      },
+    );
   }
 
   async *streamWithModelResource(model, role, signal, operation) {
@@ -154,6 +193,7 @@ export class LiveModelProvider extends ModelProvider {
       stream: false,
       think: false,
       format: INTENT_ROUTER_FORMAT,
+      keep_alive: this.routerKeepAlive,
       options: {
         temperature: 0,
         num_ctx: 2048,
@@ -239,6 +279,7 @@ export class LiveModelProvider extends ModelProvider {
       messages: formattedMessages,
       stream: true,
       think: false,
+      keep_alive: this.personaKeepAlive,
       options: {
         num_ctx: this.numCtx,
         num_predict: this.numPredict,
@@ -396,6 +437,7 @@ export class LiveModelProvider extends ModelProvider {
       tools,
       stream: false,
       think: false,
+      keep_alive: this.plannerKeepAlive,
       options: {
         temperature: 0.1,
         num_ctx: this.numCtx,
@@ -517,6 +559,7 @@ export class LiveModelProvider extends ModelProvider {
       tools,
       stream: false,
       think: false,
+      keep_alive: this.deepPlannerKeepAlive,
       options: {
         temperature: 0.1,
         num_ctx: this.numCtx,
@@ -610,6 +653,7 @@ export class LiveModelProvider extends ModelProvider {
       ],
       stream: false,
       think: false,
+      keep_alive: this.plannerKeepAlive,
       options: {
         temperature: 0,
         num_ctx: Math.min(this.numCtx, 4096),
@@ -759,8 +803,13 @@ export class LiveModelProvider extends ModelProvider {
           model: this.embeddingModel,
           input: prompt,
           dimensions: this.memoryEmbeddingDimensions,
+          keep_alive: this.embeddingKeepAlive,
         }
-      : { model: this.embeddingModel, prompt };
+      : {
+          model: this.embeddingModel,
+          prompt,
+          keep_alive: this.embeddingKeepAlive,
+        };
 
     const data = await ollamaJson(
       url,

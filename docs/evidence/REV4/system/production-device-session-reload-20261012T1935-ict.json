@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-10-12T19:35:44+07:00",
+  "status": "passed",
+  "scope": "production same-tab device-session continuity after reload",
+  "environment": {
+    "origin": "https://gf-web-app-secretary.vercel.app",
+    "initial_path": "/notes",
+    "check_path": "/settings",
+    "runtime_checkpoint": "production-release-and-integration-checkpoint-20261012T1645-ict.md"
+  },
+  "observed": {
+    "paired_state_before_reload": true,
+    "current_device_row_before_reload": true,
+    "paired_state_after_reload": true,
+    "current_device_row_after_reload": true,
+    "active_session_list_after_reload": true,
+    "valid_device_session_error_after_reload": false,
+    "returned_to_initial_path": true,
+    "business_records_written": false,
+    "access_token_expiry_forced": false
+  },
+  "notes": [
+    "The Production Settings page loaded the current device-session row before and after a same-tab reload.",
+    "The check used the deployed Production Client and its configured System transport; no token, device identifier, or business-record contents were recorded.",
+    "This confirms session continuity and an authenticated session-list read, but does not force access-token rotation or prove Android playback."
+  ]
+}

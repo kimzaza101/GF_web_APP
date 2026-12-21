@@ -6,6 +6,7 @@
 import crypto from "node:crypto";
 import {
   extractAutomaticMemoryCandidate,
+  canExtractAutomaticProjectMemory,
   validateAutomaticMemoryCandidate,
 } from "@secretary/contracts";
 import { ValidationError } from "./contracts.mjs";
@@ -72,6 +73,9 @@ export class MemoryExtractor {
       referenceNow: coreInput.referenceNow,
     });
     if (direct) return direct;
+    // The model can propose only a project quote. Skip inference when the
+    // source cannot meet the very same ownership rule used by System policy.
+    if (!canExtractAutomaticProjectMemory(coreInput.input.text)) return null;
     if (typeof this.modelProvider.extractMemoryCandidate !== "function") {
       return null;
     }

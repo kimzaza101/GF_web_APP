@@ -20,6 +20,7 @@ import {
   setSecureItem,
 } from "./native-secure-storage";
 import { RelayNetworkService } from "./relay-network.service";
+import { DeviceReadCacheService } from "./device-read-cache.service";
 import {
   clearTabDeviceSession,
   restoreTabDeviceSession,
@@ -36,6 +37,7 @@ export class DeviceSessionService {
   private readonly config = inject(RUNTIME_CONFIG);
   private readonly auth = inject(AuthService);
   private readonly relay = inject(RelayNetworkService);
+  private readonly readCache = inject(DeviceReadCacheService);
   private readonly native = isNativePlatform;
   private initialization: Promise<void> | null = null;
   private deviceIdValue: string | null = null;
@@ -50,6 +52,22 @@ export class DeviceSessionService {
   initialize(): Promise<void> {
     this.initialization ??= this.restore();
     return this.initialization;
+  }
+
+  /** Open the local shell/read replica without waiting for network refresh.
+   * Every System request still requires a valid server-issued access token. */
+  async canOpenCachedPages(): Promise<boolean> {
+    try {
+      await this.initialize();
+    } catch {
+      return false;
+    }
+    if (!this.sessionValue) return false;
+    if (Date.parse(this.sessionValue.refreshExpiresAt) <= Date.now()) {
+      await this.clearLocal();
+      return false;
+    }
+    return true;
   }
 
   async pair(code: string): Promise<void> {
@@ -243,6 +261,7 @@ export class DeviceSessionService {
     this.sessionValue = null;
     this.paired.set(false);
     this.activeSessions.set([]);
+    await this.readCache.setSession(null);
     if (this.native) await removeSecureItem(SESSION_KEY);
     else clearTabDeviceSession(sessionStorage);
   }
@@ -298,6 +317,7 @@ export class DeviceSessionService {
         `เปิด secure storage ไม่สำเร็จ: ${cause instanceof Error ? cause.message : String(cause)}`,
       );
     } finally {
+      await this.readCache.setSession(this.sessionValue);
       this.ready.set(true);
     }
   }
@@ -377,6 +397,7 @@ export class DeviceSessionService {
       );
     }
     this.sessionValue = session;
+    await this.readCache.setSession(session);
     this.paired.set(true);
   }
 

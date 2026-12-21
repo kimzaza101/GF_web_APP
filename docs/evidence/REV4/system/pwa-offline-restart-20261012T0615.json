@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-11T23:15:28.000Z",
+  "result": "PASS",
+  "scope": "isolated local Production-config Web build; no hosted deployment or user credentials",
+  "browser": {
+    "name": "Microsoft Edge",
+    "version": "155.0.4283.45"
+  },
+  "client": {
+    "bundle": "main-UPYNMBSG.js",
+    "sha256": "112677555fb80cf8776cb91b0de92f177c7a7a2e225535e890e340210aae0cd8"
+  },
+  "scenario": {
+    "onlineInstallAndControl": true,
+    "serviceWorkerState": "activated",
+    "appAssetCacheEntries": 30,
+    "requiredCachedAssets": [
+      "/index.html",
+      "/main-UPYNMBSG.js",
+      "/polyfills-HCVZEMXE.js",
+      "/styles-JOFBVNGP.css"
+    ],
+    "browserProcessRestarted": true,
+    "staticServerStoppedBeforeRestart": true,
+    "networkDisabledBeforeNavigation": true,
+    "offlineNavigationError": null,
+    "offlineRoute": "/login?returnUrl=%2Fhome",
+    "offlineDocumentReadyState": "complete",
+    "offlineAppRootRendered": true,
+    "serviceWorkerControlledOfflinePage": true,
+    "navigatorOnline": false
+  },
+  "limitations": [
+    "This verifies the cached unauthenticated app shell across a browser process restart.",
+    "It does not verify authenticated offline data, queued offline writes or sync, physical Android WebView behavior, or hosted Production."
+  ]
+}

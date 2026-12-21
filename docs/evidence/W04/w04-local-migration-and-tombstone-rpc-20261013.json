@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E38",
+  "capturedAtUtc": "2026-10-13T12:22:13.812Z",
+  "workPackages": ["W04"],
+  "status": "LOCAL_MIGRATION_AND_RPC_VERIFIED_HOSTED_AND_RECOVERY_GATES_OPEN",
+  "localDatabase": {
+    "projectId": "gf-web-app",
+    "container": "supabase_db_gf-web-app",
+    "operation": "supabase migration up --local --workdir infra",
+    "resetPerformed": false,
+    "migrationsApplied": [
+      "20261008082913",
+      "20261011111511",
+      "20261011163000",
+      "20261011163001",
+      "20261011170000",
+      "20261012141831",
+      "20261013095613",
+      "20261013120000"
+    ],
+    "history": "All 13 repository migrations are now applied in the local database; no local version is pending."
+  },
+  "lint": {
+    "command": "supabase db lint --local --workdir infra --schema public --fail-on error",
+    "exitCode": 0,
+    "result": "No schema errors found",
+    "log": ".cache/repo-audit-20261013/w04-local-migration-lint.log",
+    "logSha256": "8c9533bd8db62ac3b00cc3d8e3f7ecbc4f00697a6bcfed8fbbd6ccd4dd36b83d"
+  },
+  "releaseRpcCatalog": {
+    "function": "public.ai_recovery_release_conversation_deletion_for_owner(uuid, uuid, boolean)",
+    "thirdArgumentName": "p_all_older_backups_retired",
+    "anonCanExecute": false,
+    "authenticatedCanExecute": false,
+    "serviceRoleCanExecute": true,
+    "log": ".cache/repo-audit-20261013/w04-local-rpc-catalog.log",
+    "logSha256": "8015027fbef63aaf69d945eca96ef13a1b7206567177c30ac59bc8ba9216eb26"
+  },
+  "rollbackOnlyTransaction": {
+    "scope": "One synthetic Auth user and one synthetic applied tombstone in a PostgreSQL transaction, always rolled back.",
+    "falseRetirementAttestation": "Rejected with invalid_parameter_value; the tombstone remained present inside the transaction.",
+    "trueRetirementAttestation": "Released the applied tombstone and returned true.",
+    "afterRollbackCounts": { "syntheticAuthUsers": 0, "syntheticTombstones": 0 },
+    "log": ".cache/repo-audit-20261013/w04-local-tombstone-rpc-transaction.log",
+    "logSha256": "bd1b364178179c99abe7de2be3590d50dde680f5f7df5cc73117501d8d8115ab"
+  },
+  "hostedMigrationReadOnlyCheck": {
+    "command": "supabase migration list --linked --workdir infra",
+    "repositoryMigrations": 13,
+    "hostedMigrationsApplied": 11,
+    "hostedPending": ["20261013095613", "20261013120000"],
+    "latestHostedApplied": "20261012141831",
+    "mutationPerformed": false,
+    "log": ".cache/repo-audit-20261013/w04-hosted-migration-list-readonly.log",
+    "logSha256": "cb8c30467f669918cbdd75a051d0bae17024b945f2cfa13b66daa858d7e36849"
+  },
+  "localMigrationLogs": {
+    "apply": { "path": ".cache/repo-audit-20261013/w04-local-migration-up.log", "sha256": "d145f0a52275c96ae3cb06e0e1cfa98d37202f97d8fc66cb25317f523d4e0661" },
+    "history": { "path": ".cache/repo-audit-20261013/w04-local-migration-list.log", "sha256": "b938aaa19ab6c92c078421fdeb18cb833403c130709f78b172b2e5da739ffb96" }
+  },
+  "sourceSha256": {
+    "infra/supabase/config.toml": "ecde3b077c86197fdc53ed6e19d75e98eed9a3afa3f326ab2d519546628e6535",
+    "infra/supabase/migrations/20261008082913_p07_run_lifecycle.sql": "097356a7b5207ed9a18da2a29f2887b00e9bcd8f31ada13c90146607906abe06",
+    "infra/supabase/migrations/20261013095613_assistant_conversation_deletion_tombstones.sql": "5c62ee97033f9c0fced34e4b611da7b5d8638d88d24c72cd5cea7fa69730d196",
+    "infra/supabase/migrations/20261013120000_recovery_tombstone_backup_retirement.sql": "deae44b848e88302d2dfa2c4e085db79dcface9f2ea035cfe6211b84f1dda743",
+    "apps/api/src/assistant-runtime/rev4-recovery-tombstones.service.ts": "0eae7f6a3ad37c77716ad0cf4207971e2a98865b5c7c9c22247d6ebd6fb874a9"
+  },
+  "remainingGates": [
+    "W04: create and sync-verify an encrypted .gfrec at the Owner-approved H: destination, then restore on an independent Windows profile/device, verify revoke-all and re-pair, rollback, tombstone replay, and actual-source count reconciliation.",
+    "W04: E25 and E36 remain pending on hosted Supabase; do not apply them without the authorized hosted migration/release gate.",
+    "W05: Production still serves the old Client bundle; source-aligned deployment, authenticated Owner pairing, Vercel-to-Supabase-to-PC relay, network/device recovery, and real first-text measurement remain open.",
+    "W08: TTS service is unreachable; real F5 synthesis, encrypted delivery, audible playback, stop/re-entry, and visual Live2D lip-sync remain unverified."
+  ],
+  "boundary": "E38 validates pending migrations against the running local Supabase database and proves the updated RPC behavior with synthetic rows that were rolled back. The linked migration listing was read-only. No hosted schema was changed, no Owner row/content was read, and no independent recovery or user/device acceptance occurred."
+}

@@ -51,6 +51,8 @@ class EngineManager:
         emotion: Optional[str] = None,
         reference_audio: Optional[str] = None,
         reference_text: Optional[str] = None,
+        sampling_steps: int = 32,
+        cfg_strength: float = 2.0,
     ) -> tuple[bytes, str, bool, Optional[str]]:
         """Synthesize speech with automatic fallback.
 
@@ -71,6 +73,8 @@ class EngineManager:
                         emotion=emotion,
                         reference_audio=reference_audio or self.settings.tts_reference_audio,
                         reference_text=reference_text or self.settings.tts_reference_text,
+                        sampling_steps=sampling_steps,
+                        cfg_strength=cfg_strength,
                     )
                     return audio_bytes, "f5_thai", False, None
                 except CudaOOMError as oom_err:

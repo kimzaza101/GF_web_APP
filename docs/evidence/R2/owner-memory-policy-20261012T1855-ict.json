@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-10-12T11:50:54.259Z",
+  "status": "owner-memory-search-enabled",
+  "owner_id_sha256": "841d4db553bfec03f7381c6b17bfe42cd7c8c96788942d308085dcd8a47b2843",
+  "policy": {
+    "search_enabled": true,
+    "automatic_capture_enabled": true,
+    "preference_memories": "retained until deleted",
+    "project_fact_retention_days": 180,
+    "local_vector_memory": true,
+    "auto_store_requires_policy_acceptance": true
+  },
+  "before": {
+    "search_enabled": false,
+    "automatic_capture_enabled": true
+  },
+  "after": {
+    "search_enabled": true,
+    "automatic_capture_enabled": true,
+    "updated_at": "2026-10-12T11:50:54.255Z"
+  },
+  "content_access": {
+    "memory_items_before": 0,
+    "embeddings_before": 0,
+    "memory_content_read": false
+  },
+  "integrity_check": "ok",
+  "foreign_key_errors": 0
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "E42",
+  "capturedAtUtc": "2026-10-13T13:00:16.5269336Z",
+  "capturedAtLocalICT": "2026-10-13 20:00:16 +07:00",
+  "workPackages": [
+    "W08"
+  ],
+  "status": "W08_PHYSICAL_DEVICE_AND_TTS_RUNTIME_ACCEPTANCE_OPEN",
+  "checks": {
+    "android": {
+      "adbAvailable": true,
+      "adbExitCode": 0,
+      "listedDeviceEntryCount": 0,
+      "connectedDeviceCount": 0,
+      "deviceIdentifiersRecorded": false
+    },
+    "tts": {
+      "port": 8090,
+      "listener": false,
+      "listenerCount": 0,
+      "healthProbe": "HttpRequestException",
+      "synthesisAttempted": false,
+      "playbackAttempted": false
+    },
+    "windowsProfile": {
+      "loadedUserProfileCount": 1,
+      "alternateLoadedUserProfileCount": 0,
+      "crossProfileRestoreAttempted": false
+    }
+  },
+  "boundary": "Read-only local resource checks only. No Android device was attached; TTS did not listen and the health probe failed. No TTS synthesis or playback, account login, profile switching, backup restore, database/hosted/production mutation, or deployment occurred. Profile names, device identifiers, secrets, and Owner content were not recorded.",
+  "log": {
+    "path": ".cache/repo-audit-20261013/w08-resource-recheck-20261013T1959-ict.log",
+    "sha256": "1b6ac2e71df3dcaf2bf363a12bf5ff774cd2a681d7f0cd69d87327d36a03c95f"
+  }
+}

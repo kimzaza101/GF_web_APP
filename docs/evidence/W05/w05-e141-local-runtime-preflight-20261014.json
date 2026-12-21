@@ -1,0 +1,46 @@
+{
+  "evidenceId": "E141",
+  "capturedAtUtc": "2026-10-14T12:53:05Z",
+  "workPackages": ["W05"],
+  "operation": "read-only-live-local-runtime-preflight",
+  "systemApi": {
+    "baseUrl": "http://127.0.0.1:3001",
+    "healthHttpStatus": 200,
+    "healthStatus": "ok",
+    "readyHttpStatus": 200,
+    "readyStatus": "ready",
+    "localDatabase": "ok"
+  },
+  "gateway": {
+    "baseUrl": "http://127.0.0.1:3002",
+    "healthLiveHttpStatus": 200,
+    "healthHttpStatus": 200,
+    "status": "ok",
+    "ollamaReachable": true,
+    "activeInferences": 0,
+    "audioEnabled": false,
+    "modelInventoryChecked": false
+  },
+  "relayWorker": {
+    "scheduledTask": "GFWebAppRelayWorker",
+    "state": "Running",
+    "restarted": false
+  },
+  "device": {
+    "adbAttachedCount": 0,
+    "computerUseUiInspected": false
+  },
+  "sideEffects": {
+    "chatMessageSent": false,
+    "pairingPerformed": false,
+    "networkChanged": false,
+    "productionChanged": false,
+    "apiRestarted": false,
+    "workerRestarted": false,
+    "databaseOrHostedSettingsChanged": false,
+    "ownerDataRead": false
+  },
+  "acceptanceBoundary": "Local readiness only. No paired-device relay transaction, provider invocation, first-text timing, stream recovery, duplicate proof, audio playback, or physical UI acceptance.",
+  "w05": "OPEN",
+  "goal": "ACTIVE"
+}

@@ -1,0 +1,471 @@
+{
+  "evidenceId": "E158",
+  "recordedAt": "2026-10-18T16:11:30.386Z",
+  "revision": "2.57",
+  "scope": "Personal-use release; controlled production UI records and Owner-approved Android emulator. Fixture and live results are separate. No physical-device certification.",
+  "ownerDirections": {
+    "continueToCompletion": true,
+    "deviceTarget": "emu",
+    "notificationPermission": "Owner pressed Allow; dumpsys verified granted",
+    "assetScope": "ใช้ส่วนตัว",
+    "recovery": "USER-SKIPPED E58",
+    "stt": "USER-EXCLUDED",
+    "realProviderAccounts": "USER-EXCLUDED; controlled fixtures retained"
+  },
+  "fixes": [
+    "Supervisor propagates LOCAL_AI_WRITE_TOOLS_ENABLED and LOCAL_FILE_STORAGE_ENABLED only for exact true; System run catalogue also requires exact true.",
+    "F5 warm service imports heavy TTS model lazily so HTTP health startup is not blocked by model import.",
+    "Live2D Chat host width/min-width fix restores nonzero canvas and visible Sparks.",
+    "First-text diagnostic reports only run ID, duration and source; retained evidence omits raw IDs.",
+    "Offline System requests fail before Auth; Auth transport/server errors preserve persisted paired fallback; online reconciliation retries a failed initial conversation load without resubmission."
+  ],
+  "ci": {
+    "command": "npm.cmd run ci",
+    "startedAt": "2026-10-18T16:06:36.461Z",
+    "endedAt": "2026-10-18T16:08:57.474Z",
+    "exitCode": 0,
+    "signal": null,
+    "suites": [
+      {
+        "tests": 514,
+        "passed": 514,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 141,
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "tests": 32,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "logPath": ".cache/completion-20261018/ci.log",
+    "logSha256": "65051779369e7673c2673c2e28bb0f743883de854f068cd1bb4f69201eaefa41",
+    "clientRuntimeConfigRestored": true,
+    "originalClientRuntimeConfigSha256": "4e89255f7b9cf5ee8d747ac77b1eb36f324f56a62ac2f5c1350b8482946e613f",
+    "totalPassed": 687,
+    "totalFailed": 0
+  },
+  "deployment": {
+    "id": "dpl_3JMvHmSTA2j2V9yp79RW2S3EatsW",
+    "url": "https://gf-web-app-secretary-kjf48hko2-kimmie.vercel.app",
+    "alias": "https://gf-web-app-secretary.vercel.app",
+    "state": "READY",
+    "sourceFiles": 274,
+    "secretsCopied": false
+  },
+  "release": {
+    "recordedAt": "2026-10-18T14:46:22.054Z",
+    "production": {
+      "url": "https://gf-web-app-secretary.vercel.app",
+      "indexStatus": 200,
+      "bundleStatus": 200,
+      "bundle": "main-O7IMZPCF.js",
+      "bytes": 2016462,
+      "sha256": "fa6574fc9b05279eca4109f33b0bbd67af2f708ec25ccd0dc86b58f066fc184f",
+      "configStatus": 200,
+      "configSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+      "audioEnabled": true,
+      "relayEnabled": true
+    },
+    "signedApk": {
+      "verified": true,
+      "mode": "BuildSignedRelease",
+      "apkPath": "apps/client/android/app/build/outputs/apk/release/app-release.apk",
+      "apkBytes": 15840901,
+      "apkSha256": "c484a7ab52f4d77453c2e855c401a887a1eeea41d53304071064192b57b18e1e",
+      "keystorePath": ".local-data/android-user/android-release.keystore",
+      "keystoreSha256": "225dfbff027ec73812f0de6f13619279947920d408292725e29560eaf47d1894",
+      "dpapiConfigPath": ".local-data/android-user/android-release-keystore.dpapi.json",
+      "dpapiConfigSha256": "3c897a1925dcfb5de3f08371f96f07f5459e0132befe10c9b27d8861bc561b97",
+      "keyAlias": "gf-web-app-secretary-release",
+      "certificateSha256Fingerprint": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+      "apkCertificateSha256": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+      "packagedMainBundle": "main-O7IMZPCF.js",
+      "packagedMainBundleBytes": 2016462,
+      "packagedMainBundleSha256": "fa6574fc9b05279eca4109f33b0bbd67af2f708ec25ccd0dc86b58f066fc184f",
+      "packagedRuntimeConfigSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+      "buildLogPath": "D:\\GF_web_APP\\.cache\\completion-20261018\\signed-release-offline-build.log"
+    },
+    "sameBundle": true,
+    "sameRuntimeConfig": true
+  },
+  "liveWrites": {
+    "confirmedTools": [
+      "notes.create",
+      "notes.update",
+      "tasks.create",
+      "tasks.update",
+      "tasks.complete",
+      "events.create",
+      "events.update"
+    ],
+    "controlledNotes": [
+      {
+        "title": "E158 renamed",
+        "bodySha256": "ccc7e303b46484313338e213f8afccf6012040c90a684012d4dbc5f526eea883",
+        "bodyPreserved": true
+      }
+    ],
+    "controlledTasks": [
+      {
+        "title": "E158 task updated",
+        "status": "done",
+        "version": 3
+      }
+    ],
+    "controlledEvents": [
+      {
+        "title": "E158 event updated",
+        "start_at": "2026-10-19T03:00:00.000Z",
+        "end_at": "2026-10-19T03:30:00.000Z",
+        "version": 2
+      }
+    ],
+    "observedClient": "Production Chat proposal/confirmation/receipt and Home; Android release Home and transcript reflect canonical controlled records"
+  },
+  "chat": {
+    "controlledRuns": 11,
+    "allEventSequencesContiguous": true,
+    "completedRuns": 10,
+    "cancelledRuns": [
+      {
+        "runHash": "9d4e04134977e6c83224fb4edb09606d668bc667ad252334c424d9eb009d7d23",
+        "state": "cancelled",
+        "createdAt": "2026-10-18T15:56:41.926Z",
+        "terminalAt": "2026-10-18T15:56:46.314Z",
+        "errorCode": null,
+        "eventCount": 3,
+        "contiguous": true,
+        "kinds": {
+          "run.state": 3
+        },
+        "milestones": {
+          "run.state": {
+            "seq": 1,
+            "at": "2026-10-18T15:56:41.943Z",
+            "msAfterCreated": 17
+          }
+        },
+        "messageRoles": [
+          {
+            "role": "user",
+            "count": 1,
+            "characters": 13
+          }
+        ],
+        "confirmations": []
+      }
+    ],
+    "firstTextBrowser": [
+      {
+        "timestamp": "2026-10-18T14:35:32.039Z",
+        "bundle": "https://gf-web-app-secretary.vercel.app/main-IQV7S3SX.js",
+        "durationMs": 7152,
+        "source": "text.delta"
+      }
+    ],
+    "providerInvocationCount": "NOT_MEASURED; one canonical run/message pair is not provider invocation proof"
+  },
+  "notifications": {
+    "target": "Android 15 API35 GF_Release_QA emulator-5554, D: isolated AVD",
+    "permissionGranted": true,
+    "exactAlarmPermission": false,
+    "rebootDelivery": "Published once while launcher foreground after reboot; screenshot and native metadata retained",
+    "cancelledDelivery": "No published notification and no active alarm",
+    "timing": "Inexact alarm; scheduled 14:33Z, observed published by 14:35:22Z. Not exact-minute delivery certification.",
+    "earlierBackgroundReminder": "Reboot crossed its due time; no native delivery observed. Later acknowledged in foreground; do not count as a native background pass."
+  },
+  "audio": {
+    "recordedAt": "2026-10-18T15:53:27.488Z",
+    "platform": "Android 15 emulator API35",
+    "controlledAnswer": "E158 4-step reply",
+    "uiSpeakingObserved": true,
+    "live2dVisible": true,
+    "nativeAudioPlayerStartedAt": "2026-10-18T15:52:39.163Z",
+    "nativeAudioType": "AAudio",
+    "mediaMuted": false,
+    "ownerListening": {
+      "result": "ACCEPTED",
+      "answer": "เสียงชัดและตรงข้อความ",
+      "recordedAt": "2026-10-18T16:01:59.935Z",
+      "scope": "Controlled Thai four-step answer on GF_Release_QA emulator"
+    },
+    "mouthTimingQuality": "NOT_CERTIFIED"
+  },
+  "fileStorage": {
+    "observedBefore": "Persistent generic request error on enabled production Files page",
+    "cause": "LOCAL_FILE_STORAGE_ENABLED=true was present in protected API environment but absent from supervisor child allowlist",
+    "fix": "Forward exact true to API only; default false; regression verifies no Gateway inheritance",
+    "observedAfter": "Same signed APK preserves login after process restart; enabled file list loads empty with no error",
+    "limits": "List access only; no new Owner file upload/download/delete performed"
+  },
+  "runtimeRestart": {
+    "wrapperResult": "45-second readiness timeout during CI",
+    "laterCheck": "All four services ready and both scheduled tasks Running; no further restart needed",
+    "evidence": "e158-file-flag-restart-20261018.log and e158-post-file-flag-health-20261018.json"
+  },
+  "offline": {
+    "cachedShellReload": "Observed with explicit offline message; private transcript is not cached",
+    "negativeMessage": "No false login-again error immediately after patched offline reload",
+    "lastObservedLimitation": "During extended offline state global connectivity banner later showed API unavailable and character assets were unavailable",
+    "tabNetworkRestored": "DevTools No throttling selected and visually verified",
+    "automaticOnlineRecovery": "UNVERIFIED: browser tool subsequently reports Local browser use is disabled in Work settings",
+    "activeRunReload": "NOT_VERIFIED on final release"
+  },
+  "gates": {
+    "W07": "VERIFIED live controlled approved seven-tool scope",
+    "G09B": "VERIFIED live controlled scope plus fixture negative guards",
+    "G10A": "VERIFIED live controlled proposal/receipt and canonical UI data",
+    "W09": "VERIFIED amended emulator/provider-fixture scope",
+    "G10B": "VERIFIED emulator cancellation/reboot/background delivery; not physical or exact-time certification",
+    "W05": "PARTIAL-REAL; cancel and live first text verified; active-run reload/provider-once/lifecycle/fault evidence remains open",
+    "W08": "PARTIAL-REAL; speech synthesized, native playback and visible character verified; Owner accepted the controlled Thai audio sample; fine mouth timing and final online recovery remain open",
+    "W10": "ACCEPTANCE-OPEN",
+    "G12": "Signed release/equivalence and controlled Owner audio sample verified; remaining functional acceptance open"
+  },
+  "blockedChecks": [
+    {
+      "action": "Stop relay worker for real PC-outage test",
+      "result": "Automatic approval review rejected before execution",
+      "reason": "blocked by policy",
+      "executed": false
+    },
+    {
+      "action": "Observe browser online reconciliation after offline reload",
+      "result": "Browser access disabled in Work settings",
+      "executed": false
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/api/src/local-auth/local-session.guard.ts",
+      "sha256": "63a5d07dd514374eed21e989fff4db62a7392dd018fde18d532873eb15680a93"
+    },
+    {
+      "path": "apps/api/src/local-data/database.ts",
+      "sha256": "f0ca34344eab6cb5d49fc3135871577a578151705669b2edb0bf3bbffa366432"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-runs.service.ts",
+      "sha256": "2a5437337a3204a82c625385bbc747f1b8f94095439c90e1318e7f29db72d028"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-system-port.controller.ts",
+      "sha256": "16aedce209084faa1ea87ce5eb9ec19527f0de7667e12b87916d3177506b0cf0"
+    },
+    {
+      "path": "apps/api/src/assistant-runtime/rev4-write-confirmation.service.ts",
+      "sha256": "67c8880fc1dea278e34ac92b090955be753e0dd668dc96fa66cd45017ffc7385"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/app.mjs",
+      "sha256": "e74fb90c087aefe429441a3aea8548f977bf5dd7e88c9e1eaedeb80c02872577"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/rev4/core-runner.mjs",
+      "sha256": "1712189a78cb733096fead8dc95ebe26b7b9a685ee3269ebf04597d7277939eb"
+    },
+    {
+      "path": "infra/home-ai-gateway/src/rev4/intent-router.mjs",
+      "sha256": "86faf24446380164338a0e435bd2708c6bd89987827987808ab4316ebc3f3d39"
+    },
+    {
+      "path": "infra/home-ai-worker/src/relay-protocol.mjs",
+      "sha256": "1b1486aa5fc056f509defd62ed665211e0c83e588573315b8e9e81b0b50beecf"
+    },
+    {
+      "path": "packages/contracts/src/rev4-system-port.ts",
+      "sha256": "70644a7acb835adc0c048bd418245d37147b544b5c0ad169d2fe10914fef65b3"
+    },
+    {
+      "path": "packages/contracts/src/rev4-write-tools.ts",
+      "sha256": "bd086c54beebb35078ce4c3b5ac48a186e81920472268a9ea9bfb4f1102ce98b"
+    },
+    {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "540d1b8353a35772899f87471631a85104dfbb59dea67eddfbc4a238576d2044"
+    },
+    {
+      "path": "infra/home-ai-gateway/test/runtime-factory.test.mjs",
+      "sha256": "8c6ceadd70d16d412454d8a19ec41e41d346a78f9d785b411ac502e05607cdc7"
+    },
+    {
+      "path": "package.json",
+      "sha256": "bfcb9efba317a9cf2ff665aa8affeb45a7a263d1cf57fb0fa2ecc0f082ab2f8a"
+    },
+    {
+      "path": "scripts/local-system-supervisor.mjs",
+      "sha256": "d3f48c59a5363b7b5b2733ec8fe7033cdd09fdcb2ba71f2c64b0c0ae7f7efd1d"
+    },
+    {
+      "path": "scripts/local-system-supervisor.test.mjs",
+      "sha256": "02491d0879ac8813039b9ada91d220166ae152e6d42c9a9daa203c1fa1a510cd"
+    },
+    {
+      "path": "infra/tts-service/scripts/f5_service.py",
+      "sha256": "e92d8756cdaaceead751fa27989e07d5a01ad127c9ec0178173d5958fe71f1dd"
+    },
+    {
+      "path": "apps/client/src/app/character/character-stage.component.ts",
+      "sha256": "afbb265e7687f4f085f16765931318313e4dca0dfbcbc7c9c063130652ca896a"
+    },
+    {
+      "path": "apps/client/src/app/core/auth.service.ts",
+      "sha256": "eaeb939110fd4a49aa3cb054ae924a2da62e38e31c2fc4d03585279e6df393b5"
+    },
+    {
+      "path": "apps/client/src/app/core/relay-network.service.ts",
+      "sha256": "592a5cf2e9c4f634048088b6b9c637935e7402c1f39b9ec361984f635c2cd658"
+    },
+    {
+      "path": "scripts/client-auth-guard.test.mjs",
+      "sha256": "2db583d6310ca7e137a70df56b5b08b55d563dbb6a1fde2a500a194f8b7727bc"
+    },
+    {
+      "path": "scripts/relay-network-cancellation.test.mjs",
+      "sha256": "ccc137834eaaf5d358e95207bb55ec9c5bed87f6c6cc39395dd4377e7a90872e"
+    },
+    {
+      "path": "scripts/chat-run-state-ui.test.mjs",
+      "sha256": "0d6c1717af5e89811b02a8af7df3b45db1a4c8a524b7cf3d8d65cafaf661bffe"
+    },
+    {
+      "path": "scripts/rev4-write-target-resolution.test.mjs",
+      "sha256": "1913a6bcb0a044240a6a7f30f853bc123912d15fc5f90da6fb350ed110b2b2a2"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/evidence/REV4/e158-ci-20261018.log",
+      "bytes": 72830,
+      "sha256": "65051779369e7673c2673c2e28bb0f743883de854f068cd1bb4f69201eaefa41"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-ci-20261018.json",
+      "bytes": 724,
+      "sha256": "717c8fb8edbee346a4455cbe495ebdba79fffe384893b8c5d9dd6c60975ed69b"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-release-equivalence-20261018.json",
+      "bytes": 1779,
+      "sha256": "952ed26a0834fdcd61d0dfebdf45d129cfb3cd959bc46548587c313d7bd403ac"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-production-source-inventory-20261018.json",
+      "bytes": 51697,
+      "sha256": "399449dd6ab87300cc0fea53e160027a572c99d18081f8d0172c86902f26623c"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-live-run-metadata-20261018.json",
+      "bytes": 19310,
+      "sha256": "483678b14b3ddab5587a152f2983f90e1d25b75999bbd16ec42e71b5a3fc879d"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-post-reboot-20261018.json",
+      "bytes": 989,
+      "sha256": "3be8765041095187f5a20718fe8f484f7a49804f9ba3abf403af35f51799ac07"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-current-20261018.json",
+      "bytes": 985,
+      "sha256": "80aa0643750e825eb304c1a8938695ff1defe701b26fc475435026cfe0339133"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-reminder-cancel-20261018.json",
+      "bytes": 155,
+      "sha256": "571e96c3bc4661dfd7be85a76032f41f7e564da011eff6ce2556b2c98798842b"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-browser-first-text-20261018.json",
+      "bytes": 182,
+      "sha256": "91b4fcbfbae43c7f7715e151ae87d58811cc5d1374244b1911af0f512081326a"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-native-playback-20261018.json",
+      "bytes": 597,
+      "sha256": "10fdd12cc4a0d8b1ac402f5508e7ea5991198f6e96958d7eba30859477e4018c"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-runtime-wiring-20261018.log",
+      "bytes": 2705,
+      "sha256": "af5912b00a66fa9a68ab59e4efabccc1ab129b1902e8a3463b944eb7e2cd750a"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-offline-fix-20261018.log",
+      "bytes": 7706,
+      "sha256": "7e43b3d605821796e982fec27d8e25b620b198915a3e7d26323e512bbf757b25"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-inspect-live-run-20261018.mjs",
+      "bytes": 2914,
+      "sha256": "24d741a8d7704e4552e09bce2f69deb1e9bf8ce88df50bf86986c2c284a7b5f5"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-inspect-emulator-20261018.mjs",
+      "bytes": 2647,
+      "sha256": "fb4f42053c7057cb651301eca46028af0d82991664e0e8a60fa26580f232b82f"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-runtime-status-20261018.json",
+      "bytes": 586,
+      "sha256": "a57939a059eef676e7aea08fc56349c0ce6b4b49c31f49f6cb38025c4e03cc67"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-file-flag-restart-20261018.log",
+      "bytes": 52,
+      "sha256": "19df58f0cacbb7bef761edbfed4d4b1856bce051f6e44550262be6783b7655c4"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-post-file-flag-health-20261018.json",
+      "bytes": 112,
+      "sha256": "bded72e808825b20f30c36a53bd16d5e5e6d088406737aa1f95ae7eaf37c979f"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-browser-offline-20261018.png",
+      "bytes": 41459,
+      "sha256": "973cc01252b80932dd21405da3d824990f1cc372511e97e831539dbb89b69f42"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-cancel-20261018.jpg",
+      "bytes": 32165,
+      "sha256": "654bc3d00e106cf4f906236826e1f204b97777b7af3b4e119b7754b7de0c0587"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-files-20261018.jpg",
+      "bytes": 38797,
+      "sha256": "cf16f68b639ecc02e06a4926bc1ab7e80ae5f5b4250ffc6b3b11d13c5dde8934"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-home-20261018.png",
+      "bytes": 41381,
+      "sha256": "b45e9f0263291dbb9526ac2e726910c394bfa63462d14644244ed7ff338a3730"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-notification-20261018.png",
+      "bytes": 34950,
+      "sha256": "4777aa8d30098d2ad1df1b5945c339f1a1962d3a75ddc19ef31b29117f351c6d"
+    },
+    {
+      "path": "docs/evidence/REV4/e158-emulator-playback-20261018.jpg",
+      "bytes": 49835,
+      "sha256": "f775a75a17dbd633940aa79e0751c1448e5035e0be1eb1d2ca57e82098a224d1"
+    },
+    {
+      "path": "docs/evidence/REV4/release-license-inventory-20261018.md",
+      "bytes": 2863,
+      "sha256": "61838b3db28f04c20d059a16c7f64e8b887854baf9402a36933b66e5f82ca202"
+    },
+    {
+      "path": "docs/evidence/REV4/completion-e158-20261018.md",
+      "bytes": 13890,
+      "sha256": "49681d2f5db64d8bcacc91cef06503d2fecf4bbfcb7e545a5ce242391b755f8f"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, signal } from "@angular/core";
 import { Capacitor } from "@capacitor/core";
 import {
   LocalNotifications,
@@ -11,6 +11,22 @@ const MAX_SCHEDULED_REMINDERS = 100;
 
 @Injectable({ providedIn: "root" })
 export class ReminderNotificationsService {
+  readonly precisionWarning = signal(false);
+
+  async enableExactAlarms(): Promise<boolean> {
+    if (Capacitor.getPlatform() !== "android") return false;
+    const result = await LocalNotifications.changeExactNotificationSetting();
+    this.precisionWarning.set(result.exact_alarm !== "granted");
+    return result.exact_alarm === "granted";
+  }
+
+  private async exactAllowed(): Promise<boolean> {
+    return (
+      Capacitor.getPlatform() !== "android" ||
+      (await LocalNotifications.checkExactNotificationSetting()).exact_alarm ===
+        "granted"
+    );
+  }
   get supportsNativeNotifications(): boolean {
     return Capacitor.isNativePlatform();
   }
@@ -43,9 +59,10 @@ export class ReminderNotificationsService {
         .map((notification) => notification.id),
     );
     const id = existing?.id ?? notificationId(reminder.id, occupiedIds);
-    await LocalNotifications.schedule({
+    const result = await LocalNotifications.schedule({
       notifications: [this.toNotification(reminder, id)],
     });
+    this.precisionWarning.set(Boolean(result.warning));
     return true;
   }
 
@@ -53,6 +70,8 @@ export class ReminderNotificationsService {
     if (!Capacitor.isNativePlatform()) return;
     const permission = await LocalNotifications.checkPermissions();
     if (permission.display !== "granted") return;
+    const exact = await this.exactAllowed();
+    this.precisionWarning.set(!exact);
 
     const pending = await LocalNotifications.getPending();
     const now = Date.now();
@@ -95,7 +114,8 @@ export class ReminderNotificationsService {
       );
       if (
         existing &&
-        scheduledAt(existing) === Date.parse(reminder.remind_at)
+        scheduledAt(existing) === Date.parse(reminder.remind_at) &&
+        (existing.extra as { exact?: boolean } | undefined)?.exact === exact
       ) {
         continue;
       }
@@ -107,7 +127,7 @@ export class ReminderNotificationsService {
       }
       const id = existing?.id ?? notificationId(reminder.id, occupiedIds);
       occupiedIds.add(id);
-      toSchedule.push(this.toNotification(reminder, id));
+      toSchedule.push(this.toNotification(reminder, id, exact));
     }
     if (toSchedule.length > 0) {
       await LocalNotifications.schedule({ notifications: toSchedule });
@@ -147,14 +167,15 @@ export class ReminderNotificationsService {
   private toNotification(
     reminder: Reminder,
     id: number,
+    exact = true,
   ): LocalNotificationSchema {
     return {
       id,
       title: "เตือนจากผู้ช่วย",
       body: "มีการเตือนถึงเวลาแล้ว เปิดแอปเพื่อดูรายละเอียด",
       schedule: { at: new Date(reminder.remind_at), allowWhileIdle: true },
-      isExactNotification: false,
-      extra: { kind: NOTIFICATION_KIND, reminderId: reminder.id },
+      isExactNotification: exact,
+      extra: { kind: NOTIFICATION_KIND, reminderId: reminder.id, exact },
     };
   }
 }

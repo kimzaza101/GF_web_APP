@@ -1,5 +1,9 @@
 # Home AI Gateway API Contract (Model Layer & Local Inference)
 
+> **Calendar read extension (2026-10-22):** Calendar range questions can use the typed, read-only `get_calendar_range` tool with signed `calendar.range.read` scope. Gateway resolves routing/arguments and formats the System receipt deterministically. See [Calendar range read](calendar-range-read.md) for time ranges, device coverage and missing-data semantics.
+
+> **Architecture update (2026-10-10):** The one-tool `get_today_agenda` wording below is historical. The user selected bounded multi-step read-only planning and vector Memory; current source uses draft R4-IPC v0.2 and Node Gateway DeepPlanner/CoreRunner with signed per-run budgets and System-owned execution. Memory retrieval/staging is opt-in and requires separate signed capabilities. This updates implementation scope only; C0/G08/P08/D05/R2 remain open. See [`../evidence/P08/ai-core-followup-20261010.md`](../evidence/P08/ai-core-followup-20261010.md).
+
 **Version:** 1.0.0  
 **Phase:** P07 (Home AI Gateway) & Architecture v1  
 **Target Consumers:** Home AI Queue Worker, NestJS API, Local Development Clients  
@@ -20,9 +24,9 @@ The Home AI Gateway acts as a hardened, high-performance orchestration gateway i
 6. **Unified Assistant Pipeline (`POST /v1/assistant/chat`)**: End-to-end route handling router -> tool planner -> persona response in a single call.
 7. **Direct Chat Proxy (`POST /v1/chat`)**: Raw message proxy with validation and concurrency protection.
 
-### P08 authorization boundary (proposal)
+### Historical P08 authorization boundary (superseded by Rev4 R4-IPC v0.2)
 
-This document describes Gateway inference/planning capability; its broad task/calendar/note/Reminder schemas do not grant permission to execute those operations. P08 is limited to `get_today_agenda`. NestJS issues the exact one-tool schema and signed run grant; the typed local executor verifies the grant and validates the returned name, empty arguments, owner, and one-call limit before any SQLite operation. The Gateway and Node-RED do not access application tables or execute model-proposed tools. See `p08-read-only-tool-contract.md`; it remains unaccepted until ADR-0007 and the P08 hold are resolved.
+This section preserves the earlier one-call proposal. Its broad task/calendar/note/Reminder schemas do not grant permission to execute those operations. The current Rev4 implementation direction is bounded multi-step agenda/task/event reads under exact signed capabilities and a System-owned execution ledger; optional Memory uses separate signed capabilities. The Gateway and Node-RED do not access application tables or execute model-proposed tools. The P08 implementation hold has been released, but the proposal/ADR remain unaccepted and C0/G08/D05/R2 gates remain open. See `p08-read-only-tool-contract.md` and `docs/evidence/P08/ai-core-followup-20261010.md`.
 
 For P08, the worker calls `/v1/planner/plan` with the current message, at most ten recent local conversation messages, the single schema supplied by the validated run policy, and a server-selected model from the Gateway allow-list. Use an 8,192-token total context window with at most 1,024 output tokens. The planner uses a fixed system prompt; caller-provided system prompts, user IDs, run capabilities, and direct tool results are not accepted. Add bounded history handling and a P08 response validator to this route. Its public P08 envelope is:
 

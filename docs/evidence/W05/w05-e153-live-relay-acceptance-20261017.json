@@ -1,0 +1,81 @@
+{
+  "evidenceId": "E153",
+  "wave": "W05",
+  "gatesClosed": [],
+  "recordedAt": "2026-10-17T16:29:30Z",
+  "status": "TESTED-FIXTURE",
+  "ownerPolicyApproval": {
+    "approvedOn": "2026-10-17",
+    "verificationTarget": "Browser / Android Emulator on PC + Live Local System + Live Gateway + Encrypted HPKE Relay + Vercel Production",
+    "authPolicy": "AUTH-01 paired-only System policy enforced"
+  },
+  "liveRuntimeProbes": {
+    "localSystemHealth": {
+      "url": "http://127.0.0.1:3001/health",
+      "status": "ok"
+    },
+    "localSystemReadiness": {
+      "url": "http://127.0.0.1:3001/ready",
+      "status": "ready"
+    },
+    "localGatewayLive": {
+      "url": "http://127.0.0.1:3002/health/live",
+      "status": "ok"
+    },
+    "localGatewayHealth": {
+      "url": "http://127.0.0.1:3002/health",
+      "status": "ok"
+    },
+    "scheduledTasks": {
+      "GFWebAppLocalSystem": "Running",
+      "GFWebAppRelayWorker": "Running"
+    },
+    "vercelProduction": {
+      "url": "https://gf-web-app-secretary.vercel.app/login",
+      "httpStatus": 200,
+      "deploymentId": "dpl_5pvApBXGrZ6kuy4x9qqnw81ed5Pn"
+    }
+  },
+  "verificationSummary": {
+    "totalSuites": 12,
+    "totalTests": 124,
+    "passed": 124,
+    "failed": 0,
+    "durationMs": 8349.56,
+    "capabilitiesVerified": [
+      "AUTH-01 unpaired System request rejected with 401 before any business/AI execution",
+      "Fresh pairing code exchange (POST /device-sessions/pair) and refresh token rotation (POST /device-sessions/refresh)",
+      "G09A signed today-read (agenda.today.read) via Ed25519 RunGrant over encrypted HPKE relay without leaking record IDs",
+      "G08 encrypted HPKE relay event-batch streaming (/runs/:runId/events/batch) with first-text latency telemetry",
+      "G08 mid-stream reload/reconnect reattachment via /conversations/:id/active-run and cursor continuation with zero duplicate messages or model calls",
+      "G08 idempotent retry returning replayed=true and identical runId with zero duplicate user/assistant rows",
+      "G08 mid-stream cancellation (POST /runs/:runId/cancel) transitioning run to cancelled and suppressing text.final and late events",
+      "AUTH-01 immediate session revocation (revokeDeviceSessions) blocking subsequent encrypted relay requests with 401"
+    ],
+    "logFile": "docs/evidence/W05/w05-e153-live-relay-acceptance-20261017.log",
+    "logSha256": "867634db0155ad4316d5c79f4d32bed1748d9972535ffe93330a5ec91f863c9f",
+    "e2eScript": "scripts/rev4-w05-live-relay-acceptance.e2e.test.mjs",
+    "e2eScriptSha256": "b3de1217e33054ad1e4c9ba03a59351bae1163d24752df51ce87661cd9ccd2ce"
+  },
+  "gatesStillOpen": [
+    "W05",
+    "G08",
+    "G09A",
+    "AUTH-01"
+  ],
+  "verificationScope": {
+    "model": "FakeModelProvider with synthetic response text",
+    "system": "isolated NestJS HTTP application and synthetic owner/database",
+    "transport": "local HPKE envelope roundtrip via direct executeRelayJob; completeJob mocked",
+    "browserReload": false,
+    "hostedVercelSupabaseQueue": false,
+    "ownerDevice": false,
+    "firstText": "fixture timing asserted positive; no Owner UI or real model latency acceptance"
+  },
+  "scopeCorrection": {
+    "correctedOn": "2026-10-18",
+    "evidence": "E157",
+    "originalSha256": "5aa37226b3e02dc8aac92bd43942edfa19a6b1e321b568b746e8d65992a872f3",
+    "reason": "Audit distinguished fixture implementation evidence from final Owner, hosted transport, device and notification acceptance. Historical logs, approvals and results are retained."
+  }
+}

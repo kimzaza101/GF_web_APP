@@ -1,0 +1,40 @@
+{
+  "operation": "w05-e80c-confirmed-cancel-audio-cleanup-source-audit",
+  "capturedAtUtc": "2026-10-14T01:32:29.0104084Z",
+  "classification": "static source finding; not a live cancellation result",
+  "sources": [
+    {
+      "path": "apps/client/src/app/pages/chat.page.ts",
+      "sha256": "1aaebd25ede9ba05eab280d6ed9053c3f4fa25c0aa5e4ba4524deb458cb96d05",
+      "observed": {
+        "confirmedCancelAddsRunToMutedSetLine": 1099,
+        "confirmedCancelAbortsStreamLine": 1107,
+        "audioMapsArePopulatedLine": 1314,
+        "cleanupDefinitionLine": 1317,
+        "cleanupCallSites": [994, 1042, 1070],
+        "confirmedCancelCleanupCallPresent": false
+      }
+    },
+    {
+      "path": "apps/client/src/app/core/chat-api.service.ts",
+      "sha256": "2f5780aa88e8b94108ef0c7c5ec08228a011a43c6f2790f3e55c4c575ebe7a65",
+      "observed": {
+        "terminalStreamCompletionCallsOnCompleteLine": 465,
+        "returnedStopFunctionAbortsControllerLine": 470,
+        "abortTriggersOnComplete": false
+      }
+    }
+  ],
+  "finding": "The accepted-cancellation branch aborts the event stream but does not schedule cleanupStreamAudioRun. The stream stop path aborts its controller and returns without invoking onComplete. If a run was present in the muted/audio maps, those run-scoped entries have no normal terminal cleanup path after confirmed cancellation and may remain for the page lifetime.",
+  "confidenceBoundary": "Source control-flow is directly observed. Runtime retention and user-visible impact have not yet been measured on Owner EMU.",
+  "action": "Await the separately requested action-time confirmation, perform the Owner EMU cancel/late-event check before changing this path, then add a focused cleanup regression and implementation if the live result and source review remain consistent.",
+  "mutations": {
+    "sourceChanged": false,
+    "ownerPromptSent": false,
+    "databaseOrHostedStateChanged": false
+  },
+  "gate": {
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

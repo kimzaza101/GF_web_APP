@@ -1,0 +1,34 @@
+{
+  "schema": "rev4-system-acl-resource-recheck-1",
+  "capturedAt": "2026-10-13T09:30:25+07:00",
+  "scope": "Read-only local ACL verification and service/resource health; no ACL changes, sign-in, pairing, or business-data mutation",
+  "acl": {
+    "data": { "verified": true, "objectCount": 44 },
+    "secrets": { "verified": true, "secretFileCount": 3 }
+  },
+  "localSystem": {
+    "diagnosticsAt": "2026-10-13T09:28:49.378+07:00",
+    "diagnosticsStatus": "ok",
+    "storage": "ok",
+    "backups": { "status": "fresh", "count": 8 },
+    "freeHostRamBytes": 6147895296,
+    "freeVramMiB": 12930,
+    "freeDiskBytes": 9638109184,
+    "servicesAt": "2026-10-13T09:28:49.737+07:00",
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable while Audio is disabled"
+  },
+  "android": {
+    "adbDevices": ["emulator-5554"],
+    "foregroundPackage": "app.gfweb.secretary",
+    "credentialsOrUiFormRead": false
+  },
+  "aiCore": {
+    "modelInferenceStarted": false,
+    "d05M01MinimumFreeRamGiB": 8,
+    "reason": "Available RAM is below the approved D05/M01 start threshold."
+  },
+  "relatedLatestPwaEvidence": "system-production-pwa-integrity-20261013T0837-ict.json"
+}

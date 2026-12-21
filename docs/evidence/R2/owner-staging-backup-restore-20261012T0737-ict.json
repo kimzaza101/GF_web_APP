@@ -1,0 +1,47 @@
+{
+  "status": "passed-review-only",
+  "observed_at": "2026-10-12T07:37:12+07:00",
+  "scope": "Owner-scoped SQLCipher staging database; no canonical cutover",
+  "counts": {
+    "profiles": 1,
+    "tasks": 0,
+    "events": 0,
+    "notes": 0
+  },
+  "schema_version": 6,
+  "cipher": "sqlcipher",
+  "integrity_check": "ok",
+  "foreign_key_errors": 0,
+  "source_database": {
+    "path": "D:\\GF_web_APP\\.local-data\\r2-imports\\owner-managed-api-20261012T073010647-d75c69cd39f34dfd99df11c641c0a09b.db",
+    "bytes": 401408,
+    "sha256": "9eb947eb90feecd2dd75fd5919e9e859a423240f9c945d628df79a6abca1c2d2"
+  },
+  "backup_container": {
+    "path": "D:\\GF_web_APP\\.local-data\\r2-imports\\owner-managed-api-20261012T0730-ict.backup.dpapi",
+    "bytes": 403102,
+    "sha256": "c13c065e3e0312d0e66d67de3adf1b78344d2317f79312301f9b6eed0bd54add",
+    "encrypted_sqlcipher_snapshot": true,
+    "encrypted_chunks": 7,
+    "dpapi_scope": "current-user"
+  },
+  "restored_database": {
+    "path": "D:\\GF_web_APP\\.local-data\\r2-imports\\owner-managed-api-20261012T0730-ict.restored.db",
+    "bytes": 401408,
+    "sha256": "43555325904696cbe97a3a25b875c87c3dcc65e5c257954e887c2e583383767b",
+    "snapshot_sha256_matches_backup": true,
+    "counts_match_source": true,
+    "integrity_check": "ok",
+    "foreign_key_errors": 0
+  },
+  "overwrite_guard": {
+    "restore_to_existing_file_rejected": true,
+    "existing_file_sha256_unchanged": true
+  },
+  "temporary_plaintext_files_after_operation": 0,
+  "restore_partial_files_after_operation": 0,
+  "hosted_data_changed": false,
+  "canonical_database_changed": false,
+  "independent_recovery_custody": false,
+  "cutover_approved": false
+}

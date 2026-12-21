@@ -1,0 +1,37 @@
+{
+  "operation": "w05-native-emu-window-availability-check",
+  "capturedAtUtc": "2026-10-14T02:41:14Z",
+  "surface": {
+    "kind": "native-windows-computer-use",
+    "application": "qemu-system-x86_64.exe",
+    "windowTitle": "Android Emulator - Medium_Phone:5554",
+    "windowAvailable": true,
+    "screenshotCapturedAndVisuallyInspected": true
+  },
+  "visualState": {
+    "chatPageVisible": true,
+    "existingAssistantAnswerVisible": true,
+    "composerEmpty": true,
+    "streamStopControlVisible": false,
+    "loginOrCredentialDialogVisible": false
+  },
+  "actions": {
+    "windowActivated": true,
+    "chatControlsClicked": false,
+    "textEntered": false,
+    "promptSubmitted": false,
+    "conversationContentCopied": false,
+    "productionDeploymentPerformed": false,
+    "systemApiOrRelayWorkerRestarted": false
+  },
+  "correction": "E85 inspected the Codex IAB/MCP Apps inventory, which had no tabs; this native Windows inventory exposes the already-open Android Emulator window. E86 corrects the UI-availability statement only; it does not claim a post-fix Owner run.",
+  "candidate": {
+    "bundle": "main-4GBAWXPK.js",
+    "sha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643",
+    "deployed": false
+  },
+  "status": {
+    "w05": "OPEN",
+    "overallGoal": "ACTIVE"
+  }
+}

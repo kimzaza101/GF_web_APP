@@ -1,0 +1,101 @@
+{
+  "evidenceId": "E146",
+  "capturedAtUtc": "2026-10-15T02:43:46Z",
+  "workPackages": ["W05"],
+  "operation": "full-workspace-format-lint-typecheck-regression",
+  "validations": {
+    "format": {
+      "command": "npm run format:check",
+      "exitCode": 0,
+      "log": {
+        "path": ".cache/w05-e146-format-20261015.log",
+        "bytes": 1392,
+        "sha256": "9e934fe99fa6f59abcd5ad33ca0f55eb32159bc3a9eb6c8921441a6e9ff927f4"
+      }
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "log": {
+        "path": ".cache/w05-e146-lint-20261015.log",
+        "bytes": 247,
+        "sha256": "c9571891af12783cc0c137455cf2d5c47eed774f7be2b71539f8bc4be4454151"
+      }
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "log": {
+        "path": ".cache/w05-e146-typecheck-20261015.log",
+        "bytes": 844,
+        "sha256": "9d04026605d1a3ed9832816b5b4eff85b0a9b9314548e06c019c57b7c1a1e832"
+      },
+      "checks": ["contracts", "behavior-planner", "client", "api"]
+    },
+    "rootTestEvidence": {
+      "path": "docs/evidence/W05/w05-e145-root-suite-and-live-state-check-20261015.json",
+      "sha256": "5b6fc75c95c8d60e5a804365cba485abf247526d5741977007a114b8906b5018",
+      "total": 633,
+      "passed": 633,
+      "failed": 0
+    }
+  },
+  "sourceIntegrity": {
+    "comparedTo": "E144",
+    "unchanged": true,
+    "matchedFileCount": 5,
+    "files": [
+      {
+        "path": "apps/client/src/app/pages/chat.page.ts",
+        "bytes": 56178,
+        "sha256": "70aaf73a1af7501aa5950512ae5fbde372fb0c79adb1b3744d6b78e491457438"
+      },
+      {
+        "path": "apps/client/src/app/core/first-text-latency.mjs",
+        "bytes": 1492,
+        "sha256": "62b6b577c5a76ad6197090d67d8856309ca7007bd9043d81fcd4a81464dfdf3d"
+      },
+      {
+        "path": "apps/client/src/app/core/first-text-latency.d.mts",
+        "bytes": 546,
+        "sha256": "8a3e6b752d983dfeac8b45f51fee1a6f471f9cf526e44656939d9b33a6454ba8"
+      },
+      {
+        "path": "scripts/first-text-latency.test.mjs",
+        "bytes": 2386,
+        "sha256": "5f03f640b87645336f009138ad7887a81ec018361285f777c144225c20777e90"
+      },
+      {
+        "path": "scripts/chat-run-state-ui.test.mjs",
+        "bytes": 41923,
+        "sha256": "690da26d5d6130cc7e07f2593d353e3c03353023666d3c6440d9a553a645373f"
+      }
+    ]
+  },
+  "deployment": {
+    "e144Candidate": "main-ZG2ZTT4C.js",
+    "deployed": false,
+    "productionStillE139": true
+  },
+  "acceptanceBoundary": {
+    "classification": "WORKSPACE_QUALITY_GATES_PASS_W05_LIVE_ACCEPTANCE_OPEN",
+    "W05": "OPEN",
+    "goal": "ACTIVE",
+    "verified": [
+      "Repository-wide Prettier format check, ESLint and TypeScript typecheck pass.",
+      "The E144 source/test hashes are unchanged; E145 root/Gateway/worker tests pass633/633."
+    ],
+    "notVerified": [
+      "No live Owner relay or first-text measurement, outage/reload reattachment, duplicate/provider-once, audio playback/lip-sync, physical or signed-release acceptance.",
+      "The E144 Production candidate has not been deployed; latest public Production remains E139/E138."
+    ]
+  },
+  "sideEffects": {
+    "sourceChanged": false,
+    "generatedBuildArtifactsMayExist": true,
+    "databaseOrHostedMutation": false,
+    "productionDeployment": false,
+    "apiOrWorkerRestarted": false,
+    "ownerAuthOrChat": false
+  }
+}

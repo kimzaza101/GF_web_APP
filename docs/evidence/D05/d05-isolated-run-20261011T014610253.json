@@ -1,0 +1,31 @@
+{
+    "runAt":  "2026-10-11T01:48:05.4996232+07:00",
+    "scope":  "gateway-profile-only",
+    "status":  "failed",
+    "ollamaVersion":  "ollama version is 0.40.1",
+    "ollamaEndpoint":  "http://127.0.0.1:11435",
+    "modelStore":  ".cache/d05-isolated-models",
+    "gpuPlacement":  "automatic",
+    "maxLoadedModels":  1,
+    "gatewayProfile":  {
+                           "status":  "failed",
+                           "exitCode":  1,
+                           "artifact":  "gateway-qualification-20261011T014758428.json",
+                           "sha256":  "f13c4430a543cb3f27a4bf86763024d5fc26772b01b35529936134da36413f6e"
+                       },
+    "qwen35_9b":  {
+                      "status":  "not-run-by-request",
+                      "exitCode":  null,
+                      "numCtx":  8192,
+                      "numPredict":  1024,
+                      "artifact":  null,
+                      "sha256":  null
+                  },
+    "cleanup":  {
+                    "port11435Closed":  true,
+                    "port3102Closed":  true,
+                    "errors":  [
+
+                               ]
+                }
+}

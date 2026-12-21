@@ -1,0 +1,287 @@
+﻿{
+    "schemaVersion":  1,
+    "evidenceId":  "E56",
+    "capturedAtUtc":  "2026-10-13T18:48:52.6277415Z",
+    "workPackages":  [
+                         "W04"
+                     ],
+    "status":  "IMPLEMENTATION_AND_FULL_PATH_FIXTURES_VERIFIED_ACTUAL_RECOVERY_ACCEPTANCE_OPEN",
+    "fixes":  [
+                  "protected per-run staging ACL before assets",
+                  "exclusive same-volume publication rejects destination races",
+                  "hash-and-file-identity journal reconciles interrupted publication",
+                  "committed outputs survive interrupted marker handling",
+                  "abrupt pipe close rejects",
+                  "early child failure observed before pipe timeout",
+                  "run-specific atomic child lifecycle markers",
+                  "PID/start-time/SID liveness verification; observation failure is unverified",
+                  "durable metadata-only result capture",
+                  "standalone hashed kit and enforced import closure; no original .env",
+                  "explicit precommit zero-active-session/Owner-scope/count-delta checks"
+              ],
+    "verification":  {
+                         "fullRestoreFixtures":  {
+                                                     "passed":  30,
+                                                     "failed":  0,
+                                                     "classification":  "synthetic data/current Windows profile; complete orchestration used by CLI",
+                                                     "cases":  [
+                                                                   "source session1 to active0/revoked1",
+                                                                   "Owner binding1/scoped19",
+                                                                   "intentional conversation count2 to1",
+                                                                   "all local artifacts before hosted marker",
+                                                                   "midpublication and grant-step rollback",
+                                                                   "concurrent destination preserved",
+                                                                   "unavailable tombstone list fail-closed",
+                                                                   "forced exit86 then rollback and successful retry",
+                                                                   "committed interrupted publication preserved",
+                                                                   "marker failure preserves committed data"
+                                                               ]
+                                                 },
+                         "kitSecurityFixtures":  {
+                                                     "passed":  4,
+                                                     "failed":  0
+                                                 },
+                         "runnerControlFixtures":  {
+                                                       "passed":  9,
+                                                       "failed":  0,
+                                                       "powershell":  "5.1.26100.8875",
+                                                       "parserErrors":  0
+                                                   },
+                         "dotnetNodePipeFixture":  {
+                                                       "fixtureMatched":  true,
+                                                       "bytes":  46,
+                                                       "aclRuleCount":  2,
+                                                       "nodeExitCode":  0,
+                                                       "profile":  "Owner fixture, not independent-profile transport acceptance"
+                                                   },
+                         "sourceSyntaxLintPrettierExitCodes":  {
+                                                                   "nodeSyntax":  0,
+                                                                   "eslint":  0,
+                                                                   "prettier":  0
+                                                               },
+                         "preflightPassed":  true,
+                         "actualArchiveRestoreStartedByAgent":  false
+                     },
+    "standaloneKit":  {
+                          "root":  "D:\\GF_Recovery_Kit\\w04-20261014-r2",
+                          "manifest":  {
+                                           "path":  "D:\\GF_Recovery_Kit\\w04-20261014-r2\\recovery-kit-manifest.json",
+                                           "bytes":  542253,
+                                           "sha256":  "77ae4b02cdae1722c120ac7c7edd2f996271cf34a1024a9de8e74caed353c166"
+                                       },
+                          "immutableFileCount":  2807,
+                          "immutableBytes":  108774156,
+                          "runtimePackageCount":  36,
+                          "bundledRuntime":  {
+                                                 "nodeVersion":  "v24.18.0",
+                                                 "supportedNodeRange":  "\u003e=24.15.0 \u003c25",
+                                                 "platform":  "win32",
+                                                 "architecture":  "x64",
+                                                 "nodeAbi":  "137",
+                                                 "napi":  "10",
+                                                 "nodeExecutable":  "runtime/node.exe",
+                                                 "windowsPowerShell":  "5.1; CurrentUser DPAPI under the recovery profile",
+                                                 "freshProfileRequired":  true
+                                             },
+                          "importProbe":  {
+                                              "operation":  "recovery-kit-import-probe",
+                                              "recoveryMainInvoked":  false,
+                                              "restoreFunctionAvailable":  true,
+                                              "sqliteNativeAddonLoaded":  true,
+                                              "sqliteVersion":  "3.53.4",
+                                              "databaseScope":  "in-memory capability probe only",
+                                              "importedModuleCount":  559,
+                                              "outOfKitModuleImports":  0,
+                                              "archiveOrOwnerDatabaseOpened":  false,
+                                              "remoteCallMade":  false
+                                          },
+                          "originalWorkspaceImports":  0,
+                          "immutableRecoveryProfileAccess":  "ReadAndExecute",
+                          "runtimeAclProtected":  true,
+                          "environmentDatabaseKeyArchiveIncluded":  false
+                      },
+    "package":  {
+                    "artifact":  {
+                                     "path":  "D:\\GF_Recovery_Packages\\gf-secretary-recovery-package-20261014-r2.zip",
+                                     "bytes":  40577761,
+                                     "sha256":  "b916c25986e23bd8e529755e14aa6553ae6b35c297ecfee876857283089b4301"
+                                 },
+                    "approvedProviderPathCopy":  {
+                                                     "path":  "H:\\My Drive\\AIIIIIIIIIIII\\gf-secretary-recovery-package-20261014-r2.zip",
+                                                     "bytes":  40577761,
+                                                     "sha256":  "b916c25986e23bd8e529755e14aa6553ae6b35c297ecfee876857283089b4301"
+                                                 },
+                    "entryCount":  2811,
+                    "encryptedArchiveIncluded":  true,
+                    "recoverySecretIncluded":  false,
+                    "canonicalEnvironmentDatabaseKeysIncluded":  false,
+                    "mutableKitRuntimeDirectoriesIncluded":  false,
+                    "freshAuthenticatedRemoteRetrievalVerified":  false
+                },
+    "actualState":  {
+                        "archive":  {
+                                        "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\archive.gfrec",
+                                        "bytes":  406358,
+                                        "sha256":  "b4cdcd015c59b6ba1d774ca6b2297e2108136eb6565853eba3a87d7a5538c792"
+                                    },
+                        "outputPresence":  [
+                                               {
+                                                   "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\restored.sqlcipher",
+                                                   "exists":  false
+                                               },
+                                               {
+                                                   "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-recovery-profile-restore\\restored-key.dpapi",
+                                                   "exists":  false
+                                               },
+                                               {
+                                                   "path":  "D:\\GF_Recovery_Kit\\w04-20261014-r2\\.local-data\\w04-profile-restore\\rev4-run-grant-keyring.dpapi",
+                                                   "exists":  false
+                                               }
+                                           ],
+                        "liveRecoveryProcesses":  [
+
+                                                  ],
+                        "temporaryAccountEnabled":  true,
+                        "temporaryAccountExpires":  "2026-10-14T13:20:37.8386540Z",
+                        "noRpcOrHostedMutationByThisImplementation":  true
+                    },
+    "remainingAcceptance":  [
+                                "Owner secret/password entry and successful actual archive recovery under GFRecoveryW04; canonical access denial",
+                                "real hosted retained-tombstone read and bounded applied marker results",
+                                "actual published schema/integrity/FK/Owner/count-policy reconciliation and active-session0",
+                                "fresh Owner-authenticated provider retrieval of archive+tool package and matching hashes",
+                                "record simulated data/profile loss scope without physical destruction/new-device claim"
+                            ],
+    "limitations":  [
+                        "Same-profile synthetic fixtures are not actual independent recovery acceptance",
+                        "Hard process death before journal creation can leave private encrypted staging/partials; no published outputs then",
+                        "Google Drive File Stream provider-path copy alone does not prove fresh offsite retrieval",
+                        "Earlier kit revision and one zero-byte failed package artifact remain on D; they are not the selected package",
+                        "new recovery source is untracked in the pre-existing dirty checkout; offsite package preserves the tested executable basis, Git release remains later work"
+                    ],
+    "sourceEvidence":  [
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\local-portable-recovery.mjs",
+                               "bytes":  55837,
+                               "sha256":  "e3861f957522f6f4f8055f9e95377c9229c6cc746f24b090393e544caf24c4e0"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\rev4-portable-recovery.test.mjs",
+                               "bytes":  51033,
+                               "sha256":  "f482c1a011587bb394740a19bbe1a98135289dd33d76cab4ecf4fb87ef9ee16d"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\run-independent-portable-recovery.ps1",
+                               "bytes":  17907,
+                               "sha256":  "c75d6ce4f149644d81291d97c07d0505d9bce9d1a4ed7d68c0cee34a28a1c1c6"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\run-portable-recovery-child.ps1",
+                               "bytes":  4744,
+                               "sha256":  "64441c2f89c6755c900e25019bac483cd06462dca9df352e15c0e904a5e6ea8c"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\recovery-kit-prepare.mjs",
+                               "bytes":  14184,
+                               "sha256":  "ac147955dec4b735486663ec673a583303967beee2ac07f16a68d881b9369243"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\recovery-kit-verify.mjs",
+                               "bytes":  6430,
+                               "sha256":  "b01e6cf069bb3006c774543a68ee3a3d10791907940aec41f64510d9874005b1"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\recovery-kit-guard.mjs",
+                               "bytes":  1842,
+                               "sha256":  "d611e77fe02fdea2695eaa76f5be366a92c78dd68248b41513e3460ba20b679c"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\recovery-kit-probe.mjs",
+                               "bytes":  1124,
+                               "sha256":  "45c4e908ec8f3f9d50fea39340bebc85045132934d1f94bc56f9c20e3621cdd4"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\recovery-kit.test.mjs",
+                               "bytes":  5324,
+                               "sha256":  "309ab4faf3d6de029d1c0e7d31c4380b1ef6a3a1bfaa985e0bdeadc2167eae05"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\scripts\\verify-w04-offsite-package.ps1",
+                               "bytes":  2575,
+                               "sha256":  "1271d5bc71b824aaef82a3d19353dee2600dde2866372f355f15b7ef0d548eb2"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\recovery-kit-operator.md",
+                               "bytes":  5141,
+                               "sha256":  "6d061e1d44fceac8517ba9280ead2ceec1ab34a27a8fe7e7af72bf91c62705f8"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-run-independent-recovery-restore.ps1",
+                               "bytes":  17907,
+                               "sha256":  "c75d6ce4f149644d81291d97c07d0505d9bce9d1a4ed7d68c0cee34a28a1c1c6"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-runner-control-tests.ps1",
+                               "bytes":  3950,
+                               "sha256":  "ebfc7bbd81a6c57c696a83f3677879ac7f6637e1e8d97ad06fabb149c15ddac7"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-powershell-pipe-interoperability.ps1",
+                               "bytes":  5024,
+                               "sha256":  "50c9eadccf7a9dd066d373b6a7b420df3cc9b4393e4eeb83cd06d6acb5e080ac"
+                           },
+                           {
+                               "path":  "D:\\GF_web_APP\\.cache\\repo-audit-20261014\\w04-pipe-interoperability-probe.mjs",
+                               "bytes":  613,
+                               "sha256":  "6e4b807a44bac2f9b531d8881b20c9d51a496093532414bfa1fe4bd75b7e39a3"
+                           }
+                       ],
+    "logEvidence":  [
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-complete-publication-tests-20261014.log",
+                            "bytes":  2827,
+                            "sha256":  "ea2fe2cb75fe5cf8179bdf2dc7df279bc7b4e1403f568ee056f26b69fae1b8f3"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-runner-control-tests-20261014.log",
+                            "bytes":  1153,
+                            "sha256":  "a70302dae9aaafcc80706fdfd46724fb54513802e1a18f60dfdec23aa1707ac9"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-pipe-interop-checked-exit-20261014.log",
+                            "bytes":  201,
+                            "sha256":  "0509f4f91c86506dc97a9083155a58c822fbcd5bdb0186983507bd55ca2489e5"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-recovery-kit-tests-20261014.log",
+                            "bytes":  492,
+                            "sha256":  "fe9dccb7d9a96b487d248fcaf1cad641a399d44019a2e277c1d95e1a82051d2f"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-standalone-kit-preparation-20261014.log",
+                            "bytes":  1475,
+                            "sha256":  "a0646bbf374826a292753c44fd19759fd440e9bbb828249209d774f451485129"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-independent-kit-profile-preflight-20261014.log",
+                            "bytes":  722,
+                            "sha256":  "11ab5132f106f6f5138a3f29b448596e429f85ccb8ba149e06c9ce486860d34a"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-recovery-package-preparation-20261014.log",
+                            "bytes":  740,
+                            "sha256":  "dafbfd5bc5b9f97845e6da371ae6e1b6480c0e5d96156e7fa1839b00adc16bdb"
+                        },
+                        {
+                            "path":  "D:\\GF_web_APP\\docs\\evidence\\W04\\w04-recovery-package-provider-copy-20261014.log",
+                            "bytes":  550,
+                            "sha256":  "c7bf9e00b873f3c194f8758b29450131b45da0b2a1053540bdcf8e1bdeaf5be9"
+                        }
+                    ],
+    "privacy":  {
+                    "ownerRowsOrApplicationOwnerIdsLogged":  false,
+                    "secretCaptured":  false,
+                    "canonicalDatabaseModified":  false,
+                    "agentCreatedFilesOnCOrE":  false
+                }
+}

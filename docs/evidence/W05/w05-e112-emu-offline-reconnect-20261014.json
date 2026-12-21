@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "W05-E112",
+  "operation": "owner-emu-offline-reconnect-attempt",
+  "capturedAt": "2026-10-14T14:03:40+07:00",
+  "authorization": "Owner approved one E112 prompt and disabling/restoring Wi-Fi and mobile data only on the EMU.",
+  "emu": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "adbSerial": "emulator-5554",
+    "model": "sdk_gphone16k_x86_64",
+    "onePromptSubmitted": true,
+    "partialAssistantTextVisibleBeforeNetworkChange": true,
+    "promptOrAnswerSubmittedAgain": false
+  },
+  "network": {
+    "wifiOnBefore": 1,
+    "mobileDataOnBefore": 1,
+    "wifiOnDuringOfflineWindow": 0,
+    "mobileDataOnDuringOfflineWindow": 0,
+    "offlineObservation": "Chrome displayed No internet connection; ADB reported 0 mobile and 0 Wi-Fi bytes for the foreground launch.",
+    "wifiOnAfterRestore": 1,
+    "mobileDataOnAfterRestore": 1,
+    "scope": "Android Emulator only; PC network, API, worker, Production, database and hosted settings were not changed."
+  },
+  "reconnectObservation": {
+    "chromeAfterOffline": "After returning Chrome to foreground, it showed the login page while offline.",
+    "chromeAfterRestore": "The login page remained after connectivity returned.",
+    "ownerChatReattached": false,
+    "canonicalPromptToRunBinding": false,
+    "networkLossBeforeTerminalProven": false,
+    "note": "The UI session was not available to observe reattachment. The device clock showed minute 1:58 while the newest local candidate run terminal time was 13:57:30 ICT; no exact radio-toggle timestamp was captured, so the run may have completed before the outage."
+  },
+  "canonicalSnapshot": {
+    "path": ".cache/repo-audit-20261014/w05-e107/after-reconnect.json",
+    "sha256": "9807088e051492fe71dbe1e73453e000581095a0dc2733b307520d96d3357671",
+    "queryMode": "read-only and query_only",
+    "runCountSinceE107Checkpoint": 4,
+    "newestCandidate": {
+      "state": "completed",
+      "createdAtUtc": "2026-10-14T06:57:17.402Z",
+      "terminalAtUtc": "2026-10-14T06:57:30.665Z",
+      "eventCount": 655,
+      "messageCounts": {
+        "user": 1,
+        "assistant": 1
+      },
+      "runFingerprintSha256": "cf0ab25f5c64e3b01962fcefb7eff1c46aad021756e58a18487d63a01ef3a43f"
+    },
+    "limitation": "The snapshot includes earlier W05 runs and omits prompt content; the newest candidate is not cryptographically or structurally bound to the E112 UI bubble. It does not prove zero provider reruns or post-reconnect UI deduplication."
+  },
+  "verification": {
+    "status": "PARTIAL-LIVE-OFFLINE-ATTEMPT",
+    "W05Accepted": false,
+    "noDuplicateRunOrMessageProven": false,
+    "firstTextLatencyMeasured": false,
+    "relayReceiptMatched": false,
+    "providerInvocationCountProven": false
+  },
+  "mutations": {
+    "oneOwnerChatPromptSubmitted": true,
+    "emuWifiAndMobileDataTemporarilyDisabledAndRestored": true,
+    "productionDeployment": false,
+    "systemApiRestart": false,
+    "relayWorkerRestart": false,
+    "administrativeDatabaseOrHostedSettingsMutation": false
+  },
+  "privacy": {
+    "promptTextIncluded": false,
+    "ownerIdsIncluded": false,
+    "deviceIdsIncluded": false,
+    "tokensIncluded": false,
+    "eventPayloadsIncluded": false
+  }
+}

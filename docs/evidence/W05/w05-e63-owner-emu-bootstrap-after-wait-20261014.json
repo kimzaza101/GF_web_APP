@@ -1,0 +1,21 @@
+{
+  "operation": "w05-e63-owner-emu-bootstrap-after-wait-ui",
+  "capturedAtUtc": "2026-10-13T22:24:56.755Z",
+  "elapsedMs": 1012,
+  "pageLoadEvent": false,
+  "ui": {
+    "route": "/chat",
+    "loadingSpinner": false,
+    "chatErrorPresent": false,
+    "chatErrorClass": null,
+    "chatErrorLength": 0,
+    "conversationOptionCount": 10,
+    "messageRows": 2,
+    "mainBundle": "/main-JHHVODBZ.js"
+  },
+  "relayNetworkEvents": [],
+  "serviceWorkerBypassed": true,
+  "sameTab": true,
+  "actionsSubmitted": false,
+  "responseBodiesHeadersTokensRequestIdsOwnerIdsAndChatContentRead": false
+}

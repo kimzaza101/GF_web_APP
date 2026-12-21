@@ -278,3 +278,46 @@ test("LiveSpeechProvider maps an aborted TTS request to RUN_CANCELLED", async ()
     globalThis.fetch = originalFetch;
   }
 });
+
+test("LiveSpeechProvider keeps a synthesis deadline when the caller supplies a signal", async (t) => {
+  const { LiveSpeechProvider } =
+    await import("../infra/home-ai-gateway/src/rev4/live-speech-provider.mjs");
+  const originalFetch = globalThis.fetch;
+  const originalTimeout = AbortSignal.timeout;
+  const deadline = new AbortController();
+  const caller = new AbortController();
+  const budgets = [];
+  AbortSignal.timeout = (ms) => {
+    budgets.push(ms);
+    return deadline.signal;
+  };
+  let started;
+  const fetched = new Promise((resolve) => {
+    started = resolve;
+  });
+  globalThis.fetch = async (_url, { signal }) => {
+    assert.notEqual(signal, caller.signal);
+    started();
+    return new Promise((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason), {
+        once: true,
+      }),
+    );
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    AbortSignal.timeout = originalTimeout;
+  });
+  const result = new LiveSpeechProvider({
+    authToken: "test-token",
+  }).synthesizeSentence({ text: "test", index: 0, signal: caller.signal });
+  const rejected = assert.rejects(
+    result,
+    (error) => error.code === "AUDIO_UNAVAILABLE",
+  );
+  await fetched;
+  deadline.abort(new DOMException("Timed out", "TimeoutError"));
+  await rejected;
+  assert.deepEqual(budgets, [240_000]);
+  assert.equal(caller.signal.aborted, false);
+});

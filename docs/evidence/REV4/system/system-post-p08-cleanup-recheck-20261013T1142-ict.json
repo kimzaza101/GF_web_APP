@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-10-13T11:42:55+07:00",
+  "health_smoke": "passed",
+  "system_diagnostics": {
+    "status": "ok",
+    "api": "responding",
+    "node_gateway": "responding",
+    "private_overlay": "online",
+    "storage": "ok",
+    "backups": { "status": "fresh", "count": 8 },
+    "disk_free_bytes": 9625505792,
+    "disk_minimum_free_bytes": 5368709120,
+    "host_ram_free_bytes": 19540430848,
+    "host_ram_free_gib": 18.2,
+    "gpu_free_mib": 12632,
+    "tts": "unreachable_as_expected_audio_disabled"
+  },
+  "acl": {
+    "data_objects_verified": 44,
+    "secret_files_verified": 3
+  },
+  "cleanup": {
+    "scope": "Only the exact synthetic SQLite fixture created by the current isolated P08 run and its WAL/SHM siblings",
+    "files_removed": 3,
+    "bytes_removed": 4685496,
+    "isolated_ports_were_closed_before_removal": true,
+    "recursive_or_repository_cleanup": false
+  },
+  "browser_offline_acceptance": {
+    "status": "not_tested",
+    "reason": "A newly opened hidden IAB tab automatically restored an existing Owner session and rendered the Settings page, so it was not isolated.",
+    "actions_taken": "Stopped without clicks, sign-in, credential/token/pairing-code entry, pairing/revocation, or account changes.",
+    "account_identity_was_rendered": true
+  },
+  "linked_model_evidence": {
+    "p08": "../P08/ai-core-live-memory-route-20261013T043503791Z.json",
+    "d05": "../D05/d05-isolated-run-20261013T113537739.json"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "checked_at": "2026-10-12T18:21:32+07:00",
+  "branch": "codex/rev4-ai-core",
+  "head": "1cce67b",
+  "ci": {
+    "command": "npm run ci",
+    "exit_code": 0,
+    "format": "passed after formatting scripts/system-data-http.test.mjs",
+    "lint": "passed",
+    "typecheck": "passed",
+    "client_and_api_builds": "passed",
+    "tests": {
+      "total": 398,
+      "passed": 398,
+      "failed": 0
+    },
+    "health_smoke": "passed",
+    "non_fatal_warning": "Node reparsed system-connectivity-probe.ts as an ES module; test suite passed."
+  },
+  "runtime": {
+    "sampled_at": "2026-10-12T18:16:30+07:00",
+    "system_diagnostics": "ok",
+    "api_ready": "ready",
+    "node_gateway": "ok",
+    "ollama": "0.40.1",
+    "active_inferences": 0,
+    "resident_models": 0,
+    "gateway_concurrency": 1,
+    "model_roles": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fast_planner": "qwen3.5:4b",
+      "deep_planner": "qwen3.5:9b"
+    },
+    "context_limits": {
+      "standard": 8192,
+      "router": 2048,
+      "memory_extraction": 4096
+    },
+    "memory": {
+      "vector_enabled": true,
+      "automatic_capture_enabled": true,
+      "embedding_model": "embeddinggemma:latest",
+      "embedding_dimensions": 512,
+      "pinned_digest_inventory_matches": 1
+    },
+    "audio_enabled": false,
+    "available_ram_bytes": 12039450624,
+    "free_vram_mib": 13741,
+    "fresh_backup_count": 5,
+    "private_overlay": "online",
+    "tts": "unreachable while Audio remains disabled"
+  },
+  "qualification_boundary": [
+    "D05 remains not passed: standalone Qwen3.5 9B was 9/11; no production model selected",
+    "P08 live evidence is isolated and uses synthetic test data",
+    "physical Android, Client playback/lip-sync, Memory privacy/deletion review, and final phase acceptance remain open"
+  ]
+}

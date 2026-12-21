@@ -8,6 +8,9 @@ from r2_memory_embedding_guard import (
     ResourcePreflightError,
     check_preflight,
     validate_endpoint,
+    validate_expected_model_digest,
+    validate_loaded_model_digest,
+    validate_model_tag_digest,
 )
 
 
@@ -48,6 +51,35 @@ class MemoryEmbeddingGuardTests(unittest.TestCase):
         for value in (-1, True, 1.5):
             with self.subTest(value=value), self.assertRaises(ResourcePreflightError):
                 check_preflight(ISOLATED_OLLAMA_ENDPOINT, available_bytes=value)
+
+    def test_requires_a_pinned_sha256_model_digest(self) -> None:
+        for value in (None, "", "a" * 63, "g" * 64):
+            with self.subTest(value=value), self.assertRaises(ResourcePreflightError):
+                validate_expected_model_digest(value)
+        self.assertEqual(validate_expected_model_digest("A" * 64), "a" * 64)
+
+    def test_tag_digest_must_match_before_inference(self) -> None:
+        model = {"name": "embeddinggemma:latest", "digest": "a" * 64}
+        self.assertEqual(
+            validate_model_tag_digest("embeddinggemma:latest", [model], "A" * 64),
+            "a" * 64,
+        )
+        with self.assertRaisesRegex(ResourcePreflightError, "tag does not match"):
+            validate_model_tag_digest("embeddinggemma:latest", [model], "b" * 64)
+        for entries in ([], [model, model]):
+            with self.subTest(entries=entries), self.assertRaises(ResourcePreflightError):
+                validate_model_tag_digest("embeddinggemma:latest", entries, "a" * 64)
+
+    def test_loaded_model_must_match_pinned_digest(self) -> None:
+        model = {"name": "embeddinggemma:latest", "digest": "a" * 64}
+        self.assertEqual(
+            validate_loaded_model_digest("embeddinggemma:latest", [model], "a" * 64),
+            "a" * 64,
+        )
+        with self.assertRaisesRegex(ResourcePreflightError, "loaded model does not match"):
+            validate_loaded_model_digest(
+                "embeddinggemma:latest", [{**model, "digest": "b" * 64}], "a" * 64
+            )
 
 
 if __name__ == "__main__":

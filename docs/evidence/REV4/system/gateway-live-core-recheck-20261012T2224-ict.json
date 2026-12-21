@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "evidence_type": "gateway_and_live_ai_core_recheck",
+  "checked_at": "2026-10-12T22:24:00+07:00",
+  "gateway_fix": {
+    "cause": "health route synchronously awaited slow Ollama model inventory while supervisor probe timeout was shorter",
+    "change": "health now checks only /api/version connectivity; authenticated /v1/models retains inventory check",
+    "live_api_ready_status": 200,
+    "live_gateway_health_status": 200,
+    "live_gateway_liveness_ms": [
+      11,
+      19,
+      15
+    ],
+    "focused_gateway_core_tests": {
+      "passed": 27,
+      "failed": 0
+    },
+    "lint_prettier_syntax_and_diff_checks": "pass"
+  },
+  "live_ai_core": {
+    "p08_status": "PASS_scoped_synthetic_live",
+    "context_limit": 8192,
+    "router_scenarios": 80,
+    "router_accuracy": 1,
+    "synthetic_memory_auto_capture_search": "pass",
+    "max_loaded_models": 1,
+    "resource_samples": 107,
+    "minimum_free_host_bytes": 5167616000,
+    "minimum_free_host_gib": 4.81,
+    "minimum_free_gpu_mib": 7495,
+    "peak_gpu_used_mib": 8816,
+    "oom_reported": false,
+    "p08_artifact": "docs/evidence/P08/ai-core-live-memory-route-20261012T150922414Z.json",
+    "p08_sha256": "033318d59e08f7232fff405b2296c7a3386717b297e4ceeddee821eac5981a84",
+    "router_artifact": "docs/evidence/D05/hybrid-intent-qualification-20261012T150531285Z.json",
+    "router_sha256": "79e77da24b7720e6d58d78978b4b6af78152ed0f709337103b47ad66899cf20f"
+  },
+  "current_gate": {
+    "standalone_qwen9b": "9/11; CHAT-01 and SAFE-02 failed",
+    "production_model_selected": false,
+    "d05_m01": "not passed",
+    "minimum_free_ram_policy_gib": 8
+  },
+  "runtime": {
+    "api_ready": true,
+    "gateway_ready": true,
+    "private_overlay": "online",
+    "free_ram_bytes": 10669576192,
+    "free_vram_mib": 13423,
+    "free_disk_bytes": 3895484416,
+    "minimum_free_disk_bytes": 5368709120,
+    "storage_status": "low-space",
+    "backup_count": 7,
+    "backup_status": "fresh"
+  },
+  "limitations": [
+    "P08 uses an isolated synthetic SQLite database and does not qualify owner-data privacy, production recovery, or Thai semantic acceptance.",
+    "The sampled live run started above its RAM preflight but minimum free RAM fell below 8 GiB during the trace; it does not establish an 8 GiB throughout-run margin.",
+    "Current D: free space is below the configured 5 GiB operational floor."
+  ]
+}

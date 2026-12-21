@@ -4,17 +4,35 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+import os
 
 from app.api.routes_health import router as health_router
 from app.api.routes_tts import router as tts_router
 from app.api.routes_stt import router as stt_router
 from app.core.config import get_settings
 from app.engines.manager import EngineManager
+
+# Safe .env loader without requiring external python-dotenv
+_env_path = Path(__file__).resolve().parents[1] / ".env"
+if _env_path.exists():
+    try:
+        for _line in _env_path.read_text(encoding="utf-8").splitlines():
+            _line = _line.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _k, _v = _line.split("=", 1)
+            _k = _k.strip()
+            _v = _v.strip().strip("'\"")
+            if _k and _k not in os.environ:
+                os.environ[_k] = _v
+    except Exception:
+        pass
 
 logging.basicConfig(
     level=logging.INFO,

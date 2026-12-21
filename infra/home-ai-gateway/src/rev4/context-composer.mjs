@@ -307,7 +307,9 @@ export class ContextComposer {
       }
       if (documentItems.length > selectedDocuments.length) {
         coverageNotices.push(
-          `Some matching document excerpts were omitted to fit the context budget; do not imply that all matching passages were reviewed.`,
+          selectedDocuments.length === 0
+            ? `All matching document excerpts were omitted to fit the context budget; do not infer document contents or claim that no match exists.`
+            : `Some matching document excerpts were omitted to fit the context budget; do not imply that all matching passages were reviewed.`,
         );
       }
       if (coverageNotices.length > 0) {
@@ -323,7 +325,7 @@ export class ContextComposer {
             .join("\n")}`,
         );
       }
-      if (documentSearchWasRun && selectedDocuments.length === 0) {
+      if (documentSearchWasRun && documentItems.length === 0) {
         parts.push(
           `[Document search result]: No matching indexed excerpt was found for this query. Do not infer document contents.`,
         );

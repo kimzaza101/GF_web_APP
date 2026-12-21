@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-10-12T11:56:30+07:00",
+  "gateway": {
+    "status": "ok",
+    "activeInferences": 0,
+    "maxConcurrent": 1,
+    "profile": {
+      "persona": "scb10x/llama3.1-typhoon2-8b-instruct",
+      "router": "qwen3:1.7b",
+      "fastPlanner": "qwen3.5:4b",
+      "deepPlanner": "qwen3.5:9b",
+      "contextTokens": {
+        "standard": 8192,
+        "router": 2048,
+        "memoryExtraction": 4096
+      }
+    },
+    "ollamaVersion": "0.40.1",
+    "ollamaLoadedModels": [],
+    "memory": {
+      "vectorEnabled": false,
+      "automaticCaptureEnabled": false,
+      "embeddingProfileConfigured": false
+    },
+    "audioEnabled": false
+  },
+  "resources": {
+    "freeRamBytes": 5077536768,
+    "d05MinimumRamBytes": 8589934592,
+    "freeVramMiB": 13395,
+    "d05MinimumVramMiB": 4096,
+    "freeDDriveBytes": 9563635712
+  },
+  "system": {
+    "storage": "ok",
+    "backups": "fresh",
+    "backupCount": 4,
+    "api": "responding",
+    "nodeGateway": "responding",
+    "privateOverlay": "online",
+    "tts": "unreachable"
+  },
+  "qualification": {
+    "d05Started": false,
+    "reason": "free RAM remains below the 8 GiB reserve",
+    "previousBoundedResultsUnchanged": {
+      "compositeGateway": "4/4",
+      "hybridRouter": "80/80",
+      "standalone9B": "9/11"
+    }
+  }
+}

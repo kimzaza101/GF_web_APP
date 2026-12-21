@@ -1,0 +1,131 @@
+{
+  "evidenceId": "E99",
+  "workPackage": "W05",
+  "operation": "owner-emu-stop-with-live-relay-ack-and-canonical-terminal-metadata",
+  "capturedAtUtc": "2026-10-14T04:24:18.587Z",
+  "ownerEmulator": {
+    "window": "Android Emulator - Medium_Phone:5554",
+    "existingPairedTab": true,
+    "prompt": "E98: อธิบายการต่อสตรีม พร้อมสรุปสั้น ๆ",
+    "submittedExactlyOnce": true,
+    "sendClickAtUtc": "2026-10-14T04:16:39.610Z",
+    "firstPartialObservedAtUtc": "2026-10-14T04:16:53.033Z"
+  },
+  "stop": {
+    "tapAtUtc": "2026-10-14T04:17:03.288Z",
+    "firstPartialObservationToTapMs": 10255,
+    "serverPersistedTerminalAtUtc": "2026-10-14T04:17:05.657Z",
+    "relayReceiptAtUtc": "2026-10-14T04:17:06.178Z",
+    "tapToRelayReceiptMs": 2890,
+    "uiTerminalFirstObservedAtUtc": "2026-10-14T04:17:31.012Z",
+    "tapToUiTerminalObservationUpperBoundMs": 27724,
+    "uiTerminalLabel": "หยุดการตอบแล้ว"
+  },
+  "postTerminalObservation": {
+    "atUtc": "2026-10-14T04:18:47.676Z",
+    "secondsAfterFirstTerminalObservation": 76.664,
+    "visibleLateText": false
+  },
+  "relayReceipt": {
+    "event": "relay_job_finished",
+    "at": "2026-10-14T04:17:06.178Z",
+    "status": "succeeded",
+    "errorCode": null,
+    "systemHttpStatus": 201,
+    "systemOperation": "run_cancel",
+    "cancellationAcknowledged": true,
+    "runFingerprint": "03333700bd6f18687a93f083a2c90da73021ac7e1103ed9209dbbdcb9bf507d4",
+    "requestFingerprint": "32f99c77dd45df79727d45940080c54755877e2744e033c772b3f688b66fa239"
+  },
+  "canonicalMetadata": {
+    "operation": "canonical-cancelled-run-metadata-readonly",
+    "capturedAtUtc": "2026-10-14T04:22:01.181Z",
+    "connectionReadonly": true,
+    "queryOnly": true,
+    "runFingerprint": "03333700bd6f18687a93f083a2c90da73021ac7e1103ed9209dbbdcb9bf507d4",
+    "matchedRunCount": 1,
+    "state": "cancelled",
+    "createdAtUtc": "2026-10-14T04:16:41.919Z",
+    "terminalAtUtc": "2026-10-14T04:17:05.657Z",
+    "userMessageCount": 1,
+    "assistantFinalMessageCount": 1,
+    "eventCount": 266,
+    "textDeltaCount": 258,
+    "textFinalCount": 1,
+    "cancellationTerminalSequence": 266,
+    "postCancellationEventCount": 0,
+    "finalAndTerminalEventMetadata": [
+      {
+        "seq": 1,
+        "type": "run.state",
+        "state": "accepted",
+        "created_at": "2026-10-14T04:16:42.080Z"
+      },
+      {
+        "seq": 2,
+        "type": "run.state",
+        "state": "running",
+        "created_at": "2026-10-14T04:16:42.081Z"
+      },
+      {
+        "seq": 264,
+        "type": "text.final",
+        "state": null,
+        "created_at": "2026-10-14T04:16:53.851Z"
+      },
+      {
+        "seq": 265,
+        "type": "response.completed",
+        "state": null,
+        "created_at": "2026-10-14T04:16:53.851Z"
+      },
+      {
+        "seq": 266,
+        "type": "run.state",
+        "state": "cancelled",
+        "created_at": "2026-10-14T04:17:05.657Z"
+      }
+    ],
+    "textFinalAfterStopTapCount": 0,
+    "includesOwnerIdsOrContent": false
+  },
+  "production": {
+    "capturedAtUtc": "2026-10-14T04:24:18.582Z",
+    "indexStatus": 200,
+    "bundle": {
+      "name": "main-4GBAWXPK.js",
+      "status": 200,
+      "bytes": 1997946,
+      "sha256": "21a4e3251359a3896eab6bd84be4ba1e460085f0cba5a3d01af3975c96ae8643"
+    },
+    "config": {
+      "status": 200,
+      "bytes": 576,
+      "sha256": "688c6806f1deb97bd7547210035959c00c559bd72be541ee6843db060aff151a",
+      "systemAudioEnabled": false
+    }
+  },
+  "frozenEvidence": {
+    ".cache/repo-audit-20261014/w05-e99/frozen-cancel-receipt.json": "aa2f51d92ff27af60fb5543c2113b82761c565c86820bb037fafb8e65cd3ab92",
+    ".cache/repo-audit-20261014/w05-e99/canonical-run-metadata.json": "4d5879445cc895d5f96f75395fdc56abad52f812b8521dbf6607d6e6dbc44793",
+    ".cache/repo-audit-20261014/w05-e99/inspect-cancelled-run.mjs": "2f6d39fc3b235d7b73ca9ff9a5b097ea82d5d0a18377ecf5663004e846e8a788"
+  },
+  "limitations": {
+    "firstTextLatencyMetricCaptured": false,
+    "actualTabAssetHashCaptured": false,
+    "screenshotsRetained": false,
+    "systemAudioEnabled": false,
+    "audioAcceptance": "NOT_TESTED",
+    "providerInferenceAbort": "NOT_PROVEN: text.final preceded Stop tap",
+    "preSubmissionNavigation": "Home key left Chrome during draft verification. After reopening Chrome the same unsent draft was visible; one verified Send action created the E98 message."
+  },
+  "scope": {
+    "workerSourceBasis": "E98",
+    "canonicalQueriesReadonly": true,
+    "systemApiRestarted": false,
+    "hostedChanged": false,
+    "productionChanged": false,
+    "w05Status": "OPEN",
+    "overallGoalStatus": "ACTIVE"
+  }
+}

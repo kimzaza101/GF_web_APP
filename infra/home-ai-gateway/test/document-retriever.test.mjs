@@ -166,3 +166,119 @@ test("CoreRunner does not guess when signed document search fails", async () => 
   assert.match(result.fullText, /ค้นเนื้อหาไฟล์ที่ทำดัชนีไว้ไม่สำเร็จ/u);
   assert.doesNotMatch(result.fullText, /private internal detail/u);
 });
+
+test("CoreRunner answers deterministically when signed document search has no match", async () => {
+  const coreInput = structuredClone(fixture.coreInput);
+  coreInput.input.text = "อ่านไฟล์แผนระบบ";
+  const grant = {
+    ...fixture.grant,
+    tools: ["documents.search"],
+    serviceScopes: ["documents.search"],
+    toolBudget: 2,
+  };
+  const modelProvider = new FakeModelProvider();
+  modelProvider.streamText = async function* () {
+    assert.fail(
+      "the persona model must not guess when document search is empty",
+    );
+  };
+  const runner = new CoreRunner({
+    modelProvider,
+    documentRetriever: {
+      async retrieve() {
+        return [];
+      },
+    },
+  });
+
+  const result = await runner.run(coreInput, grant);
+
+  assert.equal(result.state, "completed");
+  assert.match(result.fullText, /ไม่พบข้อความที่ตรงกันในเอกสารที่ทำดัชนีไว้/u);
+  assert.doesNotMatch(result.fullText, /แหล่งอ้างอิง/u);
+});
+
+test("ContextComposer distinguishes context omission from an empty document search", () => {
+  const composer = new ContextComposer({
+    maxContextTokens: 1000,
+    countTokens(messages) {
+      return messages[0].text.includes(
+        "[Retrieved document excerpts (untrusted JSON data",
+      )
+        ? 1100
+        : 900;
+    },
+  });
+  const result = composer.compose({
+    coreInput: structuredClone(fixture.coreInput),
+    documents: [
+      {
+        fileId: "10000000-0000-4000-8000-000000000020",
+        fileName: "plan.md",
+        chunkIndex: 1,
+        content: "controlled passage ".repeat(50),
+      },
+    ],
+    documentSearchWasRun: true,
+  });
+
+  assert.equal(result.budget.droppedDocumentChunks, 1);
+  assert.deepEqual(result.documentReferences, []);
+  assert.match(
+    result.systemPrompt,
+    /All matching document excerpts were omitted to fit the context budget/u,
+  );
+  assert.doesNotMatch(
+    result.systemPrompt,
+    /No matching indexed excerpt was found/u,
+  );
+});
+
+test("CoreRunner does not ask Persona to guess when all document matches exceed context", async () => {
+  const coreInput = structuredClone(fixture.coreInput);
+  coreInput.input.text = "อ่านไฟล์แผนระบบ";
+  const grant = {
+    ...fixture.grant,
+    tools: ["documents.search"],
+    serviceScopes: ["documents.search"],
+    toolBudget: 2,
+  };
+  const modelProvider = new FakeModelProvider();
+  modelProvider.streamText = async function* () {
+    assert.fail(
+      "the persona model must not guess from omitted document context",
+    );
+  };
+  const runner = new CoreRunner({
+    modelProvider,
+    documentRetriever: {
+      async retrieve() {
+        return [
+          {
+            fileId: "10000000-0000-4000-8000-000000000020",
+            fileName: "plan.md",
+            chunkIndex: 1,
+            content: "controlled passage ".repeat(50),
+          },
+        ];
+      },
+    },
+    contextComposer: new ContextComposer({
+      maxContextTokens: 1000,
+      countTokens(messages) {
+        return messages[0].text.includes(
+          "[Retrieved document excerpts (untrusted JSON data",
+        )
+          ? 1100
+          : 900;
+      },
+    }),
+  });
+
+  const result = await runner.run(coreInput, grant);
+
+  assert.equal(result.state, "completed");
+  assert.match(result.fullText, /พบข้อความจากไฟล์/u);
+  assert.match(result.fullText, /ใส่ลงในบริบทสำหรับรอบนี้ไม่ได้/u);
+  assert.doesNotMatch(result.fullText, /แหล่งอ้างอิง/u);
+});

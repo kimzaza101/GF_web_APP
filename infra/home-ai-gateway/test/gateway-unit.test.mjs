@@ -88,7 +88,15 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
   const baseUrl = `http://127.0.0.1:${address.port}`;
 
   try {
-    // 1. GET /health is public on loopback
+    // Process liveness is fast and independent from Ollama readiness.
+    const liveRes = await fetch(`${baseUrl}/health/live`);
+    assert.equal(liveRes.status, 200);
+    const liveBody = await liveRes.json();
+    assert.deepEqual(liveBody.service, "gateway");
+    assert.deepEqual(liveBody.status, "ok");
+    assert.ok(Number.isInteger(liveBody.gateway.uptime_seconds));
+
+    // 1. GET /health is public on loopback and checks model readiness.
     const healthRes = await fetch(`${baseUrl}/health`);
     assert.equal(healthRes.status === 200 || healthRes.status === 503, true);
     const healthBody = await healthRes.json();
@@ -113,6 +121,7 @@ test("Gateway App: enforces health, auth, body limits, and schema validation", a
         embedding_dimensions: null,
       },
       audio_enabled: false,
+      preparation: { state: "idle", reason: null, speech: "disabled" },
     });
     assert.equal(JSON.stringify(healthBody).includes(testToken), false);
 
@@ -299,14 +308,14 @@ test("Gateway health reports the exact configured Memory embedding profile", asy
   }
 });
 
-test("Gateway liveness uses connectivity without awaiting the Ollama model catalog", async () => {
+test("Gateway separates process liveness from Ollama readiness", async () => {
+  let connectivityChecks = 0;
   const { server } = createGatewayApp(loadConfig({}), {
     ollama: {
-      checkConnectivity: async () => ({
-        ok: true,
-        status: "connected",
-        version: "test",
-      }),
+      checkConnectivity: async () => {
+        connectivityChecks += 1;
+        return { ok: true, status: "connected", version: "test" };
+      },
       checkHealth: async () => {
         throw new Error("Model inventory lookup must stay off liveness.");
       },
@@ -323,6 +332,16 @@ test("Gateway liveness uses connectivity without awaiting the Ollama model catal
     assert.equal(response.status, 200);
     assert.equal(body.ollama.ok, true);
     assert.equal(body.ollama.model_inventory_checked, false);
+
+    const checksBeforeLiveness = connectivityChecks;
+    const liveResponse = await fetch(
+      `http://127.0.0.1:${server.address().port}/health/live`,
+    );
+    const liveBody = await liveResponse.json();
+
+    assert.equal(liveResponse.status, 200);
+    assert.equal(liveBody.service, "gateway");
+    assert.equal(connectivityChecks, checksBeforeLiveness);
   } finally {
     await new Promise((resolve, reject) =>
       server.close((error) => (error ? reject(error) : resolve())),

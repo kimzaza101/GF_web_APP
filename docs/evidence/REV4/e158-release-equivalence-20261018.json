@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-10-18T14:46:22.054Z",
+  "production": {
+    "url": "https://gf-web-app-secretary.vercel.app",
+    "indexStatus": 200,
+    "bundleStatus": 200,
+    "bundle": "main-O7IMZPCF.js",
+    "bytes": 2016462,
+    "sha256": "fa6574fc9b05279eca4109f33b0bbd67af2f708ec25ccd0dc86b58f066fc184f",
+    "configStatus": 200,
+    "configSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+    "audioEnabled": true,
+    "relayEnabled": true
+  },
+  "signedApk": {
+    "verified": true,
+    "mode": "BuildSignedRelease",
+    "apkPath": "apps/client/android/app/build/outputs/apk/release/app-release.apk",
+    "apkBytes": 15840901,
+    "apkSha256": "c484a7ab52f4d77453c2e855c401a887a1eeea41d53304071064192b57b18e1e",
+    "keystorePath": ".local-data/android-user/android-release.keystore",
+    "keystoreSha256": "225dfbff027ec73812f0de6f13619279947920d408292725e29560eaf47d1894",
+    "dpapiConfigPath": ".local-data/android-user/android-release-keystore.dpapi.json",
+    "dpapiConfigSha256": "3c897a1925dcfb5de3f08371f96f07f5459e0132befe10c9b27d8861bc561b97",
+    "keyAlias": "gf-web-app-secretary-release",
+    "certificateSha256Fingerprint": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+    "apkCertificateSha256": "2c76580dd593cee42c09d4a6f5da3823569eb7653c0fc65f4b9f4f60c4334d6a",
+    "packagedMainBundle": "main-O7IMZPCF.js",
+    "packagedMainBundleBytes": 2016462,
+    "packagedMainBundleSha256": "fa6574fc9b05279eca4109f33b0bbd67af2f708ec25ccd0dc86b58f066fc184f",
+    "packagedRuntimeConfigSha256": "e74bcc265dba4d340f44db59cec995f3e7a2ddc42ea7cbd5267ed7f217072c7f",
+    "buildLogPath": "D:\\GF_web_APP\\.cache\\completion-20261018\\signed-release-offline-build.log"
+  },
+  "sameBundle": true,
+  "sameRuntimeConfig": true
+}

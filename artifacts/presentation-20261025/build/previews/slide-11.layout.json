@@ -1,0 +1,7 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/4m8uhb","index":10,"layout":{"id":"ly/knup4zat","name":"Blank"},"backgroundColor":"rgba(166,36,60,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/1g761o7i","kind":"textbox","name":"11","position":{"left":1165,"top":671,"width":52,"height":30},"text":"11","style":{"fontSize":17,"typeface":"Tahoma","color":"#F6DCE3","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"sh/0fy5836x","kind":"textbox","name":"ARIA × Sparks","position":{"left":64,"top":113,"width":1100,"height":82},"text":"ARIA × Sparks","style":{"fontSize":58,"typeface":"Tahoma","color":"#FFFFFF","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/zepozypc","kind":"textbox","name":"ผู้ช่วยส่วนตัว\nที่เชื่อมกับข้อมูลของผู","position":{"left":64,"top":256,"width":1145,"height":190},"text":"ผู้ช่วยส่วนตัว\nที่เชื่อมกับข้อมูลของผู้ใช้","style":{"fontSize":57,"typeface":"Tahoma","color":"#FFFFFF","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/edgn6to7","kind":"textbox","name":"จัดการงานและปฏิทินผ่านแอปและการสนทนาภา","position":{"left":64,"top":506,"width":1100,"height":104},"text":"จัดการงานและปฏิทินผ่านแอปและการสนทนาภาษาไทย\nSystem ควบคุมสิทธิ์ และ PC เก็บข้อมูลหลัก","style":{"fontSize":29,"typeface":"Tahoma","color":"#F8E3E9","alignment":"left"},"geometry":"rect","lineWidth":0}
+]}
